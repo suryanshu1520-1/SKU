@@ -15,7 +15,10 @@ export function slugify(text: string): string {
 export function getArticleUrl(item: { id?: string; headline: string }): string {
   const slug = slugify(item.headline);
   if (item.id) {
-    return `/intelligence/${slug}?id=${encodeURIComponent(item.id)}`;
+    // Canonical clean-path form (`slug--uuid`), mirrored by the server renderer
+    // and sitemaps. Query-string (`?id=`) URLs 301-redirect to this form.
+    if (item.id.startsWith('prs-')) return `/prs/${encodeURIComponent(item.id)}`;
+    return `/intelligence/${slug}--${item.id}`;
   }
   return `/intelligence/${slug}`;
 }
