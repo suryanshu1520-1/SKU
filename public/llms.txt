@@ -13,6 +13,14 @@ Tark delivers deterministic examination simulations calibrated with strict negat
 - [Competitive Test Arena](https://www.tark.live/arena): Timed examination simulator with zero-trust server-side grading and diagnostic autopsies.
 - [The Tark Manifesto](https://www.tark.live/manifesto): Educational philosophy, methodology on eliminating noise in competitive civil services preparation, and editorial fact-checking protocols.
 
+## UPSC General Studies Syllabus Hubs
+
+- [GS Paper 1 — Heritage, History, Geography & Society](https://www.tark.live/intelligence/gs-1): Current affairs mapped to UPSC GS-1 with static syllabus linkages and Prelims MCQs.
+- [GS Paper 2 — Polity, Governance, Constitution & IR](https://www.tark.live/intelligence/gs-2): Parliamentary bills, judicial doctrines, federalism, and international relations intelligence.
+- [GS Paper 3 — Economy, Sci-Tech, Environment & Security](https://www.tark.live/intelligence/gs-3): RBI policy, agriculture, space, climate treaties, and internal security briefs.
+- [GS Paper 4 — Ethics, Integrity & Aptitude](https://www.tark.live/intelligence/gs-4): Ethical case studies and probity analysis applied to live governance events.
+- [International Affairs & Foreign Policy](https://www.tark.live/intelligence/international): Bilateral accords, multilateral treaties, and India-posture verification.
+
 ## Feeds & Machine Readability
 
 - [XML Sitemap](https://www.tark.live/sitemap.xml): Complete machine-readable index of all 1,500+ intelligence articles and dossiers.

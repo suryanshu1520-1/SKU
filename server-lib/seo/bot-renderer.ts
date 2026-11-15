@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { createClient } from '@supabase/supabase-js';
-import { slugify, escapeXml } from './sitemap.js';
+import { slugify, escapeXml, articleCanonicalPath } from './sitemap.js';
 import { selectClassifiedPage } from '../../src/lib/article-feed-selection.js';
 
 function cleanEnvValue(val: any): string {
@@ -185,7 +185,9 @@ export async function fetchArticleForSeo(
               .order('created_at', { ascending: false })
               .limit(10);
             if (!error && data && data.length > 0) {
-              const matched = data.find((d: any) => slugify(d.headline) === slug) || data[0];
+              // Exact slug match only. Falling back to data[0] served the WRONG
+              // article at unknown URLs (soft-404 / duplicate-content factory).
+              const matched = data.find((d: any) => slugify(d.headline) === slug);
               if (matched) article = matched as ArticleRecord;
             }
           }
@@ -237,15 +239,9 @@ export async function fetchArticleForSeo(
             .maybeSingle();
           if (data) mcqFound = data as McqRecord;
         }
-        if (!mcqFound) {
-          // Fallback to recent relevant MCQ
-          const { data } = await supabase
-            .from('current_affairs_mcqs')
-            .select('*')
-            .order('created_at', { ascending: false })
-            .limit(1);
-          if (data && data[0]) mcqFound = data[0] as McqRecord;
-        }
+        // No generic fallback: attaching an unrelated recent MCQ to every article
+        // produced near-duplicate boilerplate across thousands of pages and false
+        // Quiz structured data. An article without its own MCQ renders none.
         if (mcqFound) {
           article.mcq = mcqFound;
         }
@@ -376,12 +372,10 @@ function renderMcqHtml(mcq: McqRecord): string {
 }
 
 function renderHistoricalTwinHtml(article: ArticleRecord): string {
-  const twin = article.historical_twin || {
-    year: 2021,
-    stem: 'Consider the following statements regarding the "National Clean Air Programme (NCAP)": 1. It is implemented by the Ministry of Environment, Forest and Climate Change. 2. Central Pollution Control Board acts as the sole regulatory executive body.',
-    anchor: 'Cabinet Allocation of Business Rules & NCAP Framework',
-    takeaway: 'UPSC swapped Central Pollution Control Board role with State Pollution Control Boards for state-level monitoring.',
-  };
+  // Only render when the article genuinely has a historical twin; a fabricated
+  // default repeated on every page is both false provenance and duplicate content.
+  const twin = article.historical_twin;
+  if (!twin) return '';
 
   return `
     <section class="historical-twin-pyq bg-slate-900/90 border border-cyan-500/40 rounded-lg p-4 sm:p-5 mb-8 shadow-lg">
@@ -418,8 +412,7 @@ export function renderSeoHtml(article: ArticleRecord, reqUrl: string): string {
   }
 
   const baseHtml = getBaseHtml();
-  const slug = slugify(article.headline);
-  const canonicalUrl = `https://www.tark.live/intelligence/${slug}?id=${encodeURIComponent(article.id || '')}`;
+  const canonicalUrl = `https://www.tark.live${articleCanonicalPath(article)}`;
   const pageTitle = `${article.headline} — UPSC Policy Intelligence & Prelims Analysis | Tark`;
 
   const bullets = article.summary?.bullets || [];
@@ -855,7 +848,7 @@ export async function renderGsHubSeoHtml(rawPaper: string): Promise<string> {
       'itemListElement': articles.slice(0, 15).map((art, idx) => ({
         '@type': 'ListItem',
         'position': idx + 1,
-        'url': `https://www.tark.live/intelligence/${slugify(art.headline)}?id=${encodeURIComponent(art.id)}`,
+        'url': `https://www.tark.live${articleCanonicalPath(art)}`,
         'name': art.headline
       }))
     });
@@ -867,8 +860,7 @@ export async function renderGsHubSeoHtml(rawPaper: string): Promise<string> {
   }
 
   const articlesHtml = articles.map((art) => {
-    const slug = slugify(art.headline);
-    const artUrl = `/intelligence/${slug}?id=${encodeURIComponent(art.id)}`;
+    const artUrl = articleCanonicalPath(art);
     const bullets = Array.isArray(art.summary?.bullets) ? art.summary.bullets.slice(0, 2) : [];
     return `
       <li class="p-4 bg-slate-900/60 border border-slate-800 rounded-lg hover:border-slate-700 transition-colors">
@@ -1083,7 +1075,7 @@ export async function renderMinistryHubSeoHtml(slug: string): Promise<string> {
       'itemListElement': articles.slice(0, 15).map((art, idx) => ({
         '@type': 'ListItem',
         'position': idx + 1,
-        'url': `https://www.tark.live/intelligence/${slugify(art.headline)}?id=${encodeURIComponent(art.id)}`,
+        'url': `https://www.tark.live${articleCanonicalPath(art)}`,
         'name': art.headline
       }))
     });
@@ -1095,8 +1087,7 @@ export async function renderMinistryHubSeoHtml(slug: string): Promise<string> {
   }
 
   const articlesHtml = articles.map((art) => {
-    const artSlug = slugify(art.headline);
-    const artUrl = `/intelligence/${artSlug}?id=${encodeURIComponent(art.id)}`;
+    const artUrl = articleCanonicalPath(art);
     const bullets = Array.isArray(art.summary?.bullets) ? art.summary.bullets.slice(0, 2) : [];
     return `
       <li class="p-4 bg-slate-900/60 border border-slate-800 rounded-lg">
@@ -1340,8 +1331,7 @@ export async function renderDailyEditionSeoHtml(dateStr?: string): Promise<strin
   ` : '';
 
   const articlesHtml = articles.map((art) => {
-    const artSlug = slugify(art.headline);
-    const artUrl = `/intelligence/${artSlug}?id=${encodeURIComponent(art.id)}`;
+    const artUrl = articleCanonicalPath(art);
     return `
       <li class="p-3 bg-slate-900/60 border border-slate-800 rounded">
         <span class="text-xs uppercase font-mono text-[#e0d0ab]">${escapeXml(art.source)} · ${escapeXml(art.ministry || 'Policy')}</span>
@@ -1833,8 +1823,7 @@ export async function renderHubSeoHtml(section: HubSectionType): Promise<string>
 
         if (data && data.length > 0) {
           itemsHtml = data.map((item: any) => {
-            const slug = slugify(item.headline);
-            const url = `/intelligence/${slug}?id=${encodeURIComponent(item.id)}`;
+            const url = articleCanonicalPath(item);
             return `
               <li class="p-3.5 bg-slate-900/60 border border-slate-800 rounded">
                 <span class="text-xs uppercase font-mono text-[#e0d0ab]">${escapeXml(item.source)} · ${escapeXml(item.ministry || 'International')}</span>
@@ -1879,8 +1868,7 @@ export async function renderHubSeoHtml(section: HubSectionType): Promise<string>
 
         if (data && data.length > 0) {
           itemsHtml = data.map((item: any) => {
-            const slug = slugify(item.headline);
-            const url = `/intelligence/${slug}?id=${encodeURIComponent(item.id)}`;
+            const url = articleCanonicalPath(item);
             return `
               <li class="p-3.5 bg-slate-900/60 border border-slate-800 rounded">
                 <span class="text-xs uppercase font-mono text-[#e0d0ab]">${escapeXml(item.source)} · ${escapeXml(item.ministry || 'Policy')}</span>

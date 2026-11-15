@@ -440,6 +440,12 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
         }
       }
 
+      // Canonical clean-path URLs embed the uuid as `slug--uuid`.
+      if (resolvedId) {
+        const embedded = resolvedId.match(/--([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i);
+        if (embedded) resolvedId = embedded[1];
+      }
+
       if (resolvedId && !selectedDossier) {
         // First check PRS Vault
         const matchedPrs = (prsVaultDossiers as unknown as CurrentAffairsItem[]).find(

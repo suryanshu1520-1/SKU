@@ -38,6 +38,7 @@ export default async function handler(req: any, res: any) {
           submitToIndexNow([
             "https://www.tark.live/intelligence",
             "https://www.tark.live/daily-edition",
+            "https://www.tark.live/sitemap.xml",
             "https://www.tark.live/sitemap-news.xml"
           ]).catch(() => {});
         })

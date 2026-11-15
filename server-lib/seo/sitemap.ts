@@ -47,6 +47,20 @@ export function normalizeMinistrySlug(rawSlug: string): string {
   return MINISTRY_CANONICAL_ALIASES[s] || s;
 }
 
+/**
+ * Canonical, query-string-free article path. Google deprioritizes query-param
+ * URLs in sitemaps and canonicals; the uuid is embedded in the path instead
+ * (`/intelligence/{slug}--{uuid}`), which the bot renderer and the client
+ * both resolve in O(1).
+ */
+export function articleCanonicalPath(item: { id?: string | null; headline?: string | null }): string {
+  const id = (item.id || '').trim();
+  if (id.startsWith('prs-')) return `/prs/${encodeURIComponent(id)}`;
+  const slug = slugify(item.headline || '');
+  if (!id) return `/intelligence/${slug}`;
+  return `/intelligence/${slug}--${id}`;
+}
+
 export function escapeXml(unsafe: string): string {
   return (unsafe || '').replace(/[<>&'"]/g, (c) => {
     switch (c) {
@@ -149,10 +163,9 @@ export async function generateMainSitemap(): Promise<string> {
           }
 
           if (art.id && art.headline) {
-            const slug = slugify(art.headline);
             const dateStr = formatDate(art.published_at || art.created_at);
             urls.push({
-              loc: `https://www.tark.live/intelligence/${slug}?id=${encodeURIComponent(art.id)}`,
+              loc: `https://www.tark.live${articleCanonicalPath(art)}`,
               lastmod: dateStr,
               changefreq: 'weekly',
               priority: '0.8',
@@ -254,10 +267,9 @@ export async function generateNewsSitemap(): Promise<string> {
       if (!error && data) {
         for (const art of data) {
           if (art.id && art.headline) {
-            const slug = slugify(art.headline);
             const pubDate = new Date(art.published_at || art.created_at || Date.now()).toISOString();
             items.push({
-              loc: `https://www.tark.live/intelligence/${slug}?id=${encodeURIComponent(art.id)}`,
+              loc: `https://www.tark.live${articleCanonicalPath(art)}`,
               title: art.headline,
               pubDate,
             });
