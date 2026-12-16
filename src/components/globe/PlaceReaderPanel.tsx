@@ -1,5 +1,8 @@
 import { X, MapPin, ArrowUpRight, CircleSlash } from 'lucide-react';
 import { COUNTRY_DOSSIER_REGISTRY } from '../../data/earth-systems';
+import type { PlaceExtras } from './globeClimate';
+import { riverEnds } from './globeRivers';
+import { COUNTRY_ATLAS_BY_ISO } from '../../data/earth-systems/country-atlas';
 import type { PlaceReport } from './globeAtlas';
 import { layerSwatch } from './globeAtlas';
 import { formatLatLon } from './globeLenses';
@@ -10,7 +13,15 @@ interface PlaceReaderPanelProps {
   onClose: () => void;
   onSelectNode: (nodeId: string) => void;
   onSelectCountry: (iso3: string) => void;
+  onOpenAtlas?: (iso3: string) => void;
+  /** Biome, climate systems, plate and river at this point (see globeClimate.ts). */
+  extras?: PlaceExtras | null;
+  onOpenConcept?: (id: string) => void;
+  onSelectRiver?: (id: string) => void;
+  onSelectRiverName?: (name: string) => void;
 }
+
+const BOUNDARY_WORD = { convergent: 'colliding', divergent: 'pulling apart', transform: 'sliding past each other' } as const;
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e0d0ab]';
 const heading = 'font-sans text-[13px] font-semibold text-[#e0d0ab]';
@@ -20,8 +31,35 @@ const section = 'pt-6 mt-6 border-t border-[rgba(224,208,171,0.1)]';
  * Reads any point a student taps: where it is, what the ground, air and water are doing there,
  * which of the globe's causal chains pass through, and what plainly does not apply.
  */
-export default function PlaceReaderPanel({ report, loading, onClose, onSelectNode, onSelectCountry }: PlaceReaderPanelProps) {
+export default function PlaceReaderPanel({
+  report,
+  loading,
+  onClose,
+  onSelectNode,
+  onSelectCountry,
+  onOpenAtlas,
+  extras,
+  onOpenConcept,
+  onSelectRiver,
+  onSelectRiverName,
+}: PlaceReaderPanelProps) {
+  const link = (id: string, text: string) =>
+    onOpenConcept ? (
+      <button
+        type="button"
+        data-testid={`place-concept-${id}`}
+        onClick={() => onOpenConcept(id)}
+        className={`inline font-sans text-[14px] text-[#7fd6e4] hover:text-[#b5eef6] underline decoration-[#5fc4d4]/40 underline-offset-[3px] hover:decoration-[#5fc4d4] cursor-pointer rounded-[3px] ${focusRing}`}
+      >
+        {text}
+      </button>
+    ) : (
+      <span>{text}</span>
+    );
+  const river = extras?.river?.river ?? null;
+  const ends = river ? riverEnds(river) : null;
   const dossierIso = report?.countryIso3 && COUNTRY_DOSSIER_REGISTRY[report.countryIso3] ? report.countryIso3 : null;
+  const atlasIso = report?.countryIso3 && COUNTRY_ATLAS_BY_ISO[report.countryIso3] ? report.countryIso3 : null;
 
   return (
     <aside
@@ -58,8 +96,110 @@ export default function PlaceReaderPanel({ report, loading, onClose, onSelectNod
 
         {report && (
           <>
+            {river && ends && (
+              <section data-testid="place-river" className="-mx-1 mb-6 px-4 py-3.5 rounded-[9px] bg-[rgba(95,196,212,0.07)] border border-[rgba(95,196,212,0.22)]">
+                <p className="font-sans text-[12px] font-semibold uppercase tracking-[0.12em] text-[#7fd6e4]">River</p>
+                <h3 className="mt-0.5 font-serif text-[22px] leading-tight">
+                  {onSelectRiver ? (
+                    <button type="button" onClick={() => onSelectRiver(river.id)} className={`text-left hover:text-[#d8f1ff] cursor-pointer rounded-[3px] ${focusRing}`}>
+                      The {river.name}
+                    </button>
+                  ) : (
+                    <>The {river.name}</>
+                  )}
+                  {river.alt && <span className="ml-2 font-sans text-[13px] text-[#8fa0b8]">also {river.alt}</span>}
+                </h3>
+                <p className="mt-1 font-sans text-[13px] text-[#8fa0b8]">About {river.km.toLocaleString()} km along its main channel</p>
+                <dl className="mt-3 space-y-2">
+                  <div className="grid grid-cols-[74px_1fr] gap-x-3">
+                    <dt className="font-sans text-[13px] text-[#8fa0b8] pt-[3px]">Source</dt>
+                    <dd className="font-serif text-[16px] leading-[1.45]">{ends.rises}.</dd>
+                  </div>
+                  <div className="grid grid-cols-[74px_1fr] gap-x-3">
+                    <dt className="font-sans text-[13px] text-[#8fa0b8] pt-[3px]">Mouth</dt>
+                    <dd className="font-serif text-[16px] leading-[1.45]">
+                      {river.into?.kind === 'river' && river.into.id && onSelectRiver ? (
+                        <>
+                          Joins the{' '}
+                          <button type="button" onClick={() => onSelectRiver(river.into!.id as string)} className={`text-[#7fd6e4] hover:text-[#b5eef6] underline decoration-[#5fc4d4]/40 underline-offset-[3px] cursor-pointer ${focusRing}`}>
+                            {river.into.name}
+                          </button>
+                          .
+                        </>
+                      ) : (
+                        <>{ends.ends}.</>
+                      )}
+                    </dd>
+                  </div>
+                  {river.tribs && river.tribs.length > 0 && (
+                    <div className="grid grid-cols-[74px_1fr] gap-x-3">
+                      <dt className="font-sans text-[13px] text-[#8fa0b8] pt-[3px]">Joined by</dt>
+                      <dd className="flex flex-wrap gap-1">
+                        {river.tribs.map((t) => (
+                          <button
+                            key={t}
+                            type="button"
+                            onClick={() => onSelectRiverName?.(t)}
+                            className={`h-7 px-2.5 rounded-full border border-[rgba(95,196,212,0.3)] hover:border-[#5fc4d4] font-sans text-[13px] text-[#a6e3ee] cursor-pointer ${focusRing}`}
+                          >
+                            {t}
+                          </button>
+                        ))}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              </section>
+            )}
+
+            {extras && (extras.factors.length > 0 || extras.biome) && (
+              <section data-testid="place-climate" className="mb-6">
+                <h3 className={heading}>Why the climate is like this</h3>
+                {extras.biome && (
+                  <p className="mt-2.5 flex items-start gap-2.5 font-serif text-[16px] leading-[1.45]">
+                    <span aria-hidden="true" className="mt-[5px] w-3 h-3 rounded-[3px] shrink-0" style={{ background: extras.biome.biome.colour }} />
+                    <span>
+                      {link(`biome-${extras.biome.biome.num}`, extras.biome.biome.short)}
+                      {extras.biome.ecoregion && <span className="text-[#b5c1d1]">: {extras.biome.ecoregion}</span>}
+                    </span>
+                  </p>
+                )}
+                <ul className="mt-3 space-y-2.5">
+                  {extras.factors.map((f, i) => (
+                    <li key={`${f.concept}-${i}`} className="font-serif text-[15px] leading-[1.5] text-[#dfe6ef]">
+                      {f.text} {link(f.concept, 'Why?')}
+                    </li>
+                  ))}
+                </ul>
+                {extras.biome && (
+                  <p className="mt-3 font-serif text-[15px] leading-[1.5] text-[#b5c1d1]">
+                    <span className="font-sans text-[13px] text-[#8fa0b8]">What grows: </span>
+                    {extras.biome.biome.grows}
+                  </p>
+                )}
+                <p className="mt-2 font-sans text-[12px] text-[#6e7d94]">Rules of thumb from latitude, height, the coast and the season, not measured weather.</p>
+              </section>
+            )}
+
+            {extras?.plate && (
+              <section data-testid="place-plate" className="mb-6">
+                <h3 className={heading}>Under your feet</h3>
+                <p className="mt-2.5 font-serif text-[16px] leading-[1.5]">
+                  On the {link(`plate-${extras.plate.code}`, extras.plate.name)}.
+                  {extras.plate.boundary && (
+                    <>
+                      {' '}
+                      It meets the {link(`plate-${extras.plate.boundary.other}`, extras.plate.boundary.otherName)}{' '}
+                      {extras.plate.boundary.km < 25 ? 'right here' : `about ${Math.round(extras.plate.boundary.km / 10) * 10} km away`}, where the plates are{' '}
+                      {link(extras.plate.boundary.type, BOUNDARY_WORD[extras.plate.boundary.type])}.
+                    </>
+                  )}
+                </p>
+              </section>
+            )}
+
             {report.sections.map((sec, i) => (
-              <section key={sec.title} className={i === 0 ? '' : section}>
+              <section key={sec.title} className={i === 0 && !extras ? '' : section}>
                 <h3 className={heading}>{sec.title}</h3>
                 <dl className="mt-3 space-y-3">
                   {sec.facts.map((f) => (
@@ -122,8 +262,20 @@ export default function PlaceReaderPanel({ report, loading, onClose, onSelectNod
               </section>
             )}
 
-            {dossierIso && (
-              <section className={section}>
+            {(dossierIso || (atlasIso && onOpenAtlas)) && (
+              <section className={`${section} space-y-2`}>
+                {atlasIso && onOpenAtlas && (
+                  <button
+                    type="button"
+                    data-testid="place-open-atlas"
+                    onClick={() => onOpenAtlas(atlasIso)}
+                    className={`w-full h-11 rounded-[7px] bg-[#e0d0ab] hover:bg-[#f4ecd8] text-[#050b1a] font-sans text-[14px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer ${focusRing}`}
+                  >
+                    {COUNTRY_ATLAS_BY_ISO[atlasIso].name}: what it grows, mines and trades
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                )}
+                {dossierIso && (
                 <button
                   type="button"
                   onClick={() => onSelectCountry(dossierIso)}
@@ -132,6 +284,7 @@ export default function PlaceReaderPanel({ report, loading, onClose, onSelectNod
                   Open the {COUNTRY_DOSSIER_REGISTRY[dossierIso].name} dossier
                   <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
+                )}
               </section>
             )}
 

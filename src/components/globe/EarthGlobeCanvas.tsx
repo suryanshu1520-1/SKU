@@ -1,6 +1,7 @@
 import React, {
   Component,
   Suspense,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -8,8 +9,9 @@ import React, {
 } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Line, OrbitControls, useGLTF } from '@react-three/drei';
+import type { DomEvent, RootState } from '@react-three/fiber';
 import * as THREE from 'three';
-import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
+import type { Line2, OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import type {
   EarthSystemLayer,
   HistoricalAnchor,
@@ -30,6 +32,7 @@ import {
   getMonsoonPhase,
   latLonToVector3,
   vector3ToLatLon,
+  type ElevGrid,
   type GlobeGeodata,
 } from './geoMath';
 import type { EnsoPhase, RiverTraceKey } from './GlobeControlDock';
@@ -39,6 +42,31 @@ import { BARRIER_FEATURE_IDS } from './OrographicCrossSection';
 import type { GlobeLabel } from './globeLenses';
 import type { Atlas, MapLayerKey } from './globeAtlas';
 import { DEFAULT_MAP_LAYERS } from './globeAtlas';
+import {
+  flatState,
+  flatUniforms,
+  getFlat,
+  latFromProjY,
+  mapHalfHeight,
+  morphLatLon,
+  patchSceneForFlat,
+  planePointFor,
+  planeToLatLon,
+  projectionWeights,
+  projY,
+  rayToLatLonFlat,
+  realSunDirection,
+  setFlatCenter,
+  type MapProjection,
+} from './globeFlat';
+import { greatCirclePoints, rhumbPoints, type LatLon } from './globeMeasure';
+import {
+  buildPoliticalData,
+  paintPolitical,
+  type MapStyle,
+  type PoliticalColourBy,
+  type PoliticalData,
+} from './globePolitical';
 import { DetailPatchLoader,
   Atmosphere,
   CloudLayer,
@@ -48,6 +76,9 @@ import { DetailPatchLoader,
   planetUniforms,
   useSurfaceMask,
 } from './globeSurface';
+import { FLOW_SPEED, SoftMarkers, bearingTangent, cometsAlongCurve, hash01, type SoftMarker } from './globeMarkers';
+import { biomeAt, loadBiomes, makeBiomeLut, paintBiomeLut, type BiomeData } from './globeBiomes';
+import type { RiverRec } from './globeRivers';
 
 // Configure local-first Draco decoder before loading any GLB
 useGLTF.setDecoderPath('/assets/draco/');
@@ -58,6 +89,14 @@ export interface HoverInfo {
   title: string;
   subtitle: string;
   coords?: [number, number];
+}
+
+export interface StoryPin {
+  id: string;
+  lat: number;
+  lon: number;
+  color: string;
+  active: boolean;
 }
 
 interface EarthGlobeCanvasProps {
@@ -88,7 +127,52 @@ interface EarthGlobeCanvasProps {
   placePin?: [number, number] | null;
   /** Click on bare ground or sea: read that place. */
   onPickPlace?: (lat: number, lon: number) => void;
+  /** Tapping a river label. */
+  onSelectRiver?: (riverId: string) => void;
+  /** Every river, for the reference network. */
+  riverNet?: { major: number[][]; minor: number[][] } | null;
+  /** The river being read: drawn bright, flowing gently towards its mouth. */
+  riverFocus?: RiverRec | null;
+  /** Biome colours on the land, and which biome (0 = all) is in focus. */
+  biomesOn?: boolean;
+  biomeFocus?: number;
+  /** "Why here?" pins that open a glossary entry. */
+  storyPins?: StoryPin[];
+  onOpenConcept?: (id: string) => void;
+  /** Globe, or the same planet opened out as a flat map. */
+  viewMode?: ViewMode;
+  mapProjection?: MapProjection;
+  /** Real day-and-night shadow on the map, for a UTC hour of the chosen month. */
+  dayNight?: { on: boolean; hourUtc: number };
+  /** Distance tool end-points. */
+  measurePoints?: LatLon[];
+  /** Physical (relief) or political (country fills) map; political shows once the map is flat. */
+  mapStyle?: MapStyle;
+  colourBy?: PoliticalColourBy;
+  bloc?: string;
+  /** Country tint on globe and map: the open dossier, and its trade partners. */
+  highlight?: CountryHighlight;
+  /** Trade arcs from a dossier country to its partners. */
+  arcs?: TradeArc[];
 }
+
+export interface CountryHighlight {
+  focusIso: string | null;
+  partners: string[];
+  kind: 'sells' | 'buys' | null;
+}
+
+export interface TradeArc {
+  key: string;
+  from: LatLon;
+  to: LatLon;
+  tone: 'sells' | 'buys';
+}
+
+export type ViewMode = 'globe' | 'map';
+
+const DEG = Math.PI / 180;
+const easeInOutCubic = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 
 class WebGLErrorBoundary extends Component<
   { onError: (msg: string) => void; fallback: React.ReactNode; children: React.ReactNode },
@@ -165,12 +249,15 @@ function LabelProjector({
     () =>
       labels.map((l) => {
         const [x, y, z] = latLonToVector3(l.lat, l.lon, 1.03);
-        return new THREE.Vector3(x, y, z);
+        return { sphere: new THREE.Vector3(x, y, z), latR: l.lat * DEG, lonR: l.lon * DEG };
       }),
     [labels]
   );
   const widths = useRef<Map<string, [number, number]>>(new Map());
-  const tmp = useMemo(() => ({ v: new THREE.Vector3(), c: new THREE.Vector3(), placed: [] as number[] }), []);
+  const tmp = useMemo(
+    () => ({ v: new THREE.Vector3(), c: new THREE.Vector3(), m: new THREE.Vector3(), n: new THREE.Vector3(), placed: [] as number[] }),
+    []
+  );
   const tick = useRef(0);
 
   useEffect(() => {
@@ -182,7 +269,8 @@ function LabelProjector({
     if (tick.current % 2 === 1) return;
     const root = layerRef.current;
     if (!root) return;
-    const dist = camera.position.length();
+    const dist = flatState.viewDist;
+    const flat = getFlat();
     const placed = tmp.placed;
     placed.length = 0;
 
@@ -190,13 +278,20 @@ function LabelProjector({
       const el = root.children[i] as HTMLElement | undefined;
       if (!el) continue;
       const l = labels[i];
-      const p = points[i];
+      const pt = points[i];
       let visible = !(l.maxDist && dist > l.maxDist) && !(l.minDist && dist < l.minDist);
       let facing = 0;
+      let p = pt.sphere;
 
       if (visible) {
+        if (flat < 1e-4) {
+          tmp.n.copy(p).normalize();
+        } else {
+          // Follow the globe ⇄ map morph: the label rides its place wherever the surface goes
+          p = morphLatLon(tmp.m, pt.latR, pt.lonR, 1.03, tmp.n);
+        }
         tmp.c.copy(camera.position).sub(p).normalize();
-        facing = tmp.c.dot(tmp.v.copy(p).normalize());
+        facing = tmp.c.dot(tmp.n);
         if (facing < 0.2) visible = false;
       }
 
@@ -209,7 +304,9 @@ function LabelProjector({
           wh = [el.offsetWidth || l.text.length * 7 + 16, el.offsetHeight || 20];
           widths.current.set(l.key, wh);
         }
-        const x0 = l.kind === 'city' ? x - 4 : x - wh[0] / 2;
+        // Dotted labels put their dot on the place (feature buttons: 6 px padding + 3 px dot),
+        // so the dot sits on the soft pin beneath it rather than beside it
+        const x0 = l.kind === 'city' || l.kind === 'pin' ? x - 6 : l.kind === 'feature' && (l.nodeId || l.conceptId) ? x - 9 : x - wh[0] / 2;
         const y0 = y - wh[1] / 2;
         const x1 = x0 + wh[0];
         const y1 = y0 + wh[1];
@@ -239,6 +336,8 @@ function LabelProjector({
   return null;
 }
 
+const EMPTY_STORY: StoryPin[] = [];
+
 const LABEL_CLASS: Record<GlobeLabel['kind'], string> = {
   ocean: 'font-serif italic text-[15px] tracking-[0.04em] text-[#8fb3d9]/75',
   sea: 'font-serif italic text-[13px] text-[#9cc2e4]/75',
@@ -249,17 +348,23 @@ const LABEL_CLASS: Record<GlobeLabel['kind'], string> = {
   region: 'font-serif italic text-[13px] tracking-[0.03em] text-[#e6c98f]/85',
   city: 'font-sans text-[12px] text-[#eef2f7]',
   graticule: 'font-sans text-[11px] font-medium text-[#f0c987]/80',
+  pin: '',
   feature: '',
+  river: 'font-serif italic text-[12px] tracking-[0.02em] text-[#8fd0f0]',
 };
 
 function GlobeLabelLayer({
   labels,
   layerRef,
   onSelectNode,
+  onSelectRiver,
+  onOpenConcept,
 }: {
   labels: GlobeLabel[];
   layerRef: React.RefObject<HTMLDivElement | null>;
   onSelectNode: (nodeId: string) => void;
+  onSelectRiver?: (riverId: string) => void;
+  onOpenConcept?: (id: string) => void;
 }) {
   return (
     <div ref={layerRef} className="pointer-events-none absolute inset-0 z-10 overflow-hidden" aria-label="Map labels">
@@ -285,7 +390,34 @@ function GlobeLabelLayer({
             </span>
           );
         }
-        if (l.kind !== 'feature' || !l.nodeId) {
+        if (l.kind === 'pin') {
+          return (
+            <span
+              key={l.key}
+              aria-hidden="true"
+              className={`${base} inline-flex items-center gap-1.5 h-6 pl-1 pr-2 rounded-full bg-[#071630]/90 border border-[#5fc4d4]/60 font-sans text-[12px] font-medium text-[#f4ecd8]`}
+            >
+              <span className="w-[9px] h-[9px] shrink-0 rounded-full bg-[#5fc4d4] ring-2 ring-[#050b1a]" />
+              {l.text}
+            </span>
+          );
+        }
+        if (l.kind === 'river' && l.riverId && onSelectRiver) {
+          return (
+            <button
+              key={l.key}
+              type="button"
+              onClick={() => onSelectRiver(l.riverId as string)}
+              className={`${base} pointer-events-auto px-1 rounded-[4px] cursor-pointer ${LABEL_CLASS.river} hover:text-[#d8f1ff] hover:bg-[rgba(7,22,48,0.7)] focus-visible:outline-2 focus-visible:outline-[#8fd0f0] ${
+                l.state === 'selected' ? 'text-[#e8f7ff] font-semibold bg-[rgba(7,22,48,0.85)]' : ''
+              } [text-shadow:0_0_4px_#050b1a,0_0_10px_#050b1a]`}
+            >
+              {l.text}
+            </button>
+          );
+        }
+        const conceptId = l.conceptId;
+        if (l.kind !== 'feature' || (!l.nodeId && !(conceptId && onOpenConcept))) {
           return (
             <span key={l.key} aria-hidden="true" className={`${base} ${LABEL_CLASS[l.kind]} [text-shadow:0_0_4px_#050b1a,0_0_10px_#050b1a]`}>
               {l.text}
@@ -298,7 +430,8 @@ function GlobeLabelLayer({
           <button
             key={l.key}
             type="button"
-            onClick={() => onSelectNode(l.nodeId as string)}
+            data-testid={conceptId ? `story-pin-${conceptId}` : undefined}
+            onClick={() => (conceptId && onOpenConcept ? onOpenConcept(conceptId) : onSelectNode(l.nodeId as string))}
             className={`${base} pointer-events-auto inline-flex items-center gap-1.5 h-6 px-1.5 rounded-[5px] font-sans text-[12px] cursor-pointer motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-[#e0d0ab] ${
               selected
                 ? 'bg-[#e0d0ab] text-[#050b1a] font-semibold'
@@ -318,6 +451,342 @@ function GlobeLabelLayer({
       })}
     </div>
   );
+}
+
+/**
+ * Distance tool on the planet: the great circle (shortest route, solid) and the rhumb line
+ * (constant bearing, dashed). Drawn on the sphere, so on the map they bend exactly as the
+ * projection bends them: on Mercator the rhumb line is the straight one.
+ */
+function MeasureOverlay({
+  points,
+  morphInfluence,
+  elevGrid,
+}: {
+  points: LatLon[];
+  morphInfluence: number;
+  elevGrid: ElevGrid | null;
+}) {
+  const lines = useMemo(() => {
+    if (points.length < 2) return null;
+    const lift = ([lat, lon]: LatLon): [number, number, number] =>
+      latLonToVector3(lat, lon, 1.0 + Math.max(0, getTerrainDelta(lat, lon, morphInfluence, elevGrid)) + 0.004);
+    return {
+      gc: greatCirclePoints(points[0], points[1]).map(lift),
+      rhumb: rhumbPoints(points[0], points[1]).map(lift),
+    };
+  }, [points, morphInfluence, elevGrid]);
+  return (
+    <>
+      {points.map((p, i) => (
+        <PlacePin key={`m${i}`} latLon={p} morphInfluence={morphInfluence} elevGrid={elevGrid} variant="measure" />
+      ))}
+      {lines && (
+        <>
+          <Line points={lines.rhumb} color="#5fc4d4" lineWidth={1.6} dashed dashSize={0.02} gapSize={0.014} transparent opacity={0.9} raycast={() => null} />
+          <Line points={lines.gc} color="#f4ecd8" lineWidth={2.4} transparent opacity={0.95} raycast={() => null} />
+        </>
+      )}
+    </>
+  );
+}
+
+const ARC_TONE = { sells: '#5fc4d4', buys: '#e27d60' } as const;
+
+/** Trade routes as lifted great-circle arcs with a dash that flows from seller to buyer. */
+/**
+ * Plate boundaries from PB2002, drawn as smooth lines coloured by kind (red where plates
+ * collide, amber where they pull apart, lilac where they slide past), with a fine dash
+ * drifting along each so the edges read as moving, not painted on.
+ */
+const BOUNDARY_STYLE: Record<string, { color: string; flow: string }> = {
+  convergent: { color: '#f2777a', flow: '#ffd6d0' },
+  divergent: { color: '#f5b04a', flow: '#ffe9c2' },
+  transform: { color: '#b9a6ff', flow: '#ebe4ff' },
+};
+/** "Why here?" pins: a soft rippling marker on each place whose story the glossary tells. */
+function StoryMarkers({ pins, morphInfluence, elevGrid }: { pins: StoryPin[]; morphInfluence: number; elevGrid: ElevGrid | null }) {
+  const markers = useMemo<SoftMarker[]>(
+    () =>
+      pins.map((p, i) => ({
+        pos: latLonToVector3(p.lat, p.lon, getCoupledRadius(p.lat, p.lon, morphInfluence, 0.012, elevGrid)),
+        color: p.color,
+        size: p.active ? 24 : 16,
+        kind: 'pin' as const,
+        phase: hash01(i, 11),
+        alpha: p.active ? 1 : 0.85,
+      })),
+    [pins, morphInfluence, elevGrid]
+  );
+  if (!pins.length) return null;
+  return <SoftMarkers markers={markers} renderOrder={31} />;
+}
+
+function PlateBoundaries({
+  boundaries,
+  morphInfluence,
+  elevGrid,
+  dimmed,
+}: {
+  boundaries: { type: string; coords: number[][] }[] | undefined;
+  morphInfluence: number;
+  elevGrid: GlobeGeodata['elev_grid'] | null;
+  dimmed: boolean;
+}) {
+  const byType = useMemo(() => {
+    const out: Record<string, [number, number, number][]> = { convergent: [], divergent: [], transform: [] };
+    for (const b of boundaries ?? []) {
+      const list = out[b.type] ?? out.transform;
+      let prev: [number, number, number] | null = null;
+      for (const [lat, lon] of b.coords) {
+        const r = getCoupledRadius(lat, lon, morphInfluence, LAYER_OFFSETS.tectonics, elevGrid);
+        const v = latLonToVector3(lat, lon, r);
+        if (prev) list.push(prev, v);
+        prev = v;
+      }
+    }
+    return out;
+  }, [boundaries, morphInfluence, elevGrid]);
+  const flowRefs = useRef<(Line2 | null)[]>([]);
+  const reduced = useMemo(
+    () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+    []
+  );
+  useFrame((_, dt) => {
+    if (reduced) return;
+    for (const l of flowRefs.current) {
+      const m = l?.material as unknown as { dashOffset: number } | undefined;
+      if (m) m.dashOffset -= Math.min(dt, 0.1) * FLOW_SPEED * 0.5;
+    }
+  });
+  return (
+    <>
+      {Object.entries(byType).map(([type, pts], i) =>
+        pts.length < 2 ? null : (
+          <group key={type}>
+            <Line
+              points={pts}
+              segments
+              color={dimmed ? '#475569' : BOUNDARY_STYLE[type].color}
+              lineWidth={1.5}
+              transparent
+              opacity={dimmed ? 0.2 : 0.72}
+              raycast={() => null}
+            />
+            <Line
+              ref={(r) => {
+                flowRefs.current[i] = r as unknown as Line2 | null;
+              }}
+              points={pts}
+              segments
+              color={BOUNDARY_STYLE[type].flow}
+              lineWidth={1.1}
+              dashed
+              dashSize={0.008}
+              gapSize={0.06}
+              transparent
+              opacity={dimmed ? 0.06 : 0.5}
+              raycast={() => null}
+            />
+          </group>
+        )
+      )}
+    </>
+  );
+}
+
+function TradeArcs({ arcs }: { arcs: TradeArc[] }) {
+  const lines = useMemo(
+    () =>
+      arcs.map((a) => {
+        const pts = greatCirclePoints(a.from, a.to, 96);
+        const n = pts.length - 1;
+        // Lift the middle of the arc so it reads as a route above the map
+        const spanDeg = Math.min(180, Math.hypot(a.to[0] - a.from[0], a.to[1] - a.from[1]));
+        const lift = 0.012 + 0.07 * (spanDeg / 180);
+        // Buys: draw from the partner towards the dossier country, so the flow points home
+        const seq = a.tone === 'buys' ? [...pts].reverse() : pts;
+        return {
+          key: a.key,
+          tone: a.tone,
+          points: seq.map(([lat, lon], i) => latLonToVector3(lat, lon, 1.006 + lift * Math.sin((Math.PI * i) / n))),
+        };
+      }),
+    [arcs]
+  );
+  const refs = useRef<(Line2 | null)[]>([]);
+  useFrame((_, dt) => {
+    for (const l of refs.current) {
+      const m = l?.material as unknown as { dashOffset: number } | undefined;
+      if (m) m.dashOffset -= Math.min(dt, 0.1) * FLOW_SPEED * 2;
+    }
+  });
+  return (
+    <>
+      {lines.map((l, i) => (
+        <Line
+          key={l.key}
+          ref={(r) => {
+            refs.current[i] = r as unknown as Line2 | null;
+          }}
+          points={l.points}
+          color={ARC_TONE[l.tone]}
+          lineWidth={2}
+          dashed
+          dashSize={0.03}
+          gapSize={0.012}
+          transparent
+          opacity={0.95}
+          raycast={() => null}
+        />
+      ))}
+    </>
+  );
+}
+
+/**
+ * The river being read: its whole network drawn bright, with a slow, fine dash drifting
+ * downstream so the eye reads which way the water goes without anything shouting.
+ */
+function RiverFocusLines({ river }: { river: RiverRec | null }) {
+  const lines = useMemo(() => {
+    if (!river) return [];
+    const [mlat, mlon] = river.mouth;
+    return river.lines
+      .filter((ln) => ln.length >= 4)
+      .map((ln) => {
+        const pts: [number, number][] = [];
+        for (let i = 0; i < ln.length; i += 2) pts.push([ln[i + 1], ln[i]]);
+        // Point each piece downstream: its far end should be the one nearer the mouth
+        const d0 = (pts[0][0] - mlat) ** 2 + (pts[0][1] - mlon) ** 2;
+        const d1 = (pts[pts.length - 1][0] - mlat) ** 2 + (pts[pts.length - 1][1] - mlon) ** 2;
+        if (d0 < d1) pts.reverse();
+        return pts.map(([lat, lon]) => latLonToVector3(lat, lon, 1.0035));
+      });
+  }, [river]);
+  const refs = useRef<(Line2 | null)[]>([]);
+  useFrame((_, dt) => {
+    for (const l of refs.current) {
+      const m = l?.material as unknown as { dashOffset: number } | undefined;
+      if (m) m.dashOffset -= Math.min(dt, 0.1) * FLOW_SPEED * 0.8;
+    }
+  });
+  if (!lines.length) return null;
+  return (
+    <group>
+      {lines.map((pts, i) => (
+        <group key={i}>
+          <Line points={pts} color="#9fdcff" lineWidth={3} transparent opacity={0.95} raycast={() => null} />
+          <Line
+            ref={(r) => {
+              refs.current[i] = r as unknown as Line2 | null;
+            }}
+            points={pts}
+            color="#e8f7ff"
+            lineWidth={1.2}
+            dashed
+            dashSize={0.006}
+            gapSize={0.03}
+            transparent
+            opacity={0.55}
+            raycast={() => null}
+          />
+        </group>
+      ))}
+    </group>
+  );
+}
+
+/** Loads the biome map the first time it is wanted, and fades the biome colours in and out. */
+function BiomeLayer({ on, focus }: { on: boolean; focus: number }) {
+  const [data, setData] = useState<BiomeData | null>(null);
+  const lut = useMemo(() => makeBiomeLut(), []);
+  useEffect(() => {
+    if (!on || data) return;
+    let cancelled = false;
+    loadBiomes()
+      .then((d) => {
+        if (!cancelled) setData(d);
+      })
+      .catch((err) => console.warn('[globe] biomes load warning:', err));
+    return () => {
+      cancelled = true;
+    };
+  }, [on, data]);
+  useEffect(() => {
+    if (!data) return;
+    planetUniforms.uBiomeTex.value = data.texture;
+    planetUniforms.uBiomeSize.value.set(data.width, data.height);
+    planetUniforms.uBiomeLut.value = lut;
+  }, [data, lut]);
+  useEffect(() => {
+    paintBiomeLut(lut, focus);
+    planetUniforms.uBiomeFocusOn.value = focus > 0 ? 1 : 0;
+  }, [lut, focus]);
+  const still = useMemo(() => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, []);
+  useFrame((state, dt) => {
+    if (!still) planetUniforms.uBiomeTime.value = state.clock.elapsedTime;
+    const target = on && data ? 1 : 0;
+    const u = planetUniforms.uBiomeMix;
+    u.value += (target - u.value) * Math.min(1, dt * 5);
+    if (Math.abs(target - u.value) < 0.002) u.value = target;
+  });
+  return null;
+}
+
+/** Builds the political ID map once, repaints its colour table on change, and fades it in. */
+function PoliticalLayer({
+  atlas,
+  mapStyle,
+  colourBy,
+  bloc,
+  highlight,
+}: {
+  atlas: Atlas | null;
+  mapStyle: MapStyle;
+  colourBy: PoliticalColourBy;
+  bloc: string;
+  highlight: CountryHighlight;
+}) {
+  const [pd, setPd] = useState<PoliticalData | null>(null);
+  const wanted = mapStyle === 'political' || Boolean(highlight.focusIso);
+  useEffect(() => {
+    if (!atlas || !wanted || pd) return;
+    // Build off the critical path: the first frame after toggling stays smooth
+    const h = window.setTimeout(() => setPd(buildPoliticalData(atlas)), 30);
+    return () => window.clearTimeout(h);
+  }, [atlas, wanted, pd]);
+  useEffect(() => {
+    if (!pd) return;
+    planetUniforms.uCountryIds.value = pd.ids;
+    planetUniforms.uPolLut.value = pd.lut;
+    planetUniforms.uHasIds.value = 1;
+    return () => {
+      planetUniforms.uHasIds.value = 0;
+      planetUniforms.uCountryIds.value = null;
+      planetUniforms.uPolLut.value = null;
+      pd.ids.dispose();
+      pd.lut.dispose();
+    };
+  }, [pd]);
+  useEffect(() => {
+    if (!pd) return;
+    const any = paintPolitical(pd, {
+      colourBy,
+      bloc,
+      focusIso: highlight.focusIso,
+      partners: highlight.partners,
+      partnerKind: highlight.kind,
+    });
+    planetUniforms.uHiOn.value = any ? 1 : 0;
+  }, [pd, colourBy, bloc, highlight]);
+  useFrame((_, dt) => {
+    const target = mapStyle === 'political' && pd ? 1 : 0;
+    const u = planetUniforms.uPolMix;
+    u.value += (target - u.value) * Math.min(1, dt * 5);
+    if (Math.abs(target - u.value) < 1e-3) u.value = target;
+  });
+  return null;
 }
 
 interface GlobeSceneProps {
@@ -341,6 +810,20 @@ interface GlobeSceneProps {
   mapLayers: Record<MapLayerKey, boolean>;
   placePin: [number, number] | null;
   pickRef: React.MutableRefObject<((ndcX: number, ndcY: number) => [number, number] | null) | null>;
+  viewMode: ViewMode;
+  mapProjection: MapProjection;
+  dayNight: { on: boolean; hourUtc: number };
+  measurePoints: LatLon[];
+  mapStyle: MapStyle;
+  colourBy: PoliticalColourBy;
+  bloc: string;
+  highlight: CountryHighlight;
+  arcs: TradeArc[];
+  riverNet: { major: number[][]; minor: number[][] } | null;
+  riverFocus: RiverRec | null;
+  biomesOn: boolean;
+  biomeFocus: number;
+  storyPins: StoryPin[];
 }
 
 function GlobeScene({
@@ -364,10 +847,25 @@ function GlobeScene({
   mapLayers,
   placePin,
   pickRef,
+  viewMode,
+  mapProjection,
+  dayNight,
+  measurePoints,
+  mapStyle,
+  colourBy,
+  bloc,
+  highlight,
+  arcs,
+  riverNet,
+  riverFocus,
+  biomesOn,
+  biomeFocus,
+  storyPins,
 }: GlobeSceneProps) {
   const reliefGltf = useGLTF('/assets/globe/earth_relief.glb');
   const layersGltf = useGLTF('/assets/globe/earth_layers.glb');
-  const { camera, size, gl, raycaster } = useThree();
+  const { camera, size, gl, raycaster, scene } = useThree();
+  const setEvents = useThree((s) => s.setEvents);
   useSurfaceMask(atlas);
   // Portrait screens see a narrow slice of the globe, so default fly-tos stand further back
   const isPortrait = size.width < size.height * 0.8;
@@ -398,11 +896,42 @@ function GlobeScene({
     active: false,
     targetDist: 2.15,
   });
+  const viewRef = useRef({
+    mode: 'globe' as ViewMode,
+    moving: false,
+    dir: 1,
+    k: 0,
+    start: 0,
+    dur: 1.25,
+    latR: 0,
+    lonR: 0,
+    dirFrom: new THREE.Vector3(),
+    dirTo: new THREE.Vector3(),
+    distFrom: 1.5,
+    distTo: 1.5,
+    maxDist: 4,
+    mapFly: null as null | { target: THREE.Vector3; dist: number },
+  });
 
   // Trigger fly-to whenever cameraTargetLatLon or flyNonce changes
   useEffect(() => {
     if (!cameraTargetLatLon) return;
     const [lat, lon] = cameraTargetLatLon;
+    const v = viewRef.current;
+    if (v.mode === 'map' && !v.moving && controlsRef.current) {
+      // On the map a fly-to is a pan (and a zoom when the caller asks for a distance)
+      const t = controlsRef.current.target;
+      const tx = scratch.hit.copy(t).sub(flatUniforms.uFlatC.value).dot(flatUniforms.uFlatE.value);
+      const cur = camera.position.distanceTo(t);
+      v.mapFly = {
+        target: planePointFor(new THREE.Vector3(), lat, lon, tx),
+        dist:
+          cameraDistance != null
+            ? THREE.MathUtils.clamp((cameraDistance - 1) * 1.5, 0.35, v.maxDist)
+            : THREE.MathUtils.clamp(cur, 0.9, 2.0),
+      };
+      return;
+    }
     const [tx, ty, tz] = latLonToVector3(lat, lon, 1.0);
     scratch.flyDir.set(tx, ty, tz).normalize();
     flyStateRef.current.active = true;
@@ -420,6 +949,124 @@ function GlobeScene({
       window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     []
   );
+
+  // ── Globe ⇄ map ────────────────────────────────────────────────────────────
+  // The place at the centre of the view stays pinned on screen while the planet opens out
+  // (or closes up) around it; the camera swings from looking at the globe's centre to looking
+  // straight down at the map.
+  const [controlsMode, setControlsMode] = useState<'globe' | 'map' | 'moving'>('globe');
+  const fovHalfTan = Math.tan(THREE.MathUtils.degToRad((camera as THREE.PerspectiveCamera).fov ?? 42) / 2);
+  const mapMaxDist = useMemo(() => {
+    const aspect = size.width / Math.max(1, size.height);
+    const byWidth = Math.PI / (fovHalfTan * aspect);
+    const byHeight = (mapHalfHeight(mapProjection) / fovHalfTan) * 1.08;
+    return Math.max(0.6, Math.min(byWidth, byHeight));
+  }, [size.width, size.height, fovHalfTan, mapProjection]);
+
+  const startMorph = useCallback(
+    (toMap: boolean) => {
+      const v = viewRef.current;
+      const controls = controlsRef.current;
+      flyStateRef.current.active = false;
+      v.mapFly = null;
+      const now = performance.now() / 1000;
+      if (v.moving) {
+        // Reverse in place from wherever the morph has reached
+        v.dir = toMap ? 1 : -1;
+        [v.dirFrom, v.dirTo] = [v.dirTo, v.dirFrom];
+        [v.distFrom, v.distTo] = [v.distTo, v.distFrom];
+        v.start = now - (1 - v.k) * v.dur;
+        v.mode = toMap ? 'map' : 'globe';
+        return;
+      }
+      if (toMap) {
+        const { lat, lon } = vector3ToLatLon(camera.position.x, camera.position.y, camera.position.z);
+        setFlatCenter(lon);
+        flatUniforms.uFlatShift.value = 0;
+        flatState.projection = mapProjection;
+        flatUniforms.uProjW.value.set(...projectionWeights(mapProjection));
+        v.latR = lat * DEG;
+        v.lonR = lon * DEG;
+        v.dirFrom.copy(camera.position).normalize();
+        v.dirTo.copy(flatUniforms.uFlatC.value);
+        v.distFrom = camera.position.length() - 1;
+        v.distTo = THREE.MathUtils.clamp(v.distFrom * 1.5, 0.35, v.maxDist);
+      } else {
+        const tgt = controls ? controls.target : scratch.pos.set(0, 0, 0);
+        const C = flatUniforms.uFlatC.value;
+        const x = scratch.hit.copy(tgt).sub(C).dot(flatUniforms.uFlatE.value);
+        const ll = planeToLatLon(x, tgt.y) ?? [0, flatState.centerLon];
+        const dist = camera.position.distanceTo(tgt);
+        // Re-aim the map at the view centre first: the picture is unchanged, but the globe will
+        // now close up around the place the student is looking at
+        setFlatCenter(ll[1]);
+        flatUniforms.uFlatShift.value = 0;
+        v.latR = ll[0] * DEG;
+        v.lonR = ll[1] * DEG;
+        v.dirFrom.copy(flatUniforms.uFlatC.value);
+        v.dirTo.set(...latLonToVector3(ll[0], ll[1], 1)).normalize();
+        v.distFrom = dist;
+        v.distTo = THREE.MathUtils.clamp(dist / 1.5, 0.4, 3.6);
+      }
+      v.dir = toMap ? 1 : -1;
+      v.k = 0;
+      v.start = now;
+      v.dur = prefersReducedMotion ? 0.01 : 1.25;
+      v.moving = true;
+      v.mode = toMap ? 'map' : 'globe';
+      setControlsMode('moving');
+    },
+    [camera, mapProjection, prefersReducedMotion, scratch]
+  );
+
+  useEffect(() => {
+    const v = viewRef.current;
+    if (viewMode === v.mode) return;
+    startMorph(viewMode === 'map');
+  }, [viewMode, startMorph]);
+
+  useEffect(() => {
+    flatState.projection = mapProjection;
+  }, [mapProjection]);
+
+  useEffect(() => {
+    viewRef.current.maxDist = mapMaxDist;
+  }, [mapMaxDist]);
+
+  // Pointer events: on the flat map, re-aim the raycaster at the same place on the sphere, so
+  // every hover card and click target keeps working without any second set of geometry
+  useEffect(() => {
+    const vcam = new THREE.PerspectiveCamera();
+    const centre = new THREE.Vector2(0, 0);
+    setEvents({
+      compute: (event: DomEvent, state: RootState) => {
+        state.pointer.set((event.offsetX / state.size.width) * 2 - 1, -(event.offsetY / state.size.height) * 2 + 1);
+        state.raycaster.setFromCamera(state.pointer, state.camera);
+        state.raycaster.far = Infinity;
+        const t = getFlat();
+        if (t < 0.01) return;
+        const ll = t > 0.99 ? rayToLatLonFlat(state.raycaster.ray) : null;
+        if (!ll) {
+          state.raycaster.far = 0;
+          return;
+        }
+        const cam = state.camera as THREE.PerspectiveCamera;
+        const d = Math.max(0.05, flatState.viewDist - 1);
+        const [x, y, z] = latLonToVector3(ll[0], ll[1], 1 + d);
+        vcam.fov = cam.fov;
+        vcam.aspect = cam.aspect;
+        vcam.near = 0.01;
+        vcam.far = 20;
+        vcam.position.set(x, y, z);
+        vcam.up.set(0, 1, 0);
+        vcam.lookAt(0, 0, 0);
+        vcam.updateProjectionMatrix();
+        vcam.updateMatrixWorld();
+        state.raycaster.setFromCamera(centre, vcam);
+        state.raycaster.far = d + 0.6;
+      },
+    });
+  }, [setEvents]);
 
   // Pointer tracking for the focus lantern, and the ground picker for the Place Reader
   const pointerInside = useRef(false);
@@ -449,6 +1096,9 @@ function GlobeScene({
     pickRef.current = (x: number, y: number) => {
       ndc.set(x, y);
       ray.setFromCamera(ndc, camera);
+      const t = getFlat();
+      if (t > 0.99) return rayToLatLonFlat(ray.ray);
+      if (t > 0.01) return null; // mid-morph: nothing to pick
       if (!ray.ray.intersectSphere(unitSphere, hit)) return null;
       let { lat, lon } = vector3ToLatLon(hit.x, hit.y, hit.z);
       // Mountains are drawn raised: re-intersect at the terrain height under the hit
@@ -544,6 +1194,10 @@ function GlobeScene({
       if ((obj as THREE.Mesh).isMesh) {
         meshes += 1;
         const mesh = obj as THREE.Mesh;
+        // The baked layer meshes (ribbon currents with triangle heads, saw-tooth subduction marks,
+        // cone volcanoes and pins) are drawn instead as smooth lines and soft markers below. They
+        // stay loaded and counted so the asset pipeline and its checks are unchanged.
+        mesh.visible = false;
         if (mesh.morphTargetInfluences && mesh.morphTargetInfluences.length > 0) {
           mesh.morphTargetInfluences[0] = morphInfluence;
         }
@@ -597,7 +1251,7 @@ function GlobeScene({
   );
 
   const volcanoInstRef = useRef<THREE.InstancedMesh | null>(null);
-  const volcanoes = useMemo(() => (geodata?.volcanoes ?? []).slice(0, 650), [geodata]);
+  const volcanoes = useMemo(() => geodata?.volcanoes ?? [], [geodata]);
 
   useEffect(() => {
     const inst = volcanoInstRef.current;
@@ -615,12 +1269,25 @@ function GlobeScene({
       scratch.scale.set(s, s, s);
       scratch.mat4.compose(scratch.pos, scratch.quat, scratch.scale);
       inst.setMatrixAt(i, scratch.mat4);
-      scratch.color.set(isDimmed ? '#475569' : '#f87171');
-      inst.setColorAt(i, scratch.color);
     }
     inst.instanceMatrix.needsUpdate = true;
-    if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+    inst.computeBoundingSphere();
   }, [volcanoes, morphInfluence, elevGrid, isCausalIsolated, illuminatedIds, layerVisibility.tectonics, scratch]);
+  // What the student sees: a small breathing glow per volcano
+  const volcanoMarkers = useMemo<SoftMarker[]>(() => {
+    const dimmed = isCausalIsolated && !illuminatedIds.has('feat_pacific_ring_of_fire');
+    return volcanoes.map((v, i) => {
+      const r = getCoupledRadius(v.lat, v.lon, morphInfluence, LAYER_OFFSETS.orographic, elevGrid);
+      return {
+        pos: latLonToVector3(v.lat, v.lon, r),
+        color: dimmed ? '#64748b' : '#ff7a66',
+        size: 5,
+        kind: 'dot' as const,
+        phase: hash01(i, 7),
+        alpha: dimmed ? 0.45 : 0.95,
+      };
+    });
+  }, [volcanoes, morphInfluence, elevGrid, isCausalIsolated, illuminatedIds]);
 
   // ── Layer 3: Coriolis, ITCZ Ribbon & Monsoon Winds ─────────────────────────
   const itczPoints = useMemo(() => {
@@ -634,57 +1301,63 @@ function GlobeScene({
 
   const windSamples = useMemo(() => generateWindFieldSamples(activeMonth), [activeMonth]);
   const windInstRef = useRef<THREE.InstancedMesh | null>(null);
-  const [zoomScale, setZoomScale] = useState(1);
-  useFrame(() => {
-    const z = Math.round(THREE.MathUtils.clamp((camera.position.length() - 1) / 1.2, 0.3, 1.2) * 10) / 10;
-    if (z !== zoomScale) setZoomScale(z);
-  });
 
+  const windIlluminated =
+    !isCausalIsolated ||
+    illuminatedIds.has('feat_itcz') ||
+    illuminatedIds.has('feat_hadley_cell') ||
+    illuminatedIds.has('feat_sw_monsoon') ||
+    illuminatedIds.has('feat_ne_monsoon');
+  // Invisible hover and click targets at each wind sample
   useEffect(() => {
     const inst = windInstRef.current;
     if (!inst) return;
-    const windIlluminated =
-      !isCausalIsolated ||
-      illuminatedIds.has('feat_itcz') ||
-      illuminatedIds.has('feat_hadley_cell') ||
-      illuminatedIds.has('feat_sw_monsoon') ||
-      illuminatedIds.has('feat_ne_monsoon');
-
+    const r = 1.0 + LAYER_OFFSETS.wind_belts;
     for (let i = 0; i < windSamples.length; i++) {
       const w = windSamples[i];
-      const r = 1.0 + LAYER_OFFSETS.wind_belts;
-      const [px, py, pz] = latLonToVector3(w.lat, w.lon, r);
-      const bearingRad = (w.bearingDeg * Math.PI) / 180;
-      const dLat = Math.cos(bearingRad) * 1.5;
-      const dLon = (Math.sin(bearingRad) * 1.5) / Math.max(0.25, Math.cos((w.lat * Math.PI) / 180));
-      const [nx, ny, nz] = latLonToVector3(w.lat + dLat, w.lon + dLon, r);
-
-      scratch.pos.set(px, py, pz);
-      scratch.tangent.set(nx - px, ny - py, nz - pz).normalize();
-      scratch.quat.setFromUnitVectors(scratch.up, scratch.tangent);
-      const scaleMul = (windIlluminated ? 1.0 : 0.45) * w.strength * zoomScale;
-      scratch.scale.set(scaleMul, scaleMul, scaleMul);
-      scratch.mat4.compose(scratch.pos, scratch.quat, scratch.scale);
+      scratch.pos.set(...latLonToVector3(w.lat, w.lon, r));
+      scratch.mat4.makeTranslation(scratch.pos.x, scratch.pos.y, scratch.pos.z);
       inst.setMatrixAt(i, scratch.mat4);
-
-      if (!windIlluminated) {
-        scratch.color.set('#334155');
-      } else if (w.belt === 'monsoon_sw') {
-        scratch.color.set('#34d399');
-      } else if (w.belt === 'monsoon_ne') {
-        scratch.color.set('#38bdf8');
-      } else if (w.belt === 'westerly') {
-        scratch.color.set('#e0d0ab');
-      } else if (w.belt === 'polar') {
-        scratch.color.set('#a78bfa');
-      } else {
-        scratch.color.set('#0194a8');
-      }
-      inst.setColorAt(i, scratch.color);
     }
     inst.instanceMatrix.needsUpdate = true;
-    if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
-  }, [windSamples, isCausalIsolated, illuminatedIds, layerVisibility.wind_belts, scratch, zoomScale]);
+    inst.computeBoundingSphere();
+  }, [windSamples, scratch]);
+  // What the student sees: soft streaks drifting downwind, two per sample, scattered off the grid
+  const windMarkers = useMemo<SoftMarker[]>(() => {
+    const out: SoftMarker[] = [];
+    const r = 1.0 + LAYER_OFFSETS.wind_belts;
+    const p = new THREE.Vector3();
+    windSamples.forEach((w, i) => {
+      const colour = !windIlluminated
+        ? '#475569'
+        : w.belt === 'monsoon_sw'
+        ? '#34d399'
+        : w.belt === 'monsoon_ne'
+        ? '#38bdf8'
+        : w.belt === 'westerly'
+        ? '#e8dcbc'
+        : w.belt === 'polar'
+        ? '#b9a6ff'
+        : '#3cc6d6';
+      for (let k = 0; k < 3; k++) {
+        const lat = THREE.MathUtils.clamp(w.lat + (hash01(i, k + 1) - 0.5) * 11, -78, 78);
+        const lon = w.lon + (hash01(i, k + 11) - 0.5) * 17;
+        p.set(...latLonToVector3(lat, lon, r));
+        out.push({
+          pos: [p.x, p.y, p.z],
+          dir: bearingTangent(p, w.bearingDeg),
+          color: colour,
+          size: 5.2 * Math.min(1.25, w.strength),
+          kind: 'comet',
+          travel: 0.13,
+          speed: 0.8 + 0.5 * w.strength,
+          phase: k / 3 + hash01(i, k + 21) * 0.25,
+          alpha: windIlluminated ? 0.9 : 0.35,
+        });
+      }
+    });
+    return out;
+  }, [windSamples, windIlluminated]);
 
   // ── Layer 4: Ocean Currents & ENSO Engine ──────────────────────────────────
   const oceanCurrentCurves = useMemo(() => {
@@ -700,18 +1373,67 @@ function GlobeScene({
         10
       ).map(([x, y, z]) => new THREE.Vector3(x, y, z));
       const curve = new THREE.CatmullRomCurve3(vecs, false, 'catmullrom', 0.4);
-      const linePts = vecs.map((v) => [v.x, v.y, v.z] as [number, number, number]);
+      const linePts = curve.getSpacedPoints(Math.max(32, vecs.length * 2)).map((v) => [v.x, v.y, v.z] as [number, number, number]);
       return { feat, curve, linePts };
     });
   }, [morphInfluence]);
 
-  const PULSES_PER_CURRENT = 5;
-  const totalCurrentPulses = oceanCurrentCurves.length * PULSES_PER_CURRENT;
-  const currentPulseInstRef = useRef<THREE.InstancedMesh | null>(null);
-  const warmPoolRef = useRef<THREE.Mesh | null>(null);
+  const warmPoolRef = useRef<THREE.Group | null>(null);
 
   const monsoonPhase = getMonsoonPhase(activeMonth);
   const isSomaliReversed = monsoonPhase === 'NE Winter Monsoon';
+
+  const warmPoolMarker = useMemo<SoftMarker[]>(
+    () => [
+      {
+        pos: [0, 0, 0],
+        color: ensoPhase === 'el_nino' ? '#f87171' : ensoPhase === 'la_nina' ? '#f59e0b' : '#fbbf24',
+        size: 42,
+        kind: 'pin',
+        phase: 0.2,
+        alpha: 0.7,
+      },
+    ],
+    [ensoPhase]
+  );
+
+  // A steady stream of soft streaks along every current, at the shared flow pace
+  const currentMarkers = useMemo<SoftMarker[]>(() => {
+    const out: SoftMarker[] = [];
+    oceanCurrentCurves.forEach(({ feat, curve }, ci) => {
+      const thermal = feat.physical_metrics?.thermal_class ?? 'neutral';
+      const isSomali = feat.id === 'feat_somali_current';
+      const isHumboldt = feat.id === 'feat_humboldt_current';
+      const illuminated = !isCausalIsolated || illuminatedIds.has(feat.id);
+      const color = !illuminated
+        ? '#475569'
+        : isSomali
+        ? isSomaliReversed
+          ? '#38bdf8'
+          : '#34d399'
+        : thermal === 'warm'
+        ? '#fbbf24'
+        : thermal === 'cold'
+        ? '#5cc8f5'
+        : thermal === 'deep'
+        ? '#b9a6ff'
+        : '#e0d0ab';
+      // ENSO: the Humboldt runs harder in La Niña and slackens in El Niño
+      const speed = isHumboldt && ensoPhase === 'la_nina' ? 1.5 : isHumboldt && ensoPhase === 'el_nino' ? 0.5 : 1;
+      out.push(
+        ...cometsAlongCurve(curve, {
+          color,
+          size: isHumboldt && ensoPhase === 'la_nina' ? 6.6 : 5.6,
+          spacing: 0.05,
+          speed,
+          reverse: isSomali && isSomaliReversed,
+          alpha: illuminated ? 0.95 : 0.3,
+          seed: ci,
+        })
+      );
+    });
+    return out;
+  }, [oceanCurrentCurves, isCausalIsolated, illuminatedIds, isSomaliReversed, ensoPhase]);
 
   const warmPoolTargetVec = useMemo(() => {
     const targetLon = ensoPhase === 'el_nino' ? -125 : ensoPhase === 'la_nina' ? 132 : 152;
@@ -800,8 +1522,16 @@ function GlobeScene({
     () => riverLines.filter((r) => activeRiverGroupIds.has(r.feat.id)),
     [riverLines, activeRiverGroupIds]
   );
-  const riverPulseInstRef = useRef<THREE.InstancedMesh | null>(null);
-  const RIVER_PULSES_PER_BRANCH = 4;
+  // Traced rivers carry a fine dash drifting downstream (source to sea), quiet enough to read past
+  const tracedFlowPoints = useMemo(
+    () => tracedRiverCurves.map(({ feat, curve }) => ({ id: feat.id, pts: curve.getSpacedPoints(160).reverse() })),
+    [tracedRiverCurves]
+  );
+  const tracedFlowRefs = useRef<(Line2 | null)[]>([]);
+  // Every dashed flow on the globe moves at the shared pace
+  const itczFlowRef = useRef<Line2 | null>(null);
+  const walkerRef = useRef<Line2 | null>(null);
+  const routeRefs = useRef<(Line2 | null)[]>([]);
 
   // ── Layer 7: Historical Anchors & Route Arcs ───────────────────────────────
   const allAnchors = useMemo(() => Object.values(HISTORICAL_ANCHOR_REGISTRY), []);
@@ -834,13 +1564,143 @@ function GlobeScene({
     [allAnchors, morphInfluence, elevGrid]
   );
 
+  const anchorMarkers = useMemo<SoftMarker[]>(
+    () =>
+      anchorPositions.map(({ anchor, pos }, i) => {
+        const illuminated = !isCausalIsolated || illuminatedIds.has(anchor.id);
+        const selected = selectedNodeId === anchor.id;
+        const isPass = anchor.anchor_type === 'mountain_pass';
+        return {
+          pos,
+          color: !illuminated ? '#64748b' : selected ? '#34d399' : isPass ? '#e8dcbc' : '#3cc6d6',
+          size: selected ? 20 : 15,
+          kind: 'pin' as const,
+          phase: hash01(i, 3),
+          alpha: illuminated ? 1 : 0.4,
+        };
+      }),
+    [anchorPositions, isCausalIsolated, illuminatedIds, selectedNodeId]
+  );
+  const orographicMarkers = useMemo<SoftMarker[]>(
+    () =>
+      orographicFeatures.map(({ key, feat }, i) => {
+        const illuminated = !isCausalIsolated || illuminatedIds.has(feat.id);
+        const active = activeOrographicBarrier === key || selectedNodeId === feat.id;
+        const mid = feat.anchor_coords[Math.floor(feat.anchor_coords.length / 2)];
+        return {
+          pos: latLonToVector3(
+            mid[0],
+            mid[1],
+            getCoupledRadius(mid[0], mid[1], morphInfluence, LAYER_OFFSETS.orographic + 0.008, elevGrid)
+          ),
+          color: !illuminated ? '#64748b' : active ? '#34d399' : '#e8dcbc',
+          size: active ? 20 : 15,
+          kind: 'pin' as const,
+          phase: hash01(i, 5),
+          alpha: illuminated ? 1 : 0.4,
+        };
+      }),
+    [orographicFeatures, isCausalIsolated, illuminatedIds, activeOrographicBarrier, selectedNodeId, morphInfluence, elevGrid]
+  );
+
   // ── Zero-Allocation 60 FPS Animation Loop ──────────────────────────────────
   useFrame((state, delta) => {
+    {
+      const step = prefersReducedMotion ? 0 : Math.min(delta, 0.1) * FLOW_SPEED;
+      const move = (l: Line2 | null | undefined, k: number) => {
+        const m = l?.material as unknown as { dashOffset: number } | undefined;
+        if (m) m.dashOffset -= step * k;
+      };
+      for (const l of tracedFlowRefs.current) move(l, 0.8);
+      move(itczFlowRef.current, 0.6);
+      // Walker cell aloft: eastward in normal years and La Niña, weakened in El Niño
+      move(walkerRef.current, ensoPhase === 'el_nino' ? 0.4 : 1.2);
+      for (const l of routeRefs.current) move(l, 1);
+    }
     const dt = Math.min(delta, 0.05);
     const elapsed = state.clock.elapsedTime;
+    const v = viewRef.current;
+    const controls = controlsRef.current;
+
+    // 0. Every drawable follows the globe ⇄ map morph (new ones are patched before first draw)
+    patchSceneForFlat(scene);
+
+    // 0a. The morph itself
+    if (v.moving) {
+      const now = performance.now() / 1000;
+      v.k = Math.min(1, (now - v.start) / v.dur);
+      const e = easeInOutCubic(v.k);
+      flatUniforms.uFlat.value = v.dir > 0 ? e : 1 - e;
+      morphLatLon(scratch.pos, v.latR, v.lonR, 1);
+      scratch.currDir.copy(v.dirFrom).lerp(v.dirTo, e).normalize();
+      const d = THREE.MathUtils.lerp(v.distFrom, v.distTo, e);
+      camera.position.copy(scratch.pos).addScaledVector(scratch.currDir, d);
+      camera.up.set(0, 1, 0);
+      camera.lookAt(scratch.pos);
+      if (controls) controls.target.copy(scratch.pos);
+      flatState.viewDist = 1 + d;
+      if (v.k >= 1) {
+        v.moving = false;
+        if (v.dir < 0) {
+          flatUniforms.uFlat.value = 0;
+          if (controls) controls.target.set(0, 0, 0);
+          camera.lookAt(0, 0, 0);
+        } else {
+          flatUniforms.uFlat.value = 1;
+        }
+        setControlsMode(v.mode);
+      }
+    } else if (v.mode === 'map' && controls) {
+      const C = flatUniforms.uFlatC.value;
+      const E = flatUniforms.uFlatE.value;
+      const t = controls.target;
+      // Ease between projections while keeping the latitude at the view centre in place
+      const w = flatUniforms.uProjW.value;
+      const [wa, wb, wc] = projectionWeights(flatState.projection);
+      if (Math.abs(w.x - wa) + Math.abs(w.y - wb) + Math.abs(w.z - wc) > 1e-4) {
+        const lat = latFromProjY(t.y) ?? 0;
+        const r = prefersReducedMotion ? 1 : Math.min(1, dt * 3.2);
+        w.set(w.x + (wa - w.x) * r, w.y + (wb - w.y) * r, w.z + (wc - w.z) * r);
+        if (Math.abs(w.x - wa) + Math.abs(w.y - wb) + Math.abs(w.z - wc) < 2e-3) w.set(wa, wb, wc);
+        const dy = projY(lat) - t.y;
+        t.y += dy;
+        camera.position.y += dy;
+      }
+      // Pan/zoom fly-to
+      if (v.mapFly) {
+        const r = prefersReducedMotion ? 1 : Math.min(1, dt * 3.2);
+        const cur = camera.position.distanceTo(t);
+        t.lerp(v.mapFly.target, r);
+        const nd = THREE.MathUtils.lerp(cur, v.mapFly.dist, r);
+        camera.position.copy(t).addScaledVector(C, nd);
+        if (t.distanceTo(v.mapFly.target) < 1e-3 && Math.abs(nd - v.mapFly.dist) < 1e-3) v.mapFly = null;
+      }
+      controls.maxDistance = v.maxDist;
+      // Endless sideways scrolling: the seam always sits opposite the view centre
+      let tx = scratch.hit.copy(t).sub(C).dot(E);
+      if (Math.abs(tx) > Math.PI * 2) {
+        const k = -Math.sign(tx) * Math.PI * 2;
+        t.addScaledVector(E, k);
+        camera.position.addScaledVector(E, k);
+        if (v.mapFly) v.mapFly.target.addScaledVector(E, k);
+        tx += k;
+      }
+      flatUniforms.uFlatShift.value = tx;
+      // Keep the map in the frame vertically
+      const dist = camera.position.distanceTo(t);
+      const lim = Math.max(0, projY(Math.PI / 2) - dist * fovHalfTan * 0.92);
+      const ty = THREE.MathUtils.clamp(t.y, -lim, lim);
+      if (ty !== t.y) {
+        camera.position.y += ty - t.y;
+        t.y = ty;
+      }
+      flatState.viewDist = 1 + dist;
+    } else {
+      flatState.viewDist = camera.position.length();
+    }
 
     // 1. Non-fighting camera fly-to
-    if (flyStateRef.current.active && controlsRef.current) {
+    if (flyStateRef.current.active && controlsRef.current && v.mode === 'globe' && !v.moving) {
       const dist = camera.position.length() || 2.15;
       scratch.currDir.copy(camera.position).normalize();
       const flyRate = prefersReducedMotion ? 1 : Math.min(1, dt * 3.2);
@@ -868,19 +1728,48 @@ function GlobeScene({
       scratch.pos.applyAxisAngle(scratch.up, 0.8);
       const cosD = Math.cos(sunDeclinationRad);
       scratch.tangent.set(scratch.pos.x * cosD, Math.sin(sunDeclinationRad), scratch.pos.z * cosD).multiplyScalar(6);
+      const flat = getFlat();
+      if (flat > 0) {
+        scratch.flyDir
+          .copy(flatUniforms.uFlatC.value)
+          .addScaledVector(scratch.up, 0.32)
+          .addScaledVector(flatUniforms.uFlatE.value, -0.18)
+          .normalize()
+          .multiplyScalar(6);
+        scratch.tangent.lerp(scratch.flyDir, flat);
+      }
       if (prefersReducedMotion) sun.position.copy(scratch.tangent);
       else sun.position.lerp(scratch.tangent, Math.min(1, dt * 2.5));
       planetUniforms.uSunDir.value.copy(sun.position).normalize();
     }
+    // Real sun for the map's day-and-night shadow
+    realSunDirection(flatUniforms.uRealSunDir.value, activeMonth, dayNight.hourUtc);
+    flatUniforms.uMapNight.value += ((dayNight.on ? 1 : 0) - flatUniforms.uMapNight.value) * Math.min(1, dt * 4);
 
     // 1c. Focus lantern: the pinned place, else where the pointer rests on the globe,
     // else the centre of the view. Its pool widens as the camera pulls back.
     {
-      const camDist = camera.position.length();
+      const camDist = flatState.viewDist;
+      const flat = getFlat();
       let strength = 0.55;
       if (placePinDir) {
         scratch.focusTarget.copy(placePinDir);
         strength = 1;
+      } else if (flat > 0.01) {
+        // On the map: under the pointer, else the view centre
+        let ll: [number, number] | null = null;
+        if (flat > 0.99 && pointerInside.current) {
+          raycaster.setFromCamera(state.pointer, camera);
+          ll = rayToLatLonFlat(raycaster.ray);
+          if (ll) strength = 0.9;
+        }
+        if (!ll && controls) {
+          const x = scratch.hit.copy(controls.target).sub(flatUniforms.uFlatC.value).dot(flatUniforms.uFlatE.value);
+          ll = flat > 0.99 ? planeToLatLon(x, controls.target.y) : [v.latR / DEG, v.lonR / DEG];
+          // The map is evenly lit; a lantern at the view centre would only wash out the night shadow
+          strength = 0;
+        }
+        if (ll) scratch.focusTarget.set(...latLonToVector3(ll[0], ll[1], 1));
       } else if (pointerInside.current) {
         raycaster.setFromCamera(state.pointer, camera);
         if (raycaster.ray.intersectSphere(unitSphere, scratch.hit)) {
@@ -902,86 +1791,12 @@ function GlobeScene({
       planetUniforms.uNightLights.value = mapLayers.nightLights ? 1 : 0;
     }
 
-    // 2. Ocean Current InstancedMesh Flow Pulses
-    const cInst = currentPulseInstRef.current;
-    if (cInst && layerVisibility.ocean_currents) {
-      let idx = 0;
-      for (let c = 0; c < oceanCurrentCurves.length; c++) {
-        const { feat, curve } = oceanCurrentCurves[c];
-        const thermal = feat.physical_metrics?.thermal_class ?? 'neutral';
-        const isSomali = feat.id === 'feat_somali_current';
-        const isHumboldt = feat.id === 'feat_humboldt_current';
-        const dirSign = isSomali && isSomaliReversed ? -1 : 1;
-        const speedMul =
-          isHumboldt && ensoPhase === 'la_nina'
-            ? 1.45
-            : isHumboldt && ensoPhase === 'el_nino'
-            ? 0.55
-            : 1.0;
-
-        const illuminated = !isCausalIsolated || illuminatedIds.has(feat.id);
-        const pulseScale = illuminated ? (isHumboldt && ensoPhase === 'la_nina' ? 1.25 : 1.0) : 0.45;
-
-        if (!illuminated) {
-          scratch.color.set('#334155');
-        } else if (isSomali) {
-          scratch.color.set(isSomaliReversed ? '#38bdf8' : '#34d399');
-        } else if (thermal === 'warm') {
-          scratch.color.set('#f59e0b');
-        } else if (thermal === 'cold') {
-          scratch.color.set('#38bdf8');
-        } else if (thermal === 'deep') {
-          scratch.color.set('#a78bfa');
-        } else {
-          scratch.color.set('#e0d0ab');
-        }
-
-        for (let p = 0; p < PULSES_PER_CURRENT; p++) {
-          const base = p / PULSES_PER_CURRENT;
-          const rawT = base + elapsed * 0.14 * speedMul * dirSign;
-          const u = ((rawT % 1) + 1) % 1;
-          curve.getPointAt(u, scratch.pos);
-          curve.getTangentAt(u, scratch.tangent);
-          if (dirSign < 0) scratch.tangent.negate();
-          scratch.quat.setFromUnitVectors(scratch.up, scratch.tangent);
-          scratch.scale.set(pulseScale, pulseScale, pulseScale);
-          scratch.mat4.compose(scratch.pos, scratch.quat, scratch.scale);
-          cInst.setMatrixAt(idx, scratch.mat4);
-          cInst.setColorAt(idx, scratch.color);
-          idx++;
-        }
-      }
-      cInst.instanceMatrix.needsUpdate = true;
-      if (cInst.instanceColor) cInst.instanceColor.needsUpdate = true;
-    }
-
     // 3. ENSO Warm Pool Smooth Shift
     if (warmPoolRef.current && layerVisibility.ocean_currents) {
-      warmPoolRef.current.position.lerp(warmPoolTargetVec, Math.min(1, dt * 4.0));
+      warmPoolRef.current.position.lerp(warmPoolTargetVec, Math.min(1, dt * 1.2));
       warmPoolRef.current.position.normalize().multiplyScalar(1.011);
     }
 
-    // 4. River Upstream Tracer Pulses (Mouth -> Stem -> Tributaries -> Headwaters)
-    const rInst = riverPulseInstRef.current;
-    if (rInst && layerVisibility.rivers_basins && tracedRiverCurves.length > 0) {
-      let rIdx = 0;
-      const maxSlots = tracedRiverCurves.length * RIVER_PULSES_PER_BRANCH;
-      for (let b = 0; b < tracedRiverCurves.length; b++) {
-        const { curve } = tracedRiverCurves[b];
-        for (let p = 0; p < RIVER_PULSES_PER_BRANCH; p++) {
-          const u = ((p / RIVER_PULSES_PER_BRANCH + elapsed * 0.28) % 1 + 1) % 1;
-          curve.getPointAt(u, scratch.pos);
-          scratch.quat.identity();
-          const pulse = 0.85 + 0.35 * Math.sin(elapsed * 6 + p);
-          scratch.scale.set(pulse, pulse, pulse);
-          scratch.mat4.compose(scratch.pos, scratch.quat, scratch.scale);
-          rInst.setMatrixAt(rIdx, scratch.mat4);
-          rIdx++;
-        }
-      }
-      rInst.count = maxSlots;
-      rInst.instanceMatrix.needsUpdate = true;
-    }
   });
 
   return (
@@ -996,13 +1811,29 @@ function GlobeScene({
       <OrbitControls
         ref={controlsRef}
         enableDamping
-        dampingFactor={0.06}
-        minDistance={1.35}
-        maxDistance={4.8}
-        enablePan={false}
+        dampingFactor={controlsMode === 'map' ? 0.1 : 0.06}
+        enabled={controlsMode !== 'moving'}
+        minDistance={controlsMode === 'map' ? 0.12 : 1.35}
+        maxDistance={controlsMode === 'map' ? mapMaxDist : 4.8}
+        enablePan={controlsMode === 'map'}
+        enableRotate={controlsMode !== 'map'}
+        screenSpacePanning
+        zoomToCursor={controlsMode === 'map'}
+        zoomSpeed={controlsMode === 'map' ? 1.4 : 1}
+        mouseButtons={
+          controlsMode === 'map'
+            ? { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }
+            : { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }
+        }
+        touches={
+          controlsMode === 'map'
+            ? { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN }
+            : { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }
+        }
         rotateSpeed={0.65}
         onStart={() => {
           flyStateRef.current.active = false;
+          viewRef.current.mapFly = null;
         }}
       />
 
@@ -1019,13 +1850,26 @@ function GlobeScene({
         elevGrid={elevGrid}
         dimmed={isCausalIsolated}
         rivers={referenceRivers}
+        riverNet={riverNet}
       />
       <PlacePin latLon={placePin} morphInfluence={morphInfluence} elevGrid={elevGrid} />
+      <MeasureOverlay points={measurePoints} morphInfluence={morphInfluence} elevGrid={elevGrid} />
+      <TradeArcs arcs={arcs} />
+      <RiverFocusLines river={riverFocus} />
+      <BiomeLayer on={biomesOn} focus={biomeFocus} />
+      <StoryMarkers pins={storyPins} morphInfluence={morphInfluence} elevGrid={elevGrid} />
+      <PoliticalLayer atlas={atlas} mapStyle={mapStyle} colourBy={colourBy} bloc={bloc} highlight={highlight} />
       <DetailPatchLoader />
       <Atmosphere />
 
       {/* Layer 2: Interactive Tectonic Boundaries & Volcanoes */}
       <group visible={layerVisibility.tectonics}>
+        <PlateBoundaries
+          boundaries={geodata?.tectonic_boundaries}
+          morphInfluence={morphInfluence}
+          elevGrid={elevGrid}
+          dimmed={isCausalIsolated}
+        />
         {tectonicLines.map(({ feat, points }) => {
           const illuminated = !isCausalIsolated || illuminatedIds.has(feat.id);
           const selected = selectedNodeId === feat.id;
@@ -1042,9 +1886,9 @@ function GlobeScene({
               key={feat.id}
               points={points}
               color={color}
-              lineWidth={selected ? 3.2 : illuminated ? 2.0 : 1.0}
+              lineWidth={selected ? 2.8 : illuminated ? 1.6 : 0.9}
               transparent
-              opacity={illuminated ? 0.92 : 0.18}
+              opacity={selected ? 0.95 : illuminated ? 0.6 : 0.16}
               onClick={(e) => {
                 if (!layerVisibility.tectonics) return;
                 e.stopPropagation();
@@ -1087,10 +1931,12 @@ function GlobeScene({
               onSelectNode('feat_pacific_ring_of_fire');
             }}
           >
-            <coneGeometry args={[0.006, 0.015, 5]} />
-            <meshStandardMaterial roughness={0.4} metalness={0.1} />
+            {/* Hover and click targets only; the glow is drawn by the soft markers */}
+            <sphereGeometry args={[0.0075, 6, 4]} />
+            <meshBasicMaterial visible={false} />
           </instancedMesh>
         )}
+        <SoftMarkers markers={volcanoMarkers} />
       </group>
 
       {/* Layer 3: Coriolis Wind Belts + Dynamic ITCZ Ribbon */}
@@ -1100,9 +1946,9 @@ function GlobeScene({
           color={
             !isCausalIsolated || illuminatedIds.has('feat_itcz') ? '#34d399' : '#334155'
           }
-          lineWidth={2.5}
+          lineWidth={2.2}
           transparent
-          opacity={!isCausalIsolated || illuminatedIds.has('feat_itcz') ? 0.9 : 0.18}
+          opacity={!isCausalIsolated || illuminatedIds.has('feat_itcz') ? 0.7 : 0.16}
           onClick={(e) => {
             if (!layerVisibility.wind_belts) return;
             e.stopPropagation();
@@ -1151,10 +1997,26 @@ function GlobeScene({
             if (layerVisibility.wind_belts) onHover(null);
           }}
         >
-          {/* Slim, unlit arrows read as wind direction instead of scattered solid shapes */}
-          <coneGeometry args={[0.0055, 0.034, 6]} />
-          <meshBasicMaterial transparent opacity={0.82} toneMapped={false} />
+          {/* Hover and click targets only; the streaks are drawn by the soft markers */}
+          <sphereGeometry args={[0.02, 6, 4]} />
+          <meshBasicMaterial visible={false} />
         </instancedMesh>
+        <SoftMarkers markers={windMarkers} />
+        {/* A quiet shimmer drifting along the rain belt */}
+        <Line
+          ref={(r) => {
+            itczFlowRef.current = r as unknown as Line2 | null;
+          }}
+          points={itczPoints}
+          color="#d9fff0"
+          lineWidth={1.2}
+          dashed
+          dashSize={0.012}
+          gapSize={0.05}
+          transparent
+          opacity={!isCausalIsolated || illuminatedIds.has('feat_itcz') ? 0.55 : 0.1}
+          raycast={() => null}
+        />
       </group>
 
       {/* Layer 4: Ocean Currents, Advection Pulses, ENSO Warm Pool & Walker Cell */}
@@ -1176,9 +2038,9 @@ function GlobeScene({
               key={feat.id}
               points={linePts}
               color={!illuminated ? '#334155' : selected ? '#ffffff' : baseColor}
-              lineWidth={selected ? 3.2 : illuminated ? 1.8 : 0.9}
+              lineWidth={selected ? 2.6 : illuminated ? 1.3 : 0.8}
               transparent
-              opacity={illuminated ? 0.85 : 0.18}
+              opacity={selected ? 0.9 : illuminated ? 0.42 : 0.14}
               onClick={(e) => {
                 if (!layerVisibility.ocean_currents) return;
                 e.stopPropagation();
@@ -1199,54 +2061,48 @@ function GlobeScene({
           );
         })}
 
-        {totalCurrentPulses > 0 && (
-          <instancedMesh
-            ref={currentPulseInstRef}
-            args={[undefined, undefined, totalCurrentPulses]}
-            raycast={() => null}
-          >
-            <coneGeometry args={[0.008, 0.022, 5]} />
-            <meshBasicMaterial />
-          </instancedMesh>
-        )}
+        <SoftMarkers markers={currentMarkers} />
 
-        {/* ENSO Warm Pool Glow Sphere */}
-        <mesh
-          ref={warmPoolRef}
-          position={latLonToVector3(0, 152, 1.011)}
-          onClick={(e) => {
-            if (!layerVisibility.ocean_currents) return;
-            e.stopPropagation();
-            onSelectNode('feat_enso_warm_pool');
-          }}
-          onPointerOver={(e) => {
-            if (!layerVisibility.ocean_currents) return;
-            e.stopPropagation();
-            onHover({
-              title: `Indo-Pacific Warm Pool (${ensoPhase.replace('_', ' ').toUpperCase()})`,
-              subtitle: 'Click for ENSO thermocline causal dossier',
-            });
-          }}
-          onPointerOut={() => {
-            if (layerVisibility.ocean_currents) onHover(null);
-          }}
-        >
-          <sphereGeometry args={[0.048, 16, 12]} />
-          <meshBasicMaterial
-            color={ensoPhase === 'el_nino' ? '#f87171' : ensoPhase === 'la_nina' ? '#f59e0b' : '#fbbf24'}
-            transparent
-            opacity={!isCausalIsolated || illuminatedIds.has('feat_enso_warm_pool') ? 0.42 : 0.12}
+        {/* ENSO warm pool: a soft, slowly rippling pool that slides with the phase */}
+        <group ref={warmPoolRef} position={latLonToVector3(0, 152, 1.011)}>
+          <SoftMarkers
+            markers={warmPoolMarker}
+            opacity={!isCausalIsolated || illuminatedIds.has('feat_enso_warm_pool') ? 1 : 0.3}
           />
-        </mesh>
+          <mesh
+            onClick={(e) => {
+              if (!layerVisibility.ocean_currents) return;
+              e.stopPropagation();
+              onSelectNode('feat_enso_warm_pool');
+            }}
+            onPointerOver={(e) => {
+              if (!layerVisibility.ocean_currents) return;
+              e.stopPropagation();
+              onHover({
+                title: `Indo-Pacific Warm Pool (${ensoPhase.replace('_', ' ').toUpperCase()})`,
+                subtitle: 'Click for ENSO thermocline causal dossier',
+              });
+            }}
+            onPointerOut={() => {
+              if (layerVisibility.ocean_currents) onHover(null);
+            }}
+          >
+            <sphereGeometry args={[0.05, 12, 8]} />
+            <meshBasicMaterial visible={false} />
+          </mesh>
+        </group>
 
         {/* Walker Circulation 3D Overhead Loop */}
         <Line
+          ref={(r) => {
+            walkerRef.current = r as unknown as Line2 | null;
+          }}
           points={walkerPoints}
           color={ensoPhase === 'el_nino' ? '#f87171' : '#e0d0ab'}
-          lineWidth={2.0}
+          lineWidth={1.6}
           dashed
-          dashSize={0.03}
-          gapSize={0.02}
+          dashSize={0.02}
+          gapSize={0.03}
           transparent
           opacity={!isCausalIsolated || illuminatedIds.has('feat_walker_circulation') ? 0.85 : 0.18}
           onClick={(e) => {
@@ -1259,6 +2115,7 @@ function GlobeScene({
 
       {/* Layer 5: Orographic Lift & Rain Shadow Barrier Markers */}
       <group visible={layerVisibility.orographic}>
+        <SoftMarkers markers={orographicMarkers} />
         {orographicFeatures.map(({ key, feat }) => {
           const illuminated = !isCausalIsolated || illuminatedIds.has(feat.id);
           const active = activeOrographicBarrier === key || selectedNodeId === feat.id;
@@ -1309,12 +2166,9 @@ function GlobeScene({
                   if (layerVisibility.orographic) onHover(null);
                 }}
               >
-                <octahedronGeometry args={[active ? 0.022 : 0.015, 0]} />
-                <meshStandardMaterial
-                  color={!illuminated ? '#475569' : active ? '#34d399' : '#e0d0ab'}
-                  emissive={!illuminated ? '#000000' : active ? '#34d399' : '#e0d0ab'}
-                  emissiveIntensity={active ? 0.8 : 0.35}
-                />
+                {/* Click target only; the marker itself is a soft pin */}
+                <sphereGeometry args={[0.022, 10, 8]} />
+                <meshBasicMaterial visible={false} />
               </mesh>
             </group>
           );
@@ -1363,42 +2217,44 @@ function GlobeScene({
           );
         })}
 
-        {tracedRiverCurves.length > 0 && (
-          <instancedMesh
-            key={`river-pulses-${activeRiverKey ?? 'none'}`}
-            ref={riverPulseInstRef}
-            args={[undefined, undefined, tracedRiverCurves.length * RIVER_PULSES_PER_BRANCH]}
+        {tracedFlowPoints.map(({ id, pts }, i) => (
+          <Line
+            key={`flow-${id}`}
+            ref={(r) => {
+              tracedFlowRefs.current[i] = r as unknown as Line2 | null;
+            }}
+            points={pts}
+            color="#e8f7ff"
+            lineWidth={1.3}
+            dashed
+            dashSize={0.007}
+            gapSize={0.035}
+            transparent
+            opacity={0.6}
             raycast={() => null}
-          >
-            <sphereGeometry args={[0.011, 10, 10]} />
-            <meshBasicMaterial color="#7dd3fc" />
-          </instancedMesh>
-        )}
+          />
+        ))}
       </group>
 
       {/* Layer 7: Mountain Passes, Straits & Historical Anchors */}
       <group visible={layerVisibility.historical_chokepoints}>
-        {anchorPositions.map(({ anchor, pos, routePts }) => {
+        <SoftMarkers markers={anchorMarkers} />
+        {anchorPositions.map(({ anchor, pos, routePts }, ai) => {
           const illuminated = !isCausalIsolated || illuminatedIds.has(anchor.id);
           const selected = selectedNodeId === anchor.id;
-          const isPass = anchor.anchor_type === 'mountain_pass';
-          const pinColor = !illuminated
-            ? '#475569'
-            : selected
-            ? '#34d399'
-            : isPass
-            ? '#e0d0ab'
-            : '#0194a8';
           return (
             <group key={anchor.id}>
               {routePts && (
                 <Line
+                  ref={(r) => {
+                    routeRefs.current[ai] = r as unknown as Line2 | null;
+                  }}
                   points={routePts}
                   color={!illuminated ? '#334155' : selected ? '#34d399' : '#e0d0ab'}
-                  lineWidth={selected ? 2.6 : 1.4}
-                  dashed={!selected}
-                  dashSize={0.025}
-                  gapSize={0.015}
+                  lineWidth={selected ? 2.2 : 1.3}
+                  dashed
+                  dashSize={selected ? 0.03 : 0.018}
+                  gapSize={selected ? 0.012 : 0.022}
                   transparent
                   opacity={illuminated ? 0.88 : 0.18}
                 />
@@ -1423,14 +2279,9 @@ function GlobeScene({
                   if (layerVisibility.historical_chokepoints) onHover(null);
                 }}
               >
-                <sphereGeometry args={[selected ? 0.021 : 0.014, 14, 12]} />
-                <meshStandardMaterial
-                  color={pinColor}
-                  emissive={pinColor}
-                  emissiveIntensity={selected ? 0.95 : illuminated ? 0.45 : 0.05}
-                  roughness={0.25}
-                  metalness={0.2}
-                />
+                {/* Click target only; the pin itself is a soft marker */}
+                <sphereGeometry args={[0.02, 10, 8]} />
+                <meshBasicMaterial visible={false} />
               </mesh>
             </group>
           );
@@ -1439,6 +2290,11 @@ function GlobeScene({
     </>
   );
 }
+
+const NO_DAY_NIGHT = { on: false, hourUtc: 12 };
+const NO_POINTS: LatLon[] = [];
+const NO_HIGHLIGHT: CountryHighlight = { focusIso: null, partners: [], kind: null };
+const NO_ARCS: TradeArc[] = [];
 
 export default function EarthGlobeCanvas(props: EarthGlobeCanvasProps) {
   const [hoverInfo, setHoverInfo] = useState<HoverInfo | null>(null);
@@ -1460,6 +2316,33 @@ export default function EarthGlobeCanvas(props: EarthGlobeCanvasProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Biomes: name the biome under the pointer and brighten it, without re-rendering the scene
+  const biomeChipRef = useRef<HTMLDivElement | null>(null);
+  const biomeDataRef = useRef<BiomeData | null>(null);
+  const biomeRaf = useRef(0);
+  const biomesOn = props.biomesOn ?? false;
+  useEffect(() => {
+    if (!biomesOn) {
+      planetUniforms.uBiomeHover.value = 0;
+      if (biomeChipRef.current) biomeChipRef.current.style.opacity = '0';
+      return;
+    }
+    let cancelled = false;
+    loadBiomes()
+      .then((d) => {
+        if (!cancelled) biomeDataRef.current = d;
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [biomesOn]);
+  const hideBiomeChip = () => {
+    planetUniforms.uBiomeHover.value = 0;
+    if (biomeChipRef.current) biomeChipRef.current.style.opacity = '0';
+  };
+  useEffect(() => () => cancelAnimationFrame(biomeRaf.current), []);
+
   // Move the tooltip with the pointer without re-rendering the scene
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const tip = tooltipRef.current;
@@ -1469,7 +2352,34 @@ export default function EarthGlobeCanvas(props: EarthGlobeCanvasProps) {
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     const flipX = x > rect.width - 260;
-    tip.style.transform = `translate(${flipX ? x - 16 : x + 16}px, ${y + 16}px) translateX(${flipX ? '-100%' : '0'})`;
+    const place = `translate(${flipX ? x - 16 : x + 16}px, ${y + 16}px) translateX(${flipX ? '-100%' : '0'})`;
+    tip.style.transform = place;
+    if (!biomesOn) return;
+    // Over a panel, or dragging the globe: no readout
+    const overCanvas = (e.target as HTMLElement).tagName === 'CANVAS';
+    if (!overCanvas || e.buttons !== 0 || hoverInfo) {
+      hideBiomeChip();
+      return;
+    }
+    const nx = (x / rect.width) * 2 - 1;
+    const ny = -(y / rect.height) * 2 + 1;
+    cancelAnimationFrame(biomeRaf.current);
+    biomeRaf.current = requestAnimationFrame(() => {
+      const chip = biomeChipRef.current;
+      const hit = pickRef.current?.(nx, ny);
+      const b = hit ? biomeAt(biomeDataRef.current, hit[0], hit[1]) : null;
+      if (!chip || !b) {
+        hideBiomeChip();
+        return;
+      }
+      planetUniforms.uBiomeHover.value = b.biome.num;
+      const [sw, name, eco] = Array.from(chip.children) as HTMLElement[];
+      sw.style.background = b.biome.colour;
+      name.textContent = b.biome.short;
+      eco.textContent = b.ecoregion;
+      chip.style.transform = place;
+      chip.style.opacity = '1';
+    });
   };
 
   return (
@@ -1477,6 +2387,7 @@ export default function EarthGlobeCanvas(props: EarthGlobeCanvasProps) {
       ref={wrapperRef}
       data-testid="earth-globe-canvas"
       onPointerMove={handlePointerMove}
+      onPointerLeave={hideBiomeChip}
       className="relative w-full h-full overflow-hidden select-none bg-[radial-gradient(ellipse_at_50%_45%,#0b1d3d_0%,#071630_38%,#050b1a_72%)]"
     >
       <WebGLErrorBoundary onError={props.onWebGLError} fallback={props.fallbackUI}>
@@ -1522,19 +2433,46 @@ export default function EarthGlobeCanvas(props: EarthGlobeCanvasProps) {
               mapLayers={props.mapLayers ?? DEFAULT_MAP_LAYERS}
               placePin={props.placePin ?? null}
               pickRef={pickRef}
+              viewMode={props.viewMode ?? 'globe'}
+              mapProjection={props.mapProjection ?? 'equirect'}
+              dayNight={props.dayNight ?? NO_DAY_NIGHT}
+              measurePoints={props.measurePoints ?? NO_POINTS}
+              mapStyle={props.mapStyle ?? 'physical'}
+              colourBy={props.colourBy ?? 'countries'}
+              bloc={props.bloc ?? 'asean'}
+              highlight={props.highlight ?? NO_HIGHLIGHT}
+              arcs={props.arcs ?? NO_ARCS}
+              riverNet={props.riverNet ?? null}
+              riverFocus={props.riverFocus ?? null}
+              biomesOn={props.biomesOn ?? false}
+              biomeFocus={props.biomeFocus ?? 0}
+              storyPins={props.storyPins ?? EMPTY_STORY}
             />
           </Suspense>
           <LabelProjector labels={labels} layerRef={labelLayerRef} />
         </Canvas>
       </WebGLErrorBoundary>
 
-      <GlobeLabelLayer labels={labels} layerRef={labelLayerRef} onSelectNode={props.onSelectNode} />
+      <GlobeLabelLayer labels={labels} layerRef={labelLayerRef} onSelectNode={props.onSelectNode} onSelectRiver={props.onSelectRiver} onOpenConcept={props.onOpenConcept} />
 
       {/* Edge vignette keeps HUD panels legible without glass */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,rgba(5,11,26,0.55)_100%)]"
       />
+
+      {/* Biomes: what grows under the pointer */}
+      <div
+        ref={biomeChipRef}
+        aria-hidden="true"
+        data-testid="biome-hover-readout"
+        style={{ opacity: 0 }}
+        className="pointer-events-none absolute left-0 top-0 z-30 w-max max-w-[260px] grid grid-cols-[12px_1fr] gap-x-2 items-center px-3 py-2 rounded-[8px] bg-[#071630]/92 border border-[rgba(224,208,171,0.25)] shadow-[0_8px_24px_rgba(0,0,0,0.35)] motion-safe:transition-opacity motion-safe:duration-200"
+      >
+        <span className="w-3 h-3 rounded-[3px]" />
+        <span className="font-sans text-[13px] font-semibold text-[#f4ecd8]" />
+        <span className="col-start-2 font-serif text-[13px] leading-snug text-[#b5c1d1]" />
+      </div>
 
       {/* Cursor-anchored hover card */}
       <div

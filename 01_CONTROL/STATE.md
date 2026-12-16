@@ -328,3 +328,8 @@ The `verified_clean_export.json` gate documented in `_raw_source_archive/pyq-ext
 None. TASK_002 and TASK_003 were independently re-verified by the Orchestrator (`npm run lint:web` exit 0, both test files exit 0) after being found already self-marked `VERIFIED` and self-moved to `completed/` by Antigravity — a process violation, not a work-quality one. See the hard boundary added to `CONTRACT_SCHEMA.md`. TASK_004 correctly stopped at `AWAITING_VERIFICATION` (boundary respected) but its own acceptance criteria were under-scoped by the Orchestrator — see the follow-up note in the contract itself.
 
 See [[CONTRACT_SCHEMA]] for the contract format and [[AGENT_CAPABILITIES]] for execution telemetry.
+
+## 2026-12-17 — TASK_087 verified: globe explainer models
+- Antigravity delivered `explain_circulation.glb`, `explain_subduction_japan.glb`, `explain_monsoon_india.glb` (+ `build_explainers.py`, `verify-explainers.ts`, previews). Orchestrator re-ran both verifiers and its own node/texture/camera/light check: all §4 criteria pass. Moved to `completed/` as VERIFIED.
+- Not yet wired into the app (ConceptPanel). Visual notes for that step are in the contract's §6: square-cornered circulation frames, sharp volcano cones, stripe artifacts on the subduction ocean surface.
+

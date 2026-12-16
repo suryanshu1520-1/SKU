@@ -5,7 +5,7 @@ import { FEATURE_REGISTRY, HISTORICAL_ANCHOR_REGISTRY } from '../../data/earth-s
  * Lenses turn seven overlapping layers into five questions. Each lens shows only the layers
  * that answer its question, one control to play with, and the labels worth reading.
  */
-export type LensKey = 'land' | 'rain' | 'ocean' | 'rivers' | 'history' | 'all';
+export type LensKey = 'land' | 'rain' | 'ocean' | 'rivers' | 'biomes' | 'history' | 'all';
 
 export interface LensDef {
   key: LensKey;
@@ -52,7 +52,7 @@ export const LENSES: LensDef[] = [
       'Warm currents are amber, cold ones blue. Switch to El Niño and the Pacific warm pool slides east, reshaping rainfall a hemisphere away.',
     layers: ['relief_bathymetry', 'ocean_currents'],
     swatch: '#34d399',
-    focus: [0, -160],
+    focus: [2, 178],
     walkId: 'feat_somali_current',
   },
   {
@@ -76,6 +76,17 @@ export const LENSES: LensDef[] = [
     swatch: '#e0d0ab',
     focus: [30, 55],
     walkId: 'hist_khyber_pass',
+  },
+  {
+    key: 'biomes',
+    short: 'Biomes',
+    question: 'Why does the land look like this here?',
+    seeing:
+      'Each colour is a biome: the climate made visible. Tap one to see which winds, currents, mountains and latitudes combine to make it, and what grows there.',
+    layers: ['relief_bathymetry', 'wind_belts'],
+    swatch: '#8aa83e',
+    focus: [18, 40],
+    walkId: '',
   },
   {
     key: 'all',
@@ -262,7 +273,11 @@ export type GlobeLabelKind =
   | 'city'
   | 'region'
   | 'lake'
-  | 'graticule';
+  | 'graticule'
+  /** A marked place from a dossier (a crop or mine region). */
+  | 'pin'
+  /** A named river; tapping it reads the river. */
+  | 'river';
 
 export interface GlobeLabel {
   key: string;
@@ -283,6 +298,10 @@ export interface GlobeLabel {
   capital?: 0 | 1 | 2;
   /** Tapping the label reads this place. */
   placeLatLon?: [number, number];
+  /** River labels: the river this names (see globeRivers.ts). */
+  riverId?: string;
+  /** Story pins: tapping opens this glossary entry. */
+  conceptId?: string;
 }
 
 export const BASE_LABELS: GlobeLabel[] = [

@@ -1,42 +1,44 @@
 # Unified Earth-Systems 3D Globe (`tark-earth-systems`)
 
-Interactive 3D geography, history, and geopolitics learning engine pairing a causal-chain Earth-systems curriculum (`LOD 0–3`) with a Blender 5.3 procedural `.glb` asset factory and a local-first React Three Fiber runtime.
+Interactive 3D & 2D geography, history, and geopolitics learning engine pairing a causal-chain Earth-systems curriculum (`LOD 0–3`), a fact-checked 42-entry glossary/knowledge base, a Country Atlas, and a Blender 5.3 procedural `.glb` asset factory inside a local-first React Three Fiber runtime.
 
 - **Routes:** `/globe`, `/earth-systems` (deep-link params `?feature=<id>` and `?country=<iso3>`)
 - **Primary Entry:** [`src/components/EarthSystemsGlobe.tsx`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/EarthSystemsGlobe.tsx)
 
 ---
 
-## 1. Three-Layer Architecture
+## 1. Layered Architecture
 
-1. **Deterministic Geospatial Data Layer (`scripts/globe/fetch-geodata.py` → `public/assets/globe/globe_geodata.json`)**
-   - Pre-processes topography/bathymetry relief, Natural Earth coastlines and river hierarchies, PB2002 tectonic plate boundaries, volcano coordinates, and mountain orographic transects (`Himalayas`, `Western Ghats`, `Andes`, `Cascades`).
-   - Raw and intermediate downloads under `scripts/globe/raw/` and `scripts/globe/processed/` are gitignored; compiled `public/assets/globe/*` and `public/assets/draco/*` assets are committed for local-first serving.
-2. **Epistemic Causal Graph (`src/types/earthSystems.ts`, `src/data/earth-systems/`)**
+1. **Deterministic Geospatial Data Layer (`scripts/globe/` → `public/assets/globe/`)**
+   - [`scripts/globe/fetch-geodata.py`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/scripts/globe/fetch-geodata.py) → `globe_geodata.json` (relief, coastlines, Natural Earth rivers, PB2002 tectonic boundaries, volcanoes, orographic transects).
+   - [`scripts/globe/build_biomes.py`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/scripts/globe/build_biomes.py) → `biomes.json` + `biomes.png` (biome classification overlay).
+   - [`scripts/globe/build_rivers.py`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/scripts/globe/build_rivers.py) → `rivers.json` (global river vector network).
+   - `plates.json` — PB2002 plate boundary rings (`PA`, `OK`, `PS`, `AM`, etc.) for interactive plate overlays and Blender cutaway alignment.
+   - Raw and intermediate downloads under `scripts/globe/raw/`, `scripts/globe/processed/`, and `*.blend1` backups are gitignored; compiled `public/assets/globe/*` and `public/assets/draco/*` assets are committed for local-first serving.
+2. **Epistemic Causal Graph, Knowledge Base & Country Atlas (`src/types/earthSystems.ts`, `src/data/earth-systems/`)**
    - Enforces the 4-step causal chain format (`primary_planetary_driver` → `regional_mechanism` → `local_derivative_feature` → `consequence`) and explicit persistence separation (`permanent_geometry` vs. `dynamic_state`).
-   - Modules:
-     - `phase0-physics.json` — Planetary Physics Engine (atmospheric cells, Coriolis, boundary currents, ENSO/IOD/NAO, tectonics, terrain-climate interfaces, hydrology)
-     - `phase1-oceans.json` — Five Oceans (Pacific, Atlantic, Indian, Southern/ACC, Arctic) & maritime chokepoints
-     - `phase2-asia-relief.json` — Asia & Indian Subcontinent tectonic backbone, rain shadows & passes (+ global reference barriers)
-     - `phase3-asia-basins.json` — Transboundary river basins & Strahler tributary hierarchies
-     - `phase4-south-asia-dossiers.json` — 10 neighboring sovereign dossiers (`IND`, `PAK`, `NPL`, `BTN`, `BGD`, `LKA`, `CHN`, `MMR`, `AFG`, `MDV`)
+   - Curriculum modules: `phase0-physics.json` through `phase4-south-asia-dossiers.json` (aggregated in [`src/data/earth-systems/index.ts`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/data/earth-systems/index.ts)).
+   - Fact-checked Knowledge Base: [`scripts/globe/build_knowledge_base.py`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/scripts/globe/build_knowledge_base.py) → `src/data/earth-systems/knowledge-base.json` (42 curated glossary entries covering climate exceptions, modes like IOD/MJO/NAO/PDO/AMO, plates, groupings/blocs, and crop chains; documented in [`docs/globe/KNOWLEDGE_BASE_NOTES.md`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/docs/globe/KNOWLEDGE_BASE_NOTES.md)).
+   - Country Atlas: [`src/data/earth-systems/country-atlas.ts`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/data/earth-systems/country-atlas.ts) powering [`src/components/globe/CountryAtlasPanel.tsx`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/globe/CountryAtlasPanel.tsx) (land/climate, crops, mines/energy, trade flows, regional/India links, and exam hooks).
 3. **Blender 5.3 Factory → React Three Fiber Runtime**
-   - [`scripts/globe/build_blender_globe.py`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/scripts/globe/build_blender_globe.py) authors [`scripts/globe/blender/earth_systems.blend`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/scripts/globe/blender/earth_systems.blend) and exports Draco-compressed [`public/assets/globe/earth_relief.glb`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/public/assets/globe/earth_relief.glb) (with `exaggerated_relief` morph target) and [`public/assets/globe/earth_layers.glb`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/public/assets/globe/earth_layers.glb) (`16` layer nodes).
-   - [`src/components/globe/EarthGlobeCanvas.tsx`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/globe/EarthGlobeCanvas.tsx) loads both `.glb` files via local Draco WASM (`public/assets/draco/`), aligns coordinates with [`src/components/globe/geoMath.ts`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/globe/geoMath.ts), and provides a WebGL error boundary fallback to curriculum/dossier mode.
+   - [`scripts/globe/build_blender_globe.py`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/scripts/globe/build_blender_globe.py) → `earth_relief.glb` (with `exaggerated_relief` morph target) + `earth_layers.glb` (`16` layer nodes).
+   - [`scripts/globe/blender/build_explainers.py`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/scripts/globe/blender/build_explainers.py) (`TASK_087`) → [`scripts/globe/blender/earth_explainers.blend`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/scripts/globe/blender/earth_explainers.blend) + three Draco-compressed teaching cutaway GLBs rendered inside [`src/components/globe/ExplainerModel.tsx`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/globe/ExplainerModel.tsx):
+     - `public/assets/globe/explain_circulation.glb` — 20° E pole-to-pole atmospheric cells (Hadley/Ferrel/Polar, Coriolis surface winds, `45x` tropopause exaggeration).
+     - `public/assets/globe/explain_subduction_japan.glb` — 38.3° N Japan Trench cross-section (`Slab_Pacific`, `Plate_Okhotsk`, `Mantle_Wedge`, `Trench`, `Arc_Volcanoes`, `40x` surface relief exaggeration).
+     - `public/assets/globe/explain_monsoon_india.glb` — Dual-state (`Monsoon_July`, `Monsoon_January`) Indian subcontinent block (`Ghats_Ridge`, `Tibet_Plateau`, `Flow_SW`, `Flow_NE`, `Rain_Windward`, `Shadow_Deccan`, `15x` relief exaggeration).
+   - [`src/components/globe/EarthGlobeCanvas.tsx`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/globe/EarthGlobeCanvas.tsx) loads `.glb` assets via local Draco WASM (`public/assets/draco/`), aligns coordinates via [`src/components/globe/geoMath.ts`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/globe/geoMath.ts), and provides a WebGL fallback UI.
 
 ---
 
-## 2. Seven Interactive Layers & Controls
+## 2. Interactive Surfaces, Lenses & Controls
 
-| # | Layer / Control | Component | Mechanics |
-|---|---|---|---|
-| 1 | Relief & Bathymetry (`Z_Exaggeration`) | `GlobeControlDock.tsx` + `EarthGlobeCanvas.tsx` | `1x–25x` slider drives `exaggerated_relief` morph influence |
-| 2 | Tectonic Plates & Ring of Fire | `GlobeControlDock.tsx` + `EarthGlobeCanvas.tsx` | Toggleable PB2002 boundary segments & volcano markers |
-| 3 | Coriolis, ITCZ & Wind Belts | `GlobeControlDock.tsx` + `geoMath.ts` | `Month (1–12)` slider shifts ITCZ latitude and reverses SW/NE Asian monsoon vectors |
-| 4 | Ocean Currents & ENSO | `GlobeControlDock.tsx` + `EarthGlobeCanvas.tsx` | `Neutral` / `El Niño` / `La Niña` selector updates Pacific warm-pool & Walker state |
-| 5 | Orographic Lift & Rain Shadows | `OrographicCrossSection.tsx` | Interactive SVG elevation transect & barrier switcher |
-| 6 | Rivers, Tributaries & Basins | `GlobeControlDock.tsx` + `EarthGlobeCanvas.tsx` | Mouth-to-headwaters upstream trace (`Indus`, `Ganga-GBM`, `Yangtze`, `Mekong`, `Nile`, `Amazon`) |
-| 7 | Passes, Straits & Historical Anchors | `CausalDossierPanel.tsx` + `CurriculumBrowserModal.tsx` | Searchable pin list, camera fly-to, causal subgraph illumination, and country dossiers |
+| Surface / Control | Component(s) | Mechanics |
+|---|---|---|
+| 7 Coupled Layers Dock | `GlobeControlDock.tsx`, `MapLayersMenu.tsx` | Relief `Z_Exaggeration` (`1x–25x`), Tectonics & Volcanoes, Month `1–12` ITCZ/Monsoon, ENSO (`Neutral`/`El Niño`/`La Niña`), Orographic triggers, River upstream traces, and 32 Historical/Pass/Strait pins |
+| Map Lenses, Blocs & 2D Projections | `MapToolsPanel.tsx`, `globeLenses.ts`, `globeFlat.ts`, `globePolitical.ts`, `globeBlocs.ts`, `globeMeasure.ts` | Lens switcher (`Everything`, `Rain`, `Biomes`, `Political`), bloc member highlighting, 3D globe ↔ 2D map projection toggle, day/night terminator, and great-circle distance ruler |
+| Glossary & 3D Explainer Cutaways | `ConceptPanel.tsx`, `ExplainerModel.tsx`, `globeConcepts.ts` | Cross-linked concept entries with live layer switching and embedded R3F cutaway models with animated flow-tube UVs and anchor labels |
+| Country Atlas, Dossiers & Search | `CountryAtlasPanel.tsx`, `CountryMenu.tsx`, `CausalDossierPanel.tsx`, `PlaceReaderPanel.tsx`, `GlobeSearch.tsx` | Instant search across features/countries/concepts, place-bound map pin highlights, trade arcs, and 4-step causal chain drawers |
+| Orographic Profile & Curriculum | `OrographicCrossSection.tsx`, `CurriculumBrowserModal.tsx` | Interactive SVG elevation transect and full Phase 0–4 manifest browser |
 
 ---
 
@@ -52,7 +54,8 @@ Interactive 3D geography, history, and geopolitics learning engine pairing a cau
 ```bash
 npm run validate:globe-manifests   # Schema, registry, and edge integrity across 5 modules
 npm run audit:globe-rubric         # 4-step causal chain & permanent/dynamic rubric audit
-npm run verify:globe-glb           # .glb payload budget, morph targets, and spherical alignment
-npx tsx --test scripts/globe/globe-unit.test.ts  # Unit & regression suite
-npm run test:globe-e2e             # Playwright WebGL E2E across all 7 controls and routes
+npm run verify:globe-glb           # Base relief & layer .glb verification
+npx tsx scripts/globe/verify-explainers.ts  # Explainer .glb size, tris, nodes, UVs, and previews
+npx tsx --test scripts/globe/globe-unit.test.ts scripts/globe/globe-atlas.test.ts scripts/globe/globe-country-atlas.test.ts scripts/globe/globe-knowledge.test.ts scripts/globe/globe-map.test.ts
+npm run test:globe-e2e             # Playwright WebGL E2E across controls and routes
 ```

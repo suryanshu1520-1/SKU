@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { BookOpen, AlertTriangle, X, Globe2, RotateCcw, MousePointerClick } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BookOpen, AlertTriangle, X, Globe2, RotateCcw, MousePointerClick, Map as MapIcon } from 'lucide-react';
 import type {
   CausalEdge,
   EarthSystemLayer,
@@ -11,7 +11,10 @@ import {
   HISTORICAL_ANCHOR_REGISTRY,
   getCausalSubgraph,
 } from '../data/earth-systems';
-import EarthGlobeCanvas from './globe/EarthGlobeCanvas';
+import EarthGlobeCanvas, { type ViewMode } from './globe/EarthGlobeCanvas';
+import MapToolsPanel from './globe/MapToolsPanel';
+import type { MapProjection } from './globe/globeFlat';
+import type { LatLon } from './globe/globeMeasure';
 import GlobeLensDeck, {
   RIVER_TRACE_CONFIG,
   type EnsoPhase,
@@ -23,7 +26,20 @@ import OrographicCrossSection, {
 } from './globe/OrographicCrossSection';
 import CausalDossierPanel from './globe/CausalDossierPanel';
 import PlaceReaderPanel from './globe/PlaceReaderPanel';
+import CountryAtlasPanel from './globe/CountryAtlasPanel';
+import CountryMenu from './globe/CountryMenu';
+import { COUNTRY_ATLAS_BY_ISO, type AtlasPlace } from '../data/earth-systems/country-atlas';
+import type { MapStyle, PoliticalColourBy } from './globe/globePolitical';
+import { BLOC_BY_KEY } from './globe/globeBlocs';
+import type { CountryHighlight, TradeArc } from './globe/EarthGlobeCanvas';
+import type { GlobeLabel } from './globe/globeLenses';
 import MapLayersMenu from './globe/MapLayersMenu';
+import GlobeSearch, { buildSearchIndex, type SearchHit } from './globe/GlobeSearch';
+import ConceptPanel from './globe/ConceptPanel';
+import { getConcept, setPlateNames, storyConcepts } from './globe/globeConcepts';
+import { buildRiverLabels, loadRivers, riverRings, type RiverData } from './globe/globeRivers';
+import { BIOME_BY_NUM, BIOME_REGIONS, loadBiomes, type BiomeData } from './globe/globeBiomes';
+import { explainPlace, loadPlates, type PlateData } from './globe/globeClimate';
 import {
   buildAtlasLabels,
   loadAtlas,
@@ -113,6 +129,41 @@ export default function EarthSystemsGlobe({
   const [atlas, setAtlas] = useState<Atlas | null>(null);
   const [mapLayers, setMapLayers] = useState<Record<MapLayerKey, boolean>>(() => readMapLayers());
   const [placePick, setPlacePick] = useState<[number, number] | null>(null);
+  // Every river, plate and biome, the river being read, and the glossary the student is browsing
+  const [rivers, setRivers] = useState<RiverData | null>(null);
+  const [plates, setPlates] = useState<PlateData | null>(null);
+  const [biomeData, setBiomeData] = useState<BiomeData | null>(null);
+  const [riverFocusId, setRiverFocusId] = useState<string | null>(null);
+  const [biomeFocus, setBiomeFocus] = useState(0);
+  const [conceptStack, setConceptStack] = useState<string[]>([]);
+  // Globe or flat map, deep-linkable as ?view=map&proj=mercator
+  const [viewMode, setViewMode] = useState<ViewMode>(() =>
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'map' ? 'map' : 'globe'
+  );
+  const [mapProjection, setMapProjection] = useState<MapProjection>(() => {
+    const p = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('proj') : null;
+    return p === 'mercator' || p === 'equalArea' ? p : 'equirect';
+  });
+  const [dayNight, setDayNight] = useState(() => {
+    const d = new Date();
+    return { on: false, hourUtc: Math.round((d.getUTCHours() + d.getUTCMinutes() / 60) * 4) / 4 };
+  });
+  const [measureActive, setMeasureActive] = useState(false);
+  // Political map (?style=political&colour=groupings&bloc=asean) and country atlas (?atlas=VNM)
+  const urlParam = (k: string) => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : null);
+  const [mapStyle, setMapStyle] = useState<MapStyle>(() => (urlParam('style') === 'political' ? 'political' : 'physical'));
+  const [colourBy, setColourBy] = useState<PoliticalColourBy>(() => (urlParam('colour') === 'groupings' ? 'groupings' : 'countries'));
+  const [bloc, setBloc] = useState<string>(() => {
+    const b = urlParam('bloc');
+    return b && BLOC_BY_KEY[b] ? b : 'asean';
+  });
+  const [atlasIso, setAtlasIso] = useState<string | null>(() => {
+    const a = urlParam('atlas')?.toUpperCase();
+    return a && COUNTRY_ATLAS_BY_ISO[a] ? a : null;
+  });
+  const [atlasPins, setAtlasPins] = useState<{ key: string; places: AtlasPlace[] } | null>(null);
+  const [atlasTrade, setAtlasTrade] = useState<'sells' | 'buys' | null>(null);
+  const [measurePoints, setMeasurePoints] = useState<LatLon[]>([]);
 
   const morphInfluence = useMemo(() => getMorphInfluence(zExaggeration), [zExaggeration]);
   const illuminatedSet = useMemo(() => new Set(illuminatedNodeIds), [illuminatedNodeIds]);
@@ -148,6 +199,29 @@ export default function EarthSystemsGlobe({
     };
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    loadPlates()
+      .then((p) => {
+        if (cancelled) return;
+        setPlateNames(Object.fromEntries(p.plates.map((x) => [x.code, x.name])));
+        setPlates(p);
+      })
+      .catch((err) => console.warn('[EarthSystemsGlobe] plates load warning:', err));
+    // Rivers are the heaviest reference file: fetch them once the globe itself is up
+    const h = window.setTimeout(() => {
+      loadRivers()
+        .then((r) => {
+          if (!cancelled) setRivers(r);
+        })
+        .catch((err) => console.warn('[EarthSystemsGlobe] rivers load warning:', err));
+    }, 600);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(h);
+    };
+  }, []);
+
   const handleChangeMapLayer = useCallback((key: MapLayerKey, on: boolean) => {
     setMapLayers((prev) => {
       const next = { ...prev, [key]: on };
@@ -160,6 +234,27 @@ export default function EarthSystemsGlobe({
     () => (placePick ? readPlace(placePick[0], placePick[1], activeMonth, atlas, geodata) : null),
     [placePick, activeMonth, atlas, geodata]
   );
+  const biomesOn = lens === 'biomes' || mapLayers.biomes;
+  // Biome lookups power the place reader too, so load them when a place is read
+  useEffect(() => {
+    if (biomeData || (!placePick && !biomesOn)) return;
+    let cancelled = false;
+    loadBiomes()
+      .then((b) => {
+        if (!cancelled) setBiomeData(b);
+      })
+      .catch((err) => console.warn('[EarthSystemsGlobe] biomes load warning:', err));
+    return () => {
+      cancelled = true;
+    };
+  }, [placePick, biomesOn, biomeData]);
+  const riverFocus = riverFocusId ? rivers?.byId.get(riverFocusId) ?? null : null;
+  const placeExtras = useMemo(() => {
+    if (!placePick) return null;
+    const ex = explainPlace(placePick[0], placePick[1], activeMonth, { geodata, biomes: biomeData, plates, rivers });
+    if (riverFocus) ex.river = { river: riverFocus, km: 0 };
+    return ex;
+  }, [placePick, activeMonth, geodata, biomeData, plates, rivers, riverFocus]);
 
   const syncUrlParams = useCallback((featureId: string | null, countryIso3: string | null) => {
     if (typeof window === 'undefined') return;
@@ -250,6 +345,11 @@ export default function EarthSystemsGlobe({
   }, []);
 
   const handleClearSelection = useCallback(() => {
+    setRiverFocusId(null);
+    setConceptStack([]);
+    setAtlasIso(null);
+    setAtlasPins(null);
+    setAtlasTrade(null);
     setChainWalk(null);
     setCameraDistance(null);
     setSelectedNodeId(null);
@@ -269,6 +369,8 @@ export default function EarthSystemsGlobe({
     setZExaggeration(6);
     setActiveMonth(7);
     setEnsoPhase('neutral');
+    setMeasureActive(false);
+    setMeasurePoints([]);
     setCameraTargetLatLon([20, 78]);
     setFlyNonce((n) => n + 1);
   }, [handleClearSelection]);
@@ -276,11 +378,182 @@ export default function EarthSystemsGlobe({
   const handlePickPlace = useCallback(
     (lat: number, lon: number) => {
       if (chainWalk) return;
+      if (measureActive) {
+        // Distance tool: two clicks make a line; a third starts a new one
+        setMeasurePoints((pts) => (pts.length >= 2 ? [[lat, lon]] : [...pts, [lat, lon]]));
+        return;
+      }
       handleClearSelection();
       setPlacePick([lat, lon]);
     },
-    [chainWalk, handleClearSelection]
+    [chainWalk, handleClearSelection, measureActive]
   );
+
+  // Rivers: read one, fly to its whole course
+  const handleSelectRiver = useCallback(
+    (id: string) => {
+      const r = rivers?.byId.get(id);
+      if (!r) return;
+      handleClearSelection();
+      setRiverFocusId(id);
+      setPlacePick(r.label);
+      setMapLayers((prev) => (prev.rivers ? prev : { ...prev, rivers: true }));
+      const midLat = (r.source[0] + r.mouth[0]) / 2;
+      const midLon = (r.source[1] + r.mouth[1]) / 2;
+      setCameraTargetLatLon([midLat, midLon]);
+      setCameraDistance(r.km > 3000 ? 2.9 : r.km > 1500 ? 2.4 : r.km > 600 ? 1.95 : 1.65);
+      setFlyNonce((n) => n + 1);
+    },
+    [rivers, handleClearSelection]
+  );
+  const handleSelectRiverName = useCallback(
+    (name: string) => {
+      const list = rivers?.byName.get(name);
+      if (!list?.length) return;
+      // Same-name rivers exist worldwide: prefer the one nearest the river being read
+      const ref = riverFocus?.label ?? placePick;
+      const best = ref
+        ? [...list].sort((a, b) => (a.label[0] - ref[0]) ** 2 + (a.label[1] - ref[1]) ** 2 - ((b.label[0] - ref[0]) ** 2 + (b.label[1] - ref[1]) ** 2))[0]
+        : list[0];
+      handleSelectRiver(best.id);
+    },
+    [rivers, riverFocus, placePick, handleSelectRiver]
+  );
+  const handleOpenConcept = useCallback((id: string) => {
+    setConceptStack((st) => (st[st.length - 1] === id ? st : [...st.slice(-11), id]));
+    // The camera glides to whatever you are reading about, so browsing the glossary is a tour
+    const fly = getConcept(id)?.flyTo;
+    if (fly) {
+      setCameraTargetLatLon([fly[0], fly[1]]);
+      setCameraDistance(fly[2] ?? 2.4);
+      setFlyNonce((n) => n + 1);
+    }
+  }, []);
+  const handleShowLayers = useCallback((layers: EarthSystemLayer[]) => {
+    setLayerVisibility((prev) => {
+      const next = { ...prev };
+      for (const l of layers) next[l] = true;
+      return next;
+    });
+  }, []);
+  const handleFlyTo = useCallback((lat: number, lon: number, dist?: number) => {
+    setCameraTargetLatLon([lat, lon]);
+    setCameraDistance(dist ?? 2.2);
+    setFlyNonce((n) => n + 1);
+  }, []);
+
+
+  // Country atlas: open, mark places, show trade
+  const handleOpenAtlas = useCallback(
+    (iso3: string) => {
+      const d = COUNTRY_ATLAS_BY_ISO[iso3];
+      if (!d) return;
+      handleClearSelection();
+      setPlacePick(null);
+      setAtlasIso(iso3);
+      const c = atlas?.countries.find((x) => x.iso3 === iso3);
+      setCameraTargetLatLon(c ? c.label : [d.capital.lat, d.capital.lon]);
+      setCameraDistance(iso3 === 'IND' || iso3 === 'IDN' ? 2.5 : 2.0);
+      setFlyNonce((n) => n + 1);
+    },
+    [atlas, handleClearSelection]
+  );
+
+  // Universal search: every result lands somewhere the student can read
+  const handleSearchPick = useCallback(
+    (h: SearchHit) => {
+      if (h.kind === 'river' && h.id) return handleSelectRiver(h.id);
+      if (h.kind === 'dossier' && h.id) return handleOpenAtlas(h.id);
+      if (h.kind === 'system' && h.id) return handleSelectNode(h.id);
+      if (h.kind === 'concept' && h.id) {
+        handleOpenConcept(h.id);
+        if (h.id.startsWith('biome-')) {
+          setBiomeFocus(Number(h.id.slice(6)));
+          setMapLayers((prev) => (prev.biomes ? prev : { ...prev, biomes: true }));
+        }
+        return;
+      }
+      if (h.lat === undefined || h.lon === undefined) return;
+      handleClearSelection();
+      setPlacePick([h.lat, h.lon]);
+      setCameraTargetLatLon([h.lat, h.lon]);
+      setCameraDistance(h.kind === 'country' ? 2.4 : h.kind === 'sea' || h.kind === 'state' ? 2.0 : 1.7);
+      setFlyNonce((n) => n + 1);
+    },
+    [handleSelectRiver, handleOpenAtlas, handleSelectNode, handleOpenConcept, handleClearSelection]
+  );
+
+  const handleShowPlaces = useCallback((key: string, places: AtlasPlace[]) => {
+    setAtlasPins({ key, places });
+    if (!places.length) return;
+    const lat = places.reduce((s, p) => s + p.lat, 0) / places.length;
+    const lon = places.reduce((s, p) => s + p.lon, 0) / places.length;
+    const spread = Math.max(...places.map((p) => Math.hypot(p.lat - lat, p.lon - lon)));
+    setCameraTargetLatLon([lat, lon]);
+    setCameraDistance(spread > 12 ? 2.3 : spread > 4 ? 1.9 : 1.65);
+    setFlyNonce((n) => n + 1);
+  }, []);
+
+  const handleAtlasTrade = useCallback(
+    (kind: 'sells' | 'buys' | null) => {
+      setAtlasTrade(kind);
+      if (!kind || !atlasIso) return;
+      // Pull back so the arcs to far-off partners fit
+      const d = COUNTRY_ATLAS_BY_ISO[atlasIso];
+      setCameraTargetLatLon([d.capital.lat, d.capital.lon]);
+      setCameraDistance(3.6);
+      setFlyNonce((n) => n + 1);
+    },
+    [atlasIso]
+  );
+
+  // A causal selection (feature, anchor or systems dossier) replaces the atlas
+  useEffect(() => {
+    if (selectedNodeId || selectedCountryIso3) {
+      setAtlasIso(null);
+      setAtlasPins(null);
+      setAtlasTrade(null);
+    }
+  }, [selectedNodeId, selectedCountryIso3]);
+
+  // Deep link ?atlas=XXX: fly there once the atlas data has loaded
+  const [atlasDeepLinked, setAtlasDeepLinked] = useState(false);
+  useEffect(() => {
+    if (atlasDeepLinked || !atlas || !atlasIso) return;
+    setAtlasDeepLinked(true);
+    handleOpenAtlas(atlasIso);
+  }, [atlas, atlasIso, atlasDeepLinked, handleOpenAtlas]);
+
+  const handleToggleMeasure = useCallback(() => {
+    setMeasureActive((on) => {
+      if (!on) setPlacePick(null);
+      else setMeasurePoints([]);
+      return !on;
+    });
+  }, []);
+
+  // Keep the view in the address bar so a map link opens as a map
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    if (viewMode === 'map') url.searchParams.set('view', 'map');
+    else url.searchParams.delete('view');
+    if (viewMode === 'map' && mapProjection !== 'equirect') url.searchParams.set('proj', mapProjection);
+    else url.searchParams.delete('proj');
+    const political = viewMode === 'map' && mapStyle === 'political';
+    if (political) url.searchParams.set('style', 'political');
+    else url.searchParams.delete('style');
+    if (political && colourBy === 'groupings') {
+      url.searchParams.set('colour', 'groupings');
+      url.searchParams.set('bloc', bloc);
+    } else {
+      url.searchParams.delete('colour');
+      url.searchParams.delete('bloc');
+    }
+    if (atlasIso) url.searchParams.set('atlas', atlasIso);
+    else url.searchParams.delete('atlas');
+    window.history.replaceState(null, '', url.pathname + url.search);
+  }, [viewMode, mapProjection, mapStyle, colourBy, bloc, atlasIso]);
 
   const applyWalkStep = useCallback((nodeId: string, step: number) => {
     const clamped = Math.max(0, Math.min(WALK_STEPS.length - 1, step));
@@ -352,6 +625,7 @@ export default function EarthSystemsGlobe({
       setLayerVisibility(visibilityForLens(next));
       if (next !== 'rain') setActiveOrographicBarrier(null);
       if (next !== 'rivers') setActiveRiverKey(null);
+      if (next !== 'biomes') setBiomeFocus(0);
       // Open each question on a view that already demonstrates it, unless something is selected
       if (!selectedNodeId && !selectedCountryIso3) {
         setCameraDistance(null);
@@ -414,6 +688,13 @@ export default function EarthSystemsGlobe({
       illuminatedFeatureIds: illuminatedNodeIds,
       cameraTargetLatLon,
       activeLayerVisibility: layerVisibility,
+      viewMode,
+      mapProjection,
+      mapStyle,
+      atlasIso3: atlasIso,
+      riverFocusId,
+      biomesOn,
+      conceptId: conceptStack[conceptStack.length - 1] ?? null,
     };
     window.__TARK_GLOBE_DEBUG__ = debugState;
   }, [
@@ -426,6 +707,13 @@ export default function EarthSystemsGlobe({
     illuminatedNodeIds,
     cameraTargetLatLon,
     layerVisibility,
+    viewMode,
+    mapProjection,
+    mapStyle,
+    atlasIso,
+    riverFocusId,
+    biomesOn,
+    conceptStack,
   ]);
 
   useEffect(() => {
@@ -451,18 +739,114 @@ export default function EarthSystemsGlobe({
     : null;
   const isWalking = Boolean(chainWalk && walkSubject);
   const isDossierVisible = !isWalking && Boolean(selectedFeature || selectedAnchor || selectedCountry);
-  const isPlaceVisible = !isWalking && !isDossierVisible && Boolean(placePick);
-  const isDrawerOpen = isDossierVisible || isPlaceVisible;
+  const atlasDossier = atlasIso ? COUNTRY_ATLAS_BY_ISO[atlasIso] ?? null : null;
+  const isAtlasVisible = !isWalking && !isDossierVisible && Boolean(atlasDossier);
+  const isPlaceVisible = !isWalking && !isDossierVisible && !isAtlasVisible && Boolean(placePick);
+  const activeConcept = useMemo(
+    () => (conceptStack.length ? getConcept(conceptStack[conceptStack.length - 1], geodata?.tectonic_boundaries) : null),
+    // plates gate the plate entries' names
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [conceptStack, geodata, plates]
+  );
+  const isConceptVisible = !isWalking && Boolean(activeConcept);
+  const isDrawerOpen = isDossierVisible || isPlaceVisible || isAtlasVisible || isConceptVisible;
+  const searchIndex = useMemo(() => buildSearchIndex(atlas, rivers, Boolean(plates)), [atlas, rivers, plates]);
+  const riverNet = useMemo(() => riverRings(rivers), [rivers]);
+
+  const countryName = useCallback(
+    (iso3: string) => atlas?.countries.find((c) => c.iso3 === iso3)?.name ?? COUNTRY_ATLAS_BY_ISO[iso3]?.name ?? iso3,
+    [atlas]
+  );
+  const atlasHighlight = useMemo<CountryHighlight>(() => {
+    if (!atlasDossier) return { focusIso: null, partners: [], kind: null };
+    return {
+      focusIso: atlasDossier.iso3,
+      partners: atlasTrade === 'sells' ? atlasDossier.sellsTo : atlasTrade === 'buys' ? atlasDossier.buysFrom : [],
+      kind: atlasTrade,
+    };
+  }, [atlasDossier, atlasTrade]);
+  const atlasArcs = useMemo<TradeArc[]>(() => {
+    if (!atlasDossier || !atlasTrade || !atlas) return [];
+    const list = atlasTrade === 'sells' ? atlasDossier.sellsTo : atlasDossier.buysFrom;
+    const from: [number, number] = [atlasDossier.capital.lat, atlasDossier.capital.lon];
+    return list.flatMap((iso) => {
+      const c = atlas.countries.find((x) => x.iso3 === iso);
+      return c ? [{ key: `${atlasTrade}-${iso}`, from, to: c.label, tone: atlasTrade }] : [];
+    });
+  }, [atlasDossier, atlasTrade, atlas]);
 
   // Map labels: geography always, plus the features of the visible layers, best first
+  // "Why here?" pins: places whose climate breaks the simple rules, and crops tied to a climate
+  const openConceptId = conceptStack[conceptStack.length - 1] ?? null;
+  const storyPins = useMemo(() => {
+    if (lens !== 'rain' && lens !== 'biomes' && lens !== 'all') return [];
+    return storyConcepts().map((c) => ({
+      id: c.id,
+      title: c.pin,
+      lat: c.flyTo![0],
+      lon: c.flyTo![1],
+      color: c.kind === 'crop' ? '#9bd36a' : '#f4a261',
+      active: c.id === openConceptId,
+    }));
+  }, [lens, openConceptId]);
+
   const globeLabels = useMemo(() => {
     const visible = new Set(
       (Object.keys(layerVisibility) as EarthSystemLayer[]).filter((k) => layerVisibility[k])
     );
     const features = buildFeatureLabels(visible, selectedNodeId, illuminatedSet);
     const reference = buildAtlasLabels(atlas, mapLayers);
-    return [...BASE_LABELS, ...reference, ...features].sort((a, b) => b.priority - a.priority);
-  }, [layerVisibility, selectedNodeId, illuminatedSet, atlas, mapLayers]);
+    const riverLabels = buildRiverLabels(rivers, mapLayers.rivers).map((l) =>
+      l.riverId === riverFocusId && isPlaceVisible ? { ...l, state: 'selected' as const, priority: 900, maxDist: undefined } : l
+    );
+    const riverEnds: GlobeLabel[] = riverFocus && isPlaceVisible
+      ? [
+          { key: 'rv-src', text: `Source · ${riverFocus.risesIn?.split(',')[0] ?? riverFocus.name}`, lat: riverFocus.source[0], lon: riverFocus.source[1], kind: 'pin', priority: 990 },
+          { key: 'rv-mouth', text: riverFocus.into?.kind === 'river' ? `Joins the ${riverFocus.into.name}` : riverFocus.into?.name ? `Mouth · ${riverFocus.into.name}` : 'Mouth', lat: riverFocus.mouth[0], lon: riverFocus.mouth[1], kind: 'pin', priority: 989 },
+        ]
+      : [];
+    const pins: GlobeLabel[] = (atlasPins?.places ?? []).map((p, i) => ({
+      key: `pin-${atlasPins?.key}-${i}`,
+      text: p.name,
+      lat: p.lat,
+      lon: p.lon,
+      kind: 'pin',
+      priority: 1000 - i,
+    }));
+    const stories: GlobeLabel[] = storyPins.map((p) => ({
+      key: `story-${p.id}`,
+      text: p.title,
+      lat: p.lat,
+      lon: p.lon,
+      kind: 'feature',
+      conceptId: p.id,
+      swatch: p.color,
+      state: p.active ? 'selected' : 'normal',
+      priority: p.active ? 880 : 64,
+    }));
+    // Biomes: name an example of each; with one biome chosen, name only where it grows
+    const biomeLabels: GlobeLabel[] = biomesOn
+      ? BIOME_REGIONS.filter((r) => biomeFocus === 0 || r.biome === biomeFocus).map((r) => ({
+          key: `biome-${r.name}`,
+          text: r.name,
+          lat: r.lat,
+          lon: r.lon,
+          kind: 'feature',
+          conceptId: `biome-${r.biome}`,
+          swatch: BIOME_BY_NUM[r.biome]?.colour,
+          state: biomeFocus ? 'lit' : 'normal',
+          priority: biomeFocus ? 870 : 58,
+        }))
+      : [];
+    return [...pins, ...riverEnds, ...BASE_LABELS, ...reference, ...riverLabels, ...stories, ...biomeLabels, ...features].sort((a, b) => b.priority - a.priority);
+  }, [layerVisibility, selectedNodeId, illuminatedSet, atlas, mapLayers, atlasPins, rivers, riverFocusId, riverFocus, isPlaceVisible, storyPins, biomesOn, biomeFocus]);
+
+  // Reading a biome (from a label, the place reader or search) lights it on the map
+  useEffect(() => {
+    if (!biomesOn || !openConceptId?.startsWith('biome-')) return;
+    const n = Number(openConceptId.slice(6));
+    if (BIOME_BY_NUM[n]) setBiomeFocus(n);
+  }, [openConceptId, biomesOn]);
 
   const webGLFallbackUI = (
     <div className="w-full h-full flex flex-col items-center justify-center p-6 bg-[#050b1a] text-[#f4ecd8] overflow-y-auto">
@@ -526,8 +910,24 @@ export default function EarthSystemsGlobe({
         labels={globeLabels}
         atlas={atlas}
         mapLayers={mapLayers}
-        placePin={isPlaceVisible ? placePick : null}
+        placePin={isPlaceVisible && !measureActive ? placePick : null}
         onPickPlace={handlePickPlace}
+        viewMode={viewMode}
+        mapProjection={mapProjection}
+        dayNight={dayNight}
+        measurePoints={measureActive ? measurePoints : []}
+        mapStyle={mapStyle}
+        colourBy={colourBy}
+        bloc={bloc}
+        highlight={atlasHighlight}
+        arcs={atlasArcs}
+        onSelectRiver={handleSelectRiver}
+        riverNet={riverNet}
+        riverFocus={isPlaceVisible ? riverFocus : null}
+        biomesOn={biomesOn}
+        biomeFocus={biomeFocus}
+        storyPins={storyPins}
+        onOpenConcept={handleOpenConcept}
       />
 
       {/* Top bar: what this is, and the three ways out of the current view */}
@@ -537,7 +937,11 @@ export default function EarthSystemsGlobe({
             Earth-Systems Globe
           </h1>
           <p className={`hidden font-serif text-[14px] italic text-[#b5c1d1] mt-0.5 ${isDrawerOpen ? 'xl:block' : 'lg:block'}`}>
-            Drag to turn, scroll to zoom, click anywhere to read that place.
+            {measureActive
+              ? 'Click two places to measure the route between them.'
+              : viewMode === 'map'
+              ? 'Drag to pan, scroll to zoom, click anywhere to read that place.'
+              : 'Drag to turn, scroll to zoom, click anywhere to read that place.'}
           </p>
         </div>
         <div
@@ -545,6 +949,38 @@ export default function EarthSystemsGlobe({
             isDrawerOpen ? 'md:mr-[420px]' : ''
           }`}
         >
+          <div
+            role="group"
+            aria-label="View"
+            data-testid="view-mode-toggle"
+            className="h-9 max-md:h-10 p-0.5 rounded-[7px] bg-[#071630] border border-[rgba(224,208,171,0.2)] inline-flex items-center"
+          >
+            {(
+              [
+                { key: 'globe', label: 'Globe', Icon: Globe2 },
+                { key: 'map', label: 'Map', Icon: MapIcon },
+              ] as const
+            ).map(({ key, label, Icon }) => {
+              const on = viewMode === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={on}
+                  aria-label={`${label} view`}
+                  data-testid={`view-mode-${key}`}
+                  onClick={() => setViewMode(key)}
+                  className={`h-full px-2.5 rounded-[5px] text-[13px] inline-flex items-center gap-1.5 cursor-pointer motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e0d0ab] ${
+                    on ? 'bg-[#e0d0ab] text-[#050b1a] font-semibold' : 'text-[#b5c1d1] hover:text-[#f4ecd8]'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span className="max-sm:hidden">{label}</span>
+                </button>
+              );
+            })}
+          </div>
+          <GlobeSearch index={searchIndex} onPick={handleSearchPick} />
           <MapLayersMenu value={mapLayers} onChange={handleChangeMapLayer} />
           <button
             type="button"
@@ -554,15 +990,7 @@ export default function EarthSystemsGlobe({
             <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
             Curriculum
           </button>
-          <button
-            type="button"
-            onClick={() => handleSelectCountry('IND')}
-            aria-label="Country dossiers"
-            className="h-9 max-md:h-10 px-3 max-md:px-2.5 rounded-[7px] bg-[#071630] hover:bg-[#0a2148] border border-[rgba(224,208,171,0.2)] text-[#e0d0ab] text-[13px] inline-flex items-center gap-1.5 cursor-pointer motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e0d0ab]"
-          >
-            <Globe2 className="w-3.5 h-3.5 text-[#5fc4d4]" aria-hidden="true" />
-            <span className="max-md:hidden">Countries</span>
-          </button>
+          <CountryMenu onOpenAtlas={handleOpenAtlas} onOpenSystems={handleSelectCountry} />
           <button
             type="button"
             onClick={handleResetView}
@@ -574,6 +1002,39 @@ export default function EarthSystemsGlobe({
           </button>
         </div>
       </div>
+
+      {/* Map tools: projections, day and night, distance (an open measurement also shows on the globe) */}
+      {(measureActive || (viewMode === 'map' && !isDrawerOpen)) && !isWalking && (
+        <div
+          className={`pointer-events-auto absolute z-20 max-md:left-3 max-md:right-3 max-md:top-[104px] max-md:flex max-md:justify-center md:top-[64px] ${
+            isDrawerOpen ? 'md:right-[432px]' : 'md:right-4'
+          } max-md:[&>div]:max-h-[42vh] max-md:[&>div]:overflow-y-auto`}
+        >
+          <MapToolsPanel
+            mode={viewMode}
+            projection={mapProjection}
+            onChangeProjection={setMapProjection}
+            activeMonth={activeMonth}
+            dayNight={dayNight}
+            onChangeDayNight={setDayNight}
+            measureActive={measureActive}
+            measurePoints={measurePoints}
+            onToggleMeasure={handleToggleMeasure}
+            onClearMeasure={() => setMeasurePoints([])}
+            mapStyle={mapStyle}
+            onChangeMapStyle={setMapStyle}
+            colourBy={colourBy}
+            onChangeColourBy={setColourBy}
+            bloc={bloc}
+            onChangeBloc={setBloc}
+            onNow={() => {
+              const d = new Date();
+              setActiveMonth(d.getUTCMonth() + 1);
+              setDayNight({ on: true, hourUtc: Math.round((d.getUTCHours() + d.getUTCMinutes() / 60) * 4) / 4 });
+            }}
+          />
+        </div>
+      )}
 
       {/* Top centre: what the highlighting means right now, then any cross-section */}
       <div
@@ -643,9 +1104,9 @@ export default function EarthSystemsGlobe({
 
       {/* Bottom centre: the guided walk, or the question deck */}
       <div
-        className={`pointer-events-none absolute z-20 bottom-0 left-0 right-0 md:bottom-4 md:left-4 ${
+        className={`pointer-events-none absolute z-20 bottom-0 left-0 right-0 md:top-[84px] md:bottom-4 md:left-4 ${
           isDrawerOpen ? 'md:right-[432px] max-md:hidden' : 'md:right-4'
-        } flex justify-center`}
+        } flex justify-center items-end`}
       >
         <div className={`w-full max-md:px-2 max-md:pb-2 ${isWalking ? 'md:max-w-[680px]' : ''}`}>
           {isWalking && chainWalk && walkSubject ? (
@@ -678,6 +1139,9 @@ export default function EarthSystemsGlobe({
               onSelectAnchor={handleSelectNode}
               onStartWalk={handleStartWalk}
               volcanoCount={geodata?.volcanoes?.length ?? 0}
+              biomeFocus={biomeFocus}
+              onBiomeFocus={setBiomeFocus}
+              onOpenConcept={handleOpenConcept}
             />
           )}
         </div>
@@ -709,6 +1173,60 @@ export default function EarthSystemsGlobe({
             onClose={() => setPlacePick(null)}
             onSelectNode={handleSelectNode}
             onSelectCountry={handleSelectCountry}
+            onOpenAtlas={handleOpenAtlas}
+            extras={placeExtras}
+            onOpenConcept={handleOpenConcept}
+            onSelectRiver={handleSelectRiver}
+            onSelectRiverName={handleSelectRiverName}
+          />
+        </div>
+      )}
+
+      {/* Glossary: opens over whatever drawer is showing, browsable like an encyclopaedia */}
+      {isConceptVisible && activeConcept && (
+        <div className="pointer-events-auto absolute z-40 left-0 right-0 bottom-0 h-[58%] md:h-auto md:left-auto md:top-4 md:right-4 md:bottom-4 md:w-[404px] flex flex-col">
+          <ConceptPanel
+            key={activeConcept.id}
+            concept={activeConcept}
+            canGoBack={conceptStack.length > 1}
+            onBack={() => setConceptStack((st) => st.slice(0, -1))}
+            onClose={() => setConceptStack([])}
+            onOpen={handleOpenConcept}
+            onShowLayers={handleShowLayers}
+            onShowBloc={(key) => {
+              // Light the grouping's members on the political map, the same view as Map tools → Groupings
+              setViewMode('map');
+              setMapStyle('political');
+              setColourBy('groupings');
+              setBloc(key);
+            }}
+            onFly={handleFlyTo}
+            onSelectNode={(id) => {
+              setConceptStack([]);
+              handleSelectNode(id);
+            }}
+          />
+        </div>
+      )}
+
+      {/* Country atlas: India + ASEAN, grows / mines / trade, live on the map */}
+      {isAtlasVisible && atlasDossier && (
+        <div className="pointer-events-auto absolute z-30 left-0 right-0 bottom-0 h-[58%] md:h-auto md:left-auto md:top-4 md:right-4 md:bottom-4 md:w-[404px] flex flex-col">
+          <CountryAtlasPanel
+            key={atlasDossier.iso3}
+            dossier={atlasDossier}
+            nameOf={countryName}
+            activePinKey={atlasPins?.key ?? null}
+            onShowPlaces={handleShowPlaces}
+            onClearPlaces={() => setAtlasPins(null)}
+            trade={atlasTrade}
+            onTrade={handleAtlasTrade}
+            onOpenSystems={COUNTRY_DOSSIER_REGISTRY[atlasDossier.iso3] ? () => handleSelectCountry(atlasDossier.iso3) : undefined}
+            onClose={() => {
+              setAtlasIso(null);
+              setAtlasPins(null);
+              setAtlasTrade(null);
+            }}
           />
         </div>
       )}

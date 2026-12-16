@@ -4,6 +4,18 @@ import * as THREE from 'three';
 import type { Atlas, MapLayerKey } from './globeAtlas';
 import { GRATICULE_LINES } from './globeAtlas';
 import { getTerrainDelta, latLonToVector3, type ElevGrid } from './geoMath';
+import {
+  FLAT_GLSL_FUNCS,
+  FLAT_GLSL_UNIFORMS,
+  FLAT_SEAM_DISCARD,
+  flatState,
+  flatUniforms,
+  getFlat,
+  injectFlatBuiltin,
+  morphLatLon,
+} from './globeFlat';
+import { POLITICAL_GLSL_BODY, POLITICAL_GLSL_HEAD } from './globePolitical';
+import { BIOME_GLSL_BODY, BIOME_GLSL_HEAD } from './globeBiomes';
 
 /* ------------------------------------------------------------------ */
 /* Shared lighting state                                               */
@@ -26,6 +38,20 @@ export const planetUniforms = {
   uDetail: { value: null as THREE.Texture | null },
   uHasDetail: { value: 0 },
   uDetailBox: { value: new THREE.Vector4(0, 40, 60, 100) }, // lat0, lat1, lon0, lon1 (degrees)
+  // Political map: per-pixel country IDs + a small colour table (see globePolitical.ts)
+  uCountryIds: { value: null as THREE.Texture | null },
+  uPolLut: { value: null as THREE.Texture | null },
+  uHasIds: { value: 0 },
+  uPolMix: { value: 0 },
+  uHiOn: { value: 0 },
+  // Biomes: per-pixel biome numbers + a 16-texel colour table (see globeBiomes.ts)
+  uBiomeTex: { value: null as THREE.Texture | null },
+  uBiomeLut: { value: null as THREE.Texture | null },
+  uBiomeSize: { value: new THREE.Vector2(4096, 2048) },
+  uBiomeMix: { value: 0 },
+  uBiomeHover: { value: 0 },
+  uBiomeFocusOn: { value: 0 },
+  uBiomeTime: { value: 0 },
 };
 
 const DETAIL_PATCH_URL = '/assets/globe/detail_south_asia.webp';
@@ -35,10 +61,10 @@ const DETAIL_PATCH_URL = '/assets/globe/detail_south_asia.webp';
  * never zooms in never pays for it. Renders nothing.
  */
 export function DetailPatchLoader() {
-  const { camera, gl } = useThree();
+  const { gl } = useThree();
   const started = useRef(false);
   useFrame(() => {
-    if (started.current || camera.position.length() > 2.4) return;
+    if (started.current || flatState.viewDist > 2.4) return;
     started.current = true;
     new THREE.TextureLoader().load(DETAIL_PATCH_URL, (tex) => {
       tex.colorSpace = THREE.SRGBColorSpace;
@@ -119,10 +145,12 @@ function buildSurfaceMask(atlas: Atlas): THREE.CanvasTexture | null {
     const popK = L[i + 2];
     const x = px(lon);
     const y = py(lat);
-    const r = Math.min(9, 0.9 + Math.sqrt(popK) * 0.11) / Math.max(0.35, Math.cos((lat * Math.PI) / 180)) ** 0.5;
+    // Tight glows: a bright core with a short halo, so a city is a point of light up close too
+    const r = Math.min(5, 0.7 + Math.sqrt(popK) * 0.06) / Math.max(0.35, Math.cos((lat * Math.PI) / 180)) ** 0.5;
     const a = Math.min(0.9, 0.16 + Math.log10(popK + 1) * 0.16);
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
     g.addColorStop(0, `rgba(255,0,0,${a})`);
+    g.addColorStop(0.35, `rgba(255,0,0,${a * 0.45})`);
     g.addColorStop(1, 'rgba(255,0,0,0)');
     ctx.fillStyle = g;
     ctx.fillRect(x - r, y - r, r * 2, r * 2);
@@ -177,6 +205,8 @@ uniform sampler2D uDetail;
 uniform float uHasDetail;
 uniform vec4 uDetailBox;
 varying vec3 vGlobePos;
+${POLITICAL_GLSL_HEAD}
+${BIOME_GLSL_HEAD}
 `;
 
 const PLANET_DETAIL_BODY = /* glsl */ `
@@ -191,13 +221,16 @@ if (uHasDetail > 0.5) {
     diffuseColor.rgb = mix(diffuseColor.rgb, det.rgb, det.a);
   }
 }
+${BIOME_GLSL_BODY}
+${POLITICAL_GLSL_BODY}
 `;
 
 const PLANET_FRAGMENT_BODY = /* glsl */ `
 {
   vec3 gd = normalize(vGlobePos);
   float sunDot = dot(gd, uSunDir);
-  float night = smoothstep(0.06, -0.2, sunDot);
+  // Globe: the artistic sun. Map: no night, or the real night shadow when that tool is on.
+  float night = tarkNight(gd, uSunDir);
 
   float lat = asin(clamp(gd.y, -1.0, 1.0));
   float lon = atan(-gd.z, gd.x);
@@ -209,15 +242,18 @@ const PLANET_FRAGMENT_BODY = /* glsl */ `
   // Sun glint on open water only, softened so it reads as sheen rather than glare
   vec3 V = normalize(cameraPosition - vGlobePos);
   vec3 H = normalize(uSunDir + V);
-  float glint = pow(max(dot(gd, H), 0.0), 420.0) * (1.0 - land) * (1.0 - night) * 0.16 * (1.0 - uDim);
+  float glint = pow(max(dot(gd, H), 0.0), 420.0) * (1.0 - land) * (1.0 - night) * 0.16 * (1.0 - uDim) * (1.0 - uFlat);
   outgoingLight += vec3(1.0, 0.94, 0.82) * glint;
 
+  // The map is lit evenly from the front, so its night shadow is painted here
+  outgoingLight *= 1.0 - 0.8 * night * uFlat;
+
   // Twilight: a warm band where day turns to night
-  float dusk = exp(-pow(sunDot / 0.11, 2.0));
+  float dusk = mix(exp(-pow(sunDot / 0.11, 2.0)), uMapNight * exp(-pow(dot(gd, uRealSunDir) / 0.11, 2.0)), uFlat);
   outgoingLight += diffuseColor.rgb * vec3(0.62, 0.26, 0.09) * dusk * 0.55;
 
   // City lights on the night side
-  float lights = mask.r * night * uNightLights * (1.0 - uDim * 0.6);
+  float lights = mask.r * (0.55 + 0.45 * mask.r) * night * uNightLights * (1.0 - uDim * 0.6) * (1.0 - 0.45 * uFlat);
   outgoingLight += vec3(1.0, 0.74, 0.42) * lights * 1.35;
 
   // Focus lantern: wherever the student is looking or pointing is fully lit, day or night
@@ -241,8 +277,11 @@ export function applyPlanetShading(mat: THREE.MeshStandardMaterial) {
       shader.fragmentShader
         .replace('#include <map_fragment>', PLANET_DETAIL_BODY)
         .replace('#include <opaque_fragment>', PLANET_FRAGMENT_BODY);
+    // Globe ⇄ map morph (the planet body above keeps vGlobePos on the sphere for lat/lon lookups)
+    injectFlatBuiltin(shader);
   };
-  mat.customProgramCacheKey = () => 'tark-planet-v2';
+  mat.userData._tarkFlat = true;
+  mat.customProgramCacheKey = () => 'tark-planet-v9';
   mat.needsUpdate = true;
 }
 
@@ -253,7 +292,6 @@ export function applyPlanetShading(mat: THREE.MeshStandardMaterial) {
 export function CloudLayer({ visible, dimmed }: { visible: boolean; dimmed: boolean }) {
   const tex = useLoader(THREE.TextureLoader, '/assets/globe/clouds_2k.jpg');
   const meshRef = useRef<THREE.Mesh | null>(null);
-  const { camera } = useThree();
   const reduced = useMemo(
     () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
     []
@@ -266,6 +304,7 @@ export function CloudLayer({ visible, dimmed }: { visible: boolean; dimmed: bool
       uniforms: {
         uClouds: { value: tex },
         uOpacity: { value: 0.55 },
+        uMapFade: { value: 1 },
         uSunDir: planetUniforms.uSunDir,
         uFocusDir: planetUniforms.uFocusDir,
         uFocus: planetUniforms.uFocus,
@@ -283,6 +322,7 @@ export function CloudLayer({ visible, dimmed }: { visible: boolean; dimmed: bool
       fragmentShader: /* glsl */ `
         uniform sampler2D uClouds;
         uniform float uOpacity;
+        uniform float uMapFade;
         uniform vec3 uSunDir;
         uniform vec3 uFocusDir;
         uniform float uFocus;
@@ -299,7 +339,7 @@ export function CloudLayer({ visible, dimmed }: { visible: boolean; dimmed: bool
           // Clear the clouds only over a pinned place (focus at full strength), never under a passing pointer
           float pinned = smoothstep(0.93, 0.99, uFocus);
           float pool = smoothstep(cos(uFocusRadius), cos(uFocusRadius * 0.3), dot(normalize(vN), uFocusDir)) * pinned;
-          float a = d * uOpacity * (0.35 + 0.65 * day) * (1.0 - pool * 0.6);
+          float a = d * uOpacity * uMapFade * (0.35 + 0.65 * day) * (1.0 - pool * 0.6);
           gl_FragColor = vec4(col, a);
         }
       `,
@@ -314,12 +354,16 @@ export function CloudLayer({ visible, dimmed }: { visible: boolean; dimmed: bool
     const m = meshRef.current;
     if (!m) return;
     if (!reduced) m.rotation.y += Math.min(delta, 0.05) * 0.006;
-    const dist = camera.position.length();
+    const dist = flatState.viewDist;
     // Fade the clouds away as the student zooms in, and when a chain is being read
     const zoomFade = THREE.MathUtils.smoothstep(dist, 1.55, 2.35);
     const target = (dimmed ? 0.12 : 0.55) * zoomFade;
     const u = material.uniforms.uOpacity;
     u.value += (target - u.value) * Math.min(1, delta * 3);
+    // Clouds belong to the globe: they lift away the moment the map starts to open
+    const flat = getFlat();
+    material.uniforms.uMapFade.value = 1 - THREE.MathUtils.smoothstep(flat, 0, 0.3);
+    m.visible = visible && flat < 0.3;
   });
 
   return (
@@ -336,7 +380,7 @@ export function CloudLayer({ visible, dimmed }: { visible: boolean; dimmed: bool
 export function Atmosphere() {
   const [inner, outer] = useMemo(() => {
     const innerMat = new THREE.ShaderMaterial({
-      uniforms: { uSunDir: planetUniforms.uSunDir },
+      uniforms: { uSunDir: planetUniforms.uSunDir, uFlat: flatUniforms.uFlat },
       vertexShader: /* glsl */ `
         varying vec3 vN;
         varying vec3 vV;
@@ -349,15 +393,17 @@ export function Atmosphere() {
       `,
       fragmentShader: /* glsl */ `
         uniform vec3 uSunDir;
+        uniform float uFlat;
         varying vec3 vN;
         varying vec3 vV;
         void main() {
+          if (uFlat > 0.25) discard;
           float fres = pow(1.0 - max(0.0, dot(vN, vV)), 2.6);
           float sun = dot(vN, uSunDir);
           float day = smoothstep(-0.3, 0.5, sun);
           vec3 sky = mix(vec3(0.05, 0.12, 0.3), vec3(0.36, 0.66, 1.0), day);
           sky += vec3(0.9, 0.42, 0.15) * exp(-pow(sun / 0.16, 2.0)) * 0.7;
-          gl_FragColor = vec4(sky, fres * (0.18 + 0.62 * day));
+          gl_FragColor = vec4(sky, fres * (0.18 + 0.62 * day) * (1.0 - uFlat * 4.0));
         }
       `,
       transparent: true,
@@ -365,7 +411,7 @@ export function Atmosphere() {
       blending: THREE.AdditiveBlending,
     });
     const outerMat = new THREE.ShaderMaterial({
-      uniforms: { uSunDir: planetUniforms.uSunDir },
+      uniforms: { uSunDir: planetUniforms.uSunDir, uFlat: flatUniforms.uFlat },
       vertexShader: /* glsl */ `
         varying vec3 vNView;
         varying vec3 vNWorld;
@@ -377,13 +423,15 @@ export function Atmosphere() {
       `,
       fragmentShader: /* glsl */ `
         uniform vec3 uSunDir;
+        uniform float uFlat;
         varying vec3 vNView;
         varying vec3 vNWorld;
         void main() {
+          if (uFlat > 0.25) discard;
           float i = pow(max(0.0, 0.62 + dot(vNView, vec3(0.0, 0.0, 1.0))), 3.2);
           float day = smoothstep(-0.4, 0.45, dot(vNWorld, uSunDir));
           vec3 col = mix(vec3(0.08, 0.16, 0.38), vec3(0.4, 0.7, 1.0), day);
-          gl_FragColor = vec4(col, i * (0.25 + 0.75 * day) * 0.9);
+          gl_FragColor = vec4(col, i * (0.25 + 0.75 * day) * 0.9 * (1.0 - uFlat * 4.0));
         }
       `,
       side: THREE.BackSide,
@@ -497,21 +545,36 @@ function SegmentLines({
           uColor: { value: new THREE.Color(color) },
           uOpacity: { value: opacity },
           uSunDir: planetUniforms.uSunDir,
+          ...flatUniforms,
         },
-        vertexShader: /* glsl */ `
-          varying vec3 vDir;
+        vertexShader:
+          FLAT_GLSL_UNIFORMS +
+          FLAT_GLSL_FUNCS +
+          /* glsl */ `
+          varying vec3 vTarkDir;
+          varying float vTarkX;
           void main() {
-            vDir = normalize((modelMatrix * vec4(position, 1.0)).xyz);
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            vec3 wp = (modelMatrix * vec4(position, 1.0)).xyz;
+            vTarkDir = normalize(wp);
+            vec3 n;
+            float x;
+            vec3 p = tarkFlat(wp, n, x);
+            vTarkX = x;
+            gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
           }
         `,
-        fragmentShader: /* glsl */ `
+        fragmentShader:
+          FLAT_GLSL_UNIFORMS +
+          FLAT_GLSL_FUNCS +
+          /* glsl */ `
           uniform vec3 uColor;
           uniform float uOpacity;
           uniform vec3 uSunDir;
-          varying vec3 vDir;
+          varying vec3 vTarkDir;
+          varying float vTarkX;
           void main() {
-            float day = smoothstep(-0.22, 0.12, dot(vDir, uSunDir));
+            ${FLAT_SEAM_DISCARD}
+            float day = 1.0 - tarkNight(normalize(vTarkDir), uSunDir);
             gl_FragColor = vec4(uColor, uOpacity * (0.3 + 0.7 * day));
           }
         `,
@@ -522,12 +585,14 @@ function SegmentLines({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
   );
-  const { camera } = useThree();
+  useEffect(() => {
+    mat.userData._tarkFlat = true;
+  }, [mat]);
   useEffect(() => {
     (mat.uniforms.uColor.value as THREE.Color).set(color);
   }, [mat, color]);
   useFrame(() => {
-    const dist = camera.position.length();
+    const dist = flatState.viewDist;
     const far = THREE.MathUtils.smoothstep(dist, 2.1, 4.2);
     const near = nearOnly ? 1 - THREE.MathUtils.smoothstep(dist, 1.9, 2.5) : 1;
     mat.uniforms.uOpacity.value = opacity * (1 - far * 0.6) * near;
@@ -545,6 +610,7 @@ export function ReferenceLines({
   elevGrid,
   dimmed,
   rivers,
+  riverNet,
 }: {
   atlas: Atlas | null;
   layers: Record<MapLayerKey, boolean>;
@@ -553,6 +619,8 @@ export function ReferenceLines({
   dimmed: boolean;
   /** River centrelines as [lat, lon] lists, drawn finer and fading in as the camera closes in. */
   rivers?: [number, number][][];
+  /** Every river as flat [lon, lat] rings: big ones always drawn, the fine network up close. */
+  riverNet?: { major: number[][]; minor: number[][] } | null;
 }) {
   const radiusAt = useMemo(
     () => (lat: number, lon: number) => 1.0 + Math.max(0, getTerrainDelta(lat, lon, morphInfluence, elevGrid)) + 0.0022,
@@ -571,8 +639,10 @@ export function ReferenceLines({
     () => (atlas ? ringsToSegments(atlas.lakes.filter((l) => l.rank <= 5).flatMap((l) => l.rings), true, radiusAt) : null),
     [atlas, radiusAt]
   );
+  const riverMajor = useMemo(() => (riverNet ? ringsToSegments(riverNet.major, false, radiusAt) : null), [riverNet, radiusAt]);
+  const riverMinor = useMemo(() => (riverNet ? ringsToSegments(riverNet.minor, false, radiusAt) : null), [riverNet, radiusAt]);
   const riverLines = useMemo(() => {
-    if (!rivers?.length) return null;
+    if (riverNet || !rivers?.length) return null;
     // Flatten to [lon, lat] rings for the shared segment builder
     const rings = rivers.map((r) => r.flatMap(([lat, lon]) => [lon, lat]));
     return ringsToSegments(rings, false, radiusAt);
@@ -600,6 +670,8 @@ export function ReferenceLines({
       <SegmentLines positions={states} color="#e0d0ab" opacity={0.26 * k} visible={layers.states && layers.borders} />
       <SegmentLines positions={lakes} color="#8fc7e8" opacity={0.5 * k} visible={layers.water} />
       <SegmentLines positions={riverLines} color="#7fbfe6" opacity={0.55 * k} visible={layers.water} nearOnly />
+      <SegmentLines positions={riverMajor} color="#7fbfe6" opacity={0.62 * k} visible={layers.rivers} />
+      <SegmentLines positions={riverMinor} color="#7fbfe6" opacity={0.5 * k} visible={layers.rivers} nearOnly />
       <SegmentLines positions={graticule.named} color="#f0c987" opacity={0.5 * k} visible={layers.graticule} />
       <SegmentLines positions={graticule.faint} color="#9fb4cf" opacity={0.14 * k} visible={layers.graticule} />
     </group>
@@ -619,29 +691,40 @@ function worldPerPixel(camera: THREE.Camera, dist: number, viewportHeight: numbe
 /**
  * A surveyor's mark: a 7 px dot with a dark keyline, a hairline ring and four crosshair ticks,
  * all held at a fixed on-screen size so the pin stays exact at any zoom. It sits on the
- * (exaggerated) terrain, not inside it, and hides when it turns to the far side.
+ * (exaggerated) terrain, follows the globe ⇄ map morph, and hides when it turns to the far side.
+ * The "measure" variant is a plain teal end-point for the distance tool.
  */
 export function PlacePin({
   latLon,
   morphInfluence,
   elevGrid,
+  variant = 'place',
 }: {
   latLon: [number, number] | null;
   morphInfluence: number;
   elevGrid: ElevGrid | null;
+  variant?: 'place' | 'measure';
 }) {
   const groupRef = useRef<THREE.Group | null>(null);
   const pulseRef = useRef<THREE.Mesh | null>(null);
   const { camera, size } = useThree();
-  const tmp = useMemo(() => new THREE.Vector3(), []);
+  const tmp = useMemo(
+    () => ({
+      v: new THREE.Vector3(),
+      p: new THREE.Vector3(),
+      n: new THREE.Vector3(),
+      east: new THREE.Vector3(),
+      north: new THREE.Vector3(),
+      m: new THREE.Matrix4(),
+      up: new THREE.Vector3(0, 1, 0),
+    }),
+    []
+  );
 
-  const { position, quaternion, normal } = useMemo(() => {
-    if (!latLon) return { position: new THREE.Vector3(), quaternion: new THREE.Quaternion(), normal: new THREE.Vector3(0, 1, 0) };
+  const base = useMemo(() => {
+    if (!latLon) return null;
     const r = 1.0 + Math.max(0, getTerrainDelta(latLon[0], latLon[1], morphInfluence, elevGrid)) + 0.0012;
-    const [x, y, z] = latLonToVector3(latLon[0], latLon[1], r);
-    const p = new THREE.Vector3(x, y, z);
-    const n = p.clone().normalize();
-    return { position: p, quaternion: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), n), normal: n };
+    return { latR: latLon[0] * DEG, lonR: latLon[1] * DEG, r };
   }, [latLon, morphInfluence, elevGrid]);
 
   // Geometry is authored in pixels; the group scale converts to world units each frame
@@ -656,15 +739,25 @@ export function PlacePin({
 
   useFrame((state) => {
     const g = groupRef.current;
-    if (!g) return;
-    const dist = camera.position.distanceTo(position);
-    const k = worldPerPixel(camera, dist, size.height);
-    g.scale.setScalar(k);
-    tmp.copy(camera.position).sub(position).normalize();
-    g.visible = tmp.dot(normal) > 0.05;
+    if (!g || !base) return;
+    const { p, n, east, north } = tmp;
+    morphLatLon(p, base.latR, base.lonR, base.r, n);
+    n.normalize();
+    // Orient the mark with north up so the crosshair reads like a map symbol
+    east.crossVectors(tmp.up, n);
+    if (east.lengthSq() < 1e-8) east.set(1, 0, 0);
+    east.normalize();
+    north.crossVectors(n, east);
+    tmp.m.makeBasis(east, north, n);
+    g.quaternion.setFromRotationMatrix(tmp.m);
+    g.position.copy(p);
+    const dist = camera.position.distanceTo(p);
+    g.scale.setScalar(worldPerPixel(camera, dist, size.height));
+    tmp.v.copy(camera.position).sub(p).normalize();
+    g.visible = tmp.v.dot(n) > 0.05;
     const r = pulseRef.current;
     if (r) {
-      const t = (state.clock.elapsedTime * 0.8) % 1;
+      const t = (state.clock.elapsedTime * 0.45) % 1;
       r.scale.setScalar(1 + t * 1.6);
       (r.material as THREE.MeshBasicMaterial).opacity = 0.55 * (1 - t);
     }
@@ -672,8 +765,22 @@ export function PlacePin({
 
   if (!latLon) return null;
   const common = { depthTest: false, depthWrite: false, transparent: true, toneMapped: false } as const;
+  if (variant === 'measure') {
+    return (
+      <group ref={groupRef} renderOrder={20} userData={{ tarkNoFlat: true }}>
+        <mesh raycast={() => null} renderOrder={21}>
+          <circleGeometry args={[6, 24]} />
+          <meshBasicMaterial color="#050b1a" opacity={0.9} {...common} />
+        </mesh>
+        <mesh raycast={() => null} renderOrder={22}>
+          <circleGeometry args={[4.2, 24]} />
+          <meshBasicMaterial color="#5fc4d4" {...common} />
+        </mesh>
+      </group>
+    );
+  }
   return (
-    <group ref={groupRef} position={position} quaternion={quaternion} renderOrder={20}>
+    <group ref={groupRef} renderOrder={20} userData={{ tarkNoFlat: true }}>
       <mesh raycast={() => null} renderOrder={21}>
         <circleGeometry args={[5, 24]} />
         <meshBasicMaterial color="#050b1a" opacity={0.9} {...common} />

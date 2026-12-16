@@ -139,6 +139,18 @@ export interface TarkGlobeDebugState {
   illuminatedFeatureIds: string[];
   cameraTargetLatLon: [number, number] | null;
   activeLayerVisibility: Record<EarthSystemLayer, boolean>;
+  /** Globe or flat map (added with the map view; optional so older readers still match). */
+  viewMode?: 'globe' | 'map';
+  mapProjection?: 'equirect' | 'mercator' | 'equalArea';
+  mapStyle?: 'physical' | 'political';
+  /** ISO3 of the open country atlas dossier, if any. */
+  atlasIso3?: string | null;
+  /** River being read (rivers.json id), if any. */
+  riverFocusId?: string | null;
+  /** Biome colours showing on the land. */
+  biomesOn?: boolean;
+  /** Glossary entry open in the concept panel. */
+  conceptId?: string | null;
 }
 
 declare global {

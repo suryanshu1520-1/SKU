@@ -48,7 +48,7 @@ export default function MapLayersMenu({ value, onChange }: MapLayersMenuProps) {
         }`}
       >
         <Layers className="w-3.5 h-3.5 text-[#5fc4d4]" aria-hidden="true" />
-        <span className="max-md:hidden">Map</span>
+        <span className="max-md:hidden">Layers</span>
       </button>
 
       {open && (

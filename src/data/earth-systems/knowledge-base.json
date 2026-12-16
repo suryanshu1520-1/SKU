@@ -1,0 +1,1529 @@
+{
+ "source": "Earth-Systems Globe Knowledge Base deep-research report, December 2026; fact-checked before import",
+ "plateIds": {
+  "plate-pacific": "PA",
+  "plate-nazca": "NZ",
+  "plate-cocos": "CO",
+  "plate-philippine-sea": "PS"
+ },
+ "concepts": [
+  {
+   "id": "exception-atacama",
+   "title": "Why the Atacama is so dry",
+   "kind": "place",
+   "body": "The Atacama lies along South America's west coast where descending air from the South Pacific subtropical high (a permanent belt of sinking, dry air) blocks cloud growth. Offshore, the cold Humboldt Current chills surface air, creating a temperature inversion (warm air trapping cool air below) that turns moisture into coastal fog instead of rain. To the east, the towering Andes cast a rain shadow that stops moist Amazon air from crossing over.",
+   "points": [
+    "Triple drying lock: Humboldt cold current, South Pacific subtropical high, and Andean rain shadow.",
+    "Coastal fog (camanchaca) sustains specialized desert plants despite near-zero annual rainfall.",
+    "Andean porphyry copper and lithium salars thrive under hyper-arid evaporation."
+   ],
+   "related": [
+    "cold-current",
+    "subtropical-high",
+    "rain-shadow",
+    "plate-NZ",
+    "crop-grapes"
+   ],
+   "layers": [
+    "ocean_currents",
+    "wind_belts",
+    "orographic"
+   ],
+   "flyTo": [
+    -23.65,
+    -69.5,
+    2.2
+   ],
+   "sources": [
+    {
+     "title": "NCERT Class 11 Fundamentals of Physical Geography (Ocean Currents & Deserts)",
+     "year": 2024
+    },
+    {
+     "title": "LotusArise UPSC Synthesis (secondary reference): Ocean Currents & Andes",
+     "url": "https://lotusarise.com/ocean-currents-of-atlantic-pacific-indian-oceans-upsc/",
+     "year": 2025
+    }
+   ],
+   "pin": "Atacama",
+   "examAngle": "Why tropical hot deserts sit on western continental margins at 20–30° latitude; Andean rain-shadow contrast with Amazon."
+  },
+  {
+   "id": "exception-namib",
+   "title": "The Namib: a fog desert",
+   "kind": "place",
+   "body": "The cold Benguela Current upwells (draws up) cold, nutrient-rich subsurface water along southwestern Africa, chilling the air just above the sea. Because cold air holds little water vapor and resists rising, rain clouds cannot build, even right next to the Atlantic Ocean. Meanwhile, the South Atlantic subtropical high drives sinking dry air overhead while the Great Escarpment blocks moisture from the Indian Ocean.",
+   "points": [
+    "Coastal advection fog forms when warm maritime air passes over cold Benguela upwelling water.",
+    "Benguela upwelling makes offshore Namibia one of the world's richest sardine and hake fisheries.",
+    "Rare warm intrusions called Benguela Niños temporarily disrupt local fisheries and coastal rain."
+   ],
+   "related": [
+    "cold-current",
+    "subtropical-high",
+    "rain-shadow",
+    "itcz"
+   ],
+   "layers": [
+    "ocean_currents",
+    "wind_belts"
+   ],
+   "flyTo": [
+    -24.5,
+    15.0,
+    2.3
+   ],
+   "sources": [
+    {
+     "title": "NCERT Class 11 Fundamentals of Physical Geography (Ocean Currents)",
+     "year": 2024
+    },
+    {
+     "title": "LotusArise UPSC Synthesis (secondary reference): Benguela Current & Namib Climate",
+     "url": "https://lotusarise.com/ocean-currents-of-atlantic-pacific-indian-oceans-upsc/",
+     "year": 2025
+    }
+   ],
+   "pin": "Namib",
+   "examAngle": "Role of cold Benguela Current and subtropical high-pressure cells in creating coastal deserts."
+  },
+  {
+   "id": "exception-patagonia",
+   "title": "Patagonia: a cold desert on the east coast",
+   "kind": "place",
+   "body": "Unlike tropical deserts that sit on west coasts, Patagonia sits on the eastern side of southern South America between 40°S and 52°S. Prevailing westerly winds sweep moisture off the Pacific and dump massive rain and snow on Chile's western Andean slopes. Descending air on the eastern Argentine side warms by compression and dries out, creating a stark mid-latitude rain-shadow desert reinforced by the cold Falkland Current offshore.",
+   "points": [
+    "Breaks the 20–30° west-coast desert rule because mid-latitude westerlies blow from west to east.",
+    "Southern Andes act as a north-south moisture wall; annual rain drops from >3,000 mm in west Chile to <200 mm in east Argentina.",
+    "Cold Falkland (Malvinas) Current prevents Atlantic moisture from destabilizing the coast."
+   ],
+   "related": [
+    "westerlies",
+    "rain-shadow",
+    "orographic-rain",
+    "cold-current"
+   ],
+   "layers": [
+    "wind_belts",
+    "orographic",
+    "ocean_currents"
+   ],
+   "flyTo": [
+    -45.5,
+    -69.0,
+    2.5
+   ],
+   "sources": [
+    {
+     "title": "G.C. Leong, Certificate Physical and Human Geography (Mid-Latitude Deserts)",
+     "year": 2020
+    },
+    {
+     "title": "Drishti IAS Synthesis (secondary reference): Falkland Current & South Atlantic Circulation",
+     "url": "https://www.drishtiias.com/to-the-points/paper1/ocean-currents-3",
+     "year": 2024
+    }
+   ],
+   "pin": "Patagonia",
+   "examAngle": "How north-south mountain alignment blocks westerlies to create temperate rain-shadow deserts."
+  },
+  {
+   "id": "exception-thar",
+   "title": "Why the monsoon passes the Thar by",
+   "kind": "place",
+   "body": "Although summer heat turns the Thar into a powerful thermal low (a heat-driven zone of rising surface air) that pulls in India's southwest monsoon, the region stays arid. The Aravalli Hills run southwest to northeast, parallel to the Arabian Sea monsoon winds, so they fail to force moist air upward to rain. By the time the Bay of Bengal monsoon branch travels across the entire Ganga Plain, its moisture is spent, while dry subsiding air aloft from Iran and Arabia caps deep thunderclouds.",
+   "points": [
+    "Aravalli alignment parallel to Arabian Sea winds removes the orographic uplift trigger.",
+    "Upper-tropospheric dry continental air from West Asia creates a lid over surface moisture.",
+    "Supports India's largest bajra (pearl millet) belt and mega solar parks like Bhadla (2,245 MW)."
+   ],
+   "related": [
+    "monsoon",
+    "orographic-rain",
+    "subtropical-high"
+   ],
+   "layers": [
+    "wind_belts",
+    "orographic"
+   ],
+   "flyTo": [
+    26.9,
+    71.0,
+    2.3
+   ],
+   "sources": [
+    {
+     "title": "NCERT Class 11 India: Physical Environment (Climate Chapter)",
+     "year": 2024
+    }
+   ],
+   "pin": "Thar",
+   "examAngle": "East-to-west rainfall decline across northern plains and role of Aravalli alignment in Rajasthan's aridity."
+  },
+  {
+   "id": "exception-ladakh",
+   "title": "Ladakh: a cold, high desert",
+   "kind": "place",
+   "body": "Ladakh sits above 3,000 meters in the Trans-Himalaya, immediately behind the Great Himalayan wall. That towering barrier wrings out nearly all southwest monsoon moisture on its southern windward slopes, leaving Ladakh in a deep rain shadow with under 150 mm of annual precipitation. Because thin high-altitude air holds little heat, winters plunge below freezing while winter Western Disturbances (mid-latitude storms originating near the Mediterranean) supply most of its snow and glacier nourishment.",
+   "points": [
+    "Rain shadow of the Great Himalaya blocks the June–September southwest monsoon.",
+    "Winter snowfall comes primarily from extratropical Western Disturbances carried by the subtropical westerly jet.",
+    "Home to Siachen and Drang Drung glaciers; acute climate vulnerability to cloudbursts (Leh 2010) and and long-term glacier retreat documented across the Ladakh Trans-Himalaya."
+   ],
+   "related": [
+    "rain-shadow",
+    "altitude",
+    "westerlies",
+    "temperate-cyclones",
+    "jet-stream"
+   ],
+   "layers": [
+    "orographic",
+    "wind_belts",
+    "relief_bathymetry"
+   ],
+   "flyTo": [
+    34.15,
+    77.58,
+    2.2
+   ],
+   "sources": [
+    {
+     "title": "OptionalProvince / NDMA Himalayan Hazards Synthesis (secondary compilation)",
+     "url": "https://optionalprovince.com/geography/pyq-solutions/india-environmental-hazards/",
+     "year": 2025
+    }
+   ],
+   "pin": "Ladakh",
+   "examAngle": "Cold-desert formation in the rain shadow of the Himalayas; Changpa pashmina pastoralism and glacial water security."
+  },
+  {
+   "id": "exception-tamil-nadu-winter-rain",
+   "title": "Why Tamil Nadu gets its rain in winter",
+   "kind": "place",
+   "body": "During June to September, the Western Ghats block the Arabian Sea southwest monsoon, placing interior and coastal Tamil Nadu in a dry rain shadow while Mumbai gets drenched. Meanwhile, the Bay of Bengal monsoon branch runs parallel to the Coromandel coast without striking it. From October to December, retreating northeast monsoon winds cross the warm Bay of Bengal, pick up abundant moisture and cyclones, and strike straight into the Tamil Nadu coast.",
+   "points": [
+    "Classic comparison pair: Mumbai peaks in July (SW monsoon, windward Western Ghats); Chennai peaks in Nov–Dec (NE monsoon).",
+    "Receives roughly half of its annual rainfall during the October–December Northeast Monsoon.",
+    "Bay of Bengal post-monsoon cyclones amplify extreme flood events (e.g., Chennai 2015)."
+   ],
+   "related": [
+    "monsoon",
+    "rain-shadow",
+    "itcz",
+    "tropical-cyclone",
+    "orographic-rain"
+   ],
+   "layers": [
+    "wind_belts",
+    "orographic"
+   ],
+   "flyTo": [
+    13.08,
+    80.27,
+    2.3
+   ],
+   "sources": [
+    {
+     "title": "NCERT Class 11 India: Physical Environment (Retreating Monsoon)",
+     "year": 2024
+    },
+    {
+     "title": "Vajiram & Ravi Digest (secondary reference): ITCZ and Northeast Monsoon",
+     "url": "https://vajiramandravi.com/current-affairs/intertropical-convergence-zone/",
+     "year": 2025
+    }
+   ],
+   "pin": "Chennai, winter rain",
+   "examAngle": "Why Coromandel coast remains dry in summer and receives peak rain during October–December retreating monsoon."
+  },
+  {
+   "id": "exception-horn-of-africa",
+   "title": "Why the Horn of Africa is dry on the equator",
+   "kind": "place",
+   "body": "Equatorial East Africa sees two rainy seasons—the Long Rains (March–May) and Short Rains (October–December)—because the Intertropical Convergence Zone (the equatorial rainbelt where trade winds meet) crosses the equator twice a year. Yet coastal Somalia stays surprisingly dry even though it lies close to the equator. During both monsoon seasons, strong winds blow nearly parallel to the Somali coast while summer coastal upwelling in the fast Somali Current cools offshore water, stabilizing the air and blocking rain.",
+   "points": [
+    "Two ITCZ crossings create bimodal rainfall peaks (around April and November) across Kenya, Somalia and southern Ethiopia.",
+    "Somali Current reverses seasonally and exceeds 3.5 m/s (~7 knots) in June, triggering intense cold coastal upwelling.",
+    "Highly exposed to Indian Ocean Dipole swings: 2020–22 negative IOD + La Niña caused severe drought; 2019 & 2023 positive IOD caused severe floods."
+   ],
+   "related": [
+    "itcz",
+    "monsoon",
+    "cold-current",
+    "mode-iod",
+    "el-nino"
+   ],
+   "layers": [
+    "ocean_currents",
+    "wind_belts"
+   ],
+   "flyTo": [
+    6.5,
+    47.0,
+    2.5
+   ],
+   "sources": [
+    {
+     "title": "LotusArise UPSC Synthesis (secondary reference): Somali Current & North Indian Ocean",
+     "url": "https://lotusarise.com/ocean-currents-of-atlantic-pacific-indian-oceans-upsc/",
+     "year": 2025
+    },
+    {
+     "title": "Anantam IAS Digest (secondary reference): IOD and Horn of Africa Rainfall",
+     "url": "https://anantamias.com/iod-indian-ocean-dipole/",
+     "year": 2026
+    }
+   ],
+   "pin": "Horn of Africa",
+   "examAngle": "Why equatorial coastal Somalia is dry while the equatorial Amazon and Congo are wet, and how the Indian Ocean Dipole swings East Africa between floods and drought."
+  },
+  {
+   "id": "exception-mediterranean",
+   "title": "Mediterranean: dry summers, wet winters",
+   "kind": "place",
+   "body": "Mediterranean lands sit between 30° and 45° latitude on western continental edges, right in the transition zone between dry subtropical highs and stormy mid-latitude westerlies. In summer, the sun shifts poleward and the subtropical high-pressure belt expands over the region, sinking air and blocking rain for months. In winter, the pressure belts shift equatorward, letting moist westerly winds and temperate cyclones sweep in to deliver winter rainfall.",
+   "points": [
+    "Driven by seasonal shifting of global pressure belts—NOT a monsoon wind reversal (key UPSC Prelims trap).",
+    "Supports sclerophyllous (hard, waxy-leaved) drought-adapted scrub, olives, grapes, citrus, and almonds.",
+    "Found in five regions worldwide: Mediterranean Basin, California, Central Chile, SW South Africa, and SW/South Australia."
+   ],
+   "related": [
+    "subtropical-high",
+    "westerlies",
+    "temperate-cyclones",
+    "polar-front",
+    "crop-grapes",
+    "crop-almonds"
+   ],
+   "layers": [
+    "wind_belts"
+   ],
+   "flyTo": [
+    39.5,
+    14.0,
+    2.7
+   ],
+   "sources": [
+    {
+     "title": "G.C. Leong, Certificate Physical and Human Geography (Warm Temperate Western Margin)",
+     "year": 2020
+    }
+   ],
+   "pin": "Mediterranean",
+   "examAngle": "Winter rain mechanism via shifting westerlies vs. monsoon; Mediterranean Sea bordering countries."
+  },
+  {
+   "id": "exception-cherrapunji-mawsynram",
+   "title": "Cherrapunji and Mawsynram: the wettest places",
+   "kind": "place",
+   "body": "Moisture-rich southwest monsoon winds surge northward across the warm Bay of Bengal and enter the flat Bangladesh plains unimpeded. They then hit the steep, south-facing wall of the Khasi Hills on the Meghalaya Plateau, funneling into narrow U-shaped valleys around Mawsynram and Cherrapunji. Forced sharply upward over 1,300 meters, the air cools adiabatically (cooling by expansion as pressure drops) and releases over 11,000 mm of rainfall per year.",
+   "points": [
+    "Funneling effect of steep south-facing Khasi escarpment creates one of Earth's highest mean annual rainfalls (Mawsynram holds the Guinness record).",
+    "Just 55 km north on the leeward side, Shillong sits in a localized rain shadow receiving roughly one-fifth as much rain.",
+    "Extreme rainfall leaches soil nutrients, leaving acidic lateritic/red soils despite lush forest cover."
+   ],
+   "related": [
+    "orographic-rain",
+    "monsoon",
+    "rain-shadow"
+   ],
+   "layers": [
+    "orographic",
+    "wind_belts",
+    "relief_bathymetry"
+   ],
+   "flyTo": [
+    25.29,
+    91.58,
+    1.9
+   ],
+   "sources": [
+    {
+     "title": "Legacy IAS Digest (secondary): Eastern Himalayan Agro-Climatic Zone",
+     "url": "https://www.legacyias.com/agro-climatic-zones-of-india-upsc-study-material/",
+     "year": 2025
+    }
+   ],
+   "pin": "Mawsynram",
+   "examAngle": "Orographic funneling on the Meghalaya Plateau and sharp windward-to-leeward contrast with Shillong."
+  },
+  {
+   "id": "exception-sahel",
+   "title": "The Sahel: one short rainy season",
+   "kind": "place",
+   "body": "The Sahel forms a narrow semi-arid transition strip south of the Sahara where rainfall depends directly on how far north the West African monsoon pulls the ITCZ each summer. From June to October, moist southwesterly air from the Gulf of Guinea brings a single short rainy season; from November to May, dry dust-laden northeasterly Harmattan winds from the Sahara dominate. Even a 1–2° southward shift in the summer ITCZ—triggered by Atlantic sea-surface temperature changes—cuts seasonal rain sharply, causing multi-year droughts.",
+   "points": [
+    "Steep rainfall gradient: e.g., Burkina Faso rises from ~500 mm in the north (BSh, semi-arid) to ~1,100 mm in the south (Aw).",
+    "Single summer rainy season (June–October) vs. seven-month dry Harmattan season.",
+    "Extreme vulnerability to desertification and security instability across Mali, Niger, and Burkina Faso."
+   ],
+   "related": [
+    "itcz",
+    "monsoon",
+    "trade-winds",
+    "subtropical-high",
+    "mode-amo"
+   ],
+   "layers": [
+    "wind_belts"
+   ],
+   "flyTo": [
+    14.0,
+    2.0,
+    2.8
+   ],
+   "sources": [
+    {
+     "title": "Taylor & Francis (2024): Burkina Faso Rainfall Gradient & Köppen Zones",
+     "url": "https://www.tandfonline.com/doi/full/10.1080/10106049.2024.2391956",
+     "year": 2024
+    }
+   ],
+   "pin": "Sahel",
+   "examAngle": "Sahel desertification and geopolitical coups/instability linked to climate-livelihood stress (e.g., Mali, Niger, Burkina Faso)."
+  },
+  {
+   "id": "exception-gobi",
+   "title": "The Gobi: a double rain shadow",
+   "kind": "place",
+   "body": "The Gobi Desert sits deep inside Asia far from any ocean, giving it extreme continentality (huge summer-to-winter temperature swings because land heats and cools far faster than water). To its south, the Himalayan–Tibetan mountain block strips out Indian Ocean monsoon moisture before it can reach Mongolia. In winter, intense radiative cooling builds the massive Siberian High, pushing bitterly cold, bone-dry air outward across the plateau.",
+   "points": [
+    "Double moisture barrier: Himalayas/Tibet to the south and distance + coastal ranges blocking Pacific moisture to the east.",
+    "Cold desert (BWk): winter temperatures plunge below -30°C while summer highs exceed +35°C.",
+    "Major source of springtime mineral dust storms transported across East Asia and the North Pacific."
+   ],
+   "related": [
+    "continentality",
+    "rain-shadow",
+    "altitude",
+    "westerlies"
+   ],
+   "layers": [
+    "orographic",
+    "wind_belts",
+    "relief_bathymetry"
+   ],
+   "flyTo": [
+    42.5,
+    103.5,
+    2.6
+   ],
+   "sources": [
+    {
+     "title": "NCERT Class 11 Fundamentals of Physical Geography (Continentality & Deserts)",
+     "year": 2024
+    }
+   ],
+   "pin": "Gobi",
+   "examAngle": "Role of Tibetan Plateau / Himalayan mountain alignment and continentality in creating interior Asian deserts."
+  },
+  {
+   "id": "exception-western-europe-mildness",
+   "title": "Why Western Europe has mild winters",
+   "kind": "place",
+   "body": "Western Europe sits at the same high latitudes as frozen Labrador in eastern Canada, yet its harbors stay ice-free all winter. The warm Gulf Stream carries massive tropical heat northeastward across the Atlantic as the North Atlantic Drift and Norwegian Current. Prevailing westerly winds blow continuously across this warm ocean surface and carry mild, moist air deep into Britain, France, and Scandinavia, bending January isotherms (lines of equal temperature) sharply poleward.",
+   "points": [
+    "Gulf Stream transports ~30–150 Sv of warm tropical water northward, moderating Western European winters by 10–15°C relative to eastern North America.",
+    "Ice-free Arctic ports like Murmansk (69°N) owe their year-round navigation to the Norwegian branch of this warm drift.",
+    "Its warming effect on Europe is modulated by the North Atlantic Oscillation (NAO), which steers the westerly storm track."
+   ],
+   "related": [
+    "warm-current",
+    "westerlies",
+    "temperate-cyclones",
+    "mode-nao"
+   ],
+   "layers": [
+    "ocean_currents",
+    "wind_belts"
+   ],
+   "flyTo": [
+    54.0,
+    -4.0,
+    2.7
+   ],
+   "sources": [
+    {
+     "title": "NCERT Class 11 Fundamentals of Physical Geography (Ocean Currents & Isotherms)",
+     "year": 2024
+    }
+   ],
+   "pin": "Mild Western Europe",
+   "examAngle": "Westerlies blowing off a warm ocean keep western coasts mild in winter; January isotherms bend poleward over the oceans and equatorward over the continents."
+  },
+  {
+   "id": "exception-vladivostok-vs-lisbon",
+   "title": "Vladivostok and Lisbon: same latitude, different winters",
+   "kind": "place",
+   "body": "Lisbon (38.7°N, Portugal) and Vladivostok (43.1°N, Russia) lie at comparable mid-latitudes on opposite margins of Eurasia, yet experience opposite winters. In winter, onshore maritime westerlies blow off the warm Atlantic into Lisbon, keeping January averages near +11°C with winter rain (Csa). Over Vladivostok, winter winds blow offshore from the freezing Siberian High across frozen land, freezing its bays (the port stays open with icebreakers) around -12°C despite sitting on the Pacific coast (Dwb), while summer monsoons deliver wet warm summers.",
+   "points": [
+    "West margin (Lisbon): Onshore westerlies + maritime moderation = mild wet winters, dry sunny summers (Csa).",
+    "East margin (Vladivostok): Offshore continental Siberian air + cold Liman (Primorye) coastal current = frigid dry winters, warm wet monsoon summers (Dwb).",
+    "Classic UPSC 'Compare Two Places' pair demonstrating that latitude alone never determines climate."
+   ],
+   "related": [
+    "continentality",
+    "westerlies",
+    "monsoon",
+    "cold-current",
+    "warm-current"
+   ],
+   "layers": [
+    "wind_belts",
+    "ocean_currents"
+   ],
+   "flyTo": [
+    43.12,
+    131.89,
+    2.8
+   ],
+   "sources": [
+    {
+     "title": "Peel et al. (2007) Updated World Map of the Köppen-Geiger Climate Classification",
+     "url": "https://www.researchgate.net/publication/26640584_Updated_World_Map_of_the_Koppen-Geiger_Climate_Classification",
+     "year": 2007
+    }
+   ],
+   "pin": "Vladivostok vs Lisbon",
+   "examAngle": "Why mid-latitude western coasts stay much warmer in winter than eastern coasts at comparable latitudes."
+  },
+  {
+   "id": "mode-iod",
+   "title": "Indian Ocean Dipole (IOD)",
+   "kind": "system",
+   "body": "The Indian Ocean Dipole is a sea-surface temperature seesaw between the western Indian Ocean off Somalia (50°–70°E, 10°S–10°N) and the eastern Indian Ocean off Sumatra (90°–110°E, 10°S–0°). In a positive IOD (Dipole Mode Index, the west-minus-east temperature gap, above +0.4°C), equatorial westerly winds weaken or reverse, pooling warm water toward Africa while cold deep water upwells off Indonesia. This pushes rising moist air westward, enhancing rainfall over East Africa and India while drying out Australia and Indonesia. A negative IOD (index below -0.4°C) reverses the gradient, strengthening rainfall near Indonesia and suppressing Indian monsoon potential.",
+   "points": [
+    "Discovered by Saji, Goswami, Vinayachandran & Yamagata (1999, Nature); forms May–Jun, peaks Aug–Oct/Nov, decays Dec.",
+    "Indian signature: Positive IOD boosts SW monsoon and can offset El Niño (1997 normal; 2019 record DMI >+2°C yielded 110% LPA); negative IOD dampens rain (back-to-back negative IOD events in 2021 and 2022 (with triple-dip La Niña) accompanied a 2022 JJAS of 106% LPA limited 2022 JJAS to 106% LPA despite triple-dip La Niña).",
+    "Strong Positive phases since 1980 (BoM/NOAA/IMD): 1982, 1983, 1994, 1997, 2006, 2012, 2015, 2019 (strongest on record), 2023.",
+    "Strong Negative phases since 1980 (BoM/NOAA/IMD): 1981, 1989, 1992, 1996, 1998, 2010, 2014, 2016, 2021, 2022 (one of the strongest nIODs on record); weak negative IOD in Aug–Sep 2025."
+   ],
+   "related": [
+    "el-nino",
+    "monsoon",
+    "exception-horn-of-africa",
+    "itcz"
+   ],
+   "layers": [
+    "ocean_currents",
+    "wind_belts"
+   ],
+   "flyTo": [
+    -2.0,
+    75.0,
+    3.0
+   ],
+   "sources": [
+    {
+     "title": "Bureau of Meteorology (Australia): Indian Ocean Dipole & IOD/ENSO Years",
+     "url": "https://www.bom.gov.au/climate/iod/content/years-iod-enso.html",
+     "year": 2025
+    },
+    {
+     "title": "IMD Monsoon Report 2025 & IOD Index",
+     "url": "https://mausam.imd.gov.in/imd_latest/monsoon_report_2025_2.pdf",
+     "year": 2025
+    },
+    {
+     "title": "Srivastava et al. (2025) EGU Preprint on 2021–22 Record Negative IOD",
+     "url": "https://egusphere.copernicus.org/preprints/2025/egusphere-2025-2303/egusphere-2025-2303.pdf",
+     "year": 2025
+    }
+   ],
+   "examAngle": "The trap: the IOD compares the western and eastern Indian Ocean, not the Pacific, and a positive IOD can soften El Niño’s drying of the Indian monsoon."
+  },
+  {
+   "id": "mode-mjo",
+   "title": "Madden–Julian Oscillation (MJO)",
+   "kind": "system",
+   "body": "The Madden–Julian Oscillation is an eastward-moving pulse of tropical clouds, thunderstorms, and winds that circles the equator every 30 to 90 days (typically 30–60). Unlike oceanic dipoles such as ENSO or IOD, it is an atmospheric wave divided into an active convective (wet) half and a suppressed descending (dry) half. Climatologists track its global longitude through eight geographic Wheeler–Hendon RMM phases (combining satellite cloud-top heat readings with lower and upper tropical wind patterns). When the active pulse crosses the Indian Ocean and Maritime Continent, it energizes monsoon lows and northward-propagating rainbands over India.",
+   "points": [
+    "Indian signature: Primary driver of intraseasonal active (>+40% pentad rain) and break (<-40%) monsoon spells plus Monsoon Onset over Kerala (MOK).",
+    "IMD Pai et al. (2009): ~70% of active Indian spells begin in RMM Phases 3–6 (peak Phase 4, 21%); ~83% of break spells initiate in Phases 7, 8, 1, 2 (peak Phase 1, 40%).",
+    "Because MJO completes 6–12 cycles annually, it has no multi-year positive/negative phase years; landmark strong MJO-monsoon interactions since 1980 include 1988 (persistent active Indian Ocean MJO), 1990 (early MOK on 18 May), 1982 (Pacific-shifted dry MJO), 1986/1995/1997 (bogus onsets), and Aug 2018 (Kerala floods amplified by MJO/Rossby-modulated monsoon depression)."
+   ],
+   "related": [
+    "monsoon",
+    "itcz",
+    "tropical-cyclone",
+    "mode-iod"
+   ],
+   "layers": [
+    "wind_belts"
+   ],
+   "flyTo": [
+    5.0,
+    80.0,
+    3.2
+   ],
+   "sources": [
+    {
+     "title": "NOAA PSL MJO Indices (Wheeler–Hendon RMM / OMI)",
+     "url": "https://psl.noaa.gov/mjo/mjoindex/",
+     "year": 2026
+    },
+    {
+     "title": "Taraphdar et al. (2018) GRL: MJO Affects Monsoon Onset Timing Over India",
+     "url": "https://www.scribd.com/document/939346137/Geophysical-Research-Letters-2018-Taraphdar-MJO-Affects-the-Monsoon-Onset-Timing-Over-the-Indian-Region",
+     "year": 2018
+    }
+   ],
+   "examAngle": "Telling the MJO (a 30–60 day eastward-moving wave that drives the monsoon’s active and break spells) apart from the IOD and ENSO."
+  },
+  {
+   "id": "mode-nao",
+   "title": "North Atlantic Oscillation (NAO)",
+   "kind": "system",
+   "body": "The North Atlantic Oscillation measures the atmospheric pressure difference between the subpolar Icelandic Low and the subtropical Azores High. During a positive NAO phase, both centers strengthen, driving a fast, straight North Atlantic jet stream that brings mild, stormy winters to northern Europe and drier skies to the Mediterranean. During a negative NAO phase, the pressure gap weakens and the jet meanders southward, locking cold Arctic air over northern Europe while steering rainstorms toward southern Europe. Downstream Rossby waves (giant planetary ripples in upper-level winds) carry this Atlantic signal along the subtropical jet into South Asia.",
+   "points": [
+    "Indian winter signature: Positive winter NAO increases Western Disturbance frequency and moisture flux over the Western Himalaya, boosting rabi-season precipitation and snowpack (Hunt & Zaz 2023).",
+    "Indian summer signature: Spring/winter NAO exhibits an inverse relationship with subsequent Indian Summer Monsoon Rainfall (Dugam et al. 1997; Kakade & Dugam 2006).",
+    "Strong Positive NAO winters since 1980: 1988–89, 1989–90, 1994–95, 2011–12, 2013–14, 2014–15, 2015–16, 2019–20.",
+    "Strong Negative NAO winters since 1980: 1995–96, 2009–10 (-1.67 DJF European freeze), 2010–11 (Dec 2010 -1.85), Mar 2018 ('Beast from the East'), Jan 2021 (-1.11)."
+   ],
+   "related": [
+    "jet-stream",
+    "westerlies",
+    "temperate-cyclones",
+    "exception-western-europe-mildness",
+    "mode-amo"
+   ],
+   "layers": [
+    "wind_belts"
+   ],
+   "flyTo": [
+    50.0,
+    -25.0,
+    3.0
+   ],
+   "sources": [
+    {
+     "title": "NOAA NCEI North Atlantic Oscillation (NAO) Monthly Index",
+     "url": "https://www.ncei.noaa.gov/access/monitoring/nao/",
+     "year": 2026
+    },
+    {
+     "title": "CRU University of East Anglia: Jones NAO Station Index",
+     "url": "https://crudata.uea.ac.uk/cru/data/nao/values.htm",
+     "year": 2024
+    },
+    {
+     "title": "Hunt (2022) Linking NAO to Western Himalayan Winter Precipitation via Subtropical Jet",
+     "url": "https://assets-eu.researchsquare.com/files/rs-1386023/v1/9280942c-df39-479d-ba59-b8dd1be7271f.pdf",
+     "year": 2022
+    },
+    {
+     "title": "Kakade & Dugam (2006) J. Earth Syst. Sci.: NAO and Indian Summer Monsoon",
+     "url": "https://www.ias.ac.in/article/fulltext/jess/115/05/0601-0606",
+     "year": 2006
+    }
+   ],
+   "examAngle": "How North Atlantic pressure swings change the winter Western Disturbances that water rabi wheat in north-west India."
+  },
+  {
+   "id": "mode-pdo",
+   "title": "Pacific Decadal Oscillation (PDO)",
+   "kind": "system",
+   "body": "The Pacific Decadal Oscillation is a long-lived El Niño-like pattern of sea-surface temperature swings across the North Pacific poleward of 20°N that persists for 15 to 30 years per phase. In its positive (warm) phase, a horseshoe of abnormally warm water hugs the west coast of North America while the central and northwestern North Pacific turns cool, accompanied by a deeper Aleutian Low. In its negative (cool) phase, the pattern flips, warming the central North Pacific and cooling the American coast. Because it shifts background ocean heat and atmospheric circulation for decades, PDO acts as a slow volume knob on faster ENSO cycles.",
+   "points": [
+    "Indian signature: Modulates ENSO–monsoon coupling; co-occurring Positive PDO + El Niño amplifies all-India drought risk, while Negative PDO + La Niña intensifies Indian monsoon rain and lowers summer temperatures (Xavier et al. 2023; NOAA).",
+    "Negative PDO also alters near-equatorial tropical cyclone frequency in the North Indian Ocean (Roose et al. 2023, Nature Communications).",
+    "Positive (Warm) PDO regimes since 1980 (NOAA NCEI): 1977–1998 (post-1976 climate shift; peaks 1983, 1987, 1997–98) and 2014–2018/19.",
+    "Negative (Cool) PDO regimes since 1980 (NOAA NCEI): 1999–2013 (brief pause ~2003–05) and 2019–2026 (2019–2026 (record-deep negative values in the 2020s))."
+   ],
+   "related": [
+    "el-nino",
+    "monsoon",
+    "tropical-cyclone",
+    "mode-amo"
+   ],
+   "layers": [
+    "ocean_currents"
+   ],
+   "flyTo": [
+    40.0,
+    -160.0,
+    3.2
+   ],
+   "sources": [
+    {
+     "title": "NOAA Fisheries / NCEI Ocean–Atmosphere Climate Indices (PDO)",
+     "url": "https://www.fisheries.noaa.gov/insight/ocean-atmosphere-climate-indices",
+     "year": 2025
+    },
+    {
+     "title": "NOAA EcoWatch National Status: PDO 2019–2025 Shift",
+     "url": "https://ecowatch.noaa.gov/national-status",
+     "year": 2026
+    },
+    {
+     "title": "Xavier et al. (2023) Influence of PDO and ENSO on Indian Summer Monsoon Rainfall",
+     "url": "https://www.researchgate.net/publication/371832836_Influence_of_PDO_and_ENSO_with_Indian_summer_monsoon_rainfall_and_its_changing_relationship_before_and_after_1976_climate_shift",
+     "year": 2023
+    }
+   ],
+   "examAngle": "The trap: the PDO is a decades-long North Pacific pattern, not an Indian Ocean mode and not a 2–7 year ENSO event."
+  },
+  {
+   "id": "mode-amo",
+   "title": "Atlantic Multidecadal Oscillation (AMO / AMV)",
+   "kind": "system",
+   "body": "The Atlantic Multidecadal Oscillation (also called Atlantic Multidecadal Variability) is a slow, basin-wide warming and cooling of North Atlantic sea-surface temperatures cycling over roughly 60 to 70 years (about 30 to 35 years per phase). It is driven by changes in the Atlantic Meridional Overturning Circulation (AMOC, the ocean conveyor belt carrying warm water northward) combined with aerosol and radiative forcing. A warm (positive) AMO releases extra heat into the Northern Hemisphere atmosphere, warming Eurasia and pulling tropical rainbelts northward. A cold (negative) AMO cools the northern hemisphere and weakens northern tropical monsoons.",
+   "points": [
+    "Indian signature: Positive (warm) AMO warms the Tibetan Plateau and strengthens the north–south tropospheric temperature gradient, enhancing late-season Indian Summer Monsoon Rainfall and moisture transport (Goswami et al. 2006); cold AMO weakens the monsoon.",
+    "Positive AMO also strengthens West African Sahel rainfall and Atlantic hurricane activity.",
+    "Negative (Cold) AMO phase since 1980 (NOAA PSL): 1980–1994 (continuation of 1970–1994 cool phase).",
+    "Positive (Warm) AMO phase since 1980 (NOAA PSL / EcoWatch): 1995–2026 (persistent warm regime trending upward through 2025–2026)."
+   ],
+   "related": [
+    "mode-nao",
+    "monsoon",
+    "exception-sahel",
+    "warm-current"
+   ],
+   "layers": [
+    "ocean_currents"
+   ],
+   "flyTo": [
+    35.0,
+    -40.0,
+    3.1
+   ],
+   "sources": [
+    {
+     "title": "NOAA PSL Climate Indices: AMO (Enfield et al. 2001)",
+     "url": "https://psl.noaa.gov/data/climateindices/list/",
+     "year": 2025
+    },
+    {
+     "title": "NOAA EcoWatch: Atlantic Multidecadal Oscillation Status",
+     "url": "https://ecowatch.noaa.gov/national-status",
+     "year": 2026
+    }
+   ],
+   "examAngle": "A slowing Atlantic overturning circulation and the AMO’s links to the Indian monsoon and Sahel drought."
+  },
+  {
+   "id": "plate-pacific",
+   "title": "Pacific Plate (PA)",
+   "kind": "plate",
+   "body": "The Pacific Plate is Earth's largest tectonic plate (~2.58 steradians), composed almost entirely of dense oceanic crust moving west-northwest at 65.5 mm/yr RMS (NNR-MORVEL56). New crust forms along its southeastern rim at the fast-spreading East Pacific Rise, while old, cold crust sinks along its northern and western margins into Earth's deepest ocean trenches. This relentless slab pull (the downward tug of heavy sinking ocean crust) drives the Pacific Ring of Fire, generating roughly 90% of global earthquakes and about 90% of global earthquakes and roughly 75% of Earth's volcanoes.",
+   "points": [],
+   "related": [
+    "plate-NZ",
+    "plate-CO",
+    "plate-PS"
+   ],
+   "layers": [
+    "tectonics",
+    "relief_bathymetry"
+   ],
+   "flyTo": [
+    5.0,
+    -165.0,
+    3.3
+   ],
+   "sources": [
+    {
+     "title": "Bird (2003) PB2002 Digital Model of Plate Boundaries",
+     "url": "http://peterbird.name/publications/2003_pb2002/2003_pb2002.htm",
+     "year": 2003
+    },
+    {
+     "title": "Argus, Gordon & DeMets (2011) NNR-MORVEL56 Table 1",
+     "url": "https://www.researchgate.net/publication/252738210_NNR-MORVEL56_No-net-rotation_model_of_geologically_current_plate_motions",
+     "year": 2011
+    },
+    {
+     "title": "USGS M 8.8 2025 Kamchatka Peninsula Earthquake",
+     "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000qw60/executive",
+     "year": 2025
+    }
+   ],
+   "examAngle": "Ring of Fire geophysics, the Hawaiian hotspot chain, and why the Pacific basin is slowly shrinking."
+  },
+  {
+   "id": "plate-nazca",
+   "title": "Nazca Plate (NZ)",
+   "kind": "plate",
+   "body": "The Nazca Plate is an oceanic plate in the eastern South Pacific drifting rapidly eastward at 70.0 mm/yr RMS (NNR-MORVEL56). Born at the East Pacific Rise (separating from the Pacific Plate at 140.2 mm/yr), it plunges beneath the continental South American Plate along the Peru–Chile Trench at 72.5 mm/yr. That ocean–continent subduction crumpled the Andean cordillera, fueled South America's highest volcanoes, and concentrated rich porphyry copper deposits along Chile and Peru.",
+   "points": [],
+   "related": [
+    "plate-PA",
+    "plate-CO",
+    "exception-atacama",
+    "crop-grapes"
+   ],
+   "layers": [
+    "tectonics",
+    "relief_bathymetry"
+   ],
+   "flyTo": [
+    -16.0,
+    -82.0,
+    2.8
+   ],
+   "sources": [
+    {
+     "title": "Argus, Gordon & DeMets (2011) NNR-MORVEL56",
+     "url": "https://www.researchgate.net/publication/252738210_NNR-MORVEL56_No-net-rotation_model_of_geologically_current_plate_motions",
+     "year": 2011
+    }
+   ],
+   "examAngle": "Why fold mountains on a continental margin, like the Andes, carry intense earthquakes and volcanoes."
+  },
+  {
+   "id": "plate-cocos",
+   "title": "Cocos Plate (CO)",
+   "kind": "plate",
+   "body": "The Cocos Plate is a fast-moving triangular oceanic plate in the eastern tropical Pacific, drifting northeast at 74.6 mm/yr RMS—one of the fastest-moving plates. It is a remnant of the ancient Farallon Plate, split from the Nazca Plate along the Galápagos Spreading Center ~23 million years ago. As it subducts beneath the North American plate (with a flat slab under central Mexico) and more steeply beneath the Caribbean plate along the Middle America Trench (70–75 mm/yr), it builds the volcanic arcs of Mexico and Central America.",
+   "points": [],
+   "related": [
+    "plate-PA",
+    "plate-NZ"
+   ],
+   "layers": [
+    "tectonics",
+    "relief_bathymetry"
+   ],
+   "flyTo": [
+    10.0,
+    -94.0,
+    2.6
+   ],
+   "sources": [
+    {
+     "title": "Argus, Gordon & DeMets (2011) NNR-MORVEL56",
+     "url": "https://www.researchgate.net/publication/252738210_NNR-MORVEL56_No-net-rotation_model_of_geologically_current_plate_motions",
+     "year": 2011
+    },
+    {
+     "title": "DeMets et al. (2010) MORVEL Geologically Current Plate Motions",
+     "url": "https://www.researchgate.net/publication/234468330_MORVEL_A_new_estimate_for_geologically_recent_plate_motions",
+     "year": 2010
+    }
+   ],
+   "examAngle": "A classic minor plate for match-the-pairs questions: it lies between Central America and the Pacific Plate."
+  },
+  {
+   "id": "plate-philippine-sea",
+   "title": "Philippine Sea Plate (PS)",
+   "kind": "plate",
+   "body": "The Philippine Sea Plate is a diamond-shaped oceanic plate in the western Pacific drifting west-northwest at 52.6 mm/yr RMS, uniquely ringed almost entirely by subduction zones. On its eastern side, the older Pacific Plate subducts beneath it along the Izu–Bonin and Mariana trenches; on its western and northern sides, the Philippine Sea Plate itself dives beneath the Sunda, Okinawa, Amur, and Okhotsk plates. That double-sided subduction built the Philippine archipelago, the Ryukyu islands, and southern Japan's Nankai and Sagami megathrusts.",
+   "points": [],
+   "related": [
+    "plate-PA"
+   ],
+   "layers": [
+    "tectonics",
+    "relief_bathymetry"
+   ],
+   "flyTo": [
+    20.0,
+    133.0,
+    2.7
+   ],
+   "sources": [
+    {
+     "title": "Bird (2003) PB2002 & Japan/Philippine Boundaries",
+     "url": "http://peterbird.name/publications/2003_pb2002/2003_pb2002.htm",
+     "year": 2003
+    },
+    {
+     "title": "JSCE Appendix (2020): PB2002 SUB vs OCB Classification Around Japan",
+     "url": "https://committees.jsce.or.jp/ceofnp/system/files/TAM2016_appendix1_202010.pdf",
+     "year": 2020
+    },
+    {
+     "title": "Argus, Gordon & DeMets (2011) NNR-MORVEL56",
+     "url": "https://www.researchgate.net/publication/252738210_NNR-MORVEL56_No-net-rotation_model_of_geologically_current_plate_motions",
+     "year": 2011
+    }
+   ],
+   "examAngle": "How subduction on both sides built the thousands of islands of the Philippine and Indonesian archipelagos."
+  },
+  {
+   "id": "bloc-asean",
+   "title": "ASEAN",
+   "kind": "bloc",
+   "body": "ASEAN is an 11-member Southeast Asian economic and political bloc founded on 8 August 1967 via the Bangkok Declaration to promote regional peace, trade integration, and non-interference. On 26 October 2025, Timor-Leste formally joined as ASEAN's 11th full member at the 47th Summit in Kuala Lumpur—the bloc's first expansion since Cambodia joined in 1999. India is a Comprehensive Strategic Partner (2022) and core supporter of ASEAN centrality under its Act East Policy.",
+   "points": [
+    "Members (11) & Join Years: Indonesia, Malaysia, Philippines, Singapore, Thailand (1967); Brunei (1984); Vietnam (1995); Laos & Myanmar (1997); Cambodia (1999); Timor-Leste (26 Oct 2025).",
+    "Secretariat: Jakarta, Indonesia.",
+    "Latest Summit: 47th Summit (Kuala Lumpur, Oct 2025) inducted Timor-Leste; Philippines chaired 2026 (48th Summit, Cebu, May 2026; 49th Summit and related meetings, Manila, Nov 2026; 2026 = ASEAN–India Year of Maritime Cooperation)."
+   ],
+   "related": [
+    "bloc-bimstec",
+    "bloc-mgc",
+    "bloc-quad",
+    "bloc-ipef"
+   ],
+   "flyTo": [
+    -6.24,
+    106.8,
+    2.8
+   ],
+   "sources": [
+    {
+     "title": "ASEAN Official Portal: Timor-Leste Admitted as 11th Member (26 Oct 2025)",
+     "url": "https://asean.org/forging-a-new-era-timor-leste-admitted-into-asean/",
+     "year": 2025
+    },
+    {
+     "title": "MEA Brief on India–ASEAN Relations (July 2025)",
+     "url": "https://www.mea.gov.in/Portal/ForeignRelation/India-ASEAN-july-2025.pdf",
+     "year": 2025
+    }
+   ],
+   "examAngle": "Timor-Leste as the 11th member (October 2025), India–ASEAN connectivity projects, the AITIGA review and India’s decision to stay out of RCEP."
+  },
+  {
+   "id": "bloc-saarc",
+   "title": "SAARC",
+   "kind": "bloc",
+   "body": "SAARC was founded on 8 December 1985 in Dhaka to foster economic and social integration across South Asia through unanimity-based decision-making. Afghanistan joined as the 8th member in 2007. Because bilateral India–Pakistan hostilities and cross-border terrorism froze consensus, no SAARC Leaders' Summit has convened since the 18th Summit in Kathmandu in 2014, prompting India to pivot sub-regional diplomacy toward BIMSTEC and BBIN.",
+   "points": [
+    "Members (8): Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan, Sri Lanka (1985); Afghanistan (2007).",
+    "Secretariat: Kathmandu, Nepal.",
+    "Latest Summit: 18th Summit (Kathmandu, Nov 2014); 19th Summit (Islamabad) indefinitely postponed.",
+    "India Role: Largest SAFTA economy, South Asia Satellite, SAARC Disaster Management Centre."
+   ],
+   "related": [
+    "bloc-bimstec"
+   ],
+   "flyTo": [
+    27.72,
+    85.32,
+    2.8
+   ],
+   "sources": [
+    {
+     "title": "SAARC Charter & UPSC SuperSimplified GS2 Digest (secondary)",
+     "url": "https://upscsupersimplified.com/groupings-agreements-upsc-gs2/",
+     "year": 2026
+    }
+   ],
+   "examAngle": "SAARC versus BIMSTEC as routes for India’s regional policy; the founding members (1985) and Afghanistan’s entry (2007)."
+  },
+  {
+   "id": "bloc-bimstec",
+   "title": "BIMSTEC",
+   "kind": "bloc",
+   "body": "BIMSTEC bridges South Asia and Southeast Asia across seven littoral and Himalayan nations around the Bay of Bengal. Founded in 1997 via the Bangkok Declaration, it acquired full legal personality as an international organization when the BIMSTEC Charter entered into force on 20 May 2024. India leads the Security (Counter-Terrorism, Disaster Management, Energy) pillar and uses BIMSTEC to link Neighbourhood First with Act East without SAARC's paralysis.",
+   "points": [
+    "Members (7): Bangladesh, India, Sri Lanka, Thailand (Jun 1997 BIST-EC); Myanmar (Dec 1997); Bhutan & Nepal (2004).",
+    "Secretariat: Gulshan-2, Dhaka, Bangladesh; SG Indra Mani Pandey.",
+    "Latest Summit: 6th Summit (Bangkok, 4 April 2025) — adopted Bangkok Vision 2030, signed Maritime Transport Cooperation Agreement & BIMSTEC–IORA MoU; Bangladesh assumed 2025–27 Chairship."
+   ],
+   "related": [
+    "bloc-saarc",
+    "bloc-asean",
+    "bloc-iora"
+   ],
+   "flyTo": [
+    23.79,
+    90.41,
+    2.6
+   ],
+   "sources": [
+    {
+     "title": "BIMSTEC Official Portal: 6th Summit Bangkok (4 Apr 2025)",
+     "url": "https://bimstec.org/event/247/thailand-hosts-the-6th-bimstec-summit-in-bangkok-on-04-april-2025-",
+     "year": 2025
+    },
+    {
+     "title": "MEA Brief on BIMSTEC (March 2025)",
+     "url": "https://www.mea.gov.in/Portal/ForeignRelation/India-BIMSTE-2025.pdf",
+     "year": 2025
+    }
+   ],
+   "examAngle": "The founding declaration (Bangkok, 1997, not Dhaka) and the sector each member leads."
+  },
+  {
+   "id": "bloc-quad",
+   "title": "Quad",
+   "kind": "bloc",
+   "body": "The Quad is an informal, non-military plurilateral coalition of four Indo-Pacific democracies—India, the United States, Japan, and Australia—working toward a free, open, inclusive, and rules-based maritime order. Born out of joint 2004 Indian Ocean tsunami relief, articulated in 2007, revived in 2017, and elevated to Leaders' Summits in 2021, it has no treaty obligation or permanent secretariat. Its agenda now spans maritime surveillance, critical minerals, undersea cables, AI, and resilient supply chains.",
+   "points": [
+    "Members (4): Australia, India, Japan, United States (all 2007 / revived 2017).",
+    "Secretariat: None (rotating host ministerial & leaders' meetings).",
+    "Latest (2026): 11th Foreign Ministers' Meeting (New Delhi, 26 May 2026 — launched the Quad Critical Minerals Initiative Framework and maritime/energy initiatives) and Quad Leaders' Summit (Manila, 17 Nov 2026, on ASEAN sidelines — initiatives on maritime security, AI and cybersecurity).",
+    "India Role: Hosts Quad-at-Sea Ship Observer Mission & IPMDA Indian Ocean common operating picture while preserving strategic autonomy."
+   ],
+   "related": [
+    "bloc-asean",
+    "bloc-ipef",
+    "bloc-iora"
+   ],
+   "flyTo": [
+    28.61,
+    77.23,
+    3.0
+   ],
+   "sources": [
+    {
+     "title": "MEA Factsheet: 11th Quad Foreign Ministers' Meeting New Delhi (May 2026)",
+     "url": "https://www.mea.gov.in/bilateral-documents?dtl/41234/Factsheet_Quad_Foreign_Ministers_Meeting_in_New_Delhi_May_2026",
+     "year": 2026
+    },
+    {
+     "title": "Vajiram & Ravi Digest (secondary): Quad Leaders' Meeting Manila (Nov 2026)",
+     "url": "https://vajiramandravi.com/current-affairs/quad-summit-and-key-outcomes/",
+     "year": 2026
+    }
+   ],
+   "examAngle": "Never call the Quad a military alliance; how its maritime initiatives fit India’s SAGAR vision and the wider Indo-Pacific strategy."
+  },
+  {
+   "id": "bloc-brics",
+   "title": "BRICS",
+   "kind": "bloc",
+   "body": "BRICS began as BRIC (Brazil, Russia, India, China) in 2006 with its first summit in 2009 to give major emerging economies a collective voice in global financial governance, expanding to South Africa in 2010–11 and undergoing a major expansion in 2024–25. Today it represents nearly half of humanity (49.5%) and ~40% of global GDP (PPP), anchored institutionally by the Shanghai-based New Development Bank (2014) and a $100B Contingent Reserve Arrangement. India chaired BRICS for the fourth time in 2026, hosting the 18th Summit in New Delhi.",
+   "points": [
+    "Full Members: Brazil, Russia, India, China (2006/2009); South Africa (2010/11); Egypt, Ethiopia, Iran, UAE (Jan 2024; Saudi Arabia invited 2024 & listed by India as 11th member, though Riyadh's formal accession remains unconfirmed); Indonesia (Jan 2025). Plus 10 Partner Countries (2025).",
+    "Secretariat: None (rotational Chairship; NDB HQ: Shanghai, 31.183, 121.488).",
+    "Latest Summit: 18th BRICS Summit (Bharat Mandapam, New Delhi, 12–13 Sept 2026) — unanimously adopted New Delhi Declaration ('Building for Resilience, Innovation, Cooperation and Sustainability'), condemned Pahalgam terror attack, backed local-currency payments (NO common currency) & BRICS Grain Exchange proposal; China chairs 2027."
+   ],
+   "related": [
+    "bloc-g20",
+    "bloc-sco"
+   ],
+   "flyTo": [
+    28.62,
+    77.24,
+    3.0
+   ],
+   "sources": [
+    {
+     "title": "BRICS India 2026 Official Portal",
+     "url": "https://www.brics2026.gov.in/about-us/",
+     "year": 2026
+    },
+    {
+     "title": "MEA: BRICS New Delhi Declaration (12 Sept 2026)",
+     "url": "https://www.mea.gov.in/bilateral-documents?dtl/41776/BRICS_New_Delhi_Declaration_Building_for_Resilience_Innovation_Cooperation_and_Sustainability_September_12_2026",
+     "year": 2026
+    }
+   ],
+   "examAngle": "BRICS expansion and its role as a voice for the Global South."
+  },
+  {
+   "id": "bloc-sco",
+   "title": "SCO",
+   "kind": "bloc",
+   "body": "The SCO is a 10-member Eurasian political, economic, and security grouping founded in Shanghai on 15 June 2001 out of the 1996 Shanghai Five to combat the 'three evils' of terrorism, separatism, and extremism. It operates a permanent Secretariat in Beijing and a Regional Anti-Terrorist Structure (RATS) in Tashkent. India joined as a full member alongside Pakistan in 2017 to deepen Central Asian energy, security, and connectivity ties under its SECURE / S-C-O (Security, Connectivity, Opportunity) vision.",
+   "points": [
+    "Members (10): China, Kazakhstan, Kyrgyzstan, Russia, Tajikistan, Uzbekistan (2001); India & Pakistan (2017); Iran (2023); Belarus (2024).",
+    "Secretariat: Beijing; RATS HQ: Tashkent.",
+    "Latest Summits: 25th Summit Tianjin (2025) & 26th Summit Bishkek, Kyrgyzstan (1 Sept 2026 — 25th Anniversary, attended by PM Modi).",
+    "India Role: Balances Eurasia/Central Asia engagement while opposing China's BRI endorsement inside SCO communiqués."
+   ],
+   "related": [
+    "bloc-brics",
+    "bloc-g20"
+   ],
+   "flyTo": [
+    39.92,
+    116.44,
+    3.0
+   ],
+   "sources": [
+    {
+     "title": "PIB PMO: PM Participates in 26th SCO Summit in Bishkek (1 Sept 2026)",
+     "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2305735",
+     "year": 2026
+    }
+   ],
+   "examAngle": "Belarus as the 10th member (2024) and how India balances its interests inside the SCO."
+  },
+  {
+   "id": "bloc-g20",
+   "title": "G20",
+   "kind": "bloc",
+   "body": "The G20 is the premier global forum for international macroeconomic coordination, founded in 1999 for finance ministers and elevated to Leaders' Summits in 2008 after the financial crisis. It comprises 19 major countries plus the European Union and—following India's 2023 New Delhi Presidency—the African Union as a permanent member. With no permanent secretariat, its agenda is steered annually by a rotating Troika.",
+   "points": [
+    "Members (21): Argentina, Australia, Brazil, Canada, China, France, Germany, India, Indonesia, Italy, Japan, Mexico, Russia, Saudi Arabia, South Africa, South Korea, Türkiye, UK, USA, EU (1999); African Union (2023).",
+    "Secretariat: None (Troika governance).",
+    "Latest Summit: 21st Summit (Trump National Doral, Miami, USA, Dec 2026) — divided over US trade and energy language; UK holds the 2027 Presidency (prev: 20th, Johannesburg, Nov 2025)."
+   ],
+   "related": [
+    "bloc-brics",
+    "bloc-au",
+    "bloc-eu"
+   ],
+   "flyTo": [
+    25.81,
+    -80.34,
+    3.1
+   ],
+   "sources": [
+    {
+     "title": "PadhAI Digest (secondary): G20 2026 Miami Fact Summary",
+     "url": "https://padhai.ai/news/g20-summit-2026",
+     "year": 2026
+    }
+   ],
+   "examAngle": "Exact member combinations, the African Union’s permanent seat (2023) and the rotating troika."
+  },
+  {
+   "id": "bloc-eu",
+   "title": "European Union (EU)",
+   "kind": "bloc",
+   "body": "The European Union is a 27-member supranational political and economic union anchored by a single market, customs union, and common currency (the Euro, adopted by Bulgaria as its 21st Eurozone member on 1 January 2026). Formalized by the 1993 Maastricht Treaty out of the EEC (Treaty of Rome, 1957), it acts as a major global regulatory power—enforcing its Carbon Border Adjustment Mechanism (CBAM) definitively from 1 January 2026. India and the EU concluded their landmark Free Trade Agreement on 27 January 2026.",
+   "points": [
+    "Members (27): Founded by 6 (1957), expanded through 2013 (Croatia); UK exited Jan 2020; Bulgaria joined Eurozone 1 Jan 2026.",
+    "De facto HQ: Brussels, Belgium.",
+    "Latest India Milestone: 16th India–EU Summit (New Delhi, 27 Jan 2026) concluded India–EU FTA (~$140B bilateral trade) & Security and Defence Partnership; EU CBAM friction ongoing."
+   ],
+   "related": [
+    "bloc-g20",
+    "bloc-commonwealth"
+   ],
+   "flyTo": [
+    50.84,
+    4.38,
+    2.8
+   ],
+   "sources": [
+    {
+     "title": "Department of Commerce: India–EU FTA Summary (Mar 2026)",
+     "url": "https://www.commerce.gov.in/files/2026-03/FTAs%20achievement%20v6%205%20pm.pdf",
+     "year": 2026
+    }
+   ],
+   "examAngle": "Identifying EU members, the EU’s carbon border tax (CBAM) and India–EU trade talks."
+  },
+  {
+   "id": "bloc-au",
+   "title": "African Union (AU)",
+   "kind": "bloc",
+   "body": "The African Union is a continental union of all 55 African states launched in July 2002 in Durban as the successor to the 1963 Organization of African Unity (OAU). Headquartered in Addis Ababa, it drives continental integration through Agenda 2063 and the African Continental Free Trade Area (AfCFTA). India championed the AU's admission as a permanent G20 member in 2023 and partners Africa through ITEC, Lines of Credit, and maritime security.",
+   "points": [
+    "Members (55): All recognized African states (Morocco rejoined 2017; several coup-affected Sahel states periodically suspended).",
+    "Secretariat: Addis Ababa, Ethiopia.",
+    "Latest Summit: 39th AU Summit (Addis Ababa, Feb 2026) elected Burundi President Évariste Ndayishimiye as 2026 AU Chairperson.",
+    "India Role: Permanent G20 inclusion champion (2023); Africa Skills Multiplier & AIKEYME maritime exercise."
+   ],
+   "related": [
+    "bloc-g20",
+    "bloc-iora",
+    "bloc-brics"
+   ],
+   "flyTo": [
+    9.0,
+    38.74,
+    2.9
+   ],
+   "sources": [
+    {
+     "title": "MEA Rajya Sabha Reply: AU Permanent G20 Membership & Global South",
+     "url": "https://www.mea.gov.in/press-releases?dtl/41518",
+     "year": 2026
+    },
+    {
+     "title": "Current Affairs 2026 Compilation (secondary): 39th AU Summit Chair",
+     "url": "https://www.scribd.com/document/1097442981/DSSSB-ASO-2026-Current-Affairs-Compilation-pdf",
+     "year": 2026
+    }
+   ],
+   "examAngle": "The African Union’s permanent seat in the G20 (2023) and the African Continental Free Trade Area."
+  },
+  {
+   "id": "bloc-iora",
+   "title": "IORA",
+   "kind": "bloc",
+   "body": "IORA is the sole apex intergovernmental body spanning the entire Indian Ocean rim, established on 7 March 1997 in Mauritius with 23 member states and 12 dialogue partners. Its mandate covers maritime safety, blue economy, fisheries, disaster risk, trade, and climate resilience. India holds the IORA Chairship for 2025–2027, aligning the bloc with Prime Minister Modi's expanded Vision MAHASAGAR (Mutual and Holistic Advancement for Security and Growth Across Regions).",
+   "points": [
+    "Secretariat: Ebène, Mauritius.",
+    "Latest Summit / Ministerial: IORA Council of Ministers Meeting (New Delhi, 27 Nov 2026) adopted the Delhi Communiqué 2026 and approved two new Indian Centres of Excellence (CSIR-NIO Goa & RRU Gujarat)."
+   ],
+   "related": [
+    "bloc-bimstec",
+    "bloc-quad",
+    "bloc-au"
+   ],
+   "flyTo": [
+    -20.24,
+    57.49,
+    2.9
+   ],
+   "sources": [
+    {
+     "title": "IORA Annual Report 2025 (India Chairship 2025–2027)",
+     "url": "https://www.iora.int/sites/default/files/2026-05/IORA%20Annual%20Report%202025.pdf",
+     "year": 2026
+    },
+    {
+     "title": "PIB / Drishti IAS Digest: Delhi Communiqué 2026 & Vision MAHASAGAR (Nov 2026)",
+     "url": "https://www.drishtiias.com/daily-updates/daily-news-analysis/delhi-communiqu%C3%A9-2026-indian-ocean-rim-association",
+     "year": 2026
+    }
+   ],
+   "examAngle": "IORA’s mandate is broad, not only maritime security; India chairs it for 2025–27."
+  },
+  {
+   "id": "bloc-commonwealth",
+   "title": "Commonwealth of Nations",
+   "kind": "bloc",
+   "body": "The Commonwealth is a voluntary association of 56 independent states—mostly former British territories plus non-colonial entrants like Mozambique, Rwanda, Gabon, and Togo—modernized under the 1949 London Declaration that allowed Republic India to remain a member. It promotes democracy, rule of law, youth skilling, and small-state resilience (33 of its 56 members are small states). India is its largest member by population and a major financial and technical contributor.",
+   "points": [
+    "Members (56): Modernized 1949 (London Declaration); Gabon & Togo joined 2022.",
+    "Secretariat: Marlborough House, London, UK.",
+    "Latest Summit: CHOGM 2026 (St. John's, Antigua and Barbuda, 1–4 Nov 2026); EAM S. Jaishankar championed diversified supply chains, ISA/CDRI climate action, and extended $500M LoC to Guyana."
+   ],
+   "related": [
+    "bloc-eu",
+    "bloc-iora"
+   ],
+   "flyTo": [
+    51.51,
+    -0.14,
+    2.9
+   ],
+   "sources": [
+    {
+     "title": "Commonwealth Secretariat: CHOGM 2026 Antigua & Barbuda",
+     "url": "https://thecommonwealth.org/chogm-2026",
+     "year": 2026
+    },
+    {
+     "title": "IBEF News Digest: EAM Jaishankar at CHOGM 2026 (Nov 2026)",
+     "url": "https://www.ibef.org/news/dr-s-jaishankar-calls-for-diversified-supply-chains-and-stronger-economic-ties-among-commonwealth-countries-at-chogm-2026",
+     "year": 2026
+    }
+   ],
+   "examAngle": "The 1949 London Declaration, and members that were never British colonies (Mozambique, Rwanda, Gabon, Togo)."
+  },
+  {
+   "id": "bloc-opec-plus",
+   "title": "OPEC and OPEC+",
+   "kind": "bloc",
+   "body": "OPEC was founded in Baghdad on 14 September 1960 by five oil producers (Iran, Iraq, Kuwait, Saudi Arabia, Venezuela) to coordinate petroleum policy and stabilize prices, expanding in December 2016 into OPEC+ via a non-treaty Declaration of Cooperation with Russia and nine other producers. In a structural shock to global oil governance, the United Arab Emirates formally withdrew from both OPEC and OPEC+ effective 1 May 2026 after 59 years over quota limits, following Angola's 2024 exit. India is not a member—as the world's third-largest oil consumer, it faces direct inflation and import-bill exposure to OPEC+ cuts.",
+   "points": [
+    "Members (Post-1 May 2026): 11 OPEC members (Algeria, Congo, Equatorial Guinea, Gabon, Iran, Iraq, Kuwait, Libya, Nigeria, Saudi Arabia, Venezuela) + 10 OPEC+ DoC partners (Russia, Kazakhstan, Azerbaijan, Bahrain, Brunei, Malaysia, Mexico, Oman, South Sudan, Sudan; plus Brazil as charter participant). Exits: Qatar (2019), Ecuador (2020), Angola (Jan 2024), UAE (1 May 2026).",
+    "Secretariat: Vienna, Austria (48.215, 16.369; moved from Geneva in 1965).",
+    "Latest Decisions: the remaining core voluntary-cut OPEC+ states (Saudi Arabia, Russia, Iraq, Kuwait, Kazakhstan, Algeria, Oman) continue monthly quota reviews."
+   ],
+   "related": [
+    "bloc-gcc"
+   ],
+   "flyTo": [
+    48.22,
+    16.37,
+    3.0
+   ],
+   "sources": [
+    {
+     "title": "Enerdata: UAE Announces Exit from OPEC Effective 1 May 2026",
+     "url": "https://www.enerdata.net/publications/daily-energy-news/uae-announces-exit-opec-effective-1-may-2026-after-59-years.html",
+     "year": 2026
+    },
+    {
+     "title": "OPEC Official Press Releases (1 Nov & 29 Nov 2026)",
+     "url": "https://www.opec.org/pr-detail/2055623-29-november-2026.html",
+     "year": 2026
+    }
+   ],
+   "examAngle": "The UAE’s exit from OPEC and OPEC+ (1 May 2026), and the difference between treaty-based OPEC and the looser OPEC+."
+  },
+  {
+   "id": "bloc-gcc",
+   "title": "GCC",
+   "kind": "bloc",
+   "body": "The Gulf Cooperation Council is a six-nation political, security, and customs union of Persian Gulf Arab monarchies formed on 25 May 1981 in Abu Dhabi. Holding massive global oil and LNG reserves, the GCC is India's largest regional trading-bloc partner and hosts over 9.9 million Indian workers sending critical remittances. India signed bilateral CEPAs with the UAE (2022) and Oman (in force June 2026) and formally launched India–GCC FTA negotiations in February 2026.",
+   "points": [
+    "Members (6, all 1981): Bahrain, Kuwait, Oman, Qatar, Saudi Arabia, United Arab Emirates.",
+    "Secretariat: Riyadh, Saudi Arabia.",
+    "Latest Summit: 46th GCC Supreme Council Summit (Manama, Bahrain, 3 Dec 2025) adopted Sakhir Declaration; Saudi Arabia designated host for 47th Summit.",
+    "India Role: 9.93M+ Indian nationals across GCC (MEA LS reply); India–GCC FTA Terms of Reference signed Feb 2026."
+   ],
+   "related": [
+    "bloc-opec-plus",
+    "bloc-i2u2"
+   ],
+   "flyTo": [
+    24.67,
+    46.63,
+    2.8
+   ],
+   "sources": [
+    {
+     "title": "GCC Secretariat / KUNA: 46th GCC Summit Manama (3 Dec 2025)",
+     "url": "https://www.gcc-sg.org/en/MediaCenter/News/Pages/news2025-12-3-1.aspx",
+     "year": 2025
+    },
+    {
+     "title": "MEA Lok Sabha Q982: Indian Workers in GCC Countries",
+     "url": "https://www.mea.gov.in/lok-sabha?dtl/40391/QUESTION+NO+982+INDIAN+MIGRANT+WORKERS+IN+GULF+COUNTRIES=",
+     "year": 2025
+    }
+   ],
+   "examAngle": "Who is in the GCC (Iran and Yemen are not), the Strait of Hormuz, and India’s trade deals with Oman and the GCC."
+  },
+  {
+   "id": "bloc-mgc",
+   "title": "Mekong–Ganga Cooperation (MGC)",
+   "kind": "bloc",
+   "body": "The Mekong–Ganga Cooperation is a sub-regional initiative launched on 10 November 2000 in Vientiane, Laos, uniting India with the five continental Southeast Asian countries along the Mekong basin. Named after two great civilizational rivers, it focuses on four founding pillars—tourism, culture, education, and transport/communications—later expanded to MSMEs, agriculture, and health. Unlike ASEAN, it deliberately excludes maritime ASEAN states (Indonesia, Malaysia, Singapore, Philippines, Brunei, Timor-Leste).",
+   "points": [
+    "Members (6, all 2000): India, Cambodia, Lao PDR, Myanmar, Thailand, Vietnam.",
+    "Secretariat: None (rotating annual Ministerial Meetings).",
+    "India Role: Quick Impact Projects (QIPs) in CLMV nations, Nalanda scholarships, IMT Trilateral Highway & Buddhist tourism circuits."
+   ],
+   "related": [
+    "bloc-asean",
+    "bloc-bimstec"
+   ],
+   "flyTo": [
+    17.97,
+    102.63,
+    2.7
+   ],
+   "sources": [
+    {
+     "title": "MEA Annual Report 2025: MGC & Indo-Pacific",
+     "url": "https://www.mea.gov.in/doc/6d106d76-062e-4c80-9f1f-cf54fef7c6cc",
+     "year": 2026
+    },
+    {
+     "title": "Rau's IAS Compilation (secondary): Mekong–Ganga Cooperation Overview",
+     "url": "https://www.scribd.com/document/465222591/International-Organizations-Imp-Current-Events-Pre-Compass-2020-pdf",
+     "year": 2020
+    }
+   ],
+   "examAngle": "The elimination trap: Bangladesh and China are not members, though they share the Ganga and the Mekong."
+  },
+  {
+   "id": "bloc-ipef",
+   "title": "IPEF",
+   "kind": "bloc",
+   "body": "IPEF is a 14-member US-led economic framework, launched by 13 countries on 23 May 2022 in Tokyo (Fiji joined three days later), to build resilient, China-diversified supply chains and clean-energy standards across the Indo-Pacific (~40% of global GDP). Crucially, it is NOT a traditional tariff-cutting Free Trade Agreement—members opt into modular pillars. India joined Pillars II (Supply Chains), III (Clean Economy), and IV (Fair Economy) while remaining an observer outside Pillar I (Trade) to safeguard data sovereignty and domestic agriculture.",
+   "points": [
+    "Members (14, all 2022): Australia, Brunei, Fiji, India, Indonesia, Japan, Malaysia, New Zealand, Philippines, Singapore, South Korea, Thailand, USA, Vietnam (China, Myanmar, Cambodia, Laos excluded).",
+    "Secretariat: None (Pillar II Supply Chain Council chaired by USA with India as Vice-Chair).",
+    "Status: Pillar II Supply Chain Agreement in force Feb 2024; Pillars III (Clean Economy) & IV (Fair Economy) entered into force Oct 2024; Pillar I Trade talks stalled."
+   ],
+   "related": [
+    "bloc-quad",
+    "bloc-asean"
+   ],
+   "flyTo": [
+    35.68,
+    139.69,
+    3.2
+   ],
+   "sources": [
+    {
+     "title": "Rajya Sabha Reply: India's Role in IPEF Pillar II–IV",
+     "url": "https://sansad.in/getFile/annex/268/AU1485_U0iMzU.pdf?source=pqars",
+     "year": 2025
+    },
+    {
+     "title": "Vajiram & Ravi Digest (secondary): IPEF Members & Pillars (Oct 2026)",
+     "url": "https://vajiramandravi.com/upsc-exam/indo-pacific-economic-framework-ipef/",
+     "year": 2026
+    }
+   ],
+   "examAngle": "IPEF is not a free-trade agreement; India stayed out of the trade pillar but takes part in the supply-chain pillar."
+  },
+  {
+   "id": "bloc-i2u2",
+   "title": "I2U2",
+   "kind": "bloc",
+   "body": "I2U2 is a minilateral economic and technology partnership uniting India, Israel, the United Arab Emirates, and the United States—made diplomatically possible by the 2020 Abraham Accords. Initiated in October 2021 and elevated to a Leaders' Summit in July 2022, it mobilizes private capital across six sectors: water, energy, transportation, space, health, and food security. It pairs Gulf finance and US/Israeli agro-tech with Indian land and scale.",
+   "points": [
+    "Members (4, all 2021): India, Israel, United Arab Emirates, United States.",
+    "Secretariat: None (Sherpa & Business Coalition led).",
+    "Flagship Projects: $2B UAE-backed integrated Food Parks in India (MP/Gujarat) and a 300 MW hybrid wind–solar–battery project in Gujarat; pace moderated by 2024–26 West Asia conflict."
+   ],
+   "related": [
+    "bloc-gcc",
+    "bloc-quad"
+   ],
+   "flyTo": [
+    24.45,
+    54.38,
+    2.9
+   ],
+   "sources": [
+    {
+     "title": "US Department of State: I2U2 Group Overview",
+     "url": "https://2021-2025.state.gov/i2u2/",
+     "year": 2025
+    },
+    {
+     "title": "Drishti IAS Digest (secondary): I2U2 Summit and Food Security",
+     "url": "https://www.drishtiias.com/daily-updates/daily-news-analysis/i2u2-summit-and-food-security",
+     "year": 2025
+    }
+   ],
+   "examAngle": "How the I2U2 grouping (India, Israel, the UAE and the USA) changes India’s position in West Asia."
+  },
+  {
+   "id": "place-cht",
+   "title": "Chittagong Hill Tracts",
+   "kind": "place",
+   "body": "The Chittagong Hill Tracts (~13,300 km²) form the hilly, forested southeastern corner of Bangladesh (Rangamati, Khagrachhari, and Bandarban districts), bordering India's Mizoram and Tripura and Myanmar. Home to 11 indigenous 'Jumma' groups (Chakma, Marma, Tripura, Mro, Bawm, Lushai), the region saw a decades-long insurgency ended formally by the 1997 CHT Peace Accord establishing a Regional Council and three Hill District Councils. For globe taxonomy, CHT is a sub-national autonomous region and cross-border ethnic-security issue for India's Northeast, not an intergovernmental country bloc.",
+   "points": [
+    "1997 CHT Peace Accord signed between Bangladesh and PCJSS (Shanti Bahini); implementation of land restitution and demilitarization remains incomplete.",
+    "Chakmas displaced by the 1962 Kaptai Dam on the Karnaphuli River, along with Hajongs fleeing persecution in East Pakistan, were resettled in the 1960s mainly in NEFA (now Arunachal Pradesh).",
+    "Adjacent to India's Maitri Setu (Sabroom–Ramgarh) and Chattogram port transit corridor."
+   ],
+   "related": [
+    "bloc-bimstec"
+   ],
+   "flyTo": [
+    22.65,
+    92.2,
+    2.2
+   ],
+   "sources": [
+    {
+     "title": "GKToday Synthesis (secondary): Chittagong Hill Tracts Geography & 1997 Peace Accord",
+     "url": "https://www.gktoday.in/chittagong-hill-tracts-cht/",
+     "year": 2025
+    },
+    {
+     "title": "Anantam IAS Digest (secondary): India–Bangladesh Relations & CHT (Apr 2026)",
+     "url": "https://anantamias.com/current-affairs/bangladesh-foreign-minister-delhi-visit-april-2026/",
+     "year": 2026
+    }
+   ],
+   "examAngle": "Chakma refugees, Kaptai Dam displacement, and Bangladesh–Northeast India border ethnic/security spillovers."
+  },
+  {
+   "id": "crop-maize",
+   "title": "Maize: where it grows and why",
+   "kind": "crop",
+   "body": "Maize is a fast-growing C4 grass (a plant that uses water efficiently under intense sunlight) that needs warm nights, 50–100 cm of rain, and deep well-drained soil. In the US Midwest Corn Belt, warm moist air from the Gulf of Mexico meets summer convective storms over deep glacial Mollisols, making the United States the world's largest producer. In India, maize thrives as a monsoon Kharif crop on undulating red and black uplands in Madhya Pradesh and Karnataka, and as a high-yield irrigated winter Rabi crop on the alluvial plains of Bihar where winters stay mild and frost-free.",
+   "points": [
+    "India 2024–25 Final Estimates: Top Indian producers: Karnataka, Madhya Pradesh and Bihar (order varies by year).",
+    "Rising demand for poultry feed, starch, and grain-based ethanol blending drives rapid area expansion."
+   ],
+   "related": [
+    "monsoon",
+    "continentality",
+    "warm-current",
+    "biome-8"
+   ],
+   "layers": [
+    "wind_belts",
+    "rivers_basins"
+   ],
+   "flyTo": [
+    41.8,
+    -93.6,
+    2.7
+   ],
+   "sources": [
+    {
+     "title": "FAOSTAT Analytical Brief 121 (2010–2024)",
+     "url": "https://openknowledge.fao.org/server/api/core/bitstreams/23eaa328-ac5a-444e-ac62-80a636acd81f/content",
+     "year": 2025
+    },
+    {
+     "title": "APEDA Cereals Profile (FAO 2024)",
+     "url": "https://apeda.gov.in/Cereals",
+     "year": 2026
+    },
+    {
+     "title": "Ministry of Agriculture 2024–25 Final Estimates (via BookOfExams compilation)",
+     "url": "https://www.bookofexams.in/notes/top-crop-producing-states-in-india/",
+     "year": 2026
+    }
+   ],
+   "pin": "Maize, US Corn Belt",
+   "examAngle": "Maize's unique role as both Kharif (MP/Karnataka) and Rabi (Bihar) cereal plus ethanol-blending policy."
+  },
+  {
+   "id": "crop-almonds",
+   "title": "Almonds: California’s irrigated crop",
+   "kind": "crop",
+   "body": "Almond trees need winter chilling to break dormancy, followed by long, bone-dry summers so nuts mature without fungal rot. California's Central Valley produces the majority of the world's almonds because the North Pacific subtropical high and cold California Current keep summers rainless, while the Sierra Nevada mountains trap winter westerly storms as snowpack. When that snow melts in spring and summer, canals and deep aquifers irrigate orchards spread across flat alluvial fans—turning a Mediterranean climate plus an adjacent mountain water tower into a global export powerhouse.",
+   "points": [
+    "FAOSTAT 2024 global in-shell output: The United States (California) dominates world almond output (roughly half of in-shell and about three-quarters of kernel production), followed by Australia and Spain. > Türkiye (200 kt) > Morocco (164 kt).",
+    "Extremely water-intensive (~10% of California's agricultural water); acute vulnerability to Pacific drought and groundwater overdraft."
+   ],
+   "related": [
+    "subtropical-high",
+    "cold-current",
+    "westerlies",
+    "orographic-rain",
+    "exception-mediterranean"
+   ],
+   "layers": [
+    "ocean_currents",
+    "wind_belts",
+    "orographic"
+   ],
+   "flyTo": [
+    36.74,
+    -119.79,
+    2.2
+   ],
+   "sources": [
+    {
+     "title": "FAOSTAT 2024 World Almond Production (via Wikipedia summary)",
+     "url": "https://en.wikipedia.org/wiki/Almond",
+     "year": 2026
+    },
+    {
+     "title": "PIB Horticulture & Budget 2026–27 Almond/Walnut Rejuvenation",
+     "url": "https://www.pib.gov.in/PressReleaseDetail.aspx?PRID=2253483&reg=3&lang=1",
+     "year": 2026
+    }
+   ],
+   "pin": "Almonds, California",
+   "examAngle": "Mediterranean irrigation farming, groundwater stress and virtual water trade."
+  },
+  {
+   "id": "crop-grapes",
+   "title": "Grapes: why Chile exports them worldwide",
+   "kind": "crop",
+   "body": "Grapevines thrive where dry, sunny summers concentrate fruit sugars and prevent mildew, while cool maritime breezes preserve acidity. First, the cold Humboldt Current chills Chile's Pacific coast. Paired with the South Pacific subtropical high, it locks Central Chile (30°–38°S) into a dry-summer Mediterranean climate (Csb/Csa), while winter westerlies pile snow onto the high Andes to feed year-round meltwater canals across the Central Valley. Because Chile lies in the Southern Hemisphere, its harvest peaks in January–April—supplying fresh table grapes through the Port of Valparaíso right when Northern Hemisphere markets are in winter.",
+   "points": [
+    "FAOSTAT global top 5 grape producers: FAOSTAT top grape producers: China, Italy, France, Spain and the United States (order varies by year); Chile is a leading counter-seasonal exporter.",
+    "India's grape belt sits in Maharashtra's Nashik–Sangli–Solapur plateau (Western Ghats rain shadow) and northern Karnataka (Vijayapura/Bagalkot).",
+    "India–EU FTA (concluded Jan 2026) grants preferential EU market access to Indian table grapes; India–Chile CEPA negotiations launched May 2025 (ToR signed 8 May 2025)."
+   ],
+   "related": [
+    "cold-current",
+    "subtropical-high",
+    "exception-mediterranean",
+    "orographic-rain",
+    "exception-atacama"
+   ],
+   "layers": [
+    "ocean_currents",
+    "wind_belts",
+    "orographic",
+    "historical_chokepoints"
+   ],
+   "flyTo": [
+    -33.45,
+    -70.67,
+    2.3
+   ],
+   "sources": [
+    {
+     "title": "FAOSTAT Global Fruit Production Rankings (via Wikipedia compilation)",
+     "url": "https://en.wikipedia.org/wiki/List_of_largest_producing_countries_of_agricultural_commodities",
+     "year": 2025
+    },
+    {
+     "title": "Department of Commerce: India–EU FTA Agriculture Access (Table Grapes)",
+     "url": "https://www.commerce.gov.in/files/2026-03/FTAs%20achievement%20v6%205%20pm.pdf",
+     "year": 2026
+    },
+    {
+     "title": "Agriculture Institute Overview (secondary): India Grape Producing Belts",
+     "url": "https://agriculture.institute/agriculture-fundamentals/key-fruit-producing-states-belts-india/",
+     "year": 2025
+    }
+   ],
+   "pin": "Grapes, Chile",
+   "examAngle": "Mediterranean viticulture mechanics; counter-seasonal Southern Hemisphere export advantage; Nashik rain-shadow grape hub."
+  }
+ ]
+}

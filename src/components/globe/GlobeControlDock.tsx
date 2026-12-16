@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { ChevronDown, Footprints, Search } from 'lucide-react';
+import React, { useCallback, useMemo, useState } from 'react';
+import { ChevronDown, Footprints, Search, BookOpen } from 'lucide-react';
 import type { EarthSystemLayer } from '../../types/earthSystems';
 import {
   FEATURE_REGISTRY,
@@ -9,6 +9,7 @@ import {
 import { MONTH_NAMES, getMeanItczLatitude, getMonsoonPhase } from './geoMath';
 import type { OrographicBarrierKey } from './OrographicCrossSection';
 import { LAYER_META, LENSES, LENS_BY_KEY, nodeName, type LensKey } from './globeLenses';
+import { BIOMES, BIOME_BY_NUM } from './globeBiomes';
 
 export type EnsoPhase = 'neutral' | 'el_nino' | 'la_nina';
 
@@ -114,6 +115,18 @@ interface GlobeLensDeckProps {
   onSelectAnchor: (anchorId: string) => void;
   onStartWalk: (nodeId: string) => void;
   volcanoCount: number;
+  /** Biomes lens: which biome is in focus (0 = all), and opening a glossary entry. */
+  biomeFocus?: number;
+  onBiomeFocus?: (num: number) => void;
+  onOpenConcept?: (id: string) => void;
+}
+
+const CARD_KEY = 'tark.globe.lensCardOpen';
+function readCardOpen(): boolean {
+  if (typeof window === 'undefined') return true;
+  const saved = window.localStorage?.getItem(CARD_KEY);
+  // Phones start folded so the globe is the first thing seen
+  return saved === null ? window.innerWidth >= 768 : saved === '1';
 }
 
 /**
@@ -139,9 +152,20 @@ export default function GlobeLensDeck({
   onSelectAnchor,
   onStartWalk,
   volcanoCount,
+  biomeFocus = 0,
+  onBiomeFocus,
+  onOpenConcept,
 }: GlobeLensDeckProps) {
-  // Phones start with the explanation folded so the globe is the first thing seen
-  const [isCardOpen, setIsCardOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 768);
+  // The card remembers being folded: switching lens updates it but never forces it open
+  const [isCardOpen, setIsCardOpenState] = useState(readCardOpen);
+  const setIsCardOpen = useCallback((open: boolean) => {
+    setIsCardOpenState(open);
+    try {
+      window.localStorage?.setItem(CARD_KEY, open ? '1' : '0');
+    } catch {
+      /* private mode */
+    }
+  }, []);
   const [anchorSearch, setAnchorSearch] = useState('');
   const def = LENS_BY_KEY[lens];
 
@@ -322,6 +346,45 @@ export default function GlobeLensDeck({
             </div>
           </div>
         );
+      case 'biomes':
+        return (
+          <div className="space-y-2.5">
+            <p className="text-[13px] text-[#b5c1d1]">Tap a biome to light it up and read what makes it.</p>
+            <div className="grid grid-cols-2 gap-1" role="group" aria-label="Biomes">
+              {BIOMES.map((b) => {
+                const active = biomeFocus === b.num;
+                return (
+                  <button
+                    key={b.num}
+                    type="button"
+                    data-testid={`biome-chip-${b.num}`}
+                    aria-pressed={active}
+                    onClick={() => {
+                      onBiomeFocus?.(active ? 0 : b.num);
+                      if (!active) onOpenConcept?.(`biome-${b.num}`);
+                    }}
+                    className={`min-h-9 max-md:min-h-11 px-2 rounded-[6px] text-left text-[13px] leading-tight inline-flex items-center gap-2 cursor-pointer motion-safe:transition-colors ${focusRing} ${
+                      active ? 'bg-[rgba(224,208,171,0.14)] text-[#f4ecd8] font-semibold' : 'text-[#b5c1d1] hover:text-[#f4ecd8] hover:bg-[rgba(224,208,171,0.06)]'
+                    }`}
+                  >
+                    <span aria-hidden="true" className="w-3 h-3 rounded-[3px] shrink-0" style={{ background: b.colour }} />
+                    {b.short}
+                  </button>
+                );
+              })}
+            </div>
+            {biomeFocus > 0 && BIOME_BY_NUM[biomeFocus] && (
+              <button
+                type="button"
+                onClick={() => onOpenConcept?.(`biome-${biomeFocus}`)}
+                className={`w-full h-9 rounded-[7px] text-[13px] text-[#e0d0ab] border border-[rgba(224,208,171,0.3)] hover:border-[#e0d0ab] inline-flex items-center justify-center gap-1.5 cursor-pointer ${focusRing}`}
+              >
+                <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+                Why {BIOME_BY_NUM[biomeFocus].short.toLowerCase()} here?
+              </button>
+            )}
+          </div>
+        );
       case 'history':
         return (
           <div className="space-y-2">
@@ -366,32 +429,40 @@ export default function GlobeLensDeck({
   };
 
   return (
-    <div className="relative w-full flex flex-col items-stretch gap-2">
+    <div className="relative md:static w-full flex flex-col items-stretch gap-2">
       {/* The lens card: what you're seeing, and one thing to try */}
       {isCardOpen ? (
         <section
           key={lens}
           aria-label={def.question}
-          className="pointer-events-auto w-full md:absolute md:left-0 md:bottom-[60px] md:w-[380px] md:max-h-[calc(100dvh-220px)] md:overflow-y-auto custom-scrollbar bg-[#071630] border border-[rgba(224,208,171,0.18)] text-[#f4ecd8] max-md:max-h-[46vh] max-md:overflow-y-auto motion-safe:animate-[tark-fade-in_220ms_ease-out]"
+          data-testid="globe-lens-card"
+          className="pointer-events-auto w-full md:absolute md:left-0 md:top-0 md:w-[340px] md:max-h-[calc(100%-64px)] md:overflow-y-auto custom-scrollbar bg-[#071630]/95 backdrop-blur-sm border border-[rgba(224,208,171,0.18)] rounded-[10px] text-[#f4ecd8] max-md:max-h-[46vh] max-md:overflow-y-auto motion-safe:animate-[tark-fade-in_220ms_ease-out]"
         >
           <header className="flex items-start gap-3 px-4 pt-3.5">
-            <h2 className="flex-1 font-serif text-[21px] leading-tight">{def.question}</h2>
+            <div className="flex-1 min-w-0">
+              <p className="font-sans text-[12px] font-semibold uppercase tracking-[0.12em]" style={{ color: def.swatch }}>
+                {def.short}
+              </p>
+              <h2 className="mt-0.5 font-serif text-[20px] leading-tight">{def.question}</h2>
+            </div>
             <button
               type="button"
               onClick={() => setIsCardOpen(false)}
               aria-label="Fold the explanation away"
               aria-expanded={true}
+              title="Fold away (stays folded until you open it)"
               className={`w-8 h-8 -mr-1.5 shrink-0 rounded-[7px] text-[#8fa0b8] hover:text-[#f4ecd8] inline-flex items-center justify-center cursor-pointer ${focusRing}`}
             >
-              <ChevronDown className="w-4 h-4" aria-hidden="true" />
+              <ChevronDown className="w-4 h-4 rotate-180" aria-hidden="true" />
             </button>
           </header>
           <p className="px-4 mt-1 font-serif text-[15px] leading-relaxed text-[#b5c1d1] max-w-[60ch]">{def.seeing}</p>
 
           <div className="px-4 pt-3 pb-3">{renderControl()}</div>
 
-          <footer className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 border-t border-[rgba(224,208,171,0.1)]">
-            <div className="flex flex-wrap items-center gap-1.5 flex-1 min-w-0" role="group" aria-label="Layers in this view">
+          <footer className="px-4 pt-2.5 pb-3 border-t border-[rgba(224,208,171,0.1)]">
+            <p className="font-sans text-[12px] text-[#8fa0b8] mb-1">On the globe</p>
+            <div className="grid grid-cols-2 gap-x-1 gap-y-0.5" role="group" aria-label="Layers in this view">
               {def.layers.map((layer) => {
                 const on = layerVisibility[layer];
                 const meta = LAYER_META[layer];
@@ -403,14 +474,14 @@ export default function GlobeLensDeck({
                     aria-pressed={on}
                     onClick={() => onToggleLayer(layer)}
                     title={on ? `Hide ${meta.label}` : `Show ${meta.label}`}
-                    className={`h-7 max-md:h-9 px-2 rounded-[7px] text-[12px] inline-flex items-center gap-1.5 cursor-pointer motion-safe:transition-colors ${focusRing} ${
-                      on ? 'text-[#f4ecd8] bg-[rgba(224,208,171,0.08)]' : 'text-[#6e7d94] line-through'
+                    className={`min-h-8 max-md:min-h-10 px-2 rounded-[6px] text-[13px] text-left leading-tight inline-flex items-center gap-2 cursor-pointer motion-safe:transition-colors ${focusRing} ${
+                      on ? 'text-[#f4ecd8] hover:bg-[rgba(224,208,171,0.06)]' : 'text-[#6e7d94] hover:text-[#b5c1d1]'
                     }`}
                   >
                     <span
                       aria-hidden="true"
-                      className="w-2 h-2 rounded-full"
-                      style={{ background: on ? meta.swatch : 'transparent', border: `1px solid ${meta.swatch}` }}
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ background: on ? meta.swatch : 'transparent', border: `1.5px solid ${meta.swatch}` }}
                     />
                     {meta.label}
                   </button>
@@ -421,7 +492,7 @@ export default function GlobeLensDeck({
               <button
                 type="button"
                 onClick={() => onStartWalk(def.walkId)}
-                className={`h-8 max-md:h-10 px-3 rounded-[7px] text-[13px] text-[#e0d0ab] border border-[rgba(224,208,171,0.3)] hover:border-[#e0d0ab] inline-flex items-center gap-1.5 cursor-pointer motion-safe:transition-colors ${focusRing}`}
+                className={`mt-2.5 w-full h-9 max-md:h-11 px-3 rounded-[7px] text-[13px] text-[#e0d0ab] border border-[rgba(224,208,171,0.3)] hover:border-[#e0d0ab] hover:bg-[rgba(224,208,171,0.06)] inline-flex items-center justify-center gap-1.5 cursor-pointer motion-safe:transition-colors ${focusRing}`}
               >
                 <Footprints className="w-3.5 h-3.5" aria-hidden="true" />
                 Walk through: {nodeName(def.walkId)}
@@ -434,10 +505,12 @@ export default function GlobeLensDeck({
           type="button"
           onClick={() => setIsCardOpen(true)}
           aria-expanded={false}
-          className={`pointer-events-auto self-center md:absolute md:left-0 md:bottom-[60px] h-9 px-3.5 rounded-[7px] bg-[#071630] border border-[rgba(224,208,171,0.18)] text-[13px] text-[#f4ecd8] inline-flex items-center gap-2 cursor-pointer ${focusRing}`}
+          data-testid="globe-lens-card-open"
+          className={`pointer-events-auto self-center md:absolute md:left-0 md:top-0 max-w-[340px] h-10 px-3.5 rounded-[10px] bg-[#071630]/95 border border-[rgba(224,208,171,0.18)] text-[13px] text-[#f4ecd8] inline-flex items-center gap-2 cursor-pointer hover:border-[rgba(224,208,171,0.4)] ${focusRing}`}
         >
-          <span className="font-serif text-[15px]">{def.question}</span>
-          <ChevronDown className="w-4 h-4 rotate-180 text-[#8fa0b8]" aria-hidden="true" />
+          <span aria-hidden="true" className="w-2 h-2 rounded-full shrink-0" style={{ background: def.swatch }} />
+          <span className="font-serif text-[15px] truncate">{def.question}</span>
+          <ChevronDown className="w-4 h-4 shrink-0 text-[#8fa0b8]" aria-hidden="true" />
         </button>
       )}
 
@@ -455,10 +528,7 @@ export default function GlobeLensDeck({
               data-testid={`globe-lens-${l.key}`}
               aria-pressed={active}
               title={l.question}
-              onClick={() => {
-                onChangeLens(l.key);
-                setIsCardOpen(true);
-              }}
+              onClick={() => onChangeLens(l.key)}
               className={`shrink-0 h-9 max-md:h-11 px-3.5 rounded-[7px] text-[13px] inline-flex items-center gap-2 cursor-pointer motion-safe:transition-colors ${focusRing} ${
                 active
                   ? 'bg-[#e0d0ab] text-[#050b1a] font-semibold'
