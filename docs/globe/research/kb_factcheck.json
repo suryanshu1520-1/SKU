@@ -1,0 +1,177 @@
+{
+  "exception-atacama": { "verdict": "ok", "issues": [
+    { "field": "examHook", "claim": "2013 GS1, 2021 GS1", "problem": "Unverified exam-year claims (plausible Mains GS1 desert/ocean-current themes).", "correction": null }
+  ] },
+  "exception-namib": { "verdict": "fix", "issues": [
+    { "field": "body", "claim": "upwells (draws up) deep Antarctic water", "problem": "Benguela upwelling brings up cold South Atlantic Central Water from a few hundred metres depth, not Antarctic water.", "correction": "upwells (draws up) cold, nutrient-rich subsurface water" },
+    { "field": "examHook", "claim": "2013 GS1", "problem": "Unverified exam-year claim.", "correction": null }
+  ] },
+  "exception-patagonia": { "verdict": "ok", "issues": [
+    { "field": "examHook", "claim": "2021 GS1", "problem": "Unverified exam-year claim.", "correction": null }
+  ] },
+  "exception-thar": { "verdict": "ok", "issues": [
+    { "field": "sources", "claim": "IMD / CGWB Rainfall Distribution Assessment", "problem": "Title looks invented for a hashed Jal Shakti PDF URL; cannot confirm the document is an IMD/CGWB rainfall assessment. Retitle to the PDF's real title or drop.", "correction": null },
+    { "field": "examHook", "claim": "2012 Prelims, 2021 GS1", "problem": "Unverified exam-year claims.", "correction": null }
+  ] },
+  "exception-ladakh": { "verdict": "fix", "issues": [
+    { "field": "points[2]", "claim": "rapid ice loss (2025–26)", "problem": "Vague, unsourced recent claim; the only support is a Dec 2026 coaching-site digest. UNVERIFIABLE.", "correction": "and long-term glacier retreat documented across the Ladakh Trans-Himalaya." },
+    { "field": "sources", "claim": "IIT Indore Glacio-Hydro-Climate Lab Report (via RaahUPSC digest, Dec 2026)", "problem": "Second-hand citation of a lab report through an obscure digest URL; the report itself cannot be identified. Replace with a primary source or drop.", "correction": null },
+    { "field": "examHook", "claim": "2014 Prelims, 2021 GS1", "problem": "Unverified exam-year claims.", "correction": null }
+  ] },
+  "exception-tamil-nadu-winter-rain": { "verdict": "ok", "issues": [
+    { "field": "examHook", "claim": "2014 Prelims, 2015 GS1", "problem": "Unverified exam-year claims.", "correction": null }
+  ] },
+  "exception-horn-of-africa": { "verdict": "fix", "issues": [
+    { "field": "body", "claim": "coastal Somalia stays surprisingly dry even though it sits on the equator", "problem": "Only the far south of Somalia reaches the equator; most of the arid coast lies 2–12°N.", "correction": "coastal Somalia stays surprisingly dry even though it lies close to the equator" },
+    { "field": "points[0]", "claim": "bimodal rainfall peaks in April and November across Kenya, Ethiopia, and Somalia", "problem": "Ethiopia's highlands get their main rains in June–September (kiremt); the bimodal regime applies only to southern and southeastern Ethiopia.", "correction": "Two ITCZ crossings create bimodal rainfall peaks (around April and November) across Kenya, Somalia and southern Ethiopia." }
+  ] },
+  "exception-mediterranean": { "verdict": "ok", "issues": [
+    { "field": "examHook", "claim": "2013/2014/2017 Prelims", "problem": "Unverified exam-year claims.", "correction": null }
+  ] },
+  "exception-cherrapunji-mawsynram": { "verdict": "fix", "issues": [
+    { "field": "points[0]", "claim": "creates Earth's highest recorded mean annual rainfall", "problem": "Disputed. Mawsynram holds the Guinness record, but Lloró and López de Micay in Colombia report higher means.", "correction": "creates one of Earth's highest mean annual rainfalls (Mawsynram holds the Guinness record)." },
+    { "field": "sources", "claim": "CWC Annual Report & Rainfall Extremes (100 mm to 11,000 mm)", "problem": "The parenthetical in the title looks invented; a CWC annual report is not a rainfall-extremes source. Retitle to 'CWC Annual Report 2016–17'.", "correction": null }
+  ] },
+  "exception-sahel": { "verdict": "fix", "issues": [
+    { "field": "points[0]", "claim": "495 mm in the north (BWh)", "problem": "At about 495 mm with mean temperatures near 29°C, northern Burkina Faso is hot semi-arid (BSh), not desert (BWh). The Köppen BW cutoff there is about 430 mm.", "correction": "Steep rainfall gradient: e.g., Burkina Faso rises from ~500 mm in the north (BSh, semi-arid) to ~1,100 mm in the south (Aw)." },
+    { "field": "sources", "claim": "Nicholson (2018) / Wikipedia Summary", "problem": "Merges a paper with the generic Wikipedia 'Monsoon' page. Cite Nicholson (2018), Bull. Amer. Meteor. Soc., 'The ITCZ and the seasonal cycle over equatorial Africa', directly or drop it.", "correction": null },
+    { "field": "examHook", "claim": "2020 GS1, 2024 Prelims", "problem": "Unverified exam-year claims.", "correction": null }
+  ] },
+  "exception-gobi": { "verdict": "ok", "issues": [
+    { "field": "examHook", "claim": "2021 GS1", "problem": "Unverified exam-year claim.", "correction": null }
+  ] },
+  "exception-western-europe-mildness": { "verdict": "fix", "issues": [
+    { "field": "points[2]", "claim": "Directly governs the North Atlantic Oscillation (NAO) storm track.", "problem": "Wrong causality. The NAO is an atmospheric pressure mode (Icelandic Low vs Azores High); the Gulf Stream does not 'govern' it. The NAO modulates the westerlies that carry the drift's heat to Europe.", "correction": "Its warming effect on Europe is modulated by the North Atlantic Oscillation (NAO), which steers the westerly storm track." },
+    { "field": "examHook", "claim": "Prelims 2021 ... Prelims 2025", "problem": "Unverified exam-year claims; the content of the 2025 question cannot be confirmed.", "correction": null }
+  ] },
+  "exception-vladivostok-vs-lisbon": { "verdict": "fix", "issues": [
+    { "field": "points[1]", "claim": "cold Liman/Oyashio coastal water", "problem": "Vladivostok is on the Sea of Japan and is chilled by the Liman (Primorye) Current. The Oyashio flows off the Pacific side of the Kurils and Hokkaido.", "correction": "cold Liman (Primorye) coastal current" },
+    { "field": "body", "claim": "locking its harbor in sea ice", "problem": "Overstated. Golden Horn Bay freezes, but the port runs year-round with icebreakers.", "correction": "freezing its bays (the port stays open with icebreakers)" }
+  ] },
+  "mode-iod": { "verdict": "fix", "issues": [
+    { "field": "points[1]", "claim": "record 19-month 2021–22 nIOD", "problem": "IOD events are seasonal (about May–Dec). 2021 and 2022 were two separate negative events, not one 19-month event; the only support is a 2025 preprint. UNVERIFIABLE.", "correction": "back-to-back negative IOD events in 2021 and 2022 (with triple-dip La Niña) accompanied a 2022 JJAS of 106% LPA" },
+    { "field": "points[3]", "claim": "2022 (strongest/longest nIOD on record)", "problem": "Not established. BoM ranks 2016 and 2022 among the strongest negative events; the 'strongest/longest' label is unsupported.", "correction": "2022 (one of the strongest nIODs on record)" },
+    { "field": "examHook", "claim": "Prelims 2017 Q66", "problem": "The 2017 IOD question (west Indian Ocean vs eastern Pacific trap) is real, but the question number depends on the booklet series. Drop 'Q66'.", "correction": "Prelims 2017 tested the trap that IOD compares the western and eastern Indian Ocean (NOT the eastern Pacific) and can modulate El Niño's monsoon impact." }
+  ] },
+  "mode-mjo": { "verdict": "fix", "issues": [
+    { "field": "body", "claim": "every 30 to 60 days", "problem": "Standard range is 30–90 days (commonly 30–60). Acceptable, but inconsistent with the '6–12 cycles' arithmetic if 90 is used.", "correction": "every 30 to 90 days (typically 30–60)" },
+    { "field": "points[2]", "claim": "1990 (earliest MOK May 18 in Phase 4)", "problem": "18 May 1990 was early but not the earliest onset on record (11 May 1918). Exact percentages and phase attributions in the 'landmark' list are not verifiable.", "correction": "1990 (early MOK on 18 May)" },
+    { "field": "sources", "claim": "IMD Research Report 4/2009: Pai et al.", "problem": "The linked ResearchGate item is Pai et al., Climate Dynamics (2011), 36:41–55. The 2009 IMD report is a precursor; title and year are mismatched.", "correction": null },
+    { "field": "sources", "claim": "Taraphdar et al. (2018) GRL ... scribd.com", "problem": "A Scribd re-upload is not a proper source. Cite the GRL DOI.", "correction": null }
+  ] },
+  "mode-nao": { "verdict": "fix", "issues": [
+    { "field": "points[2]", "claim": "2014–15 (+1.66, strongest DJF since 1950)", "problem": "Doubtful. 1988–89 and 2019–20 DJF are usually cited as the most positive winters; the exact index values cannot be verified and differ by dataset.", "correction": "Strong Positive NAO winters since 1980: 1988–89, 1989–90, 1994–95, 2011–12, 2013–14, 2014–15, 2015–16, 2019–20." },
+    { "field": "points[0]", "claim": "+20% average, +31% peak ... +39.9%", "problem": "Precise percentages attributed to 'Hunt 2022' (the published paper is Hunt & Zaz, Climate Dynamics 2023) cannot be verified. Soften.", "correction": "Indian winter signature: Positive winter NAO increases Western Disturbance frequency and moisture flux over the Western Himalaya, boosting rabi-season precipitation and snowpack (Hunt & Zaz 2023)." }
+  ] },
+  "mode-pdo": { "verdict": "fix", "issues": [
+    { "field": "points[3]", "claim": "deep negative excursions reaching -4.16 in the 2020s", "problem": "The specific record value is UNVERIFIABLE (index values differ by version).", "correction": "2019–2026 (record-deep negative values in the 2020s)" },
+    { "field": "examHook", "claim": "North Pacific decadal mode (20–30 yrs)", "problem": "Inconsistent with the body's '15 to 30 years per phase'. Harmonize.", "correction": "PDO is a North Pacific decadal mode (phases lasting ~20–30 yrs)" }
+  ] },
+  "mode-amo": { "verdict": "fix", "issues": [
+    { "field": "body", "claim": "roughly 60 to 70 years (20 to 30 years per phase)", "problem": "Internally inconsistent: a 60–70-year cycle implies ~30–35-year phases.", "correction": "roughly 60 to 70 years (about 30 to 35 years per phase)" },
+    { "field": "sources", "claim": "Goswami et al. (2006) / PMC11143228", "problem": "Goswami et al. (2006) is a GRL paper; PMC11143228 is a different 2024 article. Cite each separately.", "correction": null }
+  ] },
+  "plate-pacific": { "verdict": "fix", "issues": [
+    { "field": "body", "claim": "two-thirds of active volcanoes", "problem": "USGS/NOAA put about 75% of Earth's volcanoes on the Ring of Fire. Also, the Ring of Fire involves many plates, not just the Pacific slab.", "correction": "about 90% of global earthquakes and roughly 75% of Earth's volcanoes" },
+    { "field": "examHook", "claim": "GS1 2025 ocean-basin contraction", "problem": "Unverified exam-year claims.", "correction": null }
+  ] },
+  "plate-nazca": { "verdict": "ok", "issues": [
+    { "field": "examHook", "claim": "Prelims 2026 asked Tungurahua Volcano", "problem": "UNVERIFIABLE (2026 paper content).", "correction": null },
+    { "field": "sources", "claim": "StudyHub Synthesis", "problem": "Weak secondary source. Prefer the USGS page for Valdivia 1960.", "correction": null }
+  ] },
+  "plate-cocos": { "verdict": "fix", "issues": [
+    { "field": "examHook", "claim": "asked: 2014 GS1; angle: 'tested in Prelims match-the-pairs'", "problem": "Paper label and angle contradict each other (Mains GS1 vs a Prelims match-the-pairs question).", "correction": null },
+    { "field": "body", "claim": "subducts steeply beneath the North American and Caribbean plates", "problem": "Beneath central Mexico the Cocos slab is famously flat; it dips steeply only beneath Central America.", "correction": "subducts beneath the North American plate (with a flat slab under central Mexico) and more steeply beneath the Caribbean plate" },
+    { "field": "body", "claim": "the fastest of the 14 large PB2002 plates", "problem": "The ranking cannot be verified and depends on the reference frame and metric. Soften.", "correction": "one of the fastest-moving plates" }
+  ] },
+  "plate-philippine-sea": { "verdict": "fix", "issues": [
+    { "field": "points[2]", "claim": "1991 Mt. Pinatubo VEI 6", "problem": "Pinatubo (Luzon) is produced by subduction of the Sunda/Eurasian plate (South China Sea) at the Manila Trench, not by the Philippine Sea Plate.", "correction": "Remove Pinatubo, or note: 'nearby Pinatubo (1991) is fed by South China Sea subduction at the Manila Trench, not by this plate'." }
+  ] },
+  "bloc-asean": { "verdict": "fix", "issues": [
+    { "field": "points[2]", "claim": "Philippines chaired 2026 (48th/49th Summits, Manila, Nov 2026", "problem": "The 48th Summit was held in Cebu on 6–8 May 2026 (ASEAN chair's statement dated 8 May 2026). Only the later summit was in Manila in November.", "correction": "Philippines chaired 2026 (48th Summit, Cebu, May 2026; 49th Summit and related meetings, Manila, Nov 2026; 2026 = ASEAN–India Year of Maritime Cooperation)." },
+    { "field": "points[3]", "claim": "$123.1B bilateral trade (FY24-25); AIME-2026 naval exercise (Subic Bay)", "problem": "UNVERIFIABLE specifics.", "correction": null }
+  ] },
+  "bloc-saarc": { "verdict": "fix", "issues": [
+    { "field": "points[3]", "claim": "$15.29B exports to SAFTA Apr–Sep FY26-27", "problem": "UNVERIFIABLE precise figure, sourced only to a coaching digest.", "correction": "India Role: Largest SAFTA economy, South Asia Satellite, SAARC Disaster Management Centre." },
+    { "field": "examHook", "claim": "GS2 2022 compared SAARC vs. BIMSTEC; 2026 Prelims", "problem": "Unverified exam-year claims.", "correction": null }
+  ] },
+  "bloc-bimstec": { "verdict": "ok", "issues": [
+    { "field": "points[3]", "claim": "4 Centres of Excellence (Disaster Mgmt, Maritime Transport, Agriculture, Traditional Medicine)", "problem": "The exact list cannot be verified. The BIMSTEC Energy Centre (Bengaluru) and the 21-point plan are correct.", "correction": null },
+    { "field": "examHook", "claim": "Prelims 2025 / 2026", "problem": "Unverified exam-year claims.", "correction": null }
+  ] },
+  "bloc-quad": { "verdict": "fix", "issues": [
+    { "field": "points[2]", "claim": "launched IPMSC & Quad Critical Minerals Framework ... Malabar 30th ed., Mumbai Quad Business Leaders' Forum 2027", "problem": "Verified: the 11th FMM (New Delhi, 26 May 2026) launched the Quad Critical Minerals Initiative Framework, and the Leaders' Summit (Manila, 17 Nov 2026, on the ASEAN sidelines) was held. 'IPMSC', 'Malabar 30th ed.' and 'Mumbai Quad Business Leaders' Forum 2027' are UNVERIFIABLE; reports say no next leaders' meeting was announced.", "correction": "Latest (2026): 11th Foreign Ministers' Meeting (New Delhi, 26 May 2026 — launched the Quad Critical Minerals Initiative Framework and maritime/energy initiatives) and Quad Leaders' Summit (Manila, 17 Nov 2026, on ASEAN sidelines — initiatives on maritime security, AI and cybersecurity)." },
+    { "field": "examHook", "claim": "GS2 2026 asked: 'IPMDA bridges the gap...'", "problem": "UNVERIFIABLE quoted Mains 2026 question; do not present it as a verbatim question.", "correction": null },
+    { "field": "sources", "claim": "MEA Factsheet ... dtl/41234", "problem": "A factsheet with this title exists on the Australian FM site; the MEA URL id cannot be verified.", "correction": null }
+  ] },
+  "bloc-brics": { "verdict": "fix", "issues": [
+    { "field": "points[2]", "claim": "BRICS Grain Exchange (2027)", "problem": "Verified: 18th Summit, New Delhi, 12–13 Sept 2026; New Delhi Declaration adopted; Pahalgam condemned; China chairs 2027. The BRICS Grain Exchange '2027' timeline is UNVERIFIABLE.", "correction": "BRICS Grain Exchange proposal" },
+    { "field": "body", "claim": "~40% of global GDP", "problem": "True only at PPP; at market exchange rates it is ~25–30%.", "correction": "~40% of global GDP (PPP)" },
+    { "field": "examHook", "claim": "Prelims 2025 tested Kazan...; GS2 2026", "problem": "Unverified exam-year claims.", "correction": null }
+  ] },
+  "bloc-sco": { "verdict": "ok", "issues": [
+    { "field": "points[2]", "claim": "26th Summit Bishkek (1 Sept 2026)", "problem": "Verified; the summit ran 31 Aug–1 Sept 2026 and Modi attended.", "correction": null },
+    { "field": "sources", "claim": "PIB PRID=2305735", "problem": "PRID cannot be verified; the pmindia.gov.in page for the 26th SCO Summit exists.", "correction": null }
+  ] },
+  "bloc-g20": { "verdict": "fix", "issues": [
+    { "field": "points[2]", "claim": "US issued Doral Declaration (Brazil did not endorse; South Africa excluded by US); India proposed G20 DEEP, FAIR, and FAST", "problem": "Summit verified (Trump National Doral, from 14 Dec 2026). The final outcome is UNVERIFIABLE: pre-summit reports said it risked ending with only a chair's statement. 'Doral Declaration' and 'DEEP/FAIR/FAST' could not be confirmed.", "correction": "Latest Summit: 21st Summit (Trump National Doral, Miami, USA, Dec 2026) — divided over US trade and energy language; UK holds the 2027 Presidency (prev: 20th, Johannesburg, Nov 2025)." },
+    { "field": "sources", "claim": "MEA: PM Addresses 21st G20 Summit in Miami (14–16 Dec 2026)", "problem": "Dates conflict with the body (14–15 Dec); the URL id cannot be verified.", "correction": null },
+    { "field": "examHook", "claim": "angle: 2026 Miami Summit (Doral Declaration, DEEP/FAIR/FAST...)", "problem": "Relies on unverified outcome claims.", "correction": "Prelims 2020 tested exact 4-country member combinations; AU permanent membership (2023)." }
+  ] },
+  "bloc-eu": { "verdict": "fix", "issues": [
+    { "field": "sources", "claim": "India's World Policy Analysis: EU CBAM Definitive Phase", "problem": "Title does not match the URL, which is a COP31 explainer. Retitle or replace with an EU Commission CBAM page.", "correction": null },
+    { "field": "body", "claim": "out of the 1957 EEC", "problem": "Minor: the Treaty of Rome was signed in 1957 and the EEC was established in 1958.", "correction": "out of the EEC (Treaty of Rome, 1957)" },
+    { "field": "examHook", "claim": "Prelims 2026 Q100", "problem": "UNVERIFIABLE question number.", "correction": null }
+  ] },
+  "bloc-au": { "verdict": "ok", "issues": [
+    { "field": "points[2]", "claim": "39th AU Summit ... Ndayishimiye as 2026 AU Chairperson", "problem": "Verified (Addis Ababa, 14–15 Feb 2026).", "correction": null },
+    { "field": "sources", "claim": "Current Affairs 2026 Compilation (scribd DSSSB)", "problem": "Weak source. Replace with au.int/en/summit/39.", "correction": null }
+  ] },
+  "bloc-iora": { "verdict": "ok", "issues": [
+    { "field": "points[2]", "claim": "Council of Ministers (New Delhi, 27 Nov 2026) ... CSIR-NIO Goa & RRU Gujarat", "problem": "Verified (25th CoM). The NIO item is a Digital Innovation Hub and RRU hosts a CoE in Maritime Law.", "correction": null },
+    { "field": "points[0]", "claim": "Maldives 2019", "problem": "Sources differ (2018 vs 2019); minor.", "correction": null }
+  ] },
+  "bloc-commonwealth": { "verdict": "ok", "issues": [
+    { "field": "points[2]", "claim": "CHOGM 2026 (St. John's, 1–4 Nov 2026) ... $500M LoC to Guyana", "problem": "Verified by multiple reports (the LoC was announced in a bilateral meeting with Guyana's president on the sidelines).", "correction": null }
+  ] },
+  "bloc-opec-plus": { "verdict": "fix", "issues": [
+    { "field": "points[2]", "claim": "met on 1 & 29 Nov 2026 and kept December 2026 quotas steady (31.01 Mb/d combined)", "problem": "UNVERIFIABLE meeting dates and aggregate figure. The UAE exit effective 1 May 2026 is verified (announced 28 Apr 2026).", "correction": "Latest Decisions: the remaining core voluntary-cut OPEC+ states (Saudi Arabia, Russia, Iraq, Kuwait, Kazakhstan, Algeria, Oman) continue monthly quota reviews." },
+    { "field": "sources", "claim": "OPEC Official Press Releases ... pr-detail/2055623-29-november-2026", "problem": "URL cannot be verified.", "correction": null }
+  ] },
+  "bloc-gcc": { "verdict": "ok", "issues": [
+    { "field": "body", "claim": "Oman (in force June 2026) ... launched India–GCC FTA negotiations in February 2026", "problem": "Verified: the India–Oman CEPA entered into force 1 Jun 2026; India–GCC ToR signed 5 Feb 2026 and negotiations launched by joint statement 24 Feb 2026; 46th Summit Sakhir Declaration 3 Dec 2025.", "correction": null },
+    { "field": "examHook", "claim": "Prelims 2016 / 2026", "problem": "Unverified exam-year claims.", "correction": null }
+  ] },
+  "bloc-mgc": { "verdict": "ok", "issues": [
+    { "field": "examHook", "claim": "also asked in CDS 2026", "problem": "UNVERIFIABLE.", "correction": null },
+    { "field": "sources", "claim": "MEA Annual Report 2025 ... /doc/6d106d76...", "problem": "Opaque URL; cannot confirm it is the annual report.", "correction": null }
+  ] },
+  "bloc-ipef": { "verdict": "ok", "issues": [
+    { "field": "body", "claim": "14-nation ... launched on 23 May 2022", "problem": "Minor: 13 countries launched it on 23 May; Fiji joined on 26 May 2022.", "correction": null }
+  ] },
+  "bloc-i2u2": { "verdict": "ok", "issues": [
+    { "field": "examHook", "claim": "GS2 2022 directly asked: 'How will I2U2 grouping transform...'", "problem": "Unverified as a verbatim Mains question; avoid presenting it as a direct quote unless checked against the paper.", "correction": null }
+  ] },
+  "place-cht": { "verdict": "fix", "issues": [
+    { "field": "points[1]", "claim": "Chakma and Hajong refugees displaced by the 1960s Kaptai Dam ... settled in Arunachal Pradesh and Mizoram", "problem": "The Kaptai Dam (1962) displaced Chakmas; Hajongs fled religious persecution in East Pakistan (Mymensingh/Sylhet), not the dam. The refugees were resettled mainly in NEFA (now Arunachal Pradesh); Mizoram's Chakmas are largely long-settled natives.", "correction": "Chakmas displaced by the 1962 Kaptai Dam on the Karnaphuli River, along with Hajongs fleeing persecution in East Pakistan, were resettled in the 1960s mainly in NEFA (now Arunachal Pradesh)." },
+    { "field": "body", "claim": "~13,344 km²", "problem": "Commonly cited area is ~13,295 km² (sources vary 13,180–13,295).", "correction": "~13,300 km²" },
+    { "field": "body", "claim": "bordering India's Mizoram and Tripura", "problem": "Incomplete: the CHT also borders Myanmar (Chin and Rakhine).", "correction": "bordering India's Mizoram and Tripura and Myanmar" },
+    { "field": "examHook", "claim": "2015 Prelims", "problem": "Unverified exam-year claim.", "correction": null }
+  ] },
+  "crop-maize": { "verdict": "fix", "issues": [
+    { "field": "points[1]", "claim": "Madhya Pradesh (6.64 Mt) > Karnataka (6.19 Mt) > Bihar (5.47 Mt)", "problem": "UNVERIFIABLE 2024–25 Final Estimates, sourced via a coaching compilation. Karnataka has often ranked #1; verify against the DA&FW release or drop the figures.", "correction": "Top Indian producers: Karnataka, Madhya Pradesh and Bihar (order varies by year)." },
+    { "field": "points[0]", "claim": "1,218 Mt in 2024 ... India ranks #5 (3.3%)", "problem": "Plausible but unverified exact figures; India ranks 4th–6th depending on the year (with Argentina and Ukraine).", "correction": null },
+    { "field": "examHook", "claim": "2019 Prelims, 2020 GS3", "problem": "Unverified exam-year claims.", "correction": null }
+  ] },
+  "crop-almonds": { "verdict": "fix", "issues": [
+    { "field": "points[0]", "claim": "3.95 Mt — USA (2.00 Mt, 51%) > Australia (370 kt) > Spain (370 kt)", "problem": "Figures are drawn from a Wikipedia summary; the tie and the US share look unreliable. On a USDA kernel basis the US share is ~75–80%.", "correction": "The United States (California) dominates world almond output (roughly half of in-shell and about three-quarters of kernel production), followed by Australia and Spain." },
+    { "field": "body", "claim": "produces 51% of the world's almonds", "problem": "Same issue; the share depends on basis (in-shell vs kernel).", "correction": "produces the majority of the world's almonds" },
+    { "field": "body", "claim": "need cool, wet winters to break dormancy", "problem": "Dormancy is broken by winter chill hours (cold), not wetness. Winter rain matters for water supply, not dormancy.", "correction": "need winter chilling to break dormancy" },
+    { "field": "points[2]", "claim": "Budget 2026–27 orchard rejuvenation scheme", "problem": "UNVERIFIABLE; PIB PRID is unconfirmed.", "correction": null }
+  ] },
+  "crop-grapes": { "verdict": "fix", "issues": [
+    { "field": "points[0]", "claim": "China > Italy > France > United States > Spain", "problem": "In recent FAOSTAT years Spain usually out-produces the US. Order varies by year.", "correction": "FAOSTAT top grape producers: China, Italy, France, Spain and the United States (order varies by year); Chile is a leading counter-seasonal exporter." },
+    { "field": "points[2]", "claim": "India–Chile CEPA negotiations launched Feb 2026", "problem": "Wrong: the ToR was signed on 8 May 2025 and the first negotiating round was held on 26–30 May 2025.", "correction": "India–Chile CEPA negotiations launched May 2025 (ToR signed 8 May 2025)." },
+    { "field": "examHook", "claim": "2013 Prelims", "problem": "Unverified exam-year claim.", "correction": null }
+  ] }
+}

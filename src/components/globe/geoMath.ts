@@ -205,22 +205,38 @@ export function generateCoupledCurvePoints(
     return [latLonToVector3(lat, lon, r)];
   }
 
-  const out: [number, number, number][] = [];
-  for (let i = 0; i < coords.length - 1; i++) {
-    const [latA, lonA] = coords[i];
-    const [latB, lonB] = coords[i + 1];
-
-    // Shortest-path longitude wrap
-    let dLon = lonB - lonA;
+  // Unwrap longitudes so every step takes the short way round, then pass a Catmull-Rom spline
+  // through the anchors: the curve still hits every anchor, but bends smoothly instead of
+  // turning a corner at each one. With two anchors it is exactly the straight interpolation.
+  const pts: [number, number][] = [[coords[0][0], coords[0][1]]];
+  for (let i = 1; i < coords.length; i++) {
+    let dLon = coords[i][1] - coords[i - 1][1];
     if (dLon > 180) dLon -= 360;
     if (dLon < -180) dLon += 360;
+    pts.push([coords[i][0], pts[i - 1][1] + dLon]);
+  }
+  const n = pts.length;
+  const at = (k: number): [number, number] => {
+    if (k < 0) return [2 * pts[0][0] - pts[1][0], 2 * pts[0][1] - pts[1][1]];
+    if (k >= n) return [2 * pts[n - 1][0] - pts[n - 2][0], 2 * pts[n - 1][1] - pts[n - 2][1]];
+    return pts[k];
+  };
+  const cr = (a: number, b: number, c: number, d: number, t: number) =>
+    0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
 
-    const steps = i === coords.length - 2 ? subdivisionsPerSegment : subdivisionsPerSegment - 1;
+  const out: [number, number, number][] = [];
+  for (let i = 0; i < n - 1; i++) {
+    const p0 = at(i - 1);
+    const p1 = at(i);
+    const p2 = at(i + 1);
+    const p3 = at(i + 2);
+    const steps = i === n - 2 ? subdivisionsPerSegment : subdivisionsPerSegment - 1;
     for (let s = 0; s <= steps; s++) {
       const t = s / subdivisionsPerSegment;
-      const lat = latA + (latB - latA) * t;
-      const lon = lonA + dLon * t;
-      const globalT = (i + t) / (coords.length - 1);
+      const lat = Math.max(-89.9, Math.min(89.9, cr(p0[0], p1[0], p2[0], p3[0], t)));
+      let lon = cr(p0[1], p1[1], p2[1], p3[1], t);
+      lon = ((((lon + 180) % 360) + 360) % 360) - 180;
+      const globalT = (i + t) / (n - 1);
       const lift = arcLift > 0 ? Math.sin(Math.PI * globalT) * arcLift : 0;
       const r = getCoupledRadius(lat, lon, morphInfluence, layerOffset, elevGrid) + lift;
       out.push(latLonToVector3(lat, lon, r));

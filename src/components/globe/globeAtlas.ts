@@ -89,6 +89,8 @@ export type MapLayerKey =
   | 'cities'
   | 'physical'
   | 'water'
+  | 'rivers'
+  | 'biomes'
   | 'graticule'
   | 'clouds'
   | 'nightLights';
@@ -100,6 +102,8 @@ export const MAP_LAYERS: { key: MapLayerKey; label: string; hint: string }[] = [
   { key: 'cities', label: 'Cities', hint: 'More appear as you zoom in' },
   { key: 'physical', label: 'Mountains & deserts', hint: 'Ranges, plateaus, plains' },
   { key: 'water', label: 'Seas & lakes', hint: 'Gulfs, bays, straits, lakes' },
+  { key: 'rivers', label: 'Rivers', hint: 'Every named river; tap one to follow it' },
+  { key: 'biomes', label: 'Biomes', hint: 'Forest, grassland, desert, tundra…' },
   { key: 'graticule', label: 'Latitude lines', hint: 'Equator, tropics, polar circles' },
   { key: 'clouds', label: 'Clouds', hint: 'Typical cloud belts' },
   { key: 'nightLights', label: 'City lights', hint: 'Glow on the night side' },
@@ -112,6 +116,8 @@ export const DEFAULT_MAP_LAYERS: Record<MapLayerKey, boolean> = {
   cities: true,
   physical: true,
   water: true,
+  rivers: true,
+  biomes: false,
   graticule: false,
   clouds: true,
   nightLights: true,
@@ -278,11 +284,11 @@ function pointInFlatRing(lon: number, lat: number, ring: number[]): boolean {
   return inside;
 }
 
-function inRings(lon: number, lat: number, rings: number[][]): boolean {
+export function inRings(lon: number, lat: number, rings: number[][]): boolean {
   return rings.some((r) => pointInFlatRing(lon, lat, r));
 }
 
-function nearest<T>(items: T[], dist: (t: T) => number): { item: T; km: number } | null {
+export function nearest<T>(items: T[], dist: (t: T) => number): { item: T; km: number } | null {
   let best: { item: T; km: number } | null = null;
   for (const it of items) {
     const km = dist(it);
@@ -291,7 +297,7 @@ function nearest<T>(items: T[], dist: (t: T) => number): { item: T; km: number }
   return best;
 }
 
-function distToPolylineKm(lat: number, lon: number, coords: number[][], latFirst: boolean): number {
+export function distToPolylineKm(lat: number, lon: number, coords: number[][], latFirst: boolean): number {
   let best = Infinity;
   const step = Math.max(1, Math.floor(coords.length / 400));
   for (let i = 0; i < coords.length; i += step) {
