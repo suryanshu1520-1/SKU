@@ -1,0 +1,696 @@
+{
+  "module_id": "LOD3_SOUTH_ASIA_DOSSIERS",
+  "phase": 4,
+  "lod": 3,
+  "title": "Phase 4 (LOD 3): South Asia & Himalayan Neighborhood Country Dossiers",
+  "subtitle": "Ten neighboring sovereign states (IND, PAK, NPL, BTN, BGD, LKA, CHN, MMR, AFG, MDV) synthesized from planetary drivers to local history.",
+  "sections": [
+    {
+      "id": "sec_p4_subcontinent_synthesis",
+      "title": "Coupled Geopolitics of the Indian Plate & Rimlands",
+      "persistence": "permanent_geometry",
+      "summary": "From low-lying coral atolls of the Maldives to 8,000-m Himalayan syntaxes in Nepal, Bhutan, Pakistan, and China, these ten neighboring states share a single coupled monsoon-orogenic-cryospheric engine.",
+      "causal_chains": [
+        {
+          "title": "Third Pole Cryosphere to Deltaic Vulnerability",
+          "persistence": "dynamic_state",
+          "chain": {
+            "primary_planetary_driver": "India-Eurasia collision raised the Third Pole water tower while Indian Ocean SST warming intensifies monsoon variability and cyclogenesis.",
+            "regional_mechanism": "Glacial melt and extreme monsoon pulses cascade from Chinese, Nepalese, Bhutanese, and Afghan headwaters through Pakistani, Indian, Bangladeshi, and Myanmar floodplains.",
+            "local_derivative_feature": "Tightly coupled transboundary hydro-basins juxtaposed against rising sea levels across Sundarbans and Maldivian coral islands.",
+            "consequence": "Makes river-treaty governance (Indus Waters, Ganga-Teesta, Lancang-Mekong, Yarlung Tsangpo) and monsoon forecasting existential national security issues."
+          }
+        }
+      ]
+    }
+  ],
+  "features": [],
+  "causal_edges": [
+    {
+      "source": "feat_himalayas_barrier",
+      "relation": "channels_transhimalayan_trade_via",
+      "target": "hist_kathmandu_kerung_route",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_himalayas_barrier",
+      "relation": "funnels_eastern_duars_to",
+      "target": "hist_paro_chumbi_corridor",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_river_ganga",
+      "relation": "sustained_riverine_entrepot_at",
+      "target": "hist_bengal_sonargaon_delta",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_river_brahmaputra",
+      "relation": "nourished_alluvial_trade_of",
+      "target": "hist_bengal_sonargaon_delta",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_ne_monsoon",
+      "relation": "timed_winter_sailings_past",
+      "target": "hist_trincomalee_monsoon_hub",
+      "condition": "month in [11,12,1,2]"
+    },
+    {
+      "source": "feat_sw_monsoon",
+      "relation": "timed_summer_sailings_past",
+      "target": "hist_trincomalee_monsoon_hub",
+      "condition": "month in [6,7,8,9]"
+    },
+    {
+      "source": "feat_arakan_yoma",
+      "relation": "cast_dry_zone_shield_over",
+      "target": "hist_bagan_dry_zone",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_river_irrawaddy",
+      "relation": "linked_rice_heartland_to",
+      "target": "hist_bagan_dry_zone",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_hindu_kush",
+      "relation": "funneled_silk_road_caravans_at",
+      "target": "hist_bamiyan_silk_crossroads",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_indian_ocean_ridge",
+      "relation": "built_hotspot_atoll_platform_of",
+      "target": "hist_male_cowrie_atoll",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_sw_monsoon",
+      "relation": "routed_dhow_navigation_through",
+      "target": "hist_male_cowrie_atoll",
+      "condition": "month in [5,6,7,8,9]"
+    }
+  ],
+  "historical_anchors": [
+    {
+      "id": "hist_kathmandu_kerung_route",
+      "coords": [27.71, 85.32],
+      "route_coords": [[27.71, 85.32], [28.28, 85.38], [29.65, 91.1]],
+      "title": "Kathmandu-Kerung Trans-Himalayan Corridor",
+      "era_or_date": "7th century CE Licchavi-Tibetan Empire to present",
+      "anchor_type": "mountain_pass",
+      "terrain_link": "Trishuli-Kerung river gorge slicing across the central Nepal Himalayas from the lacustrine Kathmandu Valley toward Lhasa.",
+      "linked_countries": ["NPL", "CHN", "IND"],
+      "linked_feature_ids": ["feat_himalayas_barrier", "feat_tibetan_plateau"],
+      "causal_chain": {
+        "primary_planetary_driver": "India-Eurasia collision uplifted the central Himalayas while antecedent Trishuli-Arun drainage preserved narrow transverse gorges.",
+        "regional_mechanism": "Kathmandu Valley's drained Pleistocene lake bed formed a fertile mid-hill staging hub between the Gangetic plains and high Tibetan salt lakes.",
+        "local_derivative_feature": "Kerung and Kodari gorges bridging 1,400-m Kathmandu to 4,000-m Tibet.",
+        "consequence": "Allowed Newar merchants and Buddhist scholars to mediate India-Tibet silver, salt, wool, and manuscript trade for over a millennium."
+      }
+    },
+    {
+      "id": "hist_paro_chumbi_corridor",
+      "coords": [27.43, 89.41],
+      "route_coords": [[26.85, 89.38], [27.43, 89.41], [27.49, 88.91]],
+      "title": "Bhutanese Dzong & Duars Foothill Gateways",
+      "era_or_date": "1616 CE Shabdrung Unification - 1865 Duar War",
+      "anchor_type": "civilization_node",
+      "terrain_link": "Steep north-south glacial valleys (Paro, Thimphu, Punakha) walled by 7,000-m peaks in the north and malarial foothill Duars passes in the south.",
+      "linked_countries": ["BTN", "IND", "CHN"],
+      "linked_feature_ids": ["feat_himalayas_barrier", "feat_tibetan_plateau"],
+      "causal_chain": {
+        "primary_planetary_driver": "Rapid eastern Himalayan uplift created precipitous N-S ridges with almost no east-west valley corridors.",
+        "regional_mechanism": "Monsoon-drenched malarial Duar plains blocked southern cavalry while deep dzong-guarded gorges isolated each alpine valley.",
+        "local_derivative_feature": "Fortified monastic dzongs sited at river confluences commanding narrow valley chokepoints.",
+        "consequence": "Preserved Bhutanese sovereignty against Tibetan and Mughal/British expansion while shaping modern hydro-export ties with India."
+      }
+    },
+    {
+      "id": "hist_bengal_sonargaon_delta",
+      "coords": [23.65, 90.6],
+      "route_coords": [[25.4, 88.0], [23.65, 90.6], [22.33, 91.83]],
+      "title": "Sonargaon-Bengal Riverine Muslin Entrepot",
+      "era_or_date": "14th-18th century CE Bengal Sultanate & Mughal Subah",
+      "anchor_type": "civilization_node",
+      "terrain_link": "Dynamic Meghna-Brahmaputra-Ganga confluence floodplain islands creating a natural moat-and-canal shipping web.",
+      "linked_countries": ["BGD", "IND"],
+      "linked_feature_ids": ["feat_river_ganga", "feat_river_brahmaputra", "feat_river_meghna"],
+      "causal_chain": {
+        "primary_planetary_driver": "Himalayan silt and Bay of Bengal monsoons build an ultra-flat, shifting deltaic lattice.",
+        "regional_mechanism": "High humidity and fine silt soils cultivated delicate Phuti karpas cotton while braided channels negated heavy land-based cavalry.",
+        "local_derivative_feature": "Protected Meghna river-port at Sonargaon linked directly to Chittagong maritime lanes.",
+        "consequence": "Made Mughal Bengal an industrial textile powerhouse exporting Dhaka muslin worldwide and fostered distinct riverine naval warfare."
+      }
+    },
+    {
+      "id": "hist_trincomalee_monsoon_hub",
+      "coords": [8.57, 81.23],
+      "route_coords": [[6.03, 80.22], [8.57, 81.23], [13.08, 80.27]],
+      "title": "Trincomalee & Galle Monsoon Naval Crossroads",
+      "era_or_date": "1st century CE Taprobane - 1945 CE Eastern Fleet",
+      "anchor_type": "maritime_lane",
+      "terrain_link": "Deep drowned tectonic canyon harbor at Trincomalee positioned at the southern tip of India where Arabian Sea and Bay of Bengal wind regimes meet.",
+      "linked_countries": ["LKA", "IND"],
+      "linked_feature_ids": ["feat_sw_monsoon", "feat_ne_monsoon"],
+      "causal_chain": {
+        "primary_planetary_driver": "Sri Lanka projects directly into the equatorial Indian Ocean monsoon wind-reversal seam south of Cape Comorin.",
+        "regional_mechanism": "Trincomalee's fault-guided deep harbor offers shelter during both SW and NE monsoon reversals at the hinge between East and West Asian sea lanes.",
+        "local_derivative_feature": "Natural deep-water amphitheater harbor commanding the Bay of Bengal.",
+        "consequence": "Served as ancient Taprobane's entrepot for Chinese-Roman exchange and later the decisive Chola, Portuguese, Dutch, and British naval base."
+      }
+    },
+    {
+      "id": "hist_bagan_dry_zone",
+      "coords": [21.17, 94.86],
+      "route_coords": [[16.8, 96.15], [21.17, 94.86], [21.97, 96.08]],
+      "title": "Bagan Irrawaddy Rain-Shadow Capital",
+      "era_or_date": "849-1297 CE Pagan Kingdom",
+      "anchor_type": "civilization_node",
+      "terrain_link": "Semi-arid central Irrawaddy bend (<600 mm/yr) sheltered behind the Arakan Yoma barrier.",
+      "linked_countries": ["MMR"],
+      "linked_feature_ids": ["feat_arakan_yoma", "feat_river_irrawaddy"],
+      "causal_chain": {
+        "primary_planetary_driver": "Arakan Yoma orographic barrier strips Bay of Bengal SW monsoon moisture before air reaches central Myanmar.",
+        "regional_mechanism": "Dry, malaria-free plain along the navigable Irrawaddy trunk allowed dense brick urbanism fed by tributary weirs (Kyaukse).",
+        "local_derivative_feature": "Open dry savanna basin commanding river barge transport between Shan hills and the wet delta.",
+        "consequence": "Enabled the Pagan Empire to unify the Irrawaddy valley and build >2,000 surviving brick stupas."
+      }
+    },
+    {
+      "id": "hist_bamiyan_silk_crossroads",
+      "coords": [34.83, 67.82],
+      "route_coords": [[36.7, 67.1], [34.83, 67.82], [34.55, 69.2]],
+      "title": "Bamiyan & Shibar Hindu Kush Silk Node",
+      "era_or_date": "2nd-10th century CE Kushan-Hephthalite Silk Road",
+      "anchor_type": "mountain_pass",
+      "terrain_link": "2,500-m intermontane sandstone basin sitting below the Shibar Pass watershed linking Balkh (Oxus) to Begram and the Khyber corridor.",
+      "linked_countries": ["AFG", "PAK"],
+      "linked_feature_ids": ["feat_hindu_kush", "feat_river_amu_darya"],
+      "causal_chain": {
+        "primary_planetary_driver": "Hindu Kush collision uplifted a central highland barrier separating Central Asia's Oxus steppe from India.",
+        "regional_mechanism": "Shibar and Hajigak passes provided the lowest central Hindu Kush saddle connecting Bactria to Kapisa-Kabul.",
+        "local_derivative_feature": "Irrigated high valley flanked by sheer conglomerate cliffs.",
+        "consequence": "Transformed Bamiyan into a rich Gandharan-Silk Road monastic caravan hub bridging Mediterranean, Persian, Indian, and Chinese spheres."
+      }
+    },
+    {
+      "id": "hist_male_cowrie_atoll",
+      "coords": [4.17, 73.51],
+      "route_coords": [[10.0, 76.2], [4.17, 73.51], [-4.05, 39.67]],
+      "title": "Maldives Cowrie & Monsoon Atoll Entrepot",
+      "era_or_date": "9th-17th century CE Indian Ocean Trade",
+      "anchor_type": "maritime_lane",
+      "terrain_link": "Coral reef ring atolls (~1-2 m above sea level) crowning the submerged Chagos-Laccadive volcanic ridge directly across equatorial monsoon lanes.",
+      "linked_countries": ["MDV", "IND", "LKA"],
+      "linked_feature_ids": ["feat_indian_ocean_ridge", "feat_sw_monsoon", "feat_ne_monsoon"],
+      "causal_chain": {
+        "primary_planetary_driver": "Reunion hotspot volcanism built the Chagos-Laccadive submarine ridge, which subsided slowly enough for Darwinian coral atoll growth.",
+        "regional_mechanism": "Warm equatorial lagoon waters hosted vast Monetaria moneta cowrie harvests while seasonal monsoon currents swept sailing vessels right past Male.",
+        "local_derivative_feature": "26 low-lying coral atoll chains providing coir rope, dried bonito, and freshwater stops in mid-ocean.",
+        "consequence": "Supplied the primary shell currency (cowries) of Bengal, West Africa, and Silk Road trade, while now facing existential sea-level rise."
+      }
+    }
+  ],
+  "country_dossiers": [
+    {
+      "iso3": "IND",
+      "name": "India",
+      "macro_realm": "Asia & Indian Subcontinent",
+      "centroid": [21.7, 79.0],
+      "macro_inputs": {
+        "ocean_currents": ["Somali Current seasonal reversal", "North Indian Monsoon Drift (SW summer / NE winter)"],
+        "wind_belts": ["SW Summer Monsoon (Findlater Jet)", "NE Winter Monsoon", "Winter Subtropical Westerly Jet (Western Disturbances)"],
+        "pressure_cells": ["Tibetan Thermal Low (summer)", "Mascarene High (30 deg S)", "Siberian High (winter deflection)"],
+        "tectonic_plates": ["Indian Plate colliding northward (~5 cm/yr) into Eurasian Plate"]
+      },
+      "internal_relief_drainage": {
+        "ranges": ["Greater/Lesser Himalayas", "Shiwaliks", "Aravalli", "Vindhya-Satpura", "Western Ghats", "Eastern Ghats"],
+        "passes": ["Nathu La (4,310 m)", "Shipki La", "Zoji La", "Palghat Gap", "Thal & Bhor Ghats"],
+        "rivers_tributaries": ["Ganga (Yamuna, Ghaghara, Gandak, Kosi, Son)", "Brahmaputra", "Indus eastern tributaries (Jhelum, Chenab, Ravi, Beas, Sutlej)", "Godavari", "Krishna", "Kaveri", "Narmada-Tapi rift rivers"],
+        "plains_deserts_islands": ["Indo-Gangetic Alluvial Plain", "Thar Desert", "Deccan Basalt Traps", "Andaman-Nicobar volcanic/subduction arc", "Lakshadweep coral atolls"]
+      },
+      "localized_micro_phenomena": [
+        "Loo: scorching dry westerly dust-bearing summer winds across the North Indian plains (May-June)",
+        "Kal Baisakhi / Nor'westers: severe pre-monsoon convective squalls over Bengal and Assam",
+        "Mango Showers: pre-monsoon convection along Kerala-Karnataka coast",
+        "Deccan Rain Shadow: sharp leeward moisture drop east of the Western Ghats",
+        "Meghalaya Orographic Extremes: Mawsynram/Cherrapunji >11,000 mm/yr on the Shillong scarp"
+      ],
+      "economy_ecology_link": "Monsoon timing governs kharif rice/cotton/pulses while Western Disturbance winter rains and Himalayan snowmelt irrigation anchor rabi wheat in Punjab-Haryana; deep peninsular faulted coal basins (Gondwana Damodar-Mahanadi) power heavy industry, while peninsular ports (Mumbai, Kochi, Chennai, Visakhapatnam) sit directly astride Indian Ocean sea lanes.",
+      "historical_memory_anchors": [
+        {
+          "title": "Indo-Roman Monsoon Sea Trade at Muziris",
+          "era_or_date": "1st century BCE - 3rd century CE",
+          "linked_anchor_id": "hist_hippalus_monsoon_trade",
+          "causal_chain": {
+            "primary_planetary_driver": "Bi-annual solar heating reversal reverses Indian Ocean wind and Somali Current directions.",
+            "regional_mechanism": "SW monsoon pushed Red Sea ships straight across the Arabian Sea to Kerala's Western Ghats lagoons in summer; NE monsoon returned them in winter.",
+            "local_derivative_feature": "Muziris sheltered lagoon entrepot beneath spice-rich Western Ghats.",
+            "consequence": "Funded Chera, Chola, and Satavahana states with Mediterranean gold bullion."
+          }
+        },
+        {
+          "title": "Himalayan Shield & Northwestern Khyber Vulnerability",
+          "era_or_date": "c. 1500 BCE - 1761 CE",
+          "linked_anchor_id": "hist_khyber_pass",
+          "causal_chain": {
+            "primary_planetary_driver": "India-Eurasia collision sealed the north with 6,000-8,000 m Himalayas while leaving NW fault passes across the Hindu Kush.",
+            "regional_mechanism": "Armies bypassing the impassable Tibetan wall funneled through the Khyber and Bolan onto the flat Punjab-Yamuna corridor toward Panipat.",
+            "local_derivative_feature": "Strategic Panipat bottleneck between Delhi Ridge and Yamuna floodplains.",
+            "consequence": "Determined imperial succession across India in 1526, 1556, and 1761."
+          }
+        }
+      ],
+      "linked_feature_ids": [
+        "feat_sw_monsoon",
+        "feat_ne_monsoon",
+        "feat_somali_current",
+        "feat_himalayas_barrier",
+        "feat_western_ghats_barrier",
+        "feat_eastern_ghats",
+        "feat_deccan_rainshadow",
+        "feat_river_ganga",
+        "feat_river_yamuna",
+        "feat_river_indus",
+        "feat_river_brahmaputra"
+      ]
+    },
+    {
+      "iso3": "PAK",
+      "name": "Pakistan",
+      "macro_realm": "Asia & Indian Subcontinent",
+      "centroid": [30.3, 69.3],
+      "macro_inputs": {
+        "ocean_currents": ["North Arabian Sea Monsoon Drift"],
+        "wind_belts": ["Subtropical Westerlies (winter western disturbances)", "Fringe of SW Summer Monsoon", "Subtropical Hadley Subsidence"],
+        "pressure_cells": ["Subtropical High Desert Belt (summer thermal low over Sindh/Balochistan)"],
+        "tectonic_plates": ["Indian-Eurasian collision (Karakoram/Himalaya) and Chaman-Ornache transform fault (Sulaiman-Kirthar) + Makran subduction"]
+      },
+      "internal_relief_drainage": {
+        "ranges": ["Karakoram (K2 8,611 m)", "Western Himalayas (Nanga Parbat)", "Hindu Kush", "Sulaiman", "Kirthar", "Salt Range"],
+        "passes": ["Khyber Pass (1,070 m)", "Bolan Pass (1,793 m)", "Khunjerab Pass (4,693 m)"],
+        "rivers_tributaries": ["Indus main stem", "Jhelum", "Chenab", "Ravi", "Sutlej", "Kabul River"],
+        "plains_deserts_islands": ["Indus Alluvial Plain (Punjab Doabs & Sindh)", "Thar-Cholistan Desert", "Balochistan Plateau", "Makran Coast"]
+      },
+      "localized_micro_phenomena": [
+        "Thar-Sibi Extreme Thermal Low (>50 C summer heat centers drawing monsoon air northwestward)",
+        "Karakoram Anomaly: local winter westerly glacier nourishment stabilizing upper Indus ice mass",
+        "Chaman Strike-Slip & Makran Megathrust seismic zones (1935 Quetta, 2005 Kashmir earthquakes)"
+      ],
+      "economy_ecology_link": "Sitting under the subtropical desert subsidence belt, Pakistan's agricultural survival depends almost entirely on the exotic Indus + Panjnad glacial-fed canal grid regulated under the 1960 Indus Waters Treaty, while Gwadar/Karachi sit near the Strait of Hormuz oil chokepoint and Khunjerab links to Xinjiang.",
+      "historical_memory_anchors": [
+        {
+          "title": "Harappan / Mohenjo-daro Indus Urbanism",
+          "era_or_date": "c. 2600-1900 BCE",
+          "linked_anchor_id": "hist_mohenjo_daro",
+          "causal_chain": {
+            "primary_planetary_driver": "Subtropical high aridity surrounded fertile snowmelt-fed Indus alluvial floodplains.",
+            "regional_mechanism": "Predictable summer flood recession deposited rich silt without dense monsoon jungle cover.",
+            "local_derivative_feature": "Baked-brick urban centers along shifting Indus and Ghaggar-Hakra levees.",
+            "consequence": "Supported South Asia's first urban civilization and maritime trade to Hormuz and Mesopotamia."
+          }
+        },
+        {
+          "title": "Khyber & Bolan Gateway Dynamics",
+          "era_or_date": "7000 BCE Mehrgarh - 19th century CE",
+          "linked_anchor_id": "hist_khyber_pass",
+          "causal_chain": {
+            "primary_planetary_driver": "Transform shearing along the Indian Plate's western edge cut narrow passes through Sulaiman-Hindu Kush walls.",
+            "regional_mechanism": "Khyber and Bolan compressed all overland Central/West Asian movement onto Peshawar and Quetta.",
+            "local_derivative_feature": "Fortified tribal defiles overlooking the Indus gateway.",
+            "consequence": "Made Gandhara/Taxila cosmopolitan crossroads and shaped modern Durand Line borderlands."
+          }
+        }
+      ],
+      "linked_feature_ids": [
+        "feat_sw_monsoon",
+        "feat_karakoram_pamir",
+        "feat_hindu_kush",
+        "feat_himalayas_barrier",
+        "feat_river_indus",
+        "feat_river_jhelum",
+        "feat_river_chenab",
+        "feat_river_ravi",
+        "feat_river_sutlej"
+      ]
+    },
+    {
+      "iso3": "NPL",
+      "name": "Nepal",
+      "macro_realm": "Asia & Indian Subcontinent",
+      "centroid": [28.4, 84.1],
+      "macro_inputs": {
+        "ocean_currents": ["Bay of Bengal Monsoon moisture transport (indirect oceanic supply)"],
+        "wind_belts": ["SW Summer Monsoon (Bay of Bengal branch)", "Winter Subtropical Westerly Jet"],
+        "pressure_cells": ["Tibetan High/Low monsoon gradient"],
+        "tectonic_plates": ["Main Himalayan Thrust subduction of Indian crust beneath Eurasia"]
+      },
+      "internal_relief_drainage": {
+        "ranges": ["Greater Himalayas (Everest 8,848 m, Kanchenjunga, Annapurna, Dhaulagiri)", "Mahabharat Lekh", "Churia/Siwalik Hills"],
+        "passes": ["Kodari / Zhangmu", "Rasuwagadhi / Kerung", "Kora La (Mustang)"],
+        "rivers_tributaries": ["Karnali (Ghaghara)", "Gandaki (Narayani)", "Kosi (Saptakoshi: Sun, Arun, Tamur)"],
+        "plains_deserts_islands": ["Terai Alluvial Foreland", "Kathmandu & Pokhara tectonic intermontane basins", "Trans-Himalayan Mustang rain shadow"]
+      },
+      "localized_micro_phenomena": [
+        "Extreme Vertical Climate Zonation: tropical Terai to polar >8,000 m peaks within 150 km",
+        "Kali Gandaki Gorge Diurnal Valley Wind: intense afternoon thermal upslope gale",
+        "Locked Mega-Earthquake Potential & Glacial Lake Outburst Floods (GLOFs)"
+      ],
+      "economy_ecology_link": "Steep Himalayan gorges create massive run-of-river hydropower potential and terraced agro-biodiversity, while the flat Terai grain belt connects economically southward to India across open river plains because high northern passes constrain bulk Tibet transport.",
+      "historical_memory_anchors": [
+        {
+          "title": "Trans-Himalayan Newar Trade via Kerung & Kodari",
+          "era_or_date": "7th-19th century CE",
+          "linked_anchor_id": "hist_kathmandu_kerung_route",
+          "causal_chain": {
+            "primary_planetary_driver": "Antecedent Himalayan rivers maintained narrow gorges during tectonic uplift.",
+            "regional_mechanism": "Kathmandu Valley formed an irrigated central staging basin connecting Gangetic plains to Tibetan passes.",
+            "local_derivative_feature": "Steep stone-paved river gorge trails (Kerung/Kuti) bypassing >7,000 m massifs.",
+            "consequence": "Allowed the Malla and Gorkha kingdoms to mint Tibetan coinage and broker Himalayan trade."
+          }
+        }
+      ],
+      "linked_feature_ids": [
+        "feat_himalayas_barrier",
+        "feat_tibetan_plateau",
+        "feat_sw_monsoon",
+        "feat_river_ghaghara",
+        "feat_river_gandak",
+        "feat_river_kosi"
+      ]
+    },
+    {
+      "iso3": "BTN",
+      "name": "Bhutan",
+      "macro_realm": "Asia & Indian Subcontinent",
+      "centroid": [27.5, 90.4],
+      "macro_inputs": {
+        "ocean_currents": ["Bay of Bengal thermal-moisture reservoir (indirect)"],
+        "wind_belts": ["Bay of Bengal SW Summer Monsoon", "Winter Subtropical Westerlies"],
+        "pressure_cells": ["Tibetan Plateau seasonal thermal engine"],
+        "tectonic_plates": ["Eastern Himalayan Main Central & Boundary Thrusts"]
+      },
+      "internal_relief_drainage": {
+        "ranges": ["Greater Eastern Himalayas (Gangkhar Puensum 7,570 m)", "Black Mountains"],
+        "passes": ["Dochu La", "Pele La", "Duars Foothill Gateways"],
+        "rivers_tributaries": ["Amo Chu (Torsa)", "Wang Chu", "Sankosh", "Manas (all draining into Brahmaputra)"],
+        "plains_deserts_islands": ["Southern Duars Piedmont Strip", "Glaciated N-S Alpine Valleys"]
+      },
+      "localized_micro_phenomena": [
+        "Unbroken N-S Ridge Compartmentalization: extreme isolation between parallel valleys",
+        "Direct Bay of Bengal Moisture Surge: intense eastern monsoon rainfall and steep landslide triggers"
+      ],
+      "economy_ecology_link": "Steep high-discharge Brahmaputra tributaries under minimal seasonal sediment load give Bhutan enormous hydropower export revenues to India (~60%+ of state revenue potential) while strict forest conservation (>70% cover) stabilizes fragile Himalayan slopes.",
+      "historical_memory_anchors": [
+        {
+          "title": "Dzong Consolidation & The 1865 Duar War",
+          "era_or_date": "1616-1865 CE",
+          "linked_anchor_id": "hist_paro_chumbi_corridor",
+          "causal_chain": {
+            "primary_planetary_driver": "Eastern Himalayan N-S spur topography divided the country into isolated high-walled valleys.",
+            "regional_mechanism": "Fortified dzongs sealed upper gorges while dense malarial southern Duars forests deterred lowland armies.",
+            "local_derivative_feature": "Strategic valley-floor passes controlling movement between Assam and the Chumbi-Tibet axis.",
+            "consequence": "Preserved Bhutanese independence, with the 1865 Treaty of Sinchula fixing its southern Duars border with British India."
+          }
+        }
+      ],
+      "linked_feature_ids": [
+        "feat_himalayas_barrier",
+        "feat_tibetan_plateau",
+        "feat_sw_monsoon",
+        "feat_river_brahmaputra"
+      ]
+    },
+    {
+      "iso3": "BGD",
+      "name": "Bangladesh",
+      "macro_realm": "Asia & Indian Subcontinent",
+      "centroid": [23.7, 90.3],
+      "macro_inputs": {
+        "ocean_currents": ["Bay of Bengal seasonal monsoon gyre"],
+        "wind_belts": ["Bay of Bengal SW Summer Monsoon", "NE Winter Monsoon", "ITCZ Summer Monsoon Trough"],
+        "pressure_cells": ["Bengal Low & Bay of Bengal tropical cyclogenesis zone"],
+        "tectonic_plates": ["Bengal Basin subsidence between Indian Plate and Indo-Burman Arakan subduction arc"]
+      },
+      "internal_relief_drainage": {
+        "ranges": ["Chittagong Hill Tracts (fold-thrust edge of Arakan Yoma)", "Madhupur & Barind Pleistocene Terraces"],
+        "passes": ["Sylhet-Meghalaya Piedmont gaps"],
+        "rivers_tributaries": ["Padma (Ganga)", "Jamuna (Brahmaputra)", "Meghna (Surma-Kushiyara)", "Teesta"],
+        "plains_deserts_islands": ["Ganga-Brahmaputra-Meghna Delta", "Sundarbans Tidal Mangroves", "Sylhet Haor Depression"]
+      },
+      "localized_micro_phenomena": [
+        "Funnel-Shaped Bay of Bengal Storm-Surge Amplification (1970 Bhola, 1991 cyclones)",
+        "Nor'westers (Kal Baisakhi): violent spring pre-monsoon hail/wind squalls",
+        "Borsha vs. Bonna: normal beneficial monsoon silt inundation vs. synchronized multi-river catastrophic flooding"
+      ],
+      "economy_ecology_link": "Occupying the active subsidence basin of three Himalayan mega-rivers, Bangladesh enjoys extraordinarily fertile triple-crop paddy soils and dense inland waterways, yet faces acute vulnerability to upstream dry-season diversions, arsenic-laden Holocene aquifers, and sea-level salinity intrusion.",
+      "historical_memory_anchors": [
+        {
+          "title": "Bengal Sultanate & Mughal Muslin Riverine Economy",
+          "era_or_date": "14th-18th century CE",
+          "linked_anchor_id": "hist_bengal_sonargaon_delta",
+          "causal_chain": {
+            "primary_planetary_driver": "Himalayan sediment and monsoon humidity built an amphibious deltaic maze.",
+            "regional_mechanism": "Navigable Meghna-Padma channels defeated heavy steppe cavalry while fine silt yielded ultra-long-staple cotton.",
+            "local_derivative_feature": "Sonargaon and Dhaka riverine craft and shipyard network.",
+            "consequence": "Turned Bengal into one of the wealthiest pre-industrial textile exporters in Eurasia."
+          }
+        }
+      ],
+      "linked_feature_ids": [
+        "feat_sw_monsoon",
+        "feat_ne_monsoon",
+        "feat_itcz",
+        "feat_arakan_yoma",
+        "feat_river_ganga",
+        "feat_river_brahmaputra",
+        "feat_river_meghna"
+      ]
+    },
+    {
+      "iso3": "LKA",
+      "name": "Sri Lanka",
+      "macro_realm": "Asia & Indian Subcontinent",
+      "centroid": [7.87, 80.77],
+      "macro_inputs": {
+        "ocean_currents": ["Equatorial Countercurrent & alternating SW/NE Indian Ocean Monsoon Drifts"],
+        "wind_belts": ["SW Summer Monsoon (May-Sep)", "NE Winter Monsoon (Nov-Feb)", "Bimodal ITCZ passages"],
+        "pressure_cells": ["Equatorial Indian Ocean Trough"],
+        "tectonic_plates": ["Precambrian continental fragment on the Indian Plate separated by shallow Palk Strait shelf"]
+      },
+      "internal_relief_drainage": {
+        "ranges": ["Central Highlands (Pidurutalagala 2,524 m, Adam's Peak, Knuckles Range)"],
+        "passes": ["Balana Pass (Kandy historical defense)", "Elephant Pass (Jaffna isthmus)"],
+        "rivers_tributaries": ["Mahaweli Ganga", "Kelani", "Kalu", "Walawe (radial highland drainage)"],
+        "plains_deserts_islands": ["Wet Zone (SW quarter)", "Dry Zone (N/E plains)", "Mannar-Adam's Bridge limestone shoals"]
+      },
+      "localized_micro_phenomena": [
+        "Kachchan Wind: hot dry Foehn wind descending leeward eastern slopes during SW Monsoon",
+        "Bi-Monsoonal Wet/Dry Asymmetry: SW Wet Zone receives both monsoons; N/E Dry Zone relies on NE Monsoon"
+      ],
+      "economy_ecology_link": "Central Highlands elevation divides Sri Lanka into a humid SW tea/rubber/spice Wet Zone and a seasonal N/E Dry Zone historically stabilized by tank-reservoir cascades, while Colombo and Trincomalee sit directly on the main Suez-to-Malacca maritime highway.",
+      "historical_memory_anchors": [
+        {
+          "title": "Anuradhapura Hydraulic Civilization & Trincomalee Maritime Crossroads",
+          "era_or_date": "4th century BCE - 13th century CE / 1942 CE",
+          "linked_anchor_id": "hist_trincomalee_monsoon_hub",
+          "causal_chain": {
+            "primary_planetary_driver": "Sri Lanka's Central Highlands intercept SW monsoon rain, leaving northern plains seasonally dry directly on the trans-oceanic wind-reversal seam.",
+            "regional_mechanism": "Ancient kings engineered interconnected tank-canal cascades (wewa) to store NE monsoon runoff while Trincomalee's faulted harbor hosted layover fleets.",
+            "local_derivative_feature": "High-density Dry Zone irrigated rice core paired with a deep natural naval amphitheater.",
+            "consequence": "Sustained Rajarata empires for 1,500 years and made Ceylon the decisive Indian Ocean naval prize for Chola, European, and WWII fleets."
+          }
+        }
+      ],
+      "linked_feature_ids": [
+        "feat_sw_monsoon",
+        "feat_ne_monsoon",
+        "feat_itcz"
+      ]
+    },
+    {
+      "iso3": "CHN",
+      "name": "China",
+      "macro_realm": "Asia & Indian Subcontinent",
+      "centroid": [35.8, 104.1],
+      "macro_inputs": {
+        "ocean_currents": ["Kuroshio Current", "South China Sea Monsoon Drift"],
+        "wind_belts": ["East Asian Summer Monsoon (SE Pacific/SW Indian branches)", "Winter Siberian NE/NW Monsoon", "Subtropical & Polar Jet Streams"],
+        "pressure_cells": ["Siberian High (winter)", "Asian Continental Low & Western Pacific Subtropical High (summer)"],
+        "tectonic_plates": ["India-Eurasia collision (Tibet/Xinjiang) + Pacific/Philippine Sea subduction influence (North-South Seismic Belt)"]
+      },
+      "internal_relief_drainage": {
+        "ranges": ["Himalayas (northern slope)", "Tibetan Plateau", "Kunlun", "Tian Shan", "Qinling-Daba (N-S climatic divide)", "Greater Khingan"],
+        "passes": ["Hexi Corridor", "Jade Gate / Yumenguan", "Nathu La (Tibet-Sikkim)", "Shanhaiguan"],
+        "rivers_tributaries": ["Yangtze (Han, Min, Jialing)", "Yellow River (Wei, Fen)", "Pearl (Xi)", "Mekong (Lancang)", "Yarlung Tsangpo"],
+        "plains_deserts_islands": ["North China Plain", "Loess Plateau", "Sichuan Basin", "Taklamakan & Gobi Deserts", "Hainan Island"]
+      },
+      "localized_micro_phenomena": [
+        "Meiyu (Plum Rain) Front: quasi-stationary June frontal rainband stalled along the Yangtze valley",
+        "Spring Gobi Dust Storms: cold NW outbreaks lifting Taklamakan-Gobi silt eastward over Beijing",
+        "Three-Step Topographic Staircase: 4,500 m Tibet -> 1,000-2,000 m plateaus -> <200 m eastern plains"
+      ],
+      "economy_ecology_link": "The 400-mm isohyet (Heihe-Tengchong Line) divides 94% of China's population in the monsoon-fed eastern plains/deltas (Yangtze, Pearl, North China Plain) from the sparsely populated arid northwest and cryogenic Tibet, driving massive infrastructure like the Grand Canal, Three Gorges, and South-North Water Transfer.",
+      "historical_memory_anchors": [
+        {
+          "title": "Yellow River Hydraulic Centralization & Grand Canal Integration",
+          "era_or_date": "221 BCE Qin - 605 CE Sui Grand Canal",
+          "linked_anchor_id": "hist_malacca_strait",
+          "causal_chain": {
+            "primary_planetary_driver": "East Asian monsoon seasonality plus Loess Plateau erosion made Yellow River floods existential while isolating fertile southern Yangtze rice basins.",
+            "regional_mechanism": "Qinling mountains and parallel east-flowing rivers required centralized levees and N-S canal engineering to move Yangtze grain to northern capitals.",
+            "local_derivative_feature": "1,776-km Grand Canal tying Yellow and Yangtze basins across flat eastern coastal plains.",
+            "consequence": "Forged enduring imperial bureaucratic unification while modern coastal export dependence makes Malacca oil transit a vital strategic vulnerability."
+          }
+        }
+      ],
+      "linked_feature_ids": [
+        "feat_tibetan_plateau",
+        "feat_himalayas_barrier",
+        "feat_karakoram_pamir",
+        "feat_tian_shan_kunlun",
+        "feat_taklamakan_gobi_rainshadow",
+        "feat_kuroshio_current",
+        "feat_ne_monsoon",
+        "feat_river_yangtze",
+        "feat_river_yellow",
+        "feat_river_mekong",
+        "feat_river_brahmaputra"
+      ]
+    },
+    {
+      "iso3": "MMR",
+      "name": "Myanmar",
+      "macro_realm": "Asia & Indian Subcontinent",
+      "centroid": [21.9, 95.9],
+      "macro_inputs": {
+        "ocean_currents": ["Andaman Sea / Bay of Bengal Monsoon Gyre"],
+        "wind_belts": ["SW Summer Monsoon", "NE Winter Monsoon", "ITCZ seasonal oscillation"],
+        "pressure_cells": ["Bay of Bengal monsoon trough"],
+        "tectonic_plates": ["Burma Microplate bounded by Arakan subduction arc (west) and Sagaing strike-slip fault (east)"]
+      },
+      "internal_relief_drainage": {
+        "ranges": ["Arakan Yoma (Rakhine Mountains)", "Chin Hills", "Kachin Himalayas (Hkakabo Razi 5,881 m)", "Shan Plateau", "Pegu Yoma"],
+        "passes": ["An Pass", "Taungup Pass", "Pangsau / Ledo Pass", "Three Pagodas Pass"],
+        "rivers_tributaries": ["Irrawaddy (Chindwin tributary)", "Salween (Thanlwin)", "Sittaung"],
+        "plains_deserts_islands": ["Irrawaddy Delta", "Central Dry Zone", "Tenasserim coastal strip"]
+      },
+      "localized_micro_phenomena": [
+        "Central Dry Zone Rain Shadow: <650 mm/yr around Bagan-Mandalay behind the 3,000-m Arakan Yoma",
+        "Bay of Bengal Cyclone Landfalls (2008 Cyclone Nargis storm surge into flat Irrawaddy Delta)",
+        "Sagaing Fault Seismic Hazard: 1,200-km active right-lateral transform slicing central Myanmar"
+      ],
+      "economy_ecology_link": "A fertile central Irrawaddy corridor contrasts with ring-like ethnic highland periphery (Shan, Kachin, Chin, Karen), concentrating rice agriculture in the delta, jade/gemstones in northern tectonic suture zones, and strategic China-Indian Ocean pipeline bypasses from Kyaukphyu.",
+      "historical_memory_anchors": [
+        {
+          "title": "Pagan Kingdom in the Irrawaddy Rain Shadow",
+          "era_or_date": "849-1297 CE",
+          "linked_anchor_id": "hist_bagan_dry_zone",
+          "causal_chain": {
+            "primary_planetary_driver": "Arakan Yoma orographic wall blocks coastal monsoon deluge from reaching Myanmar's central basin.",
+            "regional_mechanism": "Created a healthy, cleared central plain astride the navigable Irrawaddy receiving perennial Kachin snowmelt.",
+            "local_derivative_feature": "Bagan irrigated weir core controlling north-south river logistics.",
+            "consequence": "Allowed central Burmese dynasties to unify lowland delta rice wealth and highland trade."
+          }
+        }
+      ],
+      "linked_feature_ids": [
+        "feat_arakan_yoma",
+        "feat_sw_monsoon",
+        "feat_itcz",
+        "feat_enso_warm_pool",
+        "feat_river_irrawaddy",
+        "feat_river_mekong"
+      ]
+    },
+    {
+      "iso3": "AFG",
+      "name": "Afghanistan",
+      "macro_realm": "Asia & Indian Subcontinent",
+      "centroid": [33.9, 67.7],
+      "macro_inputs": {
+        "ocean_currents": ["Landlocked; moisture sourced via Mediterranean/Caspian Westerly storm tracks"],
+        "wind_belts": ["Winter Prevailing Westerlies", "Summer Subtropical High Subsidence"],
+        "pressure_cells": ["Subtropical Ridge (summer)", "Siberian High northern cold surges (winter)"],
+        "tectonic_plates": ["Afghan block wedged between Indian, Eurasian, and Arabian collision zones"]
+      },
+      "internal_relief_drainage": {
+        "ranges": ["Hindu Kush (Noshaq 7,492 m)", "Pamir / Wakhan Corridor", "Koh-i-Baba", "Safed Koh (Spin Ghar)"],
+        "passes": ["Khyber Pass (east)", "Salang Pass (3,878 m)", "Shibar Pass", "Wakhjir Pass"],
+        "rivers_tributaries": ["Amu Darya (Panj-Kunduz)", "Kabul River (Indus basin)", "Helmand-Arghandab (endorheic Sistan)", "Hari Rud"],
+        "plains_deserts_islands": ["Registan & Dasht-i-Margo deserts", "Bactrian Northern Steppe", "Sistan Endorheic Wetlands"]
+      },
+      "localized_micro_phenomena": [
+        "Bad-e Sad-o-Bist Roz (Wind of 120 Days): intense summer northerly gale funneled between Hindu Kush and Iranian Plateau across Herat-Sistan",
+        "Karez (Qanat) Subterranean Aqueducts: tapping alluvial fan snowmelt beneath evaporative desert heat",
+        "Deep Hindu Kush Intermediate-Depth Earthquakes (200+ km slab seismicity)"
+      ],
+      "economy_ecology_link": "Landlocked high-relief terrain splits Afghanistan into radial snowmelt valleys (Kabul, Helmand, Hari Rud, Kunduz) incapable of supporting centralized river-empire taxation, relying on subterranean karez irrigation, alpine pastoralism, mineral deposits (copper, lithium), and transit tolls between Central and South Asia.",
+      "historical_memory_anchors": [
+        {
+          "title": "Bamiyan-Kabul-Khyber Silk Road Hinge",
+          "era_or_date": "330 BCE Alexander - 1526 CE Babur",
+          "linked_anchor_id": "hist_bamiyan_silk_crossroads",
+          "causal_chain": {
+            "primary_planetary_driver": "Hindu Kush collision divided the Central Asian steppe from the Indian subcontinent across a rugged highland knot.",
+            "regional_mechanism": "Caravans and armies crossing the Oxus had to thread Shibar/Salang and Kabul before descending the Khyber toward India.",
+            "local_derivative_feature": "Fortified valley oases at Balkh, Bamiyan, Kabul, and Kandahar.",
+            "consequence": "Made Afghanistan the perennial buffer and launching pad of empires from the Kushans and Mughals to modern geopolitical rivalries."
+          }
+        }
+      ],
+      "linked_feature_ids": [
+        "feat_hindu_kush",
+        "feat_karakoram_pamir",
+        "feat_hadley_cell",
+        "feat_river_amu_darya"
+      ]
+    },
+    {
+      "iso3": "MDV",
+      "name": "Maldives",
+      "macro_realm": "Asia & Indian Subcontinent",
+      "centroid": [3.2, 73.2],
+      "macro_inputs": {
+        "ocean_currents": ["Equatorial Indian Ocean Monsoon Currents (eastward in summer, westward in winter)"],
+        "wind_belts": ["SW Summer Monsoon", "NE Winter Monsoon", "Bimodal Equatorial ITCZ"],
+        "pressure_cells": ["Equatorial Low Pressure Trough"],
+        "tectonic_plates": ["Chagos-Laccadive volcanic hotspot ridge on the Indian Plate"]
+      },
+      "internal_relief_drainage": {
+        "ranges": ["Zero tectonic mountains; submerged volcanic ridge crest <2.4 m above sea level"],
+        "passes": ["Eight Degree, One-and-a-Half Degree, and Equatorial Deep-Water Navigation Channels"],
+        "rivers_tributaries": ["Zero surface rivers; fresh groundwater exists solely as thin Ghyben-Herzberg rainfall lenses"],
+        "plains_deserts_islands": ["26 coral atolls (~1,192 islands) stretching 820 km north-south across the Indian Ocean"]
+      },
+      "localized_micro_phenomena": [
+        "Ghyben-Herzberg Freshwater Lens fragility: saltwater intrusion during storm surges and dry NE Monsoon",
+        "IOD / El Nino Coral Bleaching events triggered by warm equatorial Indian Ocean SST spikes",
+        "Zero storm-surge buffer (average elevation ~1.5 m; >80% of land <1 m)"
+      ],
+      "economy_ecology_link": "Composed entirely of carbonate coral sand resting on a subsiding volcanic ridge, the Maldives has negligible arable land and depends on pelagic skipjack tuna fisheries, high-value atoll tourism, and strategic surveillance over Indian Ocean SLOCs while facing acute existential threat from thermal sea-level rise.",
+      "historical_memory_anchors": [
+        {
+          "title": "Indian Ocean Cowrie Currency & Monsoon Stopover",
+          "era_or_date": "9th-17th century CE",
+          "linked_anchor_id": "hist_male_cowrie_atoll",
+          "causal_chain": {
+            "primary_planetary_driver": "Hotspot volcanism plus Darwinian coral reef growth created shallow tropical carbonate lagoons straddling the equatorial monsoon belt.",
+            "regional_mechanism": "Warm lagoons produced dense cowrie shell populations while bi-annual monsoon currents carried Arab, Gujarati, and Chinese vessels past Male.",
+            "local_derivative_feature": "Protected deep-channel atoll anchorages supplying coir rope, fresh coconuts, and shell currency.",
+            "consequence": "Integrated these tiny islands directly into the monetary system of Bengal and West Africa."
+          }
+        }
+      ],
+      "linked_feature_ids": [
+        "feat_indian_ocean_ridge",
+        "feat_sw_monsoon",
+        "feat_ne_monsoon",
+        "feat_itcz"
+      ]
+    }
+  ]
+}

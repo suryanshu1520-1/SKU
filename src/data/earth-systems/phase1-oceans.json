@@ -1,0 +1,934 @@
+{
+  "module_id": "LOD0_FIVE_OCEANS",
+  "phase": 1,
+  "lod": 0,
+  "title": "Phase 1 (LOD 0): The Five Oceans as Connective Engines",
+  "subtitle": "Surface gyres, western/eastern boundary currents, coastal upwelling deserts, thermohaline conveyors, and 15 global maritime chokepoints.",
+  "sections": [
+    {
+      "id": "sec_p1_pacific",
+      "title": "Pacific Ocean: Ring of Fire & ENSO Asymmetric Currents",
+      "persistence": "dynamic_state",
+      "summary": "Covering ~30% of Earth's surface, the Pacific couples the fast warm Kuroshio and East Australian western boundary jets with the cold upwelling Humboldt and California eastern currents across the Ring of Fire.",
+      "causal_chains": [
+        {
+          "title": "Kuroshio vs. Humboldt Thermal Asymmetry",
+          "persistence": "dynamic_state",
+          "chain": {
+            "primary_planetary_driver": "Subtropical Trade Wind and Westerly wind-stress curl combined with meridional beta-effect vorticity balance.",
+            "regional_mechanism": "Intensifies warm poleward transport into the narrow western Kuroshio jet while spreading cold equatorward Ekman upwelling broadly along South America as the Humboldt Current.",
+            "local_derivative_feature": "Warm humid East Asian coasts and typhoons contrast against cold hyper-arid Peruvian coastal fog deserts.",
+            "consequence": "Sustains East Asia's humid monsoon agriculture and Japan's Oyashio-Kuroshio fishing grounds alongside Peru's anchovy upwelling economy and the Atacama Desert."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sec_p1_atlantic",
+      "title": "Atlantic Ocean: AMOC Conveyor & Symmetric Gyres",
+      "persistence": "dynamic_state",
+      "summary": "A narrow meridional basin bisected by the divergent Mid-Atlantic Ridge, connecting Southern Ocean and Arctic water masses via the Gulf Stream, Canary, Brazil, and Benguela currents.",
+      "causal_chains": [
+        {
+          "title": "Gulf Stream-Canary-Trade Wind Gyre",
+          "persistence": "dynamic_state",
+          "chain": {
+            "primary_planetary_driver": "North Atlantic subtropical wind curl and high-latitude deep-water sinking drive vigorous clockwise gyre circulation.",
+            "regional_mechanism": "Gulf Stream exports tropical heat northeastward toward the GIUK Gap while the cold Canary Current returns chilled upwelled water south along Northwest Africa.",
+            "local_derivative_feature": "Temperate ice-free Norwegian ports sit at latitudes equivalent to frozen Labrador, while coastal Canary upwelling chills the western Sahara margin.",
+            "consequence": "Enabled North Atlantic maritime dominance, shaped the historic Atlantic Triangle Trade wind-current loop, and sustains Canary Islands/Mauritanian pelagic fisheries."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sec_p1_indian",
+      "title": "Indian Ocean: Monsoon-Driven Current Reversal",
+      "persistence": "dynamic_state",
+      "summary": "Land-locked in the north by Eurasia, the Indian Ocean is the only basin whose northern boundary current (Somali Current) completely reverses direction twice yearly, paired with the Agulhas and Leeuwin warm outflows.",
+      "causal_chains": [
+        {
+          "title": "Bi-Annual Somali Current Reversal",
+          "persistence": "dynamic_state",
+          "chain": {
+            "primary_planetary_driver": "Differential land-sea heating over Eurasia flips monsoon wind stress between SW (Jun-Sep) and NE (Nov-Feb).",
+            "regional_mechanism": "SW summer winds drive a rapid northeastward Somali Current (~3.5 m/s) with intense offshore Ekman upwelling of 14-18 C cold water along Somalia and Oman; winter NE winds reverse the flow southwestward.",
+            "local_derivative_feature": "Seasonal upwelling bloom in the western Arabian Sea paired with predictable bi-annual current-wind corridors.",
+            "consequence": "Allowed Indo-Roman and Swahili-Arab dhows to execute predictable annual round-trip crossings between East Africa, Aden, Hormuz, and India's Malabar Coast."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sec_p1_southern",
+      "title": "Southern Ocean: Unimpeded Antarctic Circumpolar Current",
+      "persistence": "permanent_geometry",
+      "summary": "Encircling Antarctica without continental barriers south of Drake Passage (~58 deg S), the Southern Ocean mixes Atlantic, Indian, and Pacific deep waters via the Antarctic Circumpolar Current (ACC).",
+      "causal_chains": [
+        {
+          "title": "Drake Passage Opening & Cryospheric Isolation",
+          "persistence": "permanent_geometry",
+          "chain": {
+            "primary_planetary_driver": "Cenozoic tectonic separation of South America and Australia from Antarctica opened an uninterrupted circumpolar ocean channel.",
+            "regional_mechanism": "Furious Fifties Westerlies drive the ~135 Sv full-depth Antarctic Circumpolar Current, thermally isolating Antarctica from subtropical gyre heat advection.",
+            "local_derivative_feature": "Eastward circumpolar ring of cold, nutrient-rich upwelling water and permanent Antarctic continental ice sheet.",
+            "consequence": "Locked Earth into Cenozoic icehouse climate and forced pre-Panama sailing vessels around treacherous Cape Horn and the Roaring Forties."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sec_p1_arctic",
+      "title": "Arctic Ocean: Halocline Stratification & Transpolar Gateways",
+      "persistence": "dynamic_state",
+      "summary": "A semi-enclosed polar basin bounded by the Lomonosov Ridge, receiving Pacific inflow through the shallow Bering Strait and exchanging dense water with the Atlantic across the GIUK Gap and Fram Strait.",
+      "causal_chains": [
+        {
+          "title": "Bering-Fram Freshwater & Albedo Regulation",
+          "persistence": "dynamic_state",
+          "chain": {
+            "primary_planetary_driver": "Low polar solar angle and sea-ice albedo (~0.8) combined with freshwater river runoff (Ob, Yenisei, Lena, Mackenzie) and low-salinity Bering inflow.",
+            "regional_mechanism": "Cold buoyant halocline insulates surface sea ice from warmer Atlantic water below while Beaufort Gyre and Transpolar Drift export ice through Fram Strait.",
+            "local_derivative_feature": "Perennial sea-ice cap flanked by seasonal Northern Sea Route shelves and shallow 50 m Bering Strait sill.",
+            "consequence": "Enabled Pleistocene Beringia human migration during glacial sea-level lowstands and governs 21st-century polar shipping and AMOC freshwater sensitivity."
+          }
+        }
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "feat_kuroshio_current",
+      "name": "Kuroshio Current",
+      "layer": "ocean_currents",
+      "persistence": "dynamic_state",
+      "geometry_type": "animated_spline",
+      "dynamic_states": {
+        "neutral": "Fast warm western boundary jet (~1.5-2.0 m/s) flowing northeast past Luzon, Taiwan, and Honshu",
+        "el_nino": "Slightly weakened transport and southward meander off Honshu"
+      },
+      "physical_metrics": {
+        "thermal_class": "warm",
+        "depth_m": 1000
+      },
+      "anchor_coords": [[15.0, 125.0], [22.5, 122.0], [28.0, 128.0], [33.5, 136.0], [36.5, 144.0], [39.0, 160.0]],
+      "linked_countries": ["PHL", "TWN", "JPN", "CHN"],
+      "causal_chain": {
+        "primary_planetary_driver": "North Pacific Trade Winds and planetary beta-effect vorticity balance.",
+        "regional_mechanism": "Compresses westward subtropical return flow into a narrow, deep, warm poleward jet east of the Philippines, Taiwan, and Japan.",
+        "local_derivative_feature": "High SST (>24-28 C) warm corridor colliding with the cold Oyashio Current off northern Honshu.",
+        "consequence": "Fuels intense typhoons and Japan's humid climate while generating dense nutrient mixing zones that rank among Earth's richest marine fisheries."
+      },
+      "mechanism_notes": "North Pacific western boundary current; analog of the Gulf Stream."
+    },
+    {
+      "id": "feat_oyashio_current",
+      "name": "Oyashio Current",
+      "layer": "ocean_currents",
+      "persistence": "dynamic_state",
+      "geometry_type": "animated_spline",
+      "dynamic_states": {
+        "neutral": "Cold subpolar western boundary current flowing southwest from Bering/Kamchatka past Hokkaido"
+      },
+      "physical_metrics": {
+        "thermal_class": "cold",
+        "depth_m": 600
+      },
+      "anchor_coords": [[55.0, 165.0], [49.0, 156.0], [44.0, 149.0], [39.0, 144.0]],
+      "linked_countries": ["RUS", "JPN"],
+      "causal_chain": {
+        "primary_planetary_driver": "Subpolar North Pacific cyclonic wind stress driven by the Aleutian Low.",
+        "regional_mechanism": "Drives cold, low-salinity, nutrient-rich subarctic water southward along Kamchatka and the Kuril Trench.",
+        "local_derivative_feature": "Subarctic front collision with the warm Kuroshio off northern Japan (~38 deg N).",
+        "consequence": "Creates frequent sea fog around Hokkaido and supports massive salmon, pollock, and squid fisheries."
+      },
+      "mechanism_notes": "Cold, nutrient-dense subpolar western boundary current."
+    },
+    {
+      "id": "feat_california_current",
+      "name": "California Current",
+      "layer": "ocean_currents",
+      "persistence": "dynamic_state",
+      "geometry_type": "animated_spline",
+      "dynamic_states": {
+        "neutral": "Broad cold southward flow (~0.2-0.4 m/s) with coastal Ekman upwelling",
+        "el_nino": "Coastal Kelvin wave deepens thermocline, suppressing cold nutrient upwelling"
+      },
+      "physical_metrics": {
+        "thermal_class": "cold",
+        "depth_m": 400
+      },
+      "anchor_coords": [[47.0, -128.0], [39.0, -125.5], [33.0, -121.0], [25.0, -114.5]],
+      "linked_countries": ["USA", "MEX"],
+      "causal_chain": {
+        "primary_planetary_driver": "North Pacific High anticyclonic winds blowing equatorward parallel to the North American west coast.",
+        "regional_mechanism": "Coriolis force deflects surface Ekman transport offshore to the west, drawing cold deep water upward along the shelf.",
+        "local_derivative_feature": "Cold coastal SSTs (~12-16 C) stabilizing the marine boundary layer into coastal advection fog.",
+        "consequence": "Produces cool, dry Mediterranean summers along California, redwood fog belts, and Baja California desert aridity."
+      },
+      "mechanism_notes": "Slow, broad cold eastern boundary current of the North Pacific Gyre."
+    },
+    {
+      "id": "feat_humboldt_current",
+      "name": "Humboldt (Peru) Current",
+      "layer": "ocean_currents",
+      "persistence": "dynamic_state",
+      "geometry_type": "animated_spline",
+      "dynamic_states": {
+        "neutral": "Strong cold equatorward current and intense Ekman upwelling along Chile-Peru",
+        "el_nino": "Trade wind collapse halts upwelling; warm equatorial water caps thermocline",
+        "la_nina": "Hyper-intensified upwelling chills eastern equatorial Pacific cold tongue"
+      },
+      "physical_metrics": {
+        "thermal_class": "cold",
+        "depth_m": 500
+      },
+      "anchor_coords": [[-42.0, -78.0], [-30.0, -74.0], [-18.0, -72.5], [-8.0, -80.5], [-1.5, -88.0]],
+      "linked_countries": ["CHL", "PER", "ECU"],
+      "causal_chain": {
+        "primary_planetary_driver": "Southeast Trade Winds and South Pacific Subtropical High drive equatorward flow along the Andes coast.",
+        "regional_mechanism": "Southern Hemisphere Ekman transport pushes surface water westward offshore, inducing intense upwelling of cold, nitrate-rich deep water.",
+        "local_derivative_feature": "Chills coastal air below the inversion layer, preventing deep convection while feeding dense phytoplankton blooms.",
+        "consequence": "Creates the hyper-arid Atacama Desert alongside the world's largest single-species anchovy fishery, collapsing periodically during El Nino."
+      },
+      "mechanism_notes": "Cold eastern boundary upwelling current; primary eastern anchor of ENSO teleconnections."
+    },
+    {
+      "id": "feat_east_australian_current",
+      "name": "East Australian Current",
+      "layer": "ocean_currents",
+      "persistence": "dynamic_state",
+      "geometry_type": "animated_spline",
+      "dynamic_states": {
+        "neutral": "Warm poleward western boundary current flowing south along Queensland and NSW"
+      },
+      "physical_metrics": {
+        "thermal_class": "warm",
+        "depth_m": 800
+      },
+      "anchor_coords": [[-14.0, 148.0], [-24.0, 154.0], [-33.0, 153.0], [-40.0, 151.0]],
+      "linked_countries": ["AUS"],
+      "causal_chain": {
+        "primary_planetary_driver": "South Pacific Gyre trade winds and beta-effect western intensification.",
+        "regional_mechanism": "Channels warm Coral Sea water southward along Australia's steep eastern continental shelf into warm-core eddies.",
+        "local_derivative_feature": "Warm SST corridor supporting coral reefs to ~31 deg S and moist onshore Tasman Sea advection.",
+        "consequence": "Sustains the Great Barrier Reef and humid subtropical rainfall along eastern Australia's populated coast."
+      },
+      "mechanism_notes": "South Pacific western boundary current."
+    },
+    {
+      "id": "feat_gulf_stream",
+      "name": "Gulf Stream & North Atlantic Current",
+      "layer": "ocean_currents",
+      "persistence": "dynamic_state",
+      "geometry_type": "animated_spline",
+      "dynamic_states": {
+        "neutral": "Fast (~2.0 m/s) warm western boundary jet through Florida Straits into North Atlantic Drift"
+      },
+      "physical_metrics": {
+        "thermal_class": "warm",
+        "depth_m": 1200
+      },
+      "anchor_coords": [[25.0, -80.0], [33.0, -76.5], [39.0, -64.0], [46.0, -42.0], [56.0, -14.0], [64.0, 4.0]],
+      "linked_countries": ["USA", "CAN", "GBR", "NOR", "ISL"],
+      "causal_chain": {
+        "primary_planetary_driver": "North Atlantic subtropical gyre wind curl coupled with AMOC subpolar deep-water sinking.",
+        "regional_mechanism": "Concentrates warm Caribbean-Atlantic outflow through the Florida Straits before veering northeast across Cape Hatteras toward northern Europe.",
+        "local_derivative_feature": "Intense ocean-to-atmosphere latent and sensible heat flux along the North Atlantic storm track.",
+        "consequence": "Keeps NW European and Norwegian harbors ice-free through winter and historically accelerated return Atlantic sailings from America to Europe."
+      },
+      "mechanism_notes": "Coupled wind-driven western boundary current and upper AMOC return limb."
+    },
+    {
+      "id": "feat_labrador_current",
+      "name": "Labrador Current",
+      "layer": "ocean_currents",
+      "persistence": "dynamic_state",
+      "geometry_type": "animated_spline",
+      "dynamic_states": {
+        "neutral": "Cold subpolar current carrying Arctic meltwater and icebergs south to the Grand Banks"
+      },
+      "physical_metrics": {
+        "thermal_class": "cold",
+        "depth_m": 500
+      },
+      "anchor_coords": [[63.0, -61.0], [55.0, -56.0], [48.0, -50.0], [42.0, -52.0]],
+      "linked_countries": ["CAN", "GRL"],
+      "causal_chain": {
+        "primary_planetary_driver": "Subpolar cyclonic circulation in Baffin Bay and the Labrador Sea.",
+        "regional_mechanism": "Transports cold Arctic-origin water and Greenland glacial icebergs southward along Newfoundland's shelf.",
+        "local_derivative_feature": "Collides sharply with the warm Gulf Stream over the shallow Grand Banks (~43 deg N).",
+        "consequence": "Produces persistent dense fog, historic iceberg shipping hazards, and prolific North Atlantic cod fisheries."
+      },
+      "mechanism_notes": "Cold subpolar western boundary current meeting the Gulf Stream at the Grand Banks."
+    },
+    {
+      "id": "feat_canary_current",
+      "name": "Canary Current",
+      "layer": "ocean_currents",
+      "persistence": "dynamic_state",
+      "geometry_type": "animated_spline",
+      "dynamic_states": {
+        "neutral": "Cold southward eastern boundary current with coastal upwelling off Morocco-Mauritania"
+      },
+      "physical_metrics": {
+        "thermal_class": "cold",
+        "depth_m": 400
+      },
+      "anchor_coords": [[38.0, -12.0], [31.0, -13.0], [23.0, -18.0], [15.0, -19.0]],
+      "linked_countries": ["PRT", "ESP", "MAR", "MRT", "SEN"],
+      "causal_chain": {
+        "primary_planetary_driver": "Azores High anticyclonic NE winds along the Iberian and Northwest African coasts.",
+        "regional_mechanism": "Offshore Ekman drift drives cold sub-surface upwelling and equatorward surface advection.",
+        "local_derivative_feature": "Stabilized cold marine layer suppresses coastal rainfall along the western Saharan margin.",
+        "consequence": "Extends the Sahara desert directly to the Atlantic coast while creating rich Mauritanian-Moroccan sardine grounds."
+      },
+      "mechanism_notes": "Cold eastern boundary return arm of the North Atlantic Subtropical Gyre."
+    },
+    {
+      "id": "feat_brazil_current",
+      "name": "Brazil Current",
+      "layer": "ocean_currents",
+      "persistence": "dynamic_state",
+      "geometry_type": "animated_spline",
+      "dynamic_states": {
+        "neutral": "Warm poleward western boundary current meeting the cold Falkland/Malvinas Current at ~38 deg S"
+      },
+      "physical_metrics": {
+        "thermal_class": "warm",
+        "depth_m": 700
+      },
+      "anchor_coords": [[-10.0, -34.0], [-22.0, -39.5], [-32.0, -49.0], [-39.0, -54.0]],
+      "linked_countries": ["BRA", "URY", "ARG"],
+      "causal_chain": {
+        "primary_planetary_driver": "South Atlantic Trade Winds split at Cabo de Sao Roque and beta-effect western intensification.",
+        "regional_mechanism": "Channels warm salty South Atlantic tropical water southward along Brazil's coast until colliding with the cold northward Falkland Current.",
+        "local_derivative_feature": "Brazil-Malvinas Confluence front marked by intense eddy shedding and steep SST gradients.",
+        "consequence": "Maintains humid coastal climates from Bahia to Rio Grande do Sul and rich shelf biodiversity off Rio de la Plata."
+      },
+      "mechanism_notes": "South Atlantic warm western boundary current; weaker than Gulf Stream due to AMOC northward cross-equatorial piracy."
+    },
+    {
+      "id": "feat_benguela_current",
+      "name": "Benguela Current",
+      "layer": "ocean_currents",
+      "persistence": "dynamic_state",
+      "geometry_type": "animated_spline",
+      "dynamic_states": {
+        "neutral": "Strong cold equatorward eastern boundary upwelling current along Namibia and South Africa"
+      },
+      "physical_metrics": {
+        "thermal_class": "cold",
+        "depth_m": 450
+      },
+      "anchor_coords": [[-34.0, 17.0], [-25.0, 13.5], [-16.0, 11.0], [-8.0, 8.0]],
+      "linked_countries": ["ZAF", "NAM", "AGO"],
+      "causal_chain": {
+        "primary_planetary_driver": "South Atlantic Anticyclone SE winds blowing parallel to the southwestern African coast.",
+        "regional_mechanism": "Leftward Southern Hemisphere Ekman transport drives surface water offshore, pulling cold Antarctic Intermediate Water to the shelf.",
+        "local_derivative_feature": "Cold coastal SSTs (~11-15 C) generate thick coastal advection fog with near-zero convective precipitation.",
+        "consequence": "Creates the hyper-arid Namib Skeleton Coast desert alongside high-yield hake and pilchard fisheries."
+      },
+      "mechanism_notes": "Cold eastern boundary upwelling arm of the South Atlantic Subtropical Gyre."
+    },
+    {
+      "id": "feat_somali_current",
+      "name": "Somali Current",
+      "layer": "ocean_currents",
+      "persistence": "dynamic_state",
+      "geometry_type": "animated_spline",
+      "dynamic_states": {
+        "summer_monsoon": "northeastward_upwelling (~3.5 m/s strong NE jet, cold coastal upwelling eddies)",
+        "winter_monsoon": "southwestward_downwelling (~1.0 m/s warm SW coastal return flow)"
+      },
+      "physical_metrics": {
+        "thermal_class": "neutral",
+        "depth_m": 600
+      },
+      "anchor_coords": [[-2.0, 42.5], [2.0, 45.5], [7.5, 50.0], [11.5, 52.5], [16.5, 55.5]],
+      "linked_countries": ["SOM", "KEN", "OMN", "IND"],
+      "causal_chain": {
+        "primary_planetary_driver": "Seasonal reversal of monsoon wind stress driven by Asian-Indian Ocean land-sea thermal contrast.",
+        "regional_mechanism": "Summer SW Findlater Jet forces an intense northeastward western boundary jet and offshore Ekman upwelling along Somalia-Oman; winter NE monsoon reverses flow southwestward.",
+        "local_derivative_feature": "Great Whirl anticyclonic gyre and cold 14-18 C upwelling wedges in summer contrasting with warm downwelling in winter.",
+        "consequence": "Synchronizes Indian Ocean pelagic productivity and historically enforced strict seasonal monsoon timing for Red Sea-Malabar sea lanes."
+      },
+      "mechanism_notes": "Only major western boundary current on Earth that reverses direction semi-annually."
+    },
+    {
+      "id": "feat_agulhas_current",
+      "name": "Agulhas Current",
+      "layer": "ocean_currents",
+      "persistence": "dynamic_state",
+      "geometry_type": "animated_spline",
+      "dynamic_states": {
+        "neutral": "Fast warm poleward jet through Mozambique Channel and off SE Africa, retroflecting into Indian Ocean while shedding warm rings into South Atlantic"
+      },
+      "physical_metrics": {
+        "thermal_class": "warm",
+        "depth_m": 1500
+      },
+      "anchor_coords": [[-15.0, 42.0], [-25.0, 35.5], [-33.0, 28.5], [-38.0, 20.0], [-40.0, 26.0]],
+      "linked_countries": ["MOZ", "MDG", "ZAF"],
+      "causal_chain": {
+        "primary_planetary_driver": "South Indian Ocean subtropical trade wind curl and Mozambique Channel-East Madagascar boundary intensification.",
+        "regional_mechanism": "Carries ~70 Sv of warm tropical Indian Ocean water southwestward along steep African slope before retroflecting eastward south of Cape Agulhas.",
+        "local_derivative_feature": "Agulhas Rings leak warm salty Indian Ocean eddies into the cold Benguela-Atlantic corridor.",
+        "consequence": "Transfers Indo-Pacific heat and salinity to stabilize AMOC while generating dangerous rogue waves when meeting Southern Ocean swells."
+      },
+      "mechanism_notes": "Fastest Southern Hemisphere western boundary current; critical inter-ocean leakage gateway for AMOC."
+    },
+    {
+      "id": "feat_west_australian_current",
+      "name": "West Australian Current",
+      "layer": "ocean_currents",
+      "persistence": "dynamic_state",
+      "geometry_type": "animated_spline",
+      "dynamic_states": {
+        "neutral": "Broad cold northward flow offshore of Western Australia"
+      },
+      "physical_metrics": {
+        "thermal_class": "cold",
+        "depth_m": 400
+      },
+      "anchor_coords": [[-34.0, 108.0], [-26.0, 107.0], [-18.0, 110.0]],
+      "linked_countries": ["AUS"],
+      "causal_chain": {
+        "primary_planetary_driver": "South Indian Ocean Subtropical Gyre return flow driven by Southern Westerlies and SE Trades.",
+        "regional_mechanism": "Advects cool Southern Ocean water equatorward along the outer Western Australian basin.",
+        "local_derivative_feature": "Cool offshore surface layer partially suppressed near the shelf by the opposing warm Leeuwin Current.",
+        "consequence": "Contributes to Western Australia's arid interior climate while permitting southward extension of tropical corals along the inner shelf."
+      },
+      "mechanism_notes": "Cold eastern boundary arm of the South Indian Ocean Gyre."
+    },
+    {
+      "id": "feat_leeuwin_current",
+      "name": "Leeuwin Current",
+      "layer": "ocean_currents",
+      "persistence": "dynamic_state",
+      "geometry_type": "animated_spline",
+      "dynamic_states": {
+        "neutral": "Anomalous warm poleward shelf current along Western Australia driven by Indonesian Throughflow steric head",
+        "la_nina": "Stronger Indonesian Throughflow accelerates warm poleward Leeuwin transport"
+      },
+      "physical_metrics": {
+        "thermal_class": "warm",
+        "depth_m": 300
+      },
+      "anchor_coords": [[-16.0, 121.0], [-24.0, 113.0], [-34.0, 114.5], [-36.0, 121.0]],
+      "linked_countries": ["AUS", "IDN"],
+      "causal_chain": {
+        "primary_planetary_driver": "Pacific Trade Winds pile warm, low-density water into the Indonesian Throughflow, creating a north-to-south sea-level steric slope off NW Australia.",
+        "regional_mechanism": "Geostrophic eastward pressure-gradient force turns poleward under Coriolis deflection, overriding equatorward winds along the shelf break.",
+        "local_derivative_feature": "Warm poleward shelf current suppressing typical eastern-boundary cold upwelling.",
+        "consequence": "Supports Ningaloo Reef and western rock lobster populations while moderating southwest Australian coastal winters."
+      },
+      "mechanism_notes": "Anomalous warm poleward eastern-margin current sustained by the Indonesian Throughflow pressure head."
+    },
+    {
+      "id": "feat_acc_current",
+      "name": "Antarctic Circumpolar Current (ACC)",
+      "layer": "ocean_currents",
+      "persistence": "dynamic_state",
+      "geometry_type": "animated_spline",
+      "dynamic_states": {
+        "neutral": "Unimpeded ~135 Sv eastward flow encircling Antarctica through Drake Passage"
+      },
+      "physical_metrics": {
+        "thermal_class": "cold",
+        "depth_m": 4000
+      },
+      "anchor_coords": [[-58.5, -65.0], [-56.0, 0.0], [-55.0, 75.0], [-57.0, 150.0], [-59.0, -140.0], [-58.5, -65.0]],
+      "linked_countries": ["CHL", "ARG"],
+      "causal_chain": {
+        "primary_planetary_driver": "Uninterrupted Southern Hemisphere Westerlies across the open circumpolar channel south of 55 deg S.",
+        "regional_mechanism": "Drives full-depth eastward geostrophic flow (~135 Sv) coupling Atlantic, Indian, and Pacific deep basins without meridional continental barriers.",
+        "local_derivative_feature": "Antarctic Polar Front sharp SST boundary thermally isolating the Antarctic continent.",
+        "consequence": "Maintains the Antarctic ice sheet and vents deep ocean carbon and nutrients into global thermohaline circulation."
+      },
+      "mechanism_notes": "Earth's largest ocean current by volume transport; continuous eastward circumpolar ring."
+    },
+    {
+      "id": "feat_pacific_ring_of_fire",
+      "name": "Pacific Ring of Fire Subduction Rim",
+      "layer": "tectonics",
+      "persistence": "permanent_geometry",
+      "geometry_type": "tectonic_line",
+      "physical_metrics": {
+        "boundary_type": "convergent",
+        "depth_m": 10994
+      },
+      "anchor_coords": [[-40.0, -74.0], [-15.0, -76.0], [14.0, -93.0], [54.0, -165.0], [42.0, 145.0], [15.0, 146.0], [-8.0, 115.0], [-38.0, 177.0]],
+      "linked_countries": ["CHL", "PER", "MEX", "USA", "JPN", "PHL", "IDN"],
+      "causal_chain": {
+        "primary_planetary_driver": "Dense Pacific, Nazca, Cocos, and Philippine Sea oceanic plates subduct beneath circum-Pacific margins.",
+        "regional_mechanism": "Slab dehydration flux-melts the overlying mantle wedge while locking megathrust plate interfaces.",
+        "local_derivative_feature": "Circum-Pacific chain of deep oceanic trenches and explosive stratovolcanic arcs.",
+        "consequence": "Produces ~80-90% of global seismic energy release, devastating tsunamis, and fertile volcanic agricultural soils in Java and Japan."
+      },
+      "mechanism_notes": "Permanent circum-Pacific convergent subduction girdle."
+    },
+    {
+      "id": "feat_mid_atlantic_ridge",
+      "name": "Mid-Atlantic Divergent Ridge",
+      "layer": "tectonics",
+      "persistence": "permanent_geometry",
+      "geometry_type": "tectonic_line",
+      "physical_metrics": {
+        "boundary_type": "divergent",
+        "depth_m": 2500
+      },
+      "anchor_coords": [[65.0, -18.0], [45.0, -28.0], [20.0, -45.0], [0.0, -18.0], [-30.0, -14.0], [-52.0, -5.0]],
+      "linked_countries": ["ISL"],
+      "causal_chain": {
+        "primary_planetary_driver": "Mantle upwelling and seafloor spreading pull the Americas away from Eurasia and Africa at ~2-3 cm/yr.",
+        "regional_mechanism": "Decompression melting of rising asthenosphere erupts basaltic pillow lavas along the median rift valley.",
+        "local_derivative_feature": "Continuous submarine volcanic mountain spine emerging subaerially above the Iceland mantle plume.",
+        "consequence": "Governs Atlantic abyssal bathymetry and provides Iceland's abundant geothermal energy."
+      },
+      "mechanism_notes": "Permanent divergent plate boundary bisecting the Atlantic Ocean."
+    },
+    {
+      "id": "feat_indian_ocean_ridge",
+      "name": "Carlsberg & Mid-Indian Ridge System",
+      "layer": "tectonics",
+      "persistence": "permanent_geometry",
+      "geometry_type": "tectonic_line",
+      "physical_metrics": {
+        "boundary_type": "divergent",
+        "depth_m": 2800
+      },
+      "anchor_coords": [[12.5, 44.0], [8.0, 58.0], [-10.0, 66.0], [-25.5, 70.0], [-40.0, 78.0]],
+      "linked_countries": ["MDV", "SOM", "YEM", "DJI"],
+      "causal_chain": {
+        "primary_planetary_driver": "Divergent rifting separates the Somali, Indian, Australian, and Antarctic tectonic plates.",
+        "regional_mechanism": "Seafloor spreading along the Carlsberg Ridge extends northwest into the Gulf of Aden and Red Sea rift.",
+        "local_derivative_feature": "Triple-junction bathymetric ridges and the Chagos-Laccadive volcanic hotspot track supporting the Maldives atolls.",
+        "consequence": "Directly carved the Red Sea-Bab el-Mandeb corridor and built the coral-capped volcanic foundations of the Maldives and Lakshadweep."
+      },
+      "mechanism_notes": "Permanent divergent ridge and triple-junction bathymetry of the Indian Ocean."
+    },
+    {
+      "id": "feat_arctic_lomonosov_ridge",
+      "name": "Arctic Basin & Lomonosov Ridge",
+      "layer": "relief_bathymetry",
+      "persistence": "permanent_geometry",
+      "geometry_type": "tectonic_line",
+      "physical_metrics": {
+        "boundary_type": "divergent",
+        "depth_m": 1200
+      },
+      "anchor_coords": [[77.0, 140.0], [85.0, 145.0], [89.0, 0.0], [83.0, -55.0]],
+      "linked_countries": ["RUS", "CAN", "GRL", "NOR"],
+      "causal_chain": {
+        "primary_planetary_driver": "Cenozoic seafloor spreading along the Gakkel Ridge rifted a continental sliver away from the Barents-Kara margin.",
+        "regional_mechanism": "Submarine ridge divides the Arctic Ocean into the Eurasian and Amerasian abyssal basins, guiding deep water exchange.",
+        "local_derivative_feature": "1,800-km submarine continental ridge rising 3,000 m above adjacent abyssal plains.",
+        "consequence": "Shapes Arctic deep-water circulation and anchors competing UNCLOS continental shelf sovereignty claims."
+      },
+      "mechanism_notes": "Permanent submarine continental ridge dividing the Arctic Ocean."
+    }
+  ],
+  "causal_edges": [
+    {
+      "source": "feat_sw_monsoon",
+      "relation": "drives_summer_reversal_of",
+      "target": "feat_somali_current",
+      "condition": "month in [6,7,8,9]"
+    },
+    {
+      "source": "feat_ne_monsoon",
+      "relation": "drives_winter_reversal_of",
+      "target": "feat_somali_current",
+      "condition": "month in [11,12,1,2]"
+    },
+    {
+      "source": "feat_somali_current",
+      "relation": "timed_ancient_sailings_along",
+      "target": "hist_hippalus_monsoon_trade",
+      "condition": "seasonal_reversal"
+    },
+    {
+      "source": "feat_sw_monsoon",
+      "relation": "enabled_eastbound_crossings_of",
+      "target": "hist_hippalus_monsoon_trade",
+      "condition": "month in [6,7,8]"
+    },
+    {
+      "source": "feat_ne_monsoon",
+      "relation": "enabled_westbound_return_of",
+      "target": "hist_hippalus_monsoon_trade",
+      "condition": "month in [11,12,1,2]"
+    },
+    {
+      "source": "feat_walker_circulation",
+      "relation": "el_nino_suppresses_upwelling_in",
+      "target": "feat_humboldt_current",
+      "condition": "enso == el_nino"
+    },
+    {
+      "source": "feat_enso_warm_pool",
+      "relation": "throughflow_head_drives",
+      "target": "feat_leeuwin_current",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_gulf_stream",
+      "relation": "feeds_northward_heat_into",
+      "target": "feat_amoc",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_amoc",
+      "relation": "channels_overflow_across",
+      "target": "hist_giuk_gap",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_agulhas_current",
+      "relation": "leaks_warm_eddies_to_sustain",
+      "target": "feat_amoc",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_acc_current",
+      "relation": "funnels_through",
+      "target": "hist_drake_passage",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_indian_ocean_ridge",
+      "relation": "rifted_open_gateway_at",
+      "target": "hist_bab_el_mandeb",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_sw_monsoon",
+      "relation": "converges_maritime_waiting_at",
+      "target": "hist_malacca_strait",
+      "condition": "month in [5,6,7,8,9]"
+    },
+    {
+      "source": "feat_ne_monsoon",
+      "relation": "aligns_sailing_window_through",
+      "target": "hist_malacca_strait",
+      "condition": "month in [11,12,1,2]"
+    },
+    {
+      "source": "hist_hippalus_monsoon_trade",
+      "relation": "linked_indian_ocean_lane_to",
+      "target": "hist_malacca_strait",
+      "condition": "historical_maritime_network"
+    },
+    {
+      "source": "hist_bab_el_mandeb",
+      "relation": "feeds_red_sea_corridor_to",
+      "target": "hist_suez_canal",
+      "condition": "permanent"
+    },
+    {
+      "source": "hist_suez_canal",
+      "relation": "connects_mediterranean_via",
+      "target": "hist_gibraltar_strait",
+      "condition": "permanent"
+    },
+    {
+      "source": "hist_dardanelles_strait",
+      "relation": "connects_aegean_marmara_to",
+      "target": "hist_bosporus_strait",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_zagros_urals_interface",
+      "relation": "narrows_musandam_exit_at",
+      "target": "hist_hormuz_strait",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_alpine_himalayan_belt",
+      "relation": "fault_guided_paleovalley_at",
+      "target": "hist_bosporus_strait",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_alpine_himalayan_belt",
+      "relation": "transtensional_graben_at",
+      "target": "hist_dardanelles_strait",
+      "condition": "permanent"
+    }
+  ],
+  "historical_anchors": [
+    {
+      "id": "hist_hippalus_monsoon_trade",
+      "coords": [10.0, 76.2],
+      "route_coords": [[12.6, 43.3], [14.5, 55.0], [12.0, 68.0], [10.0, 76.2]],
+      "title": "Indo-Roman Monsoon Sea Lanes (Muziris)",
+      "era_or_date": "1st century BCE - 3rd century CE",
+      "anchor_type": "maritime_lane",
+      "terrain_link": "Open-ocean crossing timed by seasonal reversal of the SW/NE monsoon winds and Somali Current between Red Sea ports and Kerala's Malabar coast.",
+      "linked_countries": ["IND", "EGY", "YEM", "OMN"],
+      "linked_feature_ids": ["feat_sw_monsoon", "feat_ne_monsoon", "feat_somali_current"],
+      "causal_chain": {
+        "primary_planetary_driver": "Bi-annual reversal of solar thermal heating between Eurasia and the Indian Ocean reverses wind and current vectors.",
+        "regional_mechanism": "Steady SW Findlater Jet (June-August) propelled Roman merchantmen directly from Aden/Berenike across open Arabian Sea in ~40 days; NE monsoon (December-January) carried them home.",
+        "local_derivative_feature": "Protected backwater lagoons of Muziris on Kerala's monsoon-fed Malabar pepper coast.",
+        "consequence": "Integrated Mediterranean and South Indian economies at industrial scale, yielding massive Roman gold hoards in South India."
+      }
+    },
+    {
+      "id": "hist_malacca_strait",
+      "coords": [2.5, 101.2],
+      "route_coords": [[6.0, 95.0], [2.5, 101.2], [1.26, 103.85], [5.0, 108.0]],
+      "title": "Strait of Malacca",
+      "era_or_date": "7th century CE (Srivijaya) to present",
+      "anchor_type": "strait",
+      "terrain_link": "Shallow, calm 800-km funnel sheltered between the Malay Peninsula and Sumatra's volcanic Barisan mountains, acting as the wind-change layover hinge between Indian Ocean and South China Sea monsoons.",
+      "linked_countries": ["MYS", "IDN", "SGP", "IND", "CHN"],
+      "linked_feature_ids": ["feat_sw_monsoon", "feat_ne_monsoon"],
+      "causal_chain": {
+        "primary_planetary_driver": "Post-glacial Holocene sea-level rise flooded the Sunda Shelf between Sumatra and the Malay Peninsula.",
+        "regional_mechanism": "Dual mountain barriers shield the strait from ocean swells while opposing Indian Ocean and South China Sea monsoon timings force ships to lay over mid-passage.",
+        "local_derivative_feature": "Narrow 2.8-km Phillips Channel bottleneck channeling Indian-Pacific maritime traffic.",
+        "consequence": "Empowered Srivijaya, Melaka Sultanate, and modern Singapore, and carries ~30% of global seaborne trade and most East Asian oil imports."
+      }
+    },
+    {
+      "id": "hist_hormuz_strait",
+      "coords": [26.57, 56.25],
+      "route_coords": [[29.5, 49.0], [26.57, 56.25], [24.0, 61.0]],
+      "title": "Strait of Hormuz",
+      "era_or_date": "Bronze Age (Dilmun-Meluhha) to present",
+      "anchor_type": "strait",
+      "terrain_link": "Tectonic pinch-point where the Musandam Peninsula of the Arabian Plate collides into the Zagros fold belt of Iran, narrowing sea lanes to ~39 km.",
+      "linked_countries": ["IRN", "OMN", "ARE"],
+      "linked_feature_ids": ["feat_zagros_urals_interface"],
+      "causal_chain": {
+        "primary_planetary_driver": "Arabian-Eurasian plate convergence folds the Zagros and thrusts the Musandam promontory northward.",
+        "regional_mechanism": "Restricts the shallow Persian Gulf foreland basin to a single ~39-km deep-water exit into the Gulf of Oman.",
+        "local_derivative_feature": "Two narrow 3-km shipping traffic lanes flanked by high coastal cliffs and islands.",
+        "consequence": "Controls ~20% of global petroleum and LNG transit, defining Mesopotamian-Indus trade and modern energy geopolitics."
+      }
+    },
+    {
+      "id": "hist_bab_el_mandeb",
+      "coords": [12.58, 43.33],
+      "route_coords": [[10.5, 45.0], [12.58, 43.33], [16.0, 41.5]],
+      "title": "Bab el-Mandeb Strait",
+      "era_or_date": "c. 70,000 BP Out-of-Africa / 1st century CE to present",
+      "anchor_type": "strait",
+      "terrain_link": "Active Afar-Red Sea divergent rift throat (~26 km wide across Perim Island) linking the Indian Ocean to the Red Sea.",
+      "linked_countries": ["YEM", "DJI", "ERI"],
+      "linked_feature_ids": ["feat_indian_ocean_ridge", "feat_somali_current"],
+      "causal_chain": {
+        "primary_planetary_driver": "Divergent rifting separates the Arabian and African plates along the Red Sea-Gulf of Aden axis.",
+        "regional_mechanism": "Creates a narrow volcanic-rimmed sill (~137 m deep) governing water exchange and all Suez-bound ship passages.",
+        "local_derivative_feature": "26-km maritime gate split by Perim Island between Yemen and Djibouti.",
+        "consequence": "Anchored Axumite-Roman trade, Ottoman-Portuguese naval wars, and modern Red Sea-Suez container and submarine-cable security."
+      }
+    },
+    {
+      "id": "hist_suez_canal",
+      "coords": [30.58, 32.35],
+      "route_coords": [[29.9, 32.55], [30.58, 32.35], [31.26, 32.31]],
+      "title": "Suez Isthmus & Canal",
+      "era_or_date": "1869 CE (Canal) / Ancient Necho-Darius Canal",
+      "anchor_type": "strait",
+      "terrain_link": "Low-lying 120-km alluvial-lacustrine tectonic depression (Bitter Lakes and Lake Timsah) linking the Gulf of Suez to the Mediterranean.",
+      "linked_countries": ["EGY"],
+      "linked_feature_ids": ["feat_indian_ocean_ridge"],
+      "causal_chain": {
+        "primary_planetary_driver": "Red Sea rifting propagated northward into the Sinai-Gulf of Suez depression without fully breaching the Nile Delta shelf.",
+        "regional_mechanism": "Flat evaporitic lakes at near-sea-level elevation eliminated the need for canal locks between the Mediterranean and Red Sea.",
+        "local_derivative_feature": "193-km sea-level maritime cut bypassing the entire African continent (~7,000 km saved).",
+        "consequence": "Transformed Mediterranean-Indian Ocean geopolitics, triggered the 1956 Suez Crisis, and channels ~12% of global trade."
+      }
+    },
+    {
+      "id": "hist_gibraltar_strait",
+      "coords": [35.97, -5.6],
+      "route_coords": [[35.8, -7.5], [35.97, -5.6], [36.2, -3.5]],
+      "title": "Strait of Gibraltar",
+      "era_or_date": "5.33 Ma Zanclean Flood / 711 CE to present",
+      "anchor_type": "strait",
+      "terrain_link": "14-km tectonic sill between the Rif and Betic ranges where denser Mediterranean outflow dives beneath Atlantic surface inflow.",
+      "linked_countries": ["ESP", "MAR", "GBR"],
+      "linked_feature_ids": ["feat_canary_current"],
+      "causal_chain": {
+        "primary_planetary_driver": "Africa-Iberia plate convergence closed and then tectonically breached the Betic-Rif arc while Mediterranean evaporation exceeds river inflow.",
+        "regional_mechanism": "Continuous two-layer density exchange draws fresher Atlantic surface water eastward at ~1-2 m/s over dense saline Mediterranean outflow.",
+        "local_derivative_feature": "14-km deep-water choke flanked by the Pillars of Hercules (Rock of Gibraltar and Jebel Musa).",
+        "consequence": "Dictated Phoenician, Umayyad (711 CE), and Royal Navy control of Atlantic-Mediterranean access and WWII submarine chokepoint defense."
+      }
+    },
+    {
+      "id": "hist_bosporus_strait",
+      "coords": [41.12, 29.08],
+      "route_coords": [[40.98, 28.98], [41.12, 29.08], [41.23, 29.13]],
+      "title": "Bosporus Strait (Istanbul)",
+      "era_or_date": "c. 660 BCE Byzantium / 1453 CE / 1936 Montreux Convention",
+      "anchor_type": "strait",
+      "terrain_link": "Drowned meandering Pleistocene river gorge (as narrow as 700 m) carrying excess Black Sea freshwater southward into the Sea of Marmara.",
+      "linked_countries": ["TUR"],
+      "linked_feature_ids": ["feat_alpine_himalayan_belt"],
+      "causal_chain": {
+        "primary_planetary_driver": "Post-glacial sea-level rise flooded a fault-guided paleovalley across the Thracian-Anatolian plateau.",
+        "regional_mechanism": "Danube, Dnieper, and Don freshwater surpluses create a strong southward surface current over salty Mediterranean bottom inflow.",
+        "local_derivative_feature": "31-km winding gorge paired with the Golden Horn sheltered estuary.",
+        "consequence": "Made Constantinople-Istanbul an imperial hinge for 1,600 years and governs Black Sea grain and naval access under the 1936 Montreux Convention."
+      }
+    },
+    {
+      "id": "hist_dardanelles_strait",
+      "coords": [40.22, 26.4],
+      "route_coords": [[40.0, 26.15], [40.22, 26.4], [40.42, 26.7]],
+      "title": "Dardanelles Strait (Hellespont)",
+      "era_or_date": "480 BCE Xerxes / 334 BCE Alexander / 1915 Gallipoli",
+      "anchor_type": "strait",
+      "terrain_link": "1.2-km-wide tectonic graben channel connecting the Aegean Sea to the Sea of Marmara along the Gallipoli Peninsula.",
+      "linked_countries": ["TUR"],
+      "linked_feature_ids": ["feat_alpine_himalayan_belt"],
+      "causal_chain": {
+        "primary_planetary_driver": "North Anatolian Fault transtension and Holocene marine transgression flooded the ancient Hellespont valley.",
+        "regional_mechanism": "Strong southwestward surface outflow (~1.5-2 m/s) collides with prevailing Etesian (Meltemi) NE winds during summer.",
+        "local_derivative_feature": "61-km fortified strait bounded by steep Gallipoli ridges commanding the narrow Narrows at Canakkale.",
+        "consequence": "Hosted Trojan War grain control, Persian/Alexandrian pontoon crossings, and the 1915 Gallipoli Campaign."
+      }
+    },
+    {
+      "id": "hist_danish_straits",
+      "coords": [55.6, 12.7],
+      "route_coords": [[54.5, 11.5], [55.6, 12.7], [56.1, 12.5]],
+      "title": "Danish Straits (Oresund & Belts)",
+      "era_or_date": "1429-1857 CE Sound Dues to present",
+      "anchor_type": "strait",
+      "terrain_link": "Shallow glacial moraine channels (~8-20 m deep) separating Jutland, Zealand, and Scania between the brackish Baltic and North Sea.",
+      "linked_countries": ["DNK", "SWE"],
+      "linked_feature_ids": ["feat_gulf_stream"],
+      "causal_chain": {
+        "primary_planetary_driver": "Fennoscandian post-glacial isostatic rebound and Holocene transgression shaped low moraine islands.",
+        "regional_mechanism": "Restricts deep-water Atlantic salinity renewal to narrow shallow sills (~4 km wide at Elsinore), keeping the Baltic brackish.",
+        "local_derivative_feature": "Oresund and Great Belt maritime choke controllable by coastal artillery from Kronborg Castle.",
+        "consequence": "Funded the Danish Crown for four centuries via Sound Dues and remains Russia's Baltic Fleet maritime exit."
+      }
+    },
+    {
+      "id": "hist_giuk_gap",
+      "coords": [63.5, -18.0],
+      "route_coords": [[65.5, -35.0], [63.5, -18.0], [59.5, -4.0]],
+      "title": "GIUK Gap (Greenland-Iceland-UK)",
+      "era_or_date": "1940-1991 Cold War SOSUS & Modern Subsea Corridors",
+      "anchor_type": "strait",
+      "terrain_link": "Submarine volcanic ridge of the Iceland-Faroe-Greenland sill forcing deep AMOC cold overflow and North Atlantic naval transits across shallow acoustic chokepoints.",
+      "linked_countries": ["GRL", "ISL", "GBR", "NOR"],
+      "linked_feature_ids": ["feat_mid_atlantic_ridge", "feat_amoc", "feat_gulf_stream"],
+      "causal_chain": {
+        "primary_planetary_driver": "Iceland mantle plume thickened North Atlantic oceanic crust along the Mid-Atlantic Ridge.",
+        "regional_mechanism": "Shallow submarine sills channel cold Denmark Strait and Iceland-Scotland deep AMOC overflow while bounding subpolar ocean passages.",
+        "local_derivative_feature": "Three constricted ocean gaps between Greenland, Iceland, Faroes, and Scotland.",
+        "consequence": "Formed the NATO Cold War SOSUS submarine barrier and remains the primary Arctic-Atlantic naval and deep-climate chokepoint."
+      }
+    },
+    {
+      "id": "hist_panama_canal",
+      "coords": [9.08, -79.68],
+      "route_coords": [[9.38, -79.92], [9.08, -79.68], [8.95, -79.56]],
+      "title": "Panama Isthmus & Canal",
+      "era_or_date": "3 Ma Isthmus Closure / 1914 CE Canal",
+      "anchor_type": "strait",
+      "terrain_link": "Narrow 80-km volcanic-arc neck uplifted by Caribbean-Cocos subduction, pierced at the 26-m Gatun Lake freshwater lock divide.",
+      "linked_countries": ["PAN", "USA"],
+      "linked_feature_ids": ["feat_pacific_ring_of_fire", "feat_amoc", "feat_walker_circulation"],
+      "causal_chain": {
+        "primary_planetary_driver": "Subduction of the Cocos/Nazca plates raised the Isthmus of Panama ~3 Ma, severing tropical Atlantic-Pacific ocean exchange.",
+        "regional_mechanism": "Blocked fresh Pacific water from diluting the Atlantic, raising Atlantic salinity to jump-start modern AMOC while leaving a narrow 80-km continental waist.",
+        "local_derivative_feature": "Rainfall-fed Gatun Lake (~3,000 mm/yr) powering high-elevation shipping locks across the Continental Divide.",
+        "consequence": "Eliminated the Cape Horn detour for global maritime commerce, though El Nino droughts directly restrict canal lock draft capacity."
+      }
+    },
+    {
+      "id": "hist_magellan_strait",
+      "coords": [-53.5, -70.9],
+      "route_coords": [[-52.4, -68.4], [-53.5, -70.9], [-52.7, -74.6]],
+      "title": "Strait of Magellan",
+      "era_or_date": "1520 CE Magellan Passage",
+      "anchor_type": "strait",
+      "terrain_link": "570-km glacially scoured fjord labyrinth cutting between Patagonian mainland and Tierra del Fuego, offering shelter from Drake Passage storms.",
+      "linked_countries": ["CHL", "ARG"],
+      "linked_feature_ids": ["feat_acc_current", "feat_humboldt_current"],
+      "causal_chain": {
+        "primary_planetary_driver": "Andean fold-thrust belt intersected by Pleistocene Patagonian ice-sheet fjord erosion.",
+        "regional_mechanism": "Deep submerged glacial troughs thread through wind-sheltered mountain walls around 53 deg S.",
+        "local_derivative_feature": "Narrow tortuous tidal channel with extreme currents and sudden williwaw squalls.",
+        "consequence": "Provided the first European Pacific passage (1520) and remained the strategic South American inter-oceanic link until Panama opened in 1914."
+      }
+    },
+    {
+      "id": "hist_drake_passage",
+      "coords": [-58.5, -65.0],
+      "route_coords": [[-55.9, -67.3], [-58.5, -65.0], [-61.0, -61.0]],
+      "title": "Drake Passage",
+      "era_or_date": "c. 34-23 Ma Tectonic Opening / 1578 CE Drake",
+      "anchor_type": "strait",
+      "terrain_link": "800-km deep-ocean gap between Cape Horn and the Antarctic Peninsula funneling the full Antarctic Circumpolar Current.",
+      "linked_countries": ["CHL", "ARG"],
+      "linked_feature_ids": ["feat_acc_current", "feat_humboldt_current"],
+      "causal_chain": {
+        "primary_planetary_driver": "Scotia Plate seafloor spreading pulled South America away from the Antarctic Peninsula.",
+        "regional_mechanism": "Compresses the unimpeded Southern Ocean Westerlies and ~135 Sv ACC through an 800-km oceanic constriction.",
+        "local_derivative_feature": "Rough open-ocean passage famed for 10-15 m rogue swells and violent cyclonic gales.",
+        "consequence": "Locked Antarctica into permanent glaciation and served as the primary deep-draft Cape Horn transit before Suez and Panama."
+      }
+    },
+    {
+      "id": "hist_bering_strait",
+      "coords": [65.78, -168.97],
+      "route_coords": [[64.5, -172.0], [65.78, -168.97], [67.0, -166.0]],
+      "title": "Bering Strait",
+      "era_or_date": "c. 20,000-11,000 BP Beringia / 1728 CE Bering",
+      "anchor_type": "strait",
+      "terrain_link": "Shallow 85-km shelf passage (~50 m depth) separating Chukotka and Seward Peninsulas across the International Date Line.",
+      "linked_countries": ["RUS", "USA"],
+      "linked_feature_ids": ["feat_arctic_lomonosov_ridge", "feat_oyashio_current"],
+      "causal_chain": {
+        "primary_planetary_driver": "Glacial-interglacial global sea-level oscillations (~120 m amplitude) alternately expose and submerge the shallow Bering continental shelf.",
+        "regional_mechanism": "Glacial lowstands turned the 50-m sill into the 1,600-km-wide Beringia steppe bridge; Holocene inundation re-established Pacific-to-Arctic northward flow.",
+        "local_derivative_feature": "85-km shallow Arctic-Pacific throat split by Big and Little Diomede Islands.",
+        "consequence": "Enabled the peopling of the Americas and now controls fresh Pacific water entry into the warming Arctic Ocean."
+      }
+    },
+    {
+      "id": "hist_lombok_strait",
+      "coords": [-8.75, 115.72],
+      "route_coords": [[-10.0, 115.6], [-8.75, 115.72], [-7.2, 116.2]],
+      "title": "Lombok Strait",
+      "era_or_date": "Wallace Line Biogeography / Modern VLCC Bypass",
+      "anchor_type": "strait",
+      "terrain_link": "Deep (>250 m) volcanic arc channel between Bali and Lombok serving as the main exit for the Indonesian Throughflow and Malaccamax bypass.",
+      "linked_countries": ["IDN"],
+      "linked_feature_ids": ["feat_pacific_ring_of_fire", "feat_leeuwin_current", "feat_enso_warm_pool"],
+      "causal_chain": {
+        "primary_planetary_driver": "Subduction of the Indo-Australian Plate beneath the Sunda Arc left a deep tectonic trough that stayed submerged even during Ice Age lowstands.",
+        "regional_mechanism": "Channels warm Pacific water from the Makassar Strait southward into the Indian Ocean as the Indonesian Throughflow while isolating Asian and Australasian faunas.",
+        "local_derivative_feature": "Deep, narrow 20-km trench forming the biogeographic Wallace Line and a deep-draft alternative to Malacca.",
+        "consequence": "Preserved marsupial-placental evolutionary separation and carries deep-draft bulk carriers and nuclear submarines bypassing Malacca."
+      }
+    },
+    {
+      "id": "hist_sunda_strait",
+      "coords": [-6.02, 105.85],
+      "route_coords": [[-6.5, 105.1], [-6.02, 105.85], [-5.5, 106.4]],
+      "title": "Sunda Strait",
+      "era_or_date": "1883 CE Krakatoa / 1942 Battle of Sunda Strait",
+      "anchor_type": "strait",
+      "terrain_link": "24-km volcanic caldera strait between Java and Sumatra anchored by Krakatoa along the Sunda Trench subduction hinge.",
+      "linked_countries": ["IDN"],
+      "linked_feature_ids": ["feat_pacific_ring_of_fire", "feat_enso_warm_pool"],
+      "causal_chain": {
+        "primary_planetary_driver": "Oblique subduction of the Indo-Australian Plate bends the Sunda Arc between Sumatra and Java.",
+        "regional_mechanism": "Extensional faulting fractured the volcanic arc at the bend, creating a submerged graben topped by the Krakatoa volcanic complex.",
+        "local_derivative_feature": "24-km shallow volcanic-studded sea gate connecting the Java Sea directly to the Indian Ocean.",
+        "consequence": "Hosted the catastrophic 1883 Krakatoa eruption-tsunami (~36,000 deaths, global cooling) and remains a critical inter-island and Malacca-bypass corridor."
+      }
+    }
+  ]
+}

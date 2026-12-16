@@ -49,10 +49,12 @@ export function getBaseHtml(): string {
     return cachedIndexHtml;
   }
 
-  const candidatePaths = [
-    path.resolve(process.cwd(), 'dist', 'index.html'),
-    path.resolve(process.cwd(), 'index.html'),
-  ];
+  const distHtml = path.resolve(process.cwd(), 'dist', 'index.html');
+  const rootHtml = path.resolve(process.cwd(), 'index.html');
+  const candidatePaths =
+    process.env.NODE_ENV === 'production'
+      ? [distHtml, rootHtml]
+      : [rootHtml, distHtml];
 
   for (const p of candidatePaths) {
     if (fs.existsSync(p)) {
@@ -1457,6 +1459,7 @@ export type HubSectionType =
   | 'prs'
   | 'daily-edition'
   | 'observatory'
+  | 'globe'
   | 'syllabus'
   | 'arena'
   | 'thinkers'
@@ -1585,6 +1588,50 @@ export async function renderHubSeoHtml(section: HubSectionType): Promise<string>
             <p class="text-xs text-slate-300 mb-3">Moral Philosophers, Probity in Governance, Emotional Intelligence, Civil Service Dilemmas.</p>
             <a href="/intelligence/gs-4" class="text-xs font-mono text-[#e0d0ab] hover:underline">Explore GS-4 Questions & Dossiers →</a>
           </div>
+        </div>
+      </section>
+    `;
+  } else if (section === 'globe') {
+    title = 'Unified Earth-Systems 3D Globe & Causal Geography | Tark';
+    description = 'Interactive 3D Earth-systems machine uniting plate tectonics, Coriolis wind belts, ENSO ocean currents, orographic rain shadows, river basins, and historical chokepoints.';
+    canonicalUrl = 'https://www.tark.live/globe';
+    h1 = 'Unified Earth-Systems 3D Globe & Causal Geography';
+
+    let modulesHtml = '';
+    try {
+      const moduleFiles = [
+        'phase0-physics.json',
+        'phase1-oceans.json',
+        'phase2-asia-relief.json',
+        'phase3-asia-basins.json',
+        'phase4-south-asia-dossiers.json',
+      ];
+      const items: string[] = [];
+      for (const file of moduleFiles) {
+        const modPath = path.resolve(process.cwd(), 'src/data/earth-systems', file);
+        if (fs.existsSync(modPath)) {
+          const mod = JSON.parse(fs.readFileSync(modPath, 'utf-8'));
+          items.push(`
+            <div class="p-4 bg-slate-900/80 border border-slate-800 rounded-lg">
+              <div class="font-mono text-xs uppercase text-[#0194a8] font-bold">${escapeXml(mod.module_id || '')}</div>
+              <h2 class="text-base font-serif font-bold text-white mt-1">${escapeXml(mod.title || '')}</h2>
+              <p class="text-xs text-slate-300 mt-1">${escapeXml(mod.subtitle || '')}</p>
+            </div>
+          `);
+        }
+      }
+      modulesHtml = items.join('');
+    } catch {
+      // ignore
+    }
+
+    semanticBody = `
+      <section class="space-y-6 text-sm text-slate-300">
+        <p class="leading-relaxed">
+          Explore the Earth as a single interconnected physical machine across 7 interactive 3D layers: Relief & Bathymetry, Tectonic Plates & Ring of Fire, Coriolis Wind Belts & ITCZ Monsoons, Ocean Currents & ENSO, Orographic Rain Shadows, Strahler-ordered River Basins, and Historical Chokepoints.
+        </p>
+        <div class="grid grid-cols-1 gap-4">
+          ${modulesHtml}
         </div>
       </section>
     `;

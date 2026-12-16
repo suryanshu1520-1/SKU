@@ -21,6 +21,17 @@ function shouldServeSeoHtml(req: Request): boolean {
   return /googlebot|bingbot|yandex|baiduspider|facebookexternalhit|twitterbot|rogerbot|linkedinbot|embedly|quora link preview|showyoubot|outbrain|pinterest|slackbot|vkShare|W3C_Validator|whatsapp/i.test(ua);
 }
 
+function passThroughOrBaseHtml(req: Request, res: Response, next: NextFunction): boolean {
+  if (shouldServeSeoHtml(req)) return false;
+  if (process.env.NODE_ENV !== 'production') {
+    next();
+    return true;
+  }
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.status(200).send(getBaseHtml());
+  return true;
+}
+
 // 0. Legacy alias trees: /news/* and /current-affairs duplicated /intelligence/*
 // content 1:1 (same body, same canonical) — a duplicate-content tree Google had
 // to crawl and discard. Consolidate with permanent redirects.
@@ -75,6 +86,7 @@ const SITEMAP_SKELETON_XML = `<?xml version="1.0" encoding="UTF-8"?>
   <url><loc>https://www.tark.live/arena</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
   <url><loc>https://www.tark.live/syllabus</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <url><loc>https://www.tark.live/observatory</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.tark.live/globe</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
 </urlset>`;
 
 // 3. Dynamic Main XML Sitemap
@@ -156,11 +168,8 @@ const MINISTRY_ALIASES: Record<string, string> = {
 // 5. Programmatic GS Syllabus Hubs (/intelligence/gs-1, /intelligence/gs-2, /intelligence/gs-3, /intelligence/gs-4)
 seoRouter.get(
   ['/intelligence/gs-:paper'],
-  async (req: Request, res: Response, _next: NextFunction) => {
-    if (!shouldServeSeoHtml(req)) {
-      res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      return res.status(200).send(getBaseHtml());
-    }
+  async (req: Request, res: Response, next: NextFunction) => {
+    if (passThroughOrBaseHtml(req, res, next)) return;
     const paper = req.params.paper || '1';
     const html = await safeRender(
       () => renderGsHubSeoHtml(`gs-${paper}`),
@@ -175,16 +184,13 @@ seoRouter.get(
 // 6. Programmatic Ministry Hubs (/intelligence/ministry/:slug)
 seoRouter.get(
   ['/intelligence/ministry/:slug'],
-  async (req: Request, res: Response, _next: NextFunction) => {
+  async (req: Request, res: Response, next: NextFunction) => {
     const rawSlug = req.params.slug || '';
     if (MINISTRY_ALIASES[rawSlug]) {
       return res.redirect(301, `/intelligence/ministry/${MINISTRY_ALIASES[rawSlug]}`);
     }
 
-    if (!shouldServeSeoHtml(req)) {
-      res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      return res.status(200).send(getBaseHtml());
-    }
+    if (passThroughOrBaseHtml(req, res, next)) return;
 
     const html = await safeRender(
       () => renderMinistryHubSeoHtml(rawSlug),
@@ -197,11 +203,8 @@ seoRouter.get(
 );
 
 // 7. Daily Edition Archive SSR (/daily-edition/:date and /daily-edition)
-seoRouter.get('/daily-edition/:date', async (req: Request, res: Response, _next: NextFunction) => {
-  if (!shouldServeSeoHtml(req)) {
-    res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    return res.status(200).send(getBaseHtml());
-  }
+seoRouter.get('/daily-edition/:date', async (req: Request, res: Response, next: NextFunction) => {
+  if (passThroughOrBaseHtml(req, res, next)) return;
   const dateStr = req.params.date;
   const html = await safeRender(
     () => renderDailyEditionSeoHtml(dateStr),
@@ -212,11 +215,8 @@ seoRouter.get('/daily-edition/:date', async (req: Request, res: Response, _next:
   return res.status(200).send(html);
 });
 
-seoRouter.get('/daily-edition', async (req: Request, res: Response, _next: NextFunction) => {
-  if (!shouldServeSeoHtml(req)) {
-    res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    return res.status(200).send(getBaseHtml());
-  }
+seoRouter.get('/daily-edition', async (req: Request, res: Response, next: NextFunction) => {
+  if (passThroughOrBaseHtml(req, res, next)) return;
   const html = await safeRender(
     () => renderDailyEditionSeoHtml(),
     getBaseHtml()
@@ -248,11 +248,8 @@ async function resolveWithTimeout<T>(fn: () => Promise<T>, maxMs = 3500): Promis
 }
 
 // 8. Intelligence & News Article Routes Handler
-async function handleIntelligenceRoute(req: Request, res: Response, _next: NextFunction) {
-  if (!shouldServeSeoHtml(req)) {
-    res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    return res.status(200).send(getBaseHtml());
-  }
+async function handleIntelligenceRoute(req: Request, res: Response, next: NextFunction) {
+  if (passThroughOrBaseHtml(req, res, next)) return;
   const queryId = typeof req.query.id === 'string' ? req.query.id : undefined;
   const slugSegment = (req.path.split('/')[2] || '').trim();
 
@@ -292,11 +289,8 @@ async function handleIntelligenceRoute(req: Request, res: Response, _next: NextF
 }
 
 // 9. PRS Legislative Vault Routes Handler
-async function handlePrsRoute(req: Request, res: Response, _next: NextFunction) {
-  if (!shouldServeSeoHtml(req)) {
-    res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    return res.status(200).send(getBaseHtml());
-  }
+async function handlePrsRoute(req: Request, res: Response, next: NextFunction) {
+  if (passThroughOrBaseHtml(req, res, next)) return;
   const queryId = typeof req.query.id === 'string' ? req.query.id : undefined;
   const slugSegment = (req.path.split('/')[2] || '').trim();
 
@@ -332,11 +326,8 @@ async function handlePrsRoute(req: Request, res: Response, _next: NextFunction) 
 // Reserved International News Hub route
 seoRouter.get(
   ['/intelligence/international'],
-  async (req: Request, res: Response, _next: NextFunction) => {
-    if (!shouldServeSeoHtml(req)) {
-      res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      return res.status(200).send(getBaseHtml());
-    }
+  async (req: Request, res: Response, next: NextFunction) => {
+    if (passThroughOrBaseHtml(req, res, next)) return;
     const html = await safeRender(
       () => renderHubSeoHtml('international'),
       getBaseHtml()
@@ -353,11 +344,8 @@ seoRouter.get(['/prs', '/prs/:slug'], handlePrsRoute);
 // 10. Legal & Statutory Compliance Routes (Privacy Policy, Terms of Service, Refund Policy)
 seoRouter.get(
   ['/privacy', '/terms', '/refund', '/api/privacy', '/api/terms', '/api/refund'],
-  (req: Request, res: Response, _next: NextFunction) => {
-    if (!shouldServeSeoHtml(req)) {
-      res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      return res.status(200).send(getBaseHtml());
-    }
+  (req: Request, res: Response, next: NextFunction) => {
+    if (passThroughOrBaseHtml(req, res, next)) return;
     const path = req.path.toLowerCase();
     let type: 'privacy' | 'terms' | 'refund' = 'privacy';
     if (path.includes('terms')) type = 'terms';
@@ -373,6 +361,8 @@ seoRouter.get(
 // 11. Core Platform Hub Routes (Self-Referencing Canonical Hubs)
 const HUB_ROUTES: Record<string, Parameters<typeof renderHubSeoHtml>[0]> = {
   '/observatory': 'observatory',
+  '/globe': 'globe',
+  '/earth-systems': 'globe',
   '/syllabus': 'syllabus',
   '/arena': 'arena',
   '/thinkers': 'thinkers',
@@ -384,11 +374,8 @@ const HUB_ROUTES: Record<string, Parameters<typeof renderHubSeoHtml>[0]> = {
 };
 
 for (const [routePath, section] of Object.entries(HUB_ROUTES)) {
-  seoRouter.get([routePath, `${routePath}/:sub*`], async (req: Request, res: Response, _next: NextFunction) => {
-    if (!shouldServeSeoHtml(req)) {
-      res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      return res.status(200).send(getBaseHtml());
-    }
+  seoRouter.get([routePath, `${routePath}/:sub*`], async (req: Request, res: Response, next: NextFunction) => {
+    if (passThroughOrBaseHtml(req, res, next)) return;
     try {
       const html = await renderHubSeoHtml(section);
       res.setHeader('Content-Type', 'text/html; charset=utf-8');

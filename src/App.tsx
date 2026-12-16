@@ -14,6 +14,7 @@ const CurrentAffairs = lazy(() => import('./components/CurrentAffairs'));
 const SubjectPillars = lazy(() => import('./components/SubjectPillars'));
 const HumanitiesReader = lazy(() => import('./components/HumanitiesReader'));
 const Observatory = lazy(() => import('./components/Observatory'));
+const EarthSystemsGlobe = lazy(() => import('./components/EarthSystemsGlobe'));
 const Profile = lazy(() => import('./components/Profile'));
 const Leaderboard = lazy(() => import('./components/Leaderboard'));
 const PublicProfile = lazy(() => import('./components/PublicProfile'));
@@ -54,7 +55,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [gameState, setGameState] = useState<'login' | 'landing' | 'arena' | 'autopsy'>('landing');
 
-  const [activeTab, setActiveTab] = useState<'arena' | 'tracker' | 'library' | 'humanities' | 'observatory' | 'profile' | 'leaderboard'>('arena');
+  const [activeTab, setActiveTab] = useState<NavTab>('arena');
   const [hoveredNavId, setHoveredNavId] = useState<string | null>(null);
   const [examLaunchRequest, setExamLaunchRequest] = useState<ExamLaunch | null>(null);
 
@@ -130,6 +131,10 @@ export default function App() {
         setGameState('arena');
         setActiveTab('observatory');
         updateDocumentMeta(ROUTE_META_DEFAULTS.observatory);
+      } else if (pathname.startsWith('/globe') || pathname.startsWith('/earth-systems')) {
+        setGameState('arena');
+        setActiveTab('globe');
+        updateDocumentMeta(ROUTE_META_DEFAULTS.globe);
       } else if (pathname.startsWith('/humanities') || pathname.startsWith('/thinkers')) {
         setGameState('arena');
         setActiveTab('humanities');
@@ -217,6 +222,12 @@ export default function App() {
         setGameState('arena');
         setActiveTab('observatory');
         updateDocumentMeta(ROUTE_META_DEFAULTS.observatory);
+      } else if (currentPath.startsWith('/globe') || currentPath.startsWith('/earth-systems')) {
+        setTargetPillar(null);
+        setArenaConfig(null);
+        setGameState('arena');
+        setActiveTab('globe');
+        updateDocumentMeta(ROUTE_META_DEFAULTS.globe);
       } else if (currentPath.startsWith('/humanities') || currentPath.startsWith('/thinkers')) {
         setTargetPillar(null);
         setArenaConfig(null);
@@ -351,7 +362,7 @@ export default function App() {
   };
 
   const executeTabNavigation = (
-    tab: 'arena' | 'tracker' | 'library' | 'humanities' | 'observatory' | 'profile' | 'leaderboard',
+    tab: NavTab,
     pushToHistory = true
   ) => {
     if (tab !== 'arena') {
@@ -382,7 +393,7 @@ export default function App() {
     }
   };
 
-  const navigateToTab = (tab: 'arena' | 'tracker' | 'library' | 'humanities' | 'observatory' | 'profile' | 'leaderboard') => {
+  const navigateToTab = (tab: NavTab) => {
     if (tab === 'profile' && !userEmail) {
       setGameState('login');
       return;
@@ -494,6 +505,9 @@ export default function App() {
         } else if (key === '8' || code === 'Digit8' || code === 'Numpad8' || key === 'p' || code === 'KeyP') {
           e.preventDefault();
           navigateToTab('profile');
+        } else if (key === '9' || code === 'Digit9' || code === 'Numpad9' || key === 'g' || code === 'KeyG') {
+          e.preventDefault();
+          navigateToTab('globe');
         }
       }
     };
@@ -985,12 +999,18 @@ export default function App() {
           id="main-content"
           tabIndex={-1}
           className={`w-full transition-all duration-300 outline-none pt-[108px] ${
-            navOrientation === 'vertical'
+            activeTab === 'globe'
+              ? navOrientation === 'vertical'
+                ? railExpanded
+                  ? 'md:pl-56 md:pt-0 pb-0'
+                  : 'md:pl-16 md:pt-0 pb-0'
+                : 'md:pt-24 pb-0'
+              : navOrientation === 'vertical'
               ? railExpanded
                 ? 'md:pl-56 md:pt-6 pb-12'
                 : 'md:pl-16 md:pt-6 pb-12'
               : 'md:pt-24 pb-12'
-          } ${activeTab === 'humanities' || activeTab === 'observatory' ? 'max-w-none px-0' : 'max-w-7xl mx-auto px-4 md:px-8'}`}
+          } ${activeTab === 'humanities' || activeTab === 'observatory' || activeTab === 'globe' ? 'max-w-none px-0' : 'max-w-7xl mx-auto px-4 md:px-8'}`}
           style={{ transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)' }}
         >
           <Suspense fallback={<ChamberSuspenseFallback />}>
@@ -1097,6 +1117,8 @@ export default function App() {
             />
           ) : activeTab === 'humanities' ? (
             <HumanitiesReader />
+          ) : activeTab === 'globe' ? (
+            <EarthSystemsGlobe navOrientation={navOrientation} />
           ) : gameState === 'arena' ? (
             <Arena
               onComplete={handleArenaComplete}

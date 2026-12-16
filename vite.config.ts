@@ -35,6 +35,7 @@ export default defineConfig(() => {
               if (id.includes('motion')) return 'vendor-motion';
               if (id.includes('react-markdown') || id.includes('remark') || id.includes('rehype') || id.includes('turndown')) return 'vendor-markdown';
               if (id.includes('@supabase')) return 'vendor-supabase';
+              if (id.includes('three') || id.includes('@react-three') || id.includes('react-reconciler') || id.includes('its-fine')) return 'vendor-three';
               if (id.includes('react') || id.includes('react-dom')) return 'vendor-react';
             }
           },

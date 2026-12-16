@@ -104,6 +104,7 @@ export async function generateMainSitemap(): Promise<string> {
     { loc: 'https://www.tark.live/syllabus', lastmod: todayStr, changefreq: 'weekly', priority: '0.85' },
     { loc: 'https://www.tark.live/thinkers', lastmod: todayStr, changefreq: 'monthly', priority: '0.8' },
     { loc: 'https://www.tark.live/observatory', lastmod: todayStr, changefreq: 'weekly', priority: '0.8' },
+    { loc: 'https://www.tark.live/globe', lastmod: todayStr, changefreq: 'weekly', priority: '0.85' },
     { loc: 'https://www.tark.live/manifesto', lastmod: todayStr, changefreq: 'monthly', priority: '0.6' },
     { loc: 'https://www.tark.live/sources', lastmod: todayStr, changefreq: 'monthly', priority: '0.7' },
     { loc: 'https://www.tark.live/privacy', lastmod: todayStr, changefreq: 'monthly', priority: '0.6' },

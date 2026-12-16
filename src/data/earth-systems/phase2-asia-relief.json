@@ -1,0 +1,643 @@
+{
+  "module_id": "LOD1_ASIA_RELIEF",
+  "phase": 2,
+  "lod": 1,
+  "title": "Phase 2 (LOD 1): Continental Skeletons, Mountain Barriers & Wind Belts",
+  "subtitle": "Asia & Indian Subcontinent tectonic backbone, windward/rain-shadow pairings, global orogenic references, and historic mountain passes.",
+  "sections": [
+    {
+      "id": "sec_p2_asia_tectonic_spine",
+      "title": "Asia & Indian Subcontinent: The Pamir Knot & Himalayan Orogen",
+      "persistence": "permanent_geometry",
+      "summary": "The ~50 Ma India-Eurasia continental collision forged the Pamir Knot radiating the Himalayas, Karakoram, Hindu Kush, Kunlun, and Tian Shan, creating Asia's permanent climatic divider.",
+      "causal_chains": [
+        {
+          "title": "Himalayan Thermal Shield & Jet Bifurcation",
+          "persistence": "permanent_geometry",
+          "chain": {
+            "primary_planetary_driver": "India-Eurasia lithospheric collision elevated the 2,400-km Himalayan arc (>6,000-8,848 m) and Tibetan Plateau (~4,500 m).",
+            "regional_mechanism": "Blocks frigid Siberian continental air from entering South Asia in winter while trapping northward monsoon moisture on southern slopes in summer.",
+            "local_derivative_feature": "Hyper-humid windward Himalayan foothills (Meghalaya/Sikkim) juxtaposed directly against the cold, arid Tibetan-Taklamakan-Gobi rain shadow.",
+            "consequence": "Preserves tropical/subtropical agriculture across North India while starving inner Xinjiang and Mongolia of maritime moisture."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sec_p2_rain_shadows",
+      "title": "Windward vs. Rain Shadow Pairings (Subcontinent & Global)",
+      "persistence": "permanent_geometry",
+      "summary": "Perpendicular mountain walls strip oceanic moisture on windward faces via moist adiabatic condensation and release hot, dry Foehn descent across leeward basins.",
+      "causal_chains": [
+        {
+          "title": "Western Ghats Monsoon Wall vs. Deccan Rain Shadow",
+          "persistence": "permanent_geometry",
+          "chain": {
+            "primary_planetary_driver": "Cretaceous Deccan Traps rifting and uplift created the steep 1,600-km Western Ghats escarpment (~1,200-2,695 m) facing the Arabian Sea.",
+            "regional_mechanism": "Summer SW Arabian Sea branch ascends sharply, cooling adiabatically to drop 3,000-6,000 mm along Konkan-Malabar before descending warm and dry into interior Maharashtra and Karnataka.",
+            "local_derivative_feature": "Tropical rainforest escarpment bordering the semi-arid Vidarbha-Marathwada-Rayalaseema Deccan rain shadow just 80 km inland.",
+            "consequence": "Drives dense paddy-spice economies on the Malabar littoral while requiring tank/canal irrigation and drought-resilient millets on the Deccan interior."
+          }
+        },
+        {
+          "title": "Andes & Cascades Global Orographic Mirrors",
+          "persistence": "permanent_geometry",
+          "chain": {
+            "primary_planetary_driver": "Oceanic Nazca and Juan de Fuca subduction uplifted meridional coastal mountain walls perpendicular to zonal Westerlies and Trade Winds.",
+            "regional_mechanism": "Southern Andes strip Pacific Westerlies to flood Chilean fjords while starving Patagonia; Northern/Central Andes block Atlantic trades from Atacama; Cascades starve the Great Basin.",
+            "local_derivative_feature": "Sharpest wet-to-desert gradients on Earth across Patagonia, Atacama, and the Great Basin-Columbia Plateau.",
+            "consequence": "Dictates hydro-electric siting, snowpack irrigation dependence, and stark population clustering on narrow windward coastal belts."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sec_p2_mountain_passes",
+      "title": "Mountain Passes as Geopolitical Valves",
+      "persistence": "permanent_geometry",
+      "summary": "Fault-aligned gorges and glaciated saddles compress transcontinental armies, nomadic migrations, and Silk Road caravans into a handful of defensible cols.",
+      "causal_chains": [
+        {
+          "title": "Khyber & Bolan: The Northwestern Gates of India",
+          "persistence": "permanent_geometry",
+          "chain": {
+            "primary_planetary_driver": "Oblique collision along the Chaman transform margin fragmented the Hindu Kush and Sulaiman-Kirthar ranges into narrow fault-carved passes.",
+            "regional_mechanism": "While the Greater Himalayas seal India's northern frontier, the Khyber (1,070 m) and Bolan (1,793 m) connect the Iranian Plateau and Oxus steppe directly to the Indus Plain.",
+            "local_derivative_feature": "53-km Khyber defile narrowing to ~15 m at Ali Masjid between Kabul and Peshawar.",
+            "consequence": "Channeled Indo-Aryan migrations, Alexander the Great, Kushans, Ghaznavids, Mughals, and British-Afghan imperial frontiers across millennia."
+          }
+        }
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "feat_himalayas_barrier",
+      "name": "Himalayan Orogenic & Orographic Barrier",
+      "layer": "orographic",
+      "persistence": "permanent_geometry",
+      "geometry_type": "orographic_section",
+      "physical_metrics": {
+        "elevation_m": 8848,
+        "boundary_type": "collision"
+      },
+      "anchor_coords": [[35.2, 74.5], [31.5, 79.0], [28.0, 86.9], [27.5, 92.0], [29.6, 95.1]],
+      "linked_countries": ["IND", "NPL", "BTN", "CHN", "PAK"],
+      "causal_chain": {
+        "primary_planetary_driver": "Active India-Eurasia continental collision along the Main Himalayan Thrust.",
+        "regional_mechanism": "2,400-km topographic wall forces northward SW monsoon winds upward to 5-8 km, triggering intense orographic condensation on southern flanks.",
+        "local_derivative_feature": "World's highest mountain belt (Everest 8,848 m) paired with acute windward monsoonal deluge and leeward Tibetan aridity.",
+        "consequence": "Shields South Asia from Arctic-Siberian cold outbreaks while feeding the Indus, Ganga, and Brahmaputra perennial snowmelt systems."
+      },
+      "mechanism_notes": "Primary continental collision barrier and summer monsoon orographic condensator."
+    },
+    {
+      "id": "feat_western_ghats_barrier",
+      "name": "Western Ghats (Sahyadri) Orographic Wall",
+      "layer": "orographic",
+      "persistence": "permanent_geometry",
+      "geometry_type": "orographic_section",
+      "physical_metrics": {
+        "elevation_m": 2695,
+        "boundary_type": "divergent"
+      },
+      "anchor_coords": [[20.5, 73.7], [17.5, 73.6], [14.0, 74.7], [11.4, 76.7], [8.5, 77.3]],
+      "linked_countries": ["IND"],
+      "causal_chain": {
+        "primary_planetary_driver": "Late Cretaceous rifting of Madagascar and Seychelles from western India left a steep fault-scarp continental edge.",
+        "regional_mechanism": "1,600-km wall intercepts moisture-laden Arabian Sea SW Monsoon winds perpendicularly, forcing rapid moist adiabatic ascent.",
+        "local_derivative_feature": "3,000-6,000 mm windward precipitation on Konkan-Malabar vs. <600 mm semi-arid Deccan leeward rain shadow.",
+        "consequence": "Creates a UNESCO biodiversity hotspot and feeds eastward-flowing peninsular rivers (Godavari, Krishna, Kaveri) across the dry Deccan."
+      },
+      "mechanism_notes": "Rifted passive-margin escarpment governing peninsular India's east-west hydro-climatic divide."
+    },
+    {
+      "id": "feat_andes_barrier",
+      "name": "Andes Cordillera (Atacama & Patagonia Barrier)",
+      "layer": "orographic",
+      "persistence": "permanent_geometry",
+      "geometry_type": "orographic_section",
+      "physical_metrics": {
+        "elevation_m": 6961,
+        "boundary_type": "convergent"
+      },
+      "anchor_coords": [[5.0, -75.5], [-12.0, -75.0], [-23.0, -68.0], [-33.0, -70.0], [-46.0, -73.0], [-54.0, -70.0]],
+      "linked_countries": ["PER", "BOL", "CHL", "ARG"],
+      "causal_chain": {
+        "primary_planetary_driver": "Nazca oceanic plate subduction beneath South America uplifts the 7,000-km Andean volcanic-fold cordillera.",
+        "regional_mechanism": "North of 30 deg S, the Altiplano blocks Atlantic moisture while cold Humboldt upwelling chills the Pacific coast; south of 40 deg S, Andes intercept Pacific Westerlies.",
+        "local_derivative_feature": "Atacama hyper-arid coastal/altiplano desert and wet Chilean fjords vs. arid Patagonian steppe rain shadow.",
+        "consequence": "Dictates Andean vertical ecological zones (Inca terrace agriculture), lithium-copper salars, and Patagonia's sparse pastoral geography."
+      },
+      "mechanism_notes": "Dual-wind-belt meridional barrier: blocks Atlantic Trades in the north and Pacific Westerlies in the south."
+    },
+    {
+      "id": "feat_cascades_barrier",
+      "name": "Cascades & Sierra Nevada Orographic Wall",
+      "layer": "orographic",
+      "persistence": "permanent_geometry",
+      "geometry_type": "orographic_section",
+      "physical_metrics": {
+        "elevation_m": 4392,
+        "boundary_type": "convergent"
+      },
+      "anchor_coords": [[48.5, -121.5], [44.0, -121.8], [39.5, -120.2], [36.5, -118.3]],
+      "linked_countries": ["USA", "CAN"],
+      "causal_chain": {
+        "primary_planetary_driver": "Juan de Fuca subduction (Cascades volcanic arc) and Basin-and-Range fault-block uplift (Sierra Nevada).",
+        "regional_mechanism": "Prevailing Pacific Westerlies and atmospheric rivers ascend steep western slopes, condensing heavy winter snowpacks.",
+        "local_derivative_feature": "Temperate rainforests on Olympic-Cascade windward slopes vs. arid Great Basin / Mojave rain-shadow deserts to the east.",
+        "consequence": "Supplies snowmelt water to California's Central Valley and Columbia hydropower while creating North America's arid interior basins."
+      },
+      "mechanism_notes": "North American Westerlies orographic separator generating the Great Basin rain shadow."
+    },
+    {
+      "id": "feat_karakoram_pamir",
+      "name": "Karakoram & Pamir Knot Syntaxis",
+      "layer": "tectonics",
+      "persistence": "permanent_geometry",
+      "geometry_type": "tectonic_line",
+      "physical_metrics": {
+        "elevation_m": 8611,
+        "boundary_type": "collision"
+      },
+      "anchor_coords": [[38.5, 72.5], [37.0, 74.5], [35.9, 76.5], [34.5, 78.0]],
+      "linked_countries": ["PAK", "IND", "CHN", "AFG", "TJK"],
+      "causal_chain": {
+        "primary_planetary_driver": "Northwestern indenter corner of the Indian Plate wedges deeply into Eurasia.",
+        "regional_mechanism": "Crustal convergence concentrates extreme vertical uplift and radiates the Hindu Kush, Karakoram, Kunlun, and Tian Shan chains.",
+        "local_derivative_feature": "Highest concentration of >8,000 m peaks (K2 8,611 m) and largest non-polar valley glaciers (Siachen, Biafo, Fedchenko).",
+        "consequence": "Feeds the Upper Indus and Amu Darya summer snowmelt while acting as the historical crossroads of the Silk Road and Great Game."
+      },
+      "mechanism_notes": "Western Himalayan syntaxis and cryospheric node radiating Central-South Asian mountain chains."
+    },
+    {
+      "id": "feat_hindu_kush",
+      "name": "Hindu Kush Range",
+      "layer": "tectonics",
+      "persistence": "permanent_geometry",
+      "geometry_type": "tectonic_line",
+      "physical_metrics": {
+        "elevation_m": 7708,
+        "boundary_type": "collision"
+      },
+      "anchor_coords": [[36.8, 72.0], [35.8, 70.5], [34.8, 68.0], [34.3, 64.5]],
+      "linked_countries": ["AFG", "PAK", "TJK"],
+      "causal_chain": {
+        "primary_planetary_driver": "Western continuation of the Pamir-Indian collision zone colliding against the Turan platform.",
+        "regional_mechanism": "Forms an 800-km watershed spine separating Amu Darya (Oxus) Central Asian drainage from Kabul-Indus South Asian drainage.",
+        "local_derivative_feature": "High glaciated barrier pierced only by steep cols (Salang, Shibar) and flanked south by the Khyber corridor.",
+        "consequence": "Historically divided the Persian-Turkic Oxus world from Indian civilization while funneling overland invasions toward Peshawar."
+      },
+      "mechanism_notes": "Continental drainage divide between endorheic Central Asia and the Indian Ocean."
+    },
+    {
+      "id": "feat_eastern_ghats",
+      "name": "Eastern Ghats Dissected Range",
+      "layer": "relief_bathymetry",
+      "persistence": "permanent_geometry",
+      "geometry_type": "tectonic_line",
+      "physical_metrics": {
+        "elevation_m": 1680,
+        "boundary_type": "collision"
+      },
+      "anchor_coords": [[20.5, 84.5], [17.7, 82.5], [15.0, 79.3], [11.8, 78.2]],
+      "linked_countries": ["IND"],
+      "causal_chain": {
+        "primary_planetary_driver": "Ancient Proterozoic Eastern Ghats orogeny uplifted coastal granulite belts along the eastern Indian shield.",
+        "regional_mechanism": "Long-term river incision by Godavari, Krishna, Mahanadi, and Kaveri broke the range into discontinuous hills.",
+        "local_derivative_feature": "Low broken coastal hills permitting Bay of Bengal cyclones and NE winter rains to penetrate coastal plains.",
+        "consequence": "Leaves Odisha and Andhra deltas exposed to tropical cyclone storm surges while channeling fertile eastern alluvial deltas."
+      },
+      "mechanism_notes": "Discontinuous ancient coastal belt eroded by peninsular eastward rivers."
+    },
+    {
+      "id": "feat_arakan_yoma",
+      "name": "Arakan Yoma (Indo-Burman Arc)",
+      "layer": "tectonics",
+      "persistence": "permanent_geometry",
+      "geometry_type": "tectonic_line",
+      "physical_metrics": {
+        "elevation_m": 3053,
+        "boundary_type": "convergent"
+      },
+      "anchor_coords": [[26.5, 95.0], [23.5, 93.8], [20.5, 94.0], [17.0, 94.5]],
+      "linked_countries": ["MMR", "IND", "BGD"],
+      "causal_chain": {
+        "primary_planetary_driver": "Oblique eastward subduction of the Indian oceanic-continental margin beneath the Burma microplate.",
+        "regional_mechanism": "Accretionary wedge uplift forms a 950-km north-south mountain wall intercepting the Bay of Bengal SW Monsoon branch.",
+        "local_derivative_feature": "Deflects the Bay of Bengal monsoon westward into the Ganga Plain while casting a dry shadow over Myanmar's Central Dry Zone (Pagan/Mandalay).",
+        "consequence": "Explains both Bengal's record rainfall and why historical Burmese capitals (Bagan, Ava) arose in the dry Irrawaddy rain shadow."
+      },
+      "mechanism_notes": "Eastern syntaxis subduction arc deflecting the Bay of Bengal monsoon and shielding central Myanmar."
+    },
+    {
+      "id": "feat_tian_shan_kunlun",
+      "name": "Tian Shan & Kunlun Shan Ranges",
+      "layer": "tectonics",
+      "persistence": "permanent_geometry",
+      "geometry_type": "tectonic_line",
+      "physical_metrics": {
+        "elevation_m": 7439,
+        "boundary_type": "collision"
+      },
+      "anchor_coords": [[43.0, 88.0], [42.0, 80.2], [41.2, 74.0], [38.5, 74.5], [36.2, 81.5], [36.0, 94.0]],
+      "linked_countries": ["CHN", "KGZ", "KAZ", "UZB"],
+      "causal_chain": {
+        "primary_planetary_driver": "Far-field stress from the India-Eurasia collision reactivated Paleozoic suture zones 1,500 km north of the Himalayas.",
+        "regional_mechanism": "Twin high mountain walls enclose the sunken Tarim Basin, intercepting high-altitude Westerly moisture to form alpine glaciers.",
+        "local_derivative_feature": "Glacial meltwater streams descend into desert piedmonts to form string-of-pearls Silk Road oases (Kashgar, Turpan, Khotan).",
+        "consequence": "Dictated the Northern and Southern Silk Road rims skirting the lifeless Taklamakan interior."
+      },
+      "mechanism_notes": "Intracontinental reactivated thrust ranges cradling the Tarim Basin around the Kashgar-Pamir syntaxial arc."
+    },
+    {
+      "id": "feat_zagros_urals_interface",
+      "name": "Taurus-Caucasus-Zagros Collision Arc",
+      "layer": "tectonics",
+      "persistence": "permanent_geometry",
+      "geometry_type": "tectonic_line",
+      "physical_metrics": {
+        "elevation_m": 5642,
+        "boundary_type": "collision"
+      },
+      "anchor_coords": [[37.3, 34.8], [38.5, 43.5], [42.8, 44.6], [40.5, 46.5], [33.5, 48.0], [28.5, 53.0], [26.6, 56.3]],
+      "linked_countries": ["TUR", "GEO", "RUS", "IRN", "OMN"],
+      "causal_chain": {
+        "primary_planetary_driver": "Cenozoic Arabian-Eurasian plate convergence closed the Neo-Tethys Sea along the Bitlis-Zagros suture and Greater Caucasus thrust zone.",
+        "regional_mechanism": "Continuous fold-thrust uplift forms steep Anatolian, Caucasian, and Iranian plateau walls that trap Mediterranean/Caspian moisture while constricting the Persian Gulf at Musandam.",
+        "local_derivative_feature": "Anticline hydrocarbon traps of the Zagros foreland, steep Caucasus Darial and Taurus Cilician gorges, and the 39-km Strait of Hormuz.",
+        "consequence": "Structured Anatolian-Persian imperial frontiers, Caucasian highland refugia, and global petroleum transit through Hormuz."
+      },
+      "mechanism_notes": "Continuous Taurus-Armenian-Caucasus-Zagros Cenozoic continental collision arc terminating at the Strait of Hormuz."
+    },
+    {
+      "id": "feat_ural_mountains",
+      "name": "Ural Mountains Paleozoic Suture",
+      "layer": "tectonics",
+      "persistence": "permanent_geometry",
+      "geometry_type": "tectonic_line",
+      "physical_metrics": {
+        "elevation_m": 1895,
+        "boundary_type": "collision"
+      },
+      "anchor_coords": [[51.5, 58.0], [56.0, 59.5], [61.0, 59.5], [66.5, 63.0]],
+      "linked_countries": ["RUS", "KAZ"],
+      "causal_chain": {
+        "primary_planetary_driver": "Late Paleozoic collision between the Laurussia and Siberia-Kazakhstania continents welded the Eurasian supercontinent.",
+        "regional_mechanism": "Hundreds of millions of years of erosion planed the 2,500-km north-south spine to moderate 600-1,895 m relief with low southern steppe gaps.",
+        "local_derivative_feature": "Mineral-rich metamorphic suture zone separating European Russian plains from the West Siberian lowland without blocking Westerly airflow.",
+        "consequence": "Permitted steppe nomad corridors and Russian eastward Siberian expansion while supplying iron, copper, and precious-metal industrial belts."
+      },
+      "mechanism_notes": "Ancient eroded Paleozoic continental suture forming the conventional physiographic boundary between Europe and Asia."
+    },
+    {
+      "id": "feat_taklamakan_gobi_rainshadow",
+      "name": "Taklamakan & Gobi Continental Rain Shadow",
+      "layer": "orographic",
+      "persistence": "permanent_geometry",
+      "geometry_type": "polygon_region",
+      "physical_metrics": {
+        "elevation_m": 1100
+      },
+      "anchor_coords": [[39.0, 79.0], [40.5, 86.0], [43.0, 102.0], [44.0, 110.0]],
+      "linked_countries": ["CHN", "MNG"],
+      "causal_chain": {
+        "primary_planetary_driver": "Triple isolation by the Himalayan-Tibetan wall (south), Pamir-Tian Shan (west), and extreme Eurasian continentality (east).",
+        "regional_mechanism": "Monsoon vapor is exhausted south of the Himalayas while Atlantic Westerly air loses moisture over Central Asian ranges and subsides dry.",
+        "local_derivative_feature": "Hyper-arid shifting sand dunes of the Taklamakan (<50 mm/yr) and cold rocky Gobi steppe.",
+        "consequence": "Forced Silk Road trade into glacial oasis chains and produced spring Asian dust storms (loess) that built China's Loess Plateau."
+      },
+      "mechanism_notes": "Combined orographic rain shadow and extreme continentality arid belt."
+    },
+    {
+      "id": "feat_deccan_rainshadow",
+      "name": "Deccan Plateau Leeward Rain Shadow",
+      "layer": "orographic",
+      "persistence": "permanent_geometry",
+      "geometry_type": "polygon_region",
+      "physical_metrics": {
+        "elevation_m": 600
+      },
+      "anchor_coords": [[19.5, 76.0], [17.5, 77.5], [15.0, 76.5], [12.5, 77.5]],
+      "linked_countries": ["IND"],
+      "causal_chain": {
+        "primary_planetary_driver": "Western Ghats fault escarpment forces adiabatic moisture rainout along India's west coast.",
+        "regional_mechanism": "Desiccated monsoon air descends adiabatically eastward across the basaltic Deccan plateau, raising temperature and lowering relative humidity.",
+        "local_derivative_feature": "Semi-arid interior rain-shadow belt (400-700 mm/yr) across central Maharashtra, northern Karnataka, and Telangana.",
+        "consequence": "Created dependence on black cotton soils (regur), Kakatiya/Vijayanagara tank irrigation networks, and dryland millet/cotton economies."
+      },
+      "mechanism_notes": "Direct leeward moisture-deficit zone of the Western Ghats."
+    },
+    {
+      "id": "feat_alps_barrier",
+      "name": "European Alps Orogenic Arc",
+      "layer": "tectonics",
+      "persistence": "permanent_geometry",
+      "geometry_type": "tectonic_line",
+      "physical_metrics": {
+        "elevation_m": 4808,
+        "boundary_type": "collision"
+      },
+      "anchor_coords": [[44.2, 7.2], [45.9, 6.9], [46.5, 8.6], [47.0, 11.5], [47.3, 15.0]],
+      "linked_countries": ["FRA", "ITA", "CHE", "AUT", "DEU"],
+      "causal_chain": {
+        "primary_planetary_driver": "Adria microplate indentation into Eurasia during Africa-Europe convergence.",
+        "regional_mechanism": "1,200-km arc blocks warm Mediterranean moisture from central Europe and channels warm dry Foehn winds northward down valleys.",
+        "local_derivative_feature": "Glaciated alpine peaks feeding Rhine, Rhone, Po, and Danube headwaters, crossed via Brenner and St. Gotthard cols.",
+        "consequence": "Separated Mediterranean Roman sphere from northern Europe while concentrating trans-European commerce through Swiss and Tyrolean passes."
+      },
+      "mechanism_notes": "Western Alpine-Himalayan continental collision arc and European hydrographic tower."
+    },
+    {
+      "id": "feat_east_african_rift",
+      "name": "East African Rift System",
+      "layer": "tectonics",
+      "persistence": "permanent_geometry",
+      "geometry_type": "tectonic_line",
+      "physical_metrics": {
+        "elevation_m": 5895,
+        "boundary_type": "divergent"
+      },
+      "anchor_coords": [[11.5, 41.5], [7.0, 38.5], [0.0, 36.0], [-5.0, 30.0], [-14.0, 35.0]],
+      "linked_countries": ["ETH", "KEN", "TZA", "UGA"],
+      "causal_chain": {
+        "primary_planetary_driver": "Afar mantle superplume domes and splits the Nubian and Somali plates along two divergent rift branches.",
+        "regional_mechanism": "Rift-shoulder uplift (Ethiopian Highlands >3,000 m) captures seasonal ITCZ moisture while dropping deep fault grabens.",
+        "local_derivative_feature": "String of tectonic Great Lakes (Tanganyika, Malawi, Turkana) and towering volcanoes (Kilimanjaro 5,895 m).",
+        "consequence": "Drove East African grassland evolution, hominin diversification, and supplies 85% of Nile floodwater via the Ethiopian Blue Nile."
+      },
+      "mechanism_notes": "Active incipient continental breakup zone linking Afar triple junction to Lake Malawi."
+    },
+    {
+      "id": "feat_alpine_himalayan_belt",
+      "name": "Alpine-Mediterranean-Anatolian Tethyan Belt",
+      "layer": "tectonics",
+      "persistence": "permanent_geometry",
+      "geometry_type": "tectonic_line",
+      "physical_metrics": {
+        "elevation_m": 3917,
+        "boundary_type": "collision"
+      },
+      "anchor_coords": [[38.0, 15.0], [39.0, 21.5], [40.22, 26.4], [41.12, 29.08], [40.8, 36.5], [39.5, 43.5]],
+      "linked_countries": ["ITA", "GRC", "TUR"],
+      "causal_chain": {
+        "primary_planetary_driver": "African-Arabian northward convergence against Eurasia subducts remnant Tethyan oceanic lithosphere and extrudes the Anatolian microplate westward.",
+        "regional_mechanism": "Right-lateral strike-slip shear along the North Anatolian Fault and Aegean back-arc extension fracture the Thracian-Anatolian threshold into fault-guided grabens and paleovalleys.",
+        "local_derivative_feature": "Narrow marine sills and drowned fault troughs at the Dardanelles and Bosporus linking the Black Sea to the Mediterranean.",
+        "consequence": "Controls maritime naval and grain access for the Black Sea basin while exposing Istanbul and western Anatolia to severe strike-slip earthquakes."
+      },
+      "mechanism_notes": "Mediterranean-Anatolian sector of the Alpine-Himalayan Tethyan collision belt governing the Turkish Straits."
+    },
+    {
+      "id": "feat_appalachians_barrier",
+      "name": "Appalachian Fold-Thrust Belt (Cumberland Ridge)",
+      "layer": "tectonics",
+      "persistence": "permanent_geometry",
+      "geometry_type": "tectonic_line",
+      "physical_metrics": {
+        "elevation_m": 2037,
+        "boundary_type": "collision"
+      },
+      "anchor_coords": [[34.5, -86.0], [36.6, -83.67], [40.5, -78.0], [44.2, -71.3]],
+      "linked_countries": ["USA", "CAN"],
+      "causal_chain": {
+        "primary_planetary_driver": "Late Paleozoic Alleghanian continental collision between Laurentia and Gondwana compressed eastern North America into long parallel fold-thrust belts.",
+        "regional_mechanism": "Differential erosion of tilted Paleozoic sandstone and limestone ridges left continuous steep escarpments broken only by ancient river-captured wind gaps.",
+        "local_derivative_feature": "Unbroken Ridge-and-Valley and Cumberland Plateau wall pierced by the 488-m Cumberland Gap saddle.",
+        "consequence": "Confined early British North American colonies to the Atlantic Piedmont before funneling westward settlement into Kentucky and the Ohio Valley."
+      },
+      "mechanism_notes": "Paleozoic Alleghanian orogenic belt extending from Alabama to New England and Atlantic Canada."
+    }
+  ],
+  "causal_edges": [
+    {
+      "source": "feat_himalayas_barrier",
+      "relation": "blocks_monsoon_to_create",
+      "target": "feat_taklamakan_gobi_rainshadow",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_sw_monsoon",
+      "relation": "orographic_deluge_on",
+      "target": "feat_himalayas_barrier",
+      "condition": "month in [6,7,8,9]"
+    },
+    {
+      "source": "feat_sw_monsoon",
+      "relation": "orographic_deluge_on",
+      "target": "feat_western_ghats_barrier",
+      "condition": "month in [6,7,8,9]"
+    },
+    {
+      "source": "feat_western_ghats_barrier",
+      "relation": "casts_leeward_shadow",
+      "target": "feat_deccan_rainshadow",
+      "condition": "month in [6,7,8,9]"
+    },
+    {
+      "source": "feat_sw_monsoon",
+      "relation": "deflected_westward_by",
+      "target": "feat_arakan_yoma",
+      "condition": "month in [6,7,8,9]"
+    },
+    {
+      "source": "feat_humboldt_current",
+      "relation": "chills_coastal_boundary_of",
+      "target": "feat_andes_barrier",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_hindu_kush",
+      "relation": "pierced_by_corridor",
+      "target": "hist_khyber_pass",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_karakoram_pamir",
+      "relation": "anchors_western_syntaxis_with",
+      "target": "feat_hindu_kush",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_himalayas_barrier",
+      "relation": "crossed_at_high_saddle",
+      "target": "hist_nathu_la",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_alps_barrier",
+      "relation": "crossed_at_low_saddle",
+      "target": "hist_brenner_pass",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_alps_barrier",
+      "relation": "crossed_at_central_axis",
+      "target": "hist_st_gotthard_pass",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_zagros_urals_interface",
+      "relation": "breached_by_gorge",
+      "target": "hist_darial_pass",
+      "condition": "permanent"
+    },
+    {
+      "source": "hist_khyber_pass",
+      "relation": "paired_southern_flank_with",
+      "target": "hist_bolan_pass",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_appalachians_barrier",
+      "relation": "pierced_by_wind_gap",
+      "target": "hist_cumberland_gap",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_zagros_urals_interface",
+      "relation": "incised_by_karst_gorge",
+      "target": "hist_cilician_gates",
+      "condition": "permanent"
+    }
+  ],
+  "historical_anchors": [
+    {
+      "id": "hist_khyber_pass",
+      "coords": [34.09, 71.15],
+      "route_coords": [[34.55, 69.2], [34.4, 70.45], [34.09, 71.15], [34.01, 71.52]],
+      "title": "Khyber Pass (1,070 m)",
+      "era_or_date": "1500 BCE - 1842 CE",
+      "anchor_type": "mountain_pass",
+      "terrain_link": "53-km fault-aligned gorge (~1,070 m elevation) through the Spin Ghar / eastern Hindu Kush connecting the Kabul Valley directly to the Peshawar Basin.",
+      "linked_countries": ["PAK", "AFG", "IND"],
+      "linked_feature_ids": ["feat_hindu_kush", "feat_karakoram_pamir"],
+      "causal_chain": {
+        "primary_planetary_driver": "India-Eurasia collision and Chaman fault shearing fractured the eastern Hindu Kush wall.",
+        "regional_mechanism": "Kabul River tributary erosion carved a low 1,070-m notch bypassing >4,500-m glaciated Hindu Kush crests.",
+        "local_derivative_feature": "Narrow limestone defile (15 m wide at Ali Masjid) linking Central Asia and the Iranian Plateau to the Indus Plains.",
+        "consequence": "Funneled Persian, Greek, Kushan, Ghaznavid, Timurid, and Mughal invasions into India and shaped Afghan-Pakistan frontier geopolitics."
+      }
+    },
+    {
+      "id": "hist_bolan_pass",
+      "coords": [29.88, 67.32],
+      "route_coords": [[30.18, 66.97], [29.88, 67.32], [29.55, 67.87]],
+      "title": "Bolan Pass (1,793 m)",
+      "era_or_date": "7000 BCE Mehrgarh / 1839 CE Army of the Indus",
+      "anchor_type": "mountain_pass",
+      "terrain_link": "89-km tectonic gorge (~1,793 m elevation) cutting the Toba Kakar / Kirthar ranges from Quetta down to Sibi and the lower Indus Plain.",
+      "linked_countries": ["PAK", "AFG", "IRN"],
+      "linked_feature_ids": ["feat_hindu_kush"],
+      "causal_chain": {
+        "primary_planetary_driver": "Sinistral Chaman-Ornache transform convergence folded the Sulaiman-Kirthar western boundary of the Indian Plate.",
+        "regional_mechanism": "Bolan River incised a wide seasonal corridor descending from the arid Balochistan plateau to the alluvial Kachi-Indus plain.",
+        "local_derivative_feature": "Alluvial fan outlet at Mehrgarh flanking the 1,793-m pass crest.",
+        "consequence": "Supported South Asia's earliest Neolithic farming settlement (Mehrgarh c. 7000 BCE) and the southern British invasion route into Kandahar (1839)."
+      }
+    },
+    {
+      "id": "hist_nathu_la",
+      "coords": [27.39, 88.83],
+      "route_coords": [[27.33, 88.61], [27.39, 88.83], [27.49, 88.91]],
+      "title": "Nathu La Pass (4,310 m)",
+      "era_or_date": "7th century CE Tea-Horse Road / 1904 / 2006 reopening",
+      "anchor_type": "mountain_pass",
+      "terrain_link": "High Himalayan saddle (4,310 m) along the Dongkya Range linking Sikkim's Teesta valley directly into Tibet's Chumbi wedge.",
+      "linked_countries": ["IND", "CHN", "BTN"],
+      "linked_feature_ids": ["feat_himalayas_barrier", "feat_tibetan_plateau"],
+      "causal_chain": {
+        "primary_planetary_driver": "India-Eurasia thrusting uplifted the Greater Himalayan crest above 4,300 m across the Sikkim-Tibet divide.",
+        "regional_mechanism": "Chumbi Valley forms a rare low-relief southward wedge between Sikkim and Bhutan, compressing the trans-Himalayan crossing distance.",
+        "local_derivative_feature": "4,310-m wind-swept saddle linking humid monsoon Sikkim to the dry Tibetan Plateau.",
+        "consequence": "Served as an offshoot of the Silk and Tea-Horse roads, the 1904 Younghusband expedition route, and a strategic India-China tri-junction."
+      }
+    },
+    {
+      "id": "hist_brenner_pass",
+      "coords": [47.0, 11.51],
+      "route_coords": [[47.27, 11.4], [47.0, 11.51], [46.5, 11.35]],
+      "title": "Brenner Pass (1,370 m)",
+      "era_or_date": "Roman Via Claudia Augusta / 196 BCE - present",
+      "anchor_type": "mountain_pass",
+      "terrain_link": "Lowest major Eastern Alpine crossing (1,370 m) linking the Inn-Danube valley with the Adige-Po basin via the Brenner fault.",
+      "linked_countries": ["AUT", "ITA", "DEU"],
+      "linked_feature_ids": ["feat_alps_barrier"],
+      "causal_chain": {
+        "primary_planetary_driver": "East-west extensional unroofing of the Tauern Window lowered the Eastern Alpine crest along the Brenner normal fault.",
+        "regional_mechanism": "Pleistocene glacial transfluence further scoured a wide, gentle single-summit valley floor at 1,370 m.",
+        "local_derivative_feature": "Ice-free year-round trans-Alpine corridor connecting Bavaria/Tyrol to Verona and Venice.",
+        "consequence": "Served as the primary military artery of Roman legions and Holy Roman Emperors into Italy and today's busiest EU trans-Alpine freight route."
+      }
+    },
+    {
+      "id": "hist_st_gotthard_pass",
+      "coords": [46.56, 8.56],
+      "route_coords": [[46.88, 8.64], [46.56, 8.56], [46.19, 9.02]],
+      "title": "St. Gotthard Pass (2,106 m)",
+      "era_or_date": "1230 CE Devil's Bridge / 1291 Swiss Confederacy",
+      "anchor_type": "mountain_pass",
+      "terrain_link": "Central Alpine hinge (2,106 m) bridging the Rhine-Reuss and Po-Ticino watersheds across the Schollenen Gorge.",
+      "linked_countries": ["CHE", "ITA", "DEU"],
+      "linked_feature_ids": ["feat_alps_barrier"],
+      "causal_chain": {
+        "primary_planetary_driver": "Alpine nappe stacking exposed the crystalline Gotthard massif at Europe's four-river hydrographic hub.",
+        "regional_mechanism": "Opening the narrow Schollenen Gorge with the 1230 CE Devil's Bridge turned a steep glacial notch into the shortest north-south axis from Zurich to Milan.",
+        "local_derivative_feature": "2,106-m pass funneling toll commerce through the Uri-Schwyz-Unterwalden valleys.",
+        "consequence": "Toll revenues and defensive leverage over the Gotthard directly catalyzed the 1291 Swiss Confederacy and modern 57-km Gotthard Base Tunnel."
+      }
+    },
+    {
+      "id": "hist_darial_pass",
+      "coords": [42.74, 44.62],
+      "route_coords": [[43.02, 44.68], [42.74, 44.62], [42.45, 44.48]],
+      "title": "Darial Gorge / Caucasian Gates (1,204 m)",
+      "era_or_date": "1st century CE Alan Gates / 1799 Georgian Military Road",
+      "anchor_type": "mountain_pass",
+      "terrain_link": "Sheer 1,000-m granite gorge (~1,204 m floor) carved by the Terek River straight across the Greater Caucasus crest.",
+      "linked_countries": ["GEO", "RUS"],
+      "linked_feature_ids": ["feat_zagros_urals_interface"],
+      "causal_chain": {
+        "primary_planetary_driver": "Arabian-Eurasian collision uplifted the Greater Caucasus >5,000 m while antecedent Terek River incision kept pace with uplift.",
+        "regional_mechanism": "Created one of only two central passages through the 1,100-km Caucasian wall separating the Eurasian Steppe from Transcaucasia.",
+        "local_derivative_feature": "Vertical 12-km granite canyon bottleneck easily sealed by a single fortress.",
+        "consequence": "Fortified by Sasanian Persia and Rome as the Gates of Alexander against steppe nomadic raids and used by Russia to annex Georgia."
+      }
+    },
+    {
+      "id": "hist_cilician_gates",
+      "coords": [37.27, 34.8],
+      "route_coords": [[37.55, 34.85], [37.27, 34.8], [36.92, 34.89]],
+      "title": "Cilician Gates / Gulek Pass (1,050 m)",
+      "era_or_date": "401 BCE Xenophon / 333 BCE Alexander / 1097 First Crusade",
+      "anchor_type": "mountain_pass",
+      "terrain_link": "Narrow limestone gorge (~1,050 m) incised through the Taurus Mountains linking the Anatolian Plateau to the Cilician coastal plain and Levant.",
+      "linked_countries": ["TUR"],
+      "linked_feature_ids": ["feat_zagros_urals_interface"],
+      "causal_chain": {
+        "primary_planetary_driver": "Anatolian microplate uplift along the Ecemiş fault zone raised the steep Taurus limestone escarpment.",
+        "regional_mechanism": "Fluvial karst incision carved a single narrow cleft dropping steeply from Central Anatolia to the Adana-Issus coastal plain.",
+        "local_derivative_feature": "1,050-m rocky defile wide enough only for single-column caravans or armies.",
+        "consequence": "Served as the indispensable military choke for Hittites, Cyrus, Alexander before Issus, Paul of Tarsus, and Crusaders."
+      }
+    },
+    {
+      "id": "hist_cumberland_gap",
+      "coords": [36.6, -83.67],
+      "route_coords": [[36.3, -83.9], [36.6, -83.67], [37.1, -84.1]],
+      "title": "Cumberland Gap (488 m)",
+      "era_or_date": "1775 CE Wilderness Road",
+      "anchor_type": "mountain_pass",
+      "terrain_link": "Wind gap (~488 m) carved by an ancient stream captured before Appalachian uplift across the steep Cumberland Mountain ridge.",
+      "linked_countries": ["USA"],
+      "linked_feature_ids": ["feat_appalachians_barrier"],
+      "causal_chain": {
+        "primary_planetary_driver": "Alleghanian fold-thrust orogeny created long parallel sandstone ridges blocking westward movement across North America.",
+        "regional_mechanism": "Stream piracy left a dry 300-m-deep V-shaped wind gap (488 m) directly across the unbroken Pine/Cumberland Mountain wall.",
+        "local_derivative_feature": "Single low natural saddle connecting Virginia's Great Valley to the fertile Kentucky Bluegrass basin.",
+        "consequence": "Channeled >200,000 settlers along Daniel Boone's Wilderness Road, turning the trans-Appalachian interior into the early American West."
+      }
+    }
+  ]
+}

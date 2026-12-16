@@ -42,6 +42,10 @@ This document provides a forensic, component-by-component mapping showing exactl
 │    Seat Locks          │ (Upgrade Membership Modal)    │ `POST /api/verify-payment`    │ `public.user_profiles`        │
 │                        │                               │ `create-razorpay-order.ts`    │ RPC: `reserve_premium_seat..` │
 │                        │                               │ `verify-payment.ts`           │ RPC: `upgrade_to_premium`     │
+├────────────────────────┼───────────────────────────────┼───────────────────────────────┼───────────────────────────────┤
+│ 8. Earth-Systems       │ `src/components/EarthSystems..│ `GET /globe`, `/earth-systems`│ Static local manifests & GLBs │
+│    3D Globe            │ `src/components/globe/*`      │ `server-lib/seo/routes.ts`    │ `src/data/earth-systems/*`    │
+│                        │                               │ `server-lib/seo/bot-renderer` │ `public/assets/globe/*.glb`   │
 └────────────────────────┴───────────────────────────────┴───────────────────────────────┴───────────────────────────────┘
 ```
 
@@ -130,3 +134,13 @@ This document provides a forensic, component-by-component mapping showing exactl
 - **Database Schema**:
   - `public.pending_orders` (`id`, `user_id`, `razorpay_order_id`, `amount`, `status`, `expires_at`, `created_at`).
   - `public.user_profiles` (`membership_tier = 'pro'`).
+
+---
+
+### Subsystem 7: Unified Earth-Systems 3D Globe
+- **Frontend Interaction**:
+  - [`src/components/EarthSystemsGlobe.tsx`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/EarthSystemsGlobe.tsx) + [`src/components/globe/*`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/globe/EarthGlobeCanvas.tsx): Renders the Blender-exported `.glb` relief and layer meshes in React Three Fiber with 7 coupled controls (`Z_Exaggeration`, Tectonics, Month 1–12 ITCZ/Monsoon, ENSO, Orographic Cross-Sections, River Upstream Trace, and Historical/Pass Pins) and the Phase 0–4 causal dossier browser.
+- **Backend / SEO Flow**:
+  - `GET /globe` and `GET /earth-systems` in [`server-lib/seo/routes.ts`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/server-lib/seo/routes.ts) and [`server-lib/seo/bot-renderer.ts`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/server-lib/seo/bot-renderer.ts): Serves bot/production hub SEO HTML while passing non-bot dev requests cleanly through to Vite middleware.
+- **Local Assets & Data**:
+  - [`src/data/earth-systems/`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/data/earth-systems/index.ts), [`public/assets/globe/`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/public/assets/globe/globe_geodata.json), [`public/assets/draco/`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/public/assets/draco/draco_decoder.wasm) (see [`docs/earth-systems-globe.md`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/docs/earth-systems-globe.md)).

@@ -1,0 +1,801 @@
+{
+  "module_id": "LOD2_ASIA_BASINS",
+  "phase": 3,
+  "lod": 2,
+  "title": "Phase 3 (LOD 2): Transboundary Hydrology & Major River Basins",
+  "subtitle": "Mouth-to-headwater Strahler river networks, tributary hierarchies, alluvial deltas, endorheic sinks, and hydro-political civilizations.",
+  "sections": [
+    {
+      "id": "sec_p3_indus_system",
+      "title": "The Indus System & Five Punjab Tributaries",
+      "persistence": "permanent_geometry",
+      "summary": "Rising near Mount Kailash and Lake Manasarovar in Tibet, the Indus cuts northwest between the Karakoram and Nanga Parbat before absorbing the five eastern Punjab rivers (Jhelum, Chenab, Ravi, Beas, Sutlej) at Mithankot.",
+      "causal_chains": [
+        {
+          "title": "Cryospheric Headwaters to Arid Indus Delta",
+          "persistence": "permanent_geometry",
+          "chain": {
+            "primary_planetary_driver": "Subtropical high-pressure subsidence keeps the lower Indus basin arid (<150 mm/yr), while Himalayan-Karakoram uplift captures winter Westerlies and summer snowpack.",
+            "regional_mechanism": "Glacial meltwater and snowmelt feed the Indus and its five Panjnad tributaries (Jhelum, Chenab, Ravi, Beas, Sutlej) down onto an ultra-flat alluvial foreland basin.",
+            "local_derivative_feature": "Exotic perennial river system crossing the Thar-Cholistan desert margin with massive barrage-fed canal grids.",
+            "consequence": "Sustained the Harappan Bronze Age civilization, governs the 1960 Indus Waters Treaty partition, and supports ~90% of Pakistan's irrigated food output."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sec_p3_gbm_system",
+      "title": "Ganga-Brahmaputra-Meghna Mega-Delta",
+      "persistence": "permanent_geometry",
+      "summary": "Draining both the southern monsoonal slopes and northern Tibetan flanks of the Himalayas, the Ganga (with Yamuna, Ghaghara, Gandak, Kosi, Son), Brahmaputra, and Meghna converge into Earth's largest delta.",
+      "causal_chains": [
+        {
+          "title": "Dual-Flank Himalayan Drainage & Bengal Subsidence",
+          "persistence": "permanent_geometry",
+          "chain": {
+            "primary_planetary_driver": "India-Eurasia collision built the Himalayan foreland trough while the Bay of Bengal monsoon branch funnels extreme summer rainfall onto the eastern Himalayas and Meghalaya Plateau.",
+            "regional_mechanism": "Ganga tributaries (Yamuna, Ghaghara, Gandak, Kosi, Son) transport eroded Himalayan silt eastward while the Yarlung Tsangpo loops Namcha Barwa as the Brahmaputra to merge in Bangladesh.",
+            "local_derivative_feature": "105,000 km2 Ganga-Brahmaputra-Meghna alluvial delta (Sundarbans mangrove shield) delivering ~1 billion tonnes/yr of sediment.",
+            "consequence": "Supports over 600 million people via multi-crop rice-wheat agriculture while exposing Bangladesh and West Bengal to severe monsoon floods and cyclone surges."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sec_p3_east_se_asia",
+      "title": "East & Southeast Asian Three-Parallel Rivers & Loess Plains",
+      "persistence": "permanent_geometry",
+      "summary": "Eastern Tibetan uplift squeezes the Yangtze, Mekong, and Salween through parallel tectonic gorges before fanning them into fertile East and Southeast Asian rice deltas, contrasted with the sediment-choked Yellow River and Aral endorheic rivers.",
+      "causal_chains": [
+        {
+          "title": "Yellow River Loess Sedimentation & Avulsion",
+          "persistence": "permanent_geometry",
+          "chain": {
+            "primary_planetary_driver": "East Asian winter monsoon winds sweep fine glacial silt from the Gobi-Taklamakan deserts onto the thick, erodible Loess Plateau.",
+            "regional_mechanism": "Middle-reach Yellow River tributaries erode massive suspended silt loads (>35 kg/m3), depositing them across the low-gradient North China Plain.",
+            "local_derivative_feature": "Aggrading raised riverbeds perched above surrounding floodplains behind artificial levees.",
+            "consequence": "Forced centralized hydraulic statecraft across Chinese dynasties while triggering catastrophic historic avulsions and floods."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sec_p3_global_references",
+      "title": "Global Reference Basins: Nile & Amazon",
+      "persistence": "permanent_geometry",
+      "summary": "Twin contrasting global hydrological archetypes: the Nile linking East African equatorial lakes and Ethiopian monsoonal highlands across the Sahara, and the Amazon draining Andean orographic rainfall into the world's largest equatorial rainforest.",
+      "causal_chains": [
+        {
+          "title": "Blue Nile Monsoon Pulse vs. White Nile Baseflow",
+          "persistence": "dynamic_state",
+          "chain": {
+            "primary_planetary_driver": "Boreal summer northward ITCZ migration triggers intense June-September convective rainfall over the 2,000-3,500 m Ethiopian Highlands.",
+            "regional_mechanism": "The White Nile provides steady year-round baseflow from Lake Victoria through the Sudd swamps, while the Blue Nile and Atbara surge from Ethiopia with ~85% of peak flood water and volcanic basalt silt.",
+            "local_derivative_feature": "Perennial exotic river carving a narrow fertile floodplain across the hyper-arid Sahara to the Rosetta-Damietta Delta.",
+            "consequence": "Built Pharaonic Egypt's basin irrigation calendar and now drives hydro-diplomatic tension over the Grand Ethiopian Renaissance Dam."
+          }
+        }
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "feat_river_indus",
+      "name": "Indus River (Main Stem)",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 8,
+        "basin_id": "basin_indus"
+      },
+      "anchor_coords": [
+        [23.98, 67.45],
+        [25.38, 68.37],
+        [27.7, 68.86],
+        [28.88, 70.35],
+        [31.83, 70.9],
+        [33.89, 72.24],
+        [35.42, 74.6],
+        [34.16, 77.58],
+        [31.2, 81.5]
+      ],
+      "linked_countries": ["PAK", "IND", "CHN"],
+      "causal_chain": {
+        "primary_planetary_driver": "Tibetan-Karakoram tectonic uplift intercepts westerly winter snow and summer melt at 4,000-5,500 m.",
+        "regional_mechanism": "Flows northwest along the Indus-Tsangpo Suture Zone before cutting a 5,000-m gorge past Nanga Parbat onto the arid Sindh-Punjab foreland.",
+        "local_derivative_feature": "3,180-km trans-Himalayan antecedent trunk uniting five eastern Punjab rivers at Mithankot.",
+        "consequence": "Nurtured the Indus Valley Civilization and supplies the world's largest contiguous irrigation network."
+      },
+      "mechanism_notes": "Coordinates ordered mouth (Arabian Sea delta) to headwaters (Sengge Zangbo near Mt. Kailash)."
+    },
+    {
+      "id": "feat_river_jhelum",
+      "name": "Jhelum River (Indus Tributary)",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 6,
+        "basin_id": "basin_indus",
+        "parent_river_id": "feat_river_indus"
+      },
+      "anchor_coords": [[31.17, 72.15], [32.93, 73.73], [34.35, 73.47], [34.1, 74.8], [33.55, 75.25]],
+      "linked_countries": ["PAK", "IND"],
+      "causal_chain": {
+        "primary_planetary_driver": "Pir Panjal thrust uplift dammed an intermontane basin in Kashmir before draining through the Baramulla gorge.",
+        "regional_mechanism": "Collects Pir Panjal and Greater Himalayan winter snowmelt through Wular Lake and drops onto the Potohar-Punjab plain.",
+        "local_derivative_feature": "Westernmost of the five Punjab rivers, joining the Chenab at Trimmu.",
+        "consequence": "Supports Kashmir Valley paddy-saffron terraces and powers Pakistan's Mangla Dam under the Indus Waters Treaty."
+      },
+      "mechanism_notes": "Mouth-to-source: Trimmu Chenab confluence -> Mangla -> Muzaffarabad -> Srinagar -> Verinag Spring."
+    },
+    {
+      "id": "feat_river_chenab",
+      "name": "Chenab River (Indus Tributary)",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 7,
+        "basin_id": "basin_indus",
+        "parent_river_id": "feat_river_indus"
+      },
+      "anchor_coords": [[29.15, 70.72], [29.35, 71.03], [31.17, 72.15], [32.72, 74.86], [33.15, 75.8], [32.75, 77.42]],
+      "linked_countries": ["PAK", "IND"],
+      "causal_chain": {
+        "primary_planetary_driver": "High Zanskar-Lahaul glacial massifs intercept winter westerly troughs and monsoon fringes.",
+        "regional_mechanism": "Chandra and Bhaga headstreams merge at Tandi and carve through Kishtwar before receiving Jhelum, Ravi, and Sutlej across Punjab.",
+        "local_derivative_feature": "Central trunk collector of the Panjnad five-river system.",
+        "consequence": "Delivers the largest volume share among the three western rivers allocated to Pakistan."
+      },
+      "mechanism_notes": "Mouth-to-source: Panjnad-Mithankot -> Trimmu -> Akhnoor -> Kishtwar -> Bara Lacha La."
+    },
+    {
+      "id": "feat_river_ravi",
+      "name": "Ravi River (Indus Tributary)",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 5,
+        "basin_id": "basin_indus",
+        "parent_river_id": "feat_river_indus"
+      },
+      "anchor_coords": [[30.58, 71.82], [31.58, 74.3], [32.35, 75.6], [32.55, 76.12], [32.35, 76.8]],
+      "linked_countries": ["PAK", "IND"],
+      "causal_chain": {
+        "primary_planetary_driver": "Dhauladhar and Pir Panjal Himalayan flanks intercept summer monsoon moisture along Himachal Pradesh.",
+        "regional_mechanism": "Flows northwest through Chamba valley then turns southwest across the Bari Doab past Lahore toward the Chenab.",
+        "local_derivative_feature": "Smallest of the five Punjab rivers, forming the Lahore-Harappa alluvial corridor.",
+        "consequence": "Hosted ancient Harappa and Lahore while heavy upstream Indian diversion leaves lower reaches seasonal."
+      },
+      "mechanism_notes": "Mouth-to-source: Ahmadpur Sial (Chenab) -> Lahore -> Pathankot -> Chamba -> Bara Bhangal."
+    },
+    {
+      "id": "feat_river_beas",
+      "name": "Beas River (Indus Tributary)",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 5,
+        "basin_id": "basin_indus",
+        "parent_river_id": "feat_river_indus"
+      },
+      "anchor_coords": [[31.15, 74.95], [31.95, 75.95], [31.71, 76.93], [32.36, 77.17]],
+      "linked_countries": ["IND"],
+      "causal_chain": {
+        "primary_planetary_driver": "Pir Panjal / Rohtang uplift captures both winter western disturbances and monsoon rainfall.",
+        "regional_mechanism": "Carves the Kullu Valley southward and enters Punjab to join the Sutlej at Harike Wetland.",
+        "local_derivative_feature": "Entirely contained within India (470 km), linking into the Indira Gandhi Canal headworks.",
+        "consequence": "Marked the easternmost halt of Alexander the Great (Hyphasis, 326 BCE) and irrigates Rajasthan's Thar desert edge."
+      },
+      "mechanism_notes": "Mouth-to-source: Harike confluence (Sutlej) -> Pong Dam -> Mandi -> Kullu -> Beas Kund (Rohtang)."
+    },
+    {
+      "id": "feat_river_sutlej",
+      "name": "Sutlej River (Indus Tributary)",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 7,
+        "basin_id": "basin_indus",
+        "parent_river_id": "feat_river_indus"
+      },
+      "anchor_coords": [[29.35, 71.03], [30.1, 72.9], [31.15, 74.95], [31.41, 76.43], [31.8, 78.7], [30.7, 81.2]],
+      "linked_countries": ["PAK", "IND", "CHN"],
+      "causal_chain": {
+        "primary_planetary_driver": "Antecedent drainage predating full Himalayan uplift incised directly across the rising Greater Himalayan crest.",
+        "regional_mechanism": "Originates near Lake Rakshastal in Tibet, pierces Shipki La, and traverses Bhakra Gorge onto the Punjab plains.",
+        "local_derivative_feature": "Longest of the five Punjab tributaries (1,450 km), merging with the Chenab to form the Panjnad.",
+        "consequence": "Powers India's Bhakra-Nangal hydropower/Green Revolution grid and anchors the easternmost Indus Waters Treaty river."
+      },
+      "mechanism_notes": "Mouth-to-source: Panjnad confluence -> Harike -> Bhakra -> Shipki La -> Lake Rakshastal."
+    },
+    {
+      "id": "feat_river_ganga",
+      "name": "Ganga River (Main Stem)",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 9,
+        "basin_id": "basin_gbm"
+      },
+      "anchor_coords": [[22.1, 90.3], [24.8, 88.0], [25.62, 85.15], [25.32, 83.0], [25.43, 81.85], [29.94, 78.16], [30.99, 78.94]],
+      "linked_countries": ["BGD", "IND"],
+      "causal_chain": {
+        "primary_planetary_driver": "Himalayan thrust loading depressed the Indo-Gangetic foreland basin while SW Monsoon rains soak its southern flank.",
+        "regional_mechanism": "Glacial Bhagirathi-Alaknanda merge at Devprayag and sweep 2,525 km southeast across thick Quaternary alluvium toward Bengal.",
+        "local_derivative_feature": "Ultra-fertile low-gradient Gangetic Plain converging with the Brahmaputra-Meghna into the Sundarbans delta.",
+        "consequence": "Supports one of Earth's highest population densities and shaped Mauryan, Gupta, and Mughal imperial cores."
+      },
+      "mechanism_notes": "Mouth-to-source: Bay of Bengal Padma-Meghna mouth -> Farakka -> Patna -> Prayagraj -> Haridwar -> Gangotri."
+    },
+    {
+      "id": "feat_river_yamuna",
+      "name": "Yamuna River (Ganga Tributary)",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 7,
+        "basin_id": "basin_gbm",
+        "parent_river_id": "feat_river_ganga"
+      },
+      "anchor_coords": [[25.43, 81.85], [26.45, 79.2], [27.18, 78.02], [28.65, 77.24], [31.01, 78.46]],
+      "linked_countries": ["IND"],
+      "causal_chain": {
+        "primary_planetary_driver": "Garhwal Himalayan uplift feeds Yamunotri glacier while Peninsular Chambal-Betwa shields drain northward.",
+        "regional_mechanism": "Parallels the Ganga along the western edge of the Doab before merging at Prayagraj (Triveni Sangam).",
+        "local_derivative_feature": "1,376-km western Ganga tributary framing Delhi, Agra, and the fertile Ganga-Yamuna Doab.",
+        "consequence": "Anchored Delhi Sultanate and Mughal capitals (Delhi, Agra) and sustains high-yield wheat-sugarcane belts."
+      },
+      "mechanism_notes": "Mouth-to-source: Prayagraj Sangam -> Etawah -> Agra -> Delhi -> Yamunotri Glacier."
+    },
+    {
+      "id": "feat_river_ghaghara",
+      "name": "Ghaghara / Karnali River (Ganga Tributary)",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 7,
+        "basin_id": "basin_gbm",
+        "parent_river_id": "feat_river_ganga"
+      },
+      "anchor_coords": [[25.75, 84.72], [26.78, 82.2], [28.05, 81.25], [29.5, 81.6], [30.65, 81.2]],
+      "linked_countries": ["IND", "NPL", "CHN"],
+      "causal_chain": {
+        "primary_planetary_driver": "Trans-Himalayan headwaters near Mapchachungo Glacier slice southward across the rising Nepal Himalayas.",
+        "regional_mechanism": "High-relief Karnali canyons empty abruptly onto the flat Terai-Awadh plain, carrying immense monsoon discharge.",
+        "local_derivative_feature": "Largest Ganga tributary by water volume, shifting across alluvial fan braids east of Ayodhya.",
+        "consequence": "Powers Nepal's hydropower potential while driving chronic monsoon inundation across eastern Uttar Pradesh and Bihar."
+      },
+      "mechanism_notes": "Mouth-to-source: Chhapra confluence -> Ayodhya -> Chisapani Gorge -> western Nepal Karnali -> Tibetan plateau edge."
+    },
+    {
+      "id": "feat_river_gandak",
+      "name": "Gandak / Narayani River (Ganga Tributary)",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 6,
+        "basin_id": "basin_gbm",
+        "parent_river_id": "feat_river_ganga"
+      },
+      "anchor_coords": [[25.66, 85.17], [26.8, 84.5], [27.7, 84.4], [28.78, 83.72], [29.2, 83.95]],
+      "linked_countries": ["IND", "NPL"],
+      "causal_chain": {
+        "primary_planetary_driver": "Dhaulagiri and Annapurna uplift flanks the deepest tectonic canyon on Earth (Kali Gandaki Gorge).",
+        "regional_mechanism": "Snowmelt and intense central Nepal monsoon rainfall funnel out of Narayangadh onto the North Bihar mega-fan.",
+        "local_derivative_feature": "Steep Himalayan gorge transitioning abruptly to braided flood channels near Patna.",
+        "consequence": "Creates fertile sugarcane-rice plains in Bihar while historically delineating shifting Magadha-Kosala frontiers."
+      },
+      "mechanism_notes": "Mouth-to-source: Hajipur/Patna confluence -> Valmikinagar -> Chitwan -> Kali Gandaki Gorge -> Mustang."
+    },
+    {
+      "id": "feat_river_kosi",
+      "name": "Kosi River (Ganga Tributary)",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 7,
+        "basin_id": "basin_gbm",
+        "parent_river_id": "feat_river_ganga"
+      },
+      "anchor_coords": [[25.41, 87.27], [26.15, 86.7], [26.82, 87.15], [27.7, 87.2], [28.5, 86.6]],
+      "linked_countries": ["IND", "NPL", "CHN"],
+      "causal_chain": {
+        "primary_planetary_driver": "Rapid uplift and high erodibility of the Everest-Kanchenjunga eastern Nepal Himalayas.",
+        "regional_mechanism": "Seven Himalayan tributaries (Saptakoshi) drop steeply from >5,000 m onto flat Bihar within 150 km, choking the channel with coarse sediment.",
+        "local_derivative_feature": "120-km-wide dynamic alluvial megafan across which the river has migrated >110 km westward in 250 years.",
+        "consequence": "Known as the 'Sorrow of Bihar' for catastrophic embankment breaches such as the 2008 Kosi avulsion."
+      },
+      "mechanism_notes": "Mouth-to-source: Kursela confluence -> Saharsa megafan -> Chatara Gorge -> Sun/Arun/Tamur headwaters."
+    },
+    {
+      "id": "feat_river_son",
+      "name": "Son River (Ganga Southern Tributary)",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 6,
+        "basin_id": "basin_gbm",
+        "parent_river_id": "feat_river_ganga"
+      },
+      "anchor_coords": [[25.7, 84.88], [24.6, 84.1], [24.2, 81.3], [22.67, 81.75]],
+      "linked_countries": ["IND"],
+      "causal_chain": {
+        "primary_planetary_driver": "Amarkantak radial dome and Narmada-Son tectonic lineament tilt the northern Deccan shield northeastward.",
+        "regional_mechanism": "Monsoon rainfall on the Vindhya-Maikal hills drains northeast along the Son fault trough into the middle Ganga near Patna.",
+        "local_derivative_feature": "Largest southern right-bank peninsular tributary entering the lower-middle Ganga.",
+        "consequence": "Supplied water and strategic river-moat protection for ancient Pataliputra (Magadha imperial capital)."
+      },
+      "mechanism_notes": "Mouth-to-source: Danapur/Patna confluence -> Dehri -> Sonbhadra -> Amarkantak Plateau."
+    },
+    {
+      "id": "feat_river_brahmaputra",
+      "name": "Brahmaputra / Yarlung Tsangpo River",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 8,
+        "basin_id": "basin_gbm"
+      },
+      "anchor_coords": [[23.8, 89.75], [25.2, 89.7], [26.18, 91.74], [27.47, 94.9], [29.6, 95.1], [29.2, 91.0], [29.4, 85.0], [30.3, 82.0]],
+      "linked_countries": ["BGD", "IND", "CHN", "BTN"],
+      "causal_chain": {
+        "primary_planetary_driver": "Tectonic syntaxial bend around Namcha Barwa (7,782 m) combined with Bay of Bengal monsoon funneling into Assam.",
+        "regional_mechanism": "Flows 1,600 km eastward along the Indus-Tsangpo suture in dry Tibet before plunging through the Yarlung Tsangpo Grand Canyon into hyper-wet Assam.",
+        "local_derivative_feature": "Massive braided river channel (up to 18 km wide in monsoon) shifting into Bangladesh as the Jamuna.",
+        "consequence": "Delivers enormous hydropower potential and alluvial silt to Assam-Bengal while driving annual monsoon flooding and transboundary dam sensitivities."
+      },
+      "mechanism_notes": "Mouth-to-source: Goalundo/Aricha (Padma confluence) -> Jamuna -> Guwahati -> Dibrugarh -> Namcha Barwa Great Bend -> Angsi Glacier."
+    },
+    {
+      "id": "feat_river_meghna",
+      "name": "Meghna River (GBM Eastern Trunk)",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 7,
+        "basin_id": "basin_gbm"
+      },
+      "anchor_coords": [[22.5, 90.8], [23.23, 90.65], [24.05, 90.98], [24.9, 91.87], [25.1, 93.4]],
+      "linked_countries": ["BGD", "IND"],
+      "causal_chain": {
+        "primary_planetary_driver": "Shillong-Meghalaya Plateau uplift (>1,900 m) forces warm Bay of Bengal monsoon air directly upward.",
+        "regional_mechanism": "Record Cherrapunji-Mawsynram orographic rainfall (>11,000 mm/yr) drains into the Sylhet haor basin via Surma-Kushiyara to form the Meghna.",
+        "local_derivative_feature": "Deep estuarine Lower Meghna funnel discharging the combined Ganga-Brahmaputra-Meghna outflow into the Bay of Bengal.",
+        "consequence": "Sustains haor wetland fisheries and rice cultivation while amplifying cyclone storm-surge penetration across coastal Bangladesh."
+      },
+      "mechanism_notes": "Mouth-to-source: Bay of Bengal estuary -> Chandpur (Padma confluence) -> Bhairab -> Sylhet -> Barak headwaters (Manipur)."
+    },
+    {
+      "id": "feat_river_yangtze",
+      "name": "Yangtze (Chang Jiang) River",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 9,
+        "basin_id": "basin_yangtze"
+      },
+      "anchor_coords": [[31.4, 121.9], [32.06, 118.78], [30.59, 114.3], [30.7, 111.3], [29.56, 106.55], [27.5, 100.0], [33.5, 94.0], [33.4, 91.2]],
+      "linked_countries": ["CHN"],
+      "causal_chain": {
+        "primary_planetary_driver": "Eastern Tibetan plateau uplift and East Asian monsoon moisture advection from the South/East China seas.",
+        "regional_mechanism": "Cuts Three Gorges through Paleozoic limestones between Sichuan and Hubei before meandering across lake-studded central plains to Shanghai.",
+        "local_derivative_feature": "6,300-km navigable East-West artery (deep-draft ocean access to Wuhan/Nanjing) and the Yangtze River Delta.",
+        "consequence": "Generates ~40% of China's GDP, houses the Three Gorges Dam, and links southern rice surpluses north via the Grand Canal."
+      },
+      "mechanism_notes": "Mouth-to-source: Shanghai East China Sea -> Nanjing -> Wuhan -> Three Gorges -> Chongqing -> Jinsha -> Tanggula Mountains."
+    },
+    {
+      "id": "feat_river_han_yangtze",
+      "name": "Han River (Yangtze Major Tributary)",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 7,
+        "basin_id": "basin_yangtze",
+        "parent_river_id": "feat_river_yangtze"
+      },
+      "anchor_coords": [[30.59, 114.3], [32.0, 112.1], [32.6, 111.5], [33.1, 107.0]],
+      "linked_countries": ["CHN"],
+      "causal_chain": {
+        "primary_planetary_driver": "Qinling-Daba orogenic suture channels central China's monsoon transition rainfall southward.",
+        "regional_mechanism": "Longest tributary of the Yangtze (1,577 km), flowing southeast from Shaanxi into the Danjiangkou Reservoir and joining the Yangtze at Wuhan.",
+        "local_derivative_feature": "Strategic Nanyang-Xiangyang corridor linking northern Wei plains to the central Yangtze lake plain.",
+        "consequence": "Forms the Central Route water source of China's South-to-North Water Transfer Project supplying Beijing."
+      },
+      "mechanism_notes": "Mouth-to-source: Wuhan Hankou confluence -> Xiangyang -> Danjiangkou -> Hanzhong."
+    },
+    {
+      "id": "feat_river_yellow",
+      "name": "Yellow River (Huang He)",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 8,
+        "basin_id": "basin_yellow"
+      },
+      "anchor_coords": [[37.75, 119.15], [36.65, 117.0], [34.85, 113.6], [34.6, 110.2], [40.2, 111.0], [36.06, 103.8], [34.8, 96.5]],
+      "linked_countries": ["CHN"],
+      "causal_chain": {
+        "primary_planetary_driver": "Northeastern Tibetan uplift paired with winter monsoon aeolian loess deposition across Shaanxi-Shanxi.",
+        "regional_mechanism": "Loops around the arid Ordos Plateau before dissecting unconsolidated Loess Plateau gullies, entraining extreme silt loads onto the flat North China Plain.",
+        "local_derivative_feature": "Elevated sediment-choked 'hanging river' perched meters above surrounding agricultural plains.",
+        "consequence": "Cradle of early Chinese Dynasties (Shang/Zhou) yet inflicted devastating historical course shifts between the Yellow and Bohai seas."
+      },
+      "mechanism_notes": "Mouth-to-source: Bohai Sea Dongying delta -> Jinan -> Zhengzhou -> Tongguan -> Ordos Loop -> Lanzhou -> Bayan Har."
+    },
+    {
+      "id": "feat_river_mekong",
+      "name": "Mekong (Lancang) River",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 8,
+        "basin_id": "basin_mekong"
+      },
+      "anchor_coords": [[9.9, 106.6], [11.55, 104.92], [13.9, 105.9], [17.97, 102.63], [20.4, 100.1], [25.5, 99.1], [32.8, 94.5]],
+      "linked_countries": ["VNM", "KHM", "LAO", "THA", "MMR", "CHN"],
+      "causal_chain": {
+        "primary_planetary_driver": "Eastern Himalayan syntaxis shears Tibetan crust into parallel N-S gorges while Indian/East Asian monsoons flood lower basins.",
+        "regional_mechanism": "Extreme seasonal flood pulse reverses the Tonle Sap River every summer, expanding Cambodia's floodplain lake up to 5x.",
+        "local_derivative_feature": "4,350-km six-nation river terminating in Vietnam's low-lying rice-bowl Mekong Delta.",
+        "consequence": "Sustains the world's largest inland freshwater fishery and Vietnam's rice exports, now threatened by upstream dams and delta salinity intrusion."
+      },
+      "mechanism_notes": "Mouth-to-source: South China Sea -> Phnom Penh -> Khone Falls -> Vientiane -> Golden Triangle -> Yunnan -> Qinghai."
+    },
+    {
+      "id": "feat_river_irrawaddy",
+      "name": "Irrawaddy (Ayeyarwady) River",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 7,
+        "basin_id": "basin_irrawaddy"
+      },
+      "anchor_coords": [[16.0, 95.3], [18.8, 95.2], [21.2, 94.85], [21.97, 96.08], [25.7, 97.5], [27.5, 97.8]],
+      "linked_countries": ["MMR"],
+      "causal_chain": {
+        "primary_planetary_driver": "Indus-Burman Arakan Yoma collision carved a N-S structural trough between the Arakan range and Shan Plateau.",
+        "regional_mechanism": "Glacial Kachin headwaters and intense deltaic monsoon rains funnel down a single central navigable spine across the Central Dry Zone.",
+        "local_derivative_feature": "2,210-km national unifying river feeding the fertile Irrawaddy rice delta.",
+        "consequence": "Enabled historical Burmese kingdoms in dry Bagan-Ava to dominate downstream delta rice surpluses and Andaman maritime trade."
+      },
+      "mechanism_notes": "Mouth-to-source: Andaman Sea delta -> Pyay -> Bagan -> Mandalay -> Myitkyina N'Mai-Mali confluence."
+    },
+    {
+      "id": "feat_river_amu_darya",
+      "name": "Amu Darya (Oxus) Endorheic River",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 7,
+        "basin_id": "basin_aral"
+      },
+      "anchor_coords": [[43.8, 59.0], [41.6, 60.6], [39.1, 63.6], [37.2, 67.8], [37.0, 72.5]],
+      "linked_countries": ["UZB", "TKM", "TJK", "AFG"],
+      "causal_chain": {
+        "primary_planetary_driver": "Pamir-Hindu Kush high-altitude glaciers intercept winter Westerly snow while interior Central Asia sits in deep rain shadow.",
+        "regional_mechanism": "Panj and Vakhsh glaciers generate 2,540 km of exotic snowmelt flow across the Kyzylkum-Karakum deserts toward the closed Aral Sea basin.",
+        "local_derivative_feature": "Endorheic oasis ribbon (Bactria, Khwarazm) severed from the Aral Sea by Soviet-era cotton diversions.",
+        "consequence": "Sustained Silk Road Transoxiana cities (Samarkand/Bukhara via Zeravshan, Urgench) and triggered the catastrophic Aral Sea desiccation."
+      },
+      "mechanism_notes": "Mouth-to-source: Southern Aral residual basin -> Nukus -> Turkmenabat -> Termez -> Wakhan/Pamir."
+    },
+    {
+      "id": "feat_river_syr_darya",
+      "name": "Syr Darya (Jaxartes) Endorheic River",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 7,
+        "basin_id": "basin_aral"
+      },
+      "anchor_coords": [[46.1, 60.9], [44.8, 65.5], [41.2, 69.2], [40.9, 71.8], [41.4, 76.0]],
+      "linked_countries": ["KAZ", "UZB", "TJK", "KGZ"],
+      "causal_chain": {
+        "primary_planetary_driver": "Tian Shan alpine uplift traps high-altitude snowpacks above the arid Turan Lowland.",
+        "regional_mechanism": "Naryn and Kara Darya merge in the tectonic Fergana Valley before curving northwest across the Kazakh steppe to the Small Aral Sea.",
+        "local_derivative_feature": "Alluvial Fergana oasis and northern steppe river corridor (2,212 km).",
+        "consequence": "Formed the historical Jaxartes frontier of Achaemenid/Alexandrian empires and drives upstream Kyrgyzstan-downstream Uzbekistan water-energy disputes."
+      },
+      "mechanism_notes": "Mouth-to-source: Northern Small Aral Sea -> Kyzylorda -> Tashkent edge -> Khujand -> Fergana -> Tian Shan Naryn."
+    },
+    {
+      "id": "feat_river_nile",
+      "name": "Nile River (Combined Main Stem)",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 8,
+        "basin_id": "basin_nile"
+      },
+      "anchor_coords": [[31.5, 31.1], [30.04, 31.24], [25.69, 32.64], [23.97, 32.88], [19.5, 30.4], [15.6, 32.53]],
+      "linked_countries": ["EGY", "SDN"],
+      "causal_chain": {
+        "primary_planetary_driver": "Hadley subtropical subsidence desiccates the Sahara while the East African Rift domes capture equatorial and monsoonal rain.",
+        "regional_mechanism": "White Nile steady baseflow merges with the surging Blue Nile at Khartoum, propelling 6,650 km of exotic river northward across desert cataracts.",
+        "local_derivative_feature": "Narrow hyper-fertile river oasis expanding into the Mediterranean Nile Delta.",
+        "consequence": "Dictated Pharaonic state centralization, Aswan High Dam regulation, and Egypt's existential 95% dependence on Nile inflow."
+      },
+      "mechanism_notes": "Mouth-to-source (main stem): Mediterranean Rosetta/Damietta delta -> Cairo -> Luxor -> Aswan -> Dongola -> Khartoum confluence."
+    },
+    {
+      "id": "feat_river_white_nile",
+      "name": "White Nile (Equatorial Baseflow Branch)",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 7,
+        "basin_id": "basin_nile",
+        "parent_river_id": "feat_river_nile"
+      },
+      "anchor_coords": [[15.6, 32.53], [12.0, 32.8], [9.5, 31.6], [7.5, 30.2], [4.85, 31.6], [0.43, 33.2]],
+      "linked_countries": ["SDN", "SSD", "UGA"],
+      "causal_chain": {
+        "primary_planetary_driver": "Bimodal ITCZ passages over the East African Rift plateau maintain high Lake Victoria storage.",
+        "regional_mechanism": "Drains northward through the tectonic Sudd swamp where ~50% evaporates, leaving steady, silt-poor winter baseflow.",
+        "local_derivative_feature": "Perennial dry-season water stabilizer keeping the lower Nile flowing when Ethiopian rains cease.",
+        "consequence": "Prevents Egypt's Nile from drying up in spring and anchors South Sudan's wetland ecology."
+      },
+      "mechanism_notes": "Mouth-to-source: Khartoum -> Malakal -> Sudd Swamp -> Juba -> Jinja / Lake Victoria."
+    },
+    {
+      "id": "feat_river_blue_nile",
+      "name": "Blue Nile / Abay (Ethiopian Flood Branch)",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 7,
+        "basin_id": "basin_nile",
+        "parent_river_id": "feat_river_nile"
+      },
+      "anchor_coords": [[15.6, 32.53], [13.5, 33.6], [11.2, 35.1], [10.3, 37.5], [11.6, 37.4]],
+      "linked_countries": ["SDN", "ETH"],
+      "causal_chain": {
+        "primary_planetary_driver": "East African Rift flood-basalt uplift (~2,500-4,000 m) intercepts summer boreal ITCZ monsoon moisture.",
+        "regional_mechanism": "Erodes fertile volcanic basalt canyons out of Lake Tana, delivering ~59% of total Nile water (~85% of flood peak with Atbara) to Khartoum.",
+        "local_derivative_feature": "Seasonal volcanic-silt flood pulse that replenished Egyptian topsoil annually prior to Aswan.",
+        "consequence": "Places hydro-political leverage over downstream Sudan and Egypt at Ethiopia's Grand Ethiopian Renaissance Dam."
+      },
+      "mechanism_notes": "Mouth-to-source: Khartoum -> Sennar -> GERD/Beni Shangul -> Abay Gorge -> Lake Tana."
+    },
+    {
+      "id": "feat_river_amazon",
+      "name": "Amazon River (Main Stem)",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 10,
+        "basin_id": "basin_amazon"
+      },
+      "anchor_coords": [[0.0, -49.5], [-1.9, -54.0], [-3.13, -60.02], [-3.4, -67.0], [-4.45, -73.4]],
+      "linked_countries": ["BRA", "PER", "COL"],
+      "causal_chain": {
+        "primary_planetary_driver": "Atlantic Trade Winds pump tropical moisture across South America until blocked by the rising Andean wall.",
+        "regional_mechanism": "Orographic rainout feeds 1,100+ tributaries converging into a flat Miocene-Pliocene foreland trough discharging ~209,000 m3/s (~20% of global river runoff).",
+        "local_derivative_feature": "Strahler Order 10 equatorial super-river with a 300-km freshwater Atlantic plume.",
+        "consequence": "Recycles continental moisture via 'flying rivers' to southern Brazil's soy belt and regulates global terrestrial carbon storage."
+      },
+      "mechanism_notes": "Mouth-to-source: Atlantic Marajo mouth -> Santarem -> Manaus Meeting of Waters -> Tabatinga -> Maranon-Ucayali confluence (Nauta)."
+    },
+    {
+      "id": "feat_river_maranon",
+      "name": "Maranon River (Amazon Andean Tributary)",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 8,
+        "basin_id": "basin_amazon",
+        "parent_river_id": "feat_river_amazon"
+      },
+      "anchor_coords": [[-4.45, -73.4], [-4.5, -77.5], [-6.2, -78.5], [-10.4, -76.7]],
+      "linked_countries": ["PER"],
+      "causal_chain": {
+        "primary_planetary_driver": "Andean uplift and equatorial Trade Wind orographic precipitation on eastern Peru slopes.",
+        "regional_mechanism": "Flows north along deep inter-Andean canyons before bursting eastward through the Pongo de Manseriche onto the Amazon plain.",
+        "local_derivative_feature": "High-volume, sediment-rich Andean principal tributary merging with the Ucayali.",
+        "consequence": "Supplies nutrient-bearing Andean mineral sediments essential to Amazon floodplain ecology."
+      },
+      "mechanism_notes": "Mouth-to-source: Nauta confluence -> Pongo de Manseriche -> Bagua -> Cordillera Huayhuash."
+    },
+    {
+      "id": "feat_river_ucayali",
+      "name": "Ucayali River (Amazon Longest Headwater)",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 8,
+        "basin_id": "basin_amazon",
+        "parent_river_id": "feat_river_amazon"
+      },
+      "anchor_coords": [[-4.45, -73.4], [-6.5, -75.0], [-8.4, -74.5], [-10.7, -73.8], [-15.5, -71.7]],
+      "linked_countries": ["PER"],
+      "causal_chain": {
+        "primary_planetary_driver": "Southern Peruvian Andean orogeny captures Amazonian moisture recycled westward from the Atlantic.",
+        "regional_mechanism": "Apurimac-Urubamba headwaters descend from >5,000 m near Lake Titicaca-Arequipa into the meandering Ucayali lowland trough.",
+        "local_derivative_feature": "Most distant headwater source of the Amazon system (~6,400 km total river length).",
+        "consequence": "Connects high Andean Inca valleys (Cusco-Urubamba) hydrologically to the Atlantic Ocean."
+      },
+      "mechanism_notes": "Mouth-to-source: Nauta confluence -> Pucallpa -> Atalaya -> Urubamba/Apurimac -> Nevado Mismi."
+    },
+    {
+      "id": "feat_river_rio_negro",
+      "name": "Rio Negro (Amazon Blackwater Tributary)",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 8,
+        "basin_id": "basin_amazon",
+        "parent_river_id": "feat_river_amazon"
+      },
+      "anchor_coords": [[-3.13, -60.02], [-1.0, -63.0], [-0.1, -67.0], [1.9, -67.1]],
+      "linked_countries": ["BRA", "COL"],
+      "causal_chain": {
+        "primary_planetary_driver": "Ancient leached sandy Guiana Shield bedrock lacks young Andean mineral Weathering.",
+        "regional_mechanism": "Tannin-rich acidic runoff from tropical podzol soils flows southeast and captures Orinoco water via the Casiquiare bifurcation.",
+        "local_derivative_feature": "World's largest blackwater river, creating the stark dark-vs-tan 'Meeting of Waters' at Manaus.",
+        "consequence": "Explains nutrient-poor blackwater ecology and natural fluvial connection between the Amazon and Orinoco basins."
+      },
+      "mechanism_notes": "Mouth-to-source: Manaus confluence -> Barcelos -> Sao Gabriel da Cachoeira -> Guainia."
+    },
+    {
+      "id": "feat_river_madeira",
+      "name": "Madeira River (Amazon Southern Tributary)",
+      "layer": "rivers_basins",
+      "persistence": "permanent_geometry",
+      "geometry_type": "river_basin",
+      "physical_metrics": {
+        "strahler_order": 9,
+        "basin_id": "basin_amazon",
+        "parent_river_id": "feat_river_amazon"
+      },
+      "anchor_coords": [[-3.38, -58.75], [-6.5, -61.8], [-8.76, -63.9], [-10.4, -65.4], [-14.0, -65.0]],
+      "linked_countries": ["BRA", "BOL"],
+      "causal_chain": {
+        "primary_planetary_driver": "Sub-Andean Bolivian thrust belt intercepts South American low-level jet moisture.",
+        "regional_mechanism": "Beni, Mamore, and Guapore drain Bolivian slopes and Brazilian Shield northeastward, tumbling over shield rapids near Porto Velho.",
+        "local_derivative_feature": "Amazon's largest tributary by discharge (~31,200 m3/s), carrying nearly half of Amazonia's total suspended sediment.",
+        "consequence": "Carries massive floodplain nutrient replenishment while hosting major Brazilian hydroelectric barrages."
+      },
+      "mechanism_notes": "Mouth-to-source: Itacoatiara confluence -> Humaita -> Porto Velho -> Mamore-Beni Bolivian plains."
+    }
+  ],
+  "causal_edges": [
+    {
+      "source": "feat_karakoram_pamir",
+      "relation": "glacial_melt_feeds",
+      "target": "feat_river_indus",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_himalayas_barrier",
+      "relation": "monsoon_snowmelt_feeds",
+      "target": "feat_river_ganga",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_tibetan_plateau",
+      "relation": "northern_flank_feeds",
+      "target": "feat_river_brahmaputra",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_river_brahmaputra",
+      "relation": "merges_in_bengal_delta_with",
+      "target": "feat_river_ganga",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_river_meghna",
+      "relation": "discharges_combined_delta_of",
+      "target": "feat_river_ganga",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_tibetan_plateau",
+      "relation": "eastern_plateau_feeds",
+      "target": "feat_river_yangtze",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_taklamakan_gobi_rainshadow",
+      "relation": "exports_aeolian_loess_into",
+      "target": "feat_river_yellow",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_tibetan_plateau",
+      "relation": "southeastern_gorges_feed",
+      "target": "feat_river_mekong",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_arakan_yoma",
+      "relation": "frames_central_valley_of",
+      "target": "feat_river_irrawaddy",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_karakoram_pamir",
+      "relation": "glaciers_feed_endorheic",
+      "target": "feat_river_amu_darya",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_tian_shan_kunlun",
+      "relation": "glaciers_feed_endorheic",
+      "target": "feat_river_syr_darya",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_east_african_rift",
+      "relation": "highland_monsoon_feeds",
+      "target": "feat_river_blue_nile",
+      "condition": "month in [6,7,8,9]"
+    },
+    {
+      "source": "feat_east_african_rift",
+      "relation": "rift_lake_stabilizes",
+      "target": "feat_river_white_nile",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_andes_barrier",
+      "relation": "orographic_rainout_feeds",
+      "target": "feat_river_amazon",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_river_indus",
+      "relation": "sustained_bronze_age_core_at",
+      "target": "hist_mohenjo_daro",
+      "condition": "permanent"
+    }
+  ],
+  "historical_anchors": [
+    {
+      "id": "hist_mohenjo_daro",
+      "coords": [27.32, 68.14],
+      "route_coords": [[23.98, 67.45], [27.32, 68.14], [30.63, 72.86]],
+      "title": "Indus Civilization Urban Axis (Mohenjo-daro & Harappa)",
+      "era_or_date": "c. 2600-1900 BCE",
+      "anchor_type": "civilization_node",
+      "terrain_link": "Floodplain levees of the lower Indus and Ravi providing annual sheet-flood irrigation amid surrounding arid desert.",
+      "linked_countries": ["PAK", "IND"],
+      "linked_feature_ids": ["feat_river_indus", "feat_river_ravi"],
+      "causal_chain": {
+        "primary_planetary_driver": "Subtropical aridity surrounded fertile Himalayan-fed alluvial floodplains along the Indus and Ghaggar-Hakra.",
+        "regional_mechanism": "Predictable summer snowmelt floods wetted broad silt levees without requiring heavy iron forest-clearing tools.",
+        "local_derivative_feature": "Planned brick cities with elevated citadels and covered drainage sited along shifting river levees.",
+        "consequence": "Produced urban standardization, maritime trade via Lothal-Hormuz to Mesopotamia, and eventual vulnerability to Late Holocene monsoon weakening."
+      }
+    }
+  ]
+}
