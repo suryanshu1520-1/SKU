@@ -19,6 +19,10 @@
     { "source": "/api/(.*)", "destination": "/api/server" },
     { "source": "/observatory", "destination": "/api/server" },
     { "source": "/observatory/(.*)", "destination": "/api/server" },
+    { "source": "/globe", "destination": "/api/server" },
+    { "source": "/globe/(.*)", "destination": "/api/server" },
+    { "source": "/earth-systems", "destination": "/api/server" },
+    { "source": "/earth-systems/(.*)", "destination": "/api/server" },
     { "source": "/syllabus", "destination": "/api/server" },
     { "source": "/syllabus/(.*)", "destination": "/api/server" },
     { "source": "/arena", "destination": "/api/server" },
@@ -42,7 +46,7 @@
     { "source": "/sources", "destination": "/api/server" },
     { "source": "/sources/(.*)", "destination": "/api/server" },
     {
-      "source": "/((?!api/|assets/|favicon|robots\\.txt|sitemap\\.xml|sitemap-news\\.xml|llms\\.txt|llms-full\\.txt|ai-catalog\\.json|.*\\.(?:png|jpg|jpeg|gif|webp|svg|ico|css|js|woff|woff2|ttf|json|xml|txt)$).*)",
+      "source": "/((?!api/|assets/|favicon|robots\\.txt|sitemap\\.xml|sitemap-news\\.xml|llms\\.txt|llms-full\\.txt|ai-catalog\\.json|.*\\.(?:png|jpg|jpeg|gif|webp|svg|ico|css|js|woff|woff2|ttf|json|xml|txt|glb|gltf|wasm|bin)$).*)",
       "destination": "/"
     }
   ],

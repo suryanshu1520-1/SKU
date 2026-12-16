@@ -1,0 +1,439 @@
+{
+  "module_id": "PHASE0_PLANETARY_PHYSICS",
+  "phase": 0,
+  "lod": 0,
+  "title": "Phase 0: The Planetary Physics Engine",
+  "subtitle": "Core thermodynamic, rotational, oceanic, lithospheric, and hydrologic laws governing Earth as a coupled machine.",
+  "sections": [
+    {
+      "id": "sec_p0_rotation_cells",
+      "title": "Planetary Rotation & Atmospheric Cells",
+      "persistence": "dynamic_state",
+      "summary": "Differential solar insolation between equator and poles drives three meridional circulation cells per hemisphere, deflected into zonal wind belts and Rossby wave jets by planetary rotation (Coriolis acceleration).",
+      "causal_chains": [
+        {
+          "title": "Hadley Cell & Trade Wind Belt",
+          "persistence": "dynamic_state",
+          "chain": {
+            "primary_planetary_driver": "Maximum solar insolation along the thermal equator heats moist tropical air, driving buoyancy and deep convective ascent.",
+            "regional_mechanism": "Rising air diverges poleward at the tropopause (~15 km), cools radiatively, and subsides around 25-30 deg N/S where Coriolis deflection limits poleward flow.",
+            "local_derivative_feature": "Surface return flow deflects westward by Coriolis force into steady NE (Northern) and SE (Southern) Trade Winds converging at the ITCZ.",
+            "consequence": "Subtropical high-pressure subsidence belts create Earth's arid desert bands (Sahara, Arabia, Thar, Atacama), while ITCZ ascent sustains equatorial rainforests."
+          }
+        },
+        {
+          "title": "Ferrel Cell, Prevailing Westerlies & Rossby Waves",
+          "persistence": "dynamic_state",
+          "chain": {
+            "primary_planetary_driver": "Pole-to-equator thermal gradient across mid-latitudes (30-60 deg) generates a steep upper-tropospheric pressure gradient toward the poles.",
+            "regional_mechanism": "Strong mid-latitude Coriolis deflection converts poleward upper flow into eastward Polar Front and Subtropical Jet Streams exhibiting baroclinic Rossby wave meanders.",
+            "local_derivative_feature": "Surface Prevailing Westerlies drive mid-latitude cyclonic storm tracks eastward across North Atlantic and North Pacific basins.",
+            "consequence": "Western continental margins at 40-60 deg latitude receive year-round maritime precipitation (NW Europe, Pacific Northwest, southern Chile) while eastern interiors experience continental extremes."
+          }
+        },
+        {
+          "title": "Seasonal ITCZ Migration",
+          "persistence": "dynamic_state",
+          "chain": {
+            "primary_planetary_driver": "Earth's 23.44-degree axial tilt shifts peak solar zenith angle between the Tropic of Cancer (June solstice) and Tropic of Capricorn (December solstice).",
+            "regional_mechanism": "Lower heat capacity of continental landmasses compared to oceans pulls the Intertropical Convergence Zone farther poleward over Asia and Africa in boreal summer (up to 25-30 deg N).",
+            "local_derivative_feature": "Cross-equatorial trade winds cross the geographic equator and reverse Coriolis deflection from SE to SW over the Indian Ocean and West Africa.",
+            "consequence": "Alternating wet monsoon and dry trade seasons govern rain-fed agriculture for over half of humanity and structured historical seasonal maritime navigation."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sec_p0_ocean_machinery",
+      "title": "Oceanic Machinery: Gyres, Boundary Currents & AMOC",
+      "persistence": "dynamic_state",
+      "summary": "Wind stress curl spins subtropical gyres whose western arms intensify via planetary vorticity conservation, while coastal Ekman transport drives upwelling and thermohaline density sinking couples surface and abyssal oceans.",
+      "causal_chains": [
+        {
+          "title": "Western vs. Eastern Boundary Current Asymmetry",
+          "persistence": "dynamic_state",
+          "chain": {
+            "primary_planetary_driver": "Latitudinal increase of the Coriolis parameter f (beta effect) combined with Trade Wind and Westerly wind-stress curl across ocean basins.",
+            "regional_mechanism": "To balance basin-wide Sverdrup vorticity transport, poleward return flow concentrates into narrow, deep, fast western boundary jets while equatorward return spreads across broad eastern basins.",
+            "local_derivative_feature": "Fast warm western boundary currents (Gulf Stream, Kuroshio) contrast with wide, cold eastern boundary currents (Humboldt, Canary, Benguela, California).",
+            "consequence": "Western basin margins support humid subtropical climates and storm intensification, whereas eastern margins exhibit coastal fog deserts and hyper-productive pelagic fisheries."
+          }
+        },
+        {
+          "title": "Ekman Transport & Coastal Upwelling",
+          "persistence": "dynamic_state",
+          "chain": {
+            "primary_planetary_driver": "Steady equatorward winds along eastern ocean margins exert surface drag on water parcels under planetary Coriolis deflection.",
+            "regional_mechanism": "Integrated Ekman spiral transport shifts surface water 90 deg right in the Northern Hemisphere and 90 deg left in the Southern Hemisphere—away from western continental coasts.",
+            "local_derivative_feature": "Offshore surface divergence draws cold, nitrate- and phosphate-rich sub-thermocline water upward to the sunlit photic zone.",
+            "consequence": "Sustains the world's richest anchovy and sardine upwelling fisheries off Peru, California, Namibia, and Mauritania while chilling coastal air to suppress convective rainfall."
+          }
+        },
+        {
+          "title": "Atlantic Meridional Overturning Circulation (AMOC)",
+          "persistence": "dynamic_state",
+          "chain": {
+            "primary_planetary_driver": "Evaporative salinity enrichment in the subtropical Atlantic combined with intense high-latitude radiative heat loss in the Nordic and Labrador seas.",
+            "regional_mechanism": "Dense cold, saline surface water sinks to abyssal depths (North Atlantic Deep Water) and flows southward across the equator, drawing warm upper-ocean return flow northward.",
+            "local_derivative_feature": "Heat released by the North Atlantic Current warms prevailing Westerlies sweeping across the British Isles and Scandinavia.",
+            "consequence": "Northwestern Europe remains 5-10 C warmer in winter than equivalent latitudes in Labrador, while freshwater meltwater pulses risk weakening overturning and shifting tropical rainbelts south."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sec_p0_coupled_oscillations",
+      "title": "Coupled Ocean-Atmosphere Oscillations",
+      "persistence": "dynamic_state",
+      "summary": "Zonal SST gradients across ocean basins lock ocean thermocline tilt to atmospheric Walker circulation, oscillating interannually via ENSO, IOD, NAO, and annual monsoon reversals.",
+      "causal_chains": [
+        {
+          "title": "ENSO Thermocline Tilt & Walker Circulation",
+          "persistence": "dynamic_state",
+          "chain": {
+            "primary_planetary_driver": "Pacific Trade Winds pile solar-heated surface water into the Indo-Pacific Warm Pool while tilting the equatorial thermocline shallow in the east and deep in the west.",
+            "regional_mechanism": "Bjerknes feedback couples east-west SST contrast to Walker Cell ascent over Indonesia and subsidence over Peru; periodic trade weakening triggers eastward Kelvin waves (El Nino) that flatten the thermocline.",
+            "local_derivative_feature": "El Nino shifts deep convection into the central/eastern Pacific and suppresses Peruvian upwelling, whereas La Nina steepens the thermocline and intensifies Warm Pool rainfall.",
+            "consequence": "El Nino induces droughts across India, Indonesia, and eastern Australia while triggering torrential floods in coastal Peru and reorganizing global grain and anchovy yields."
+          }
+        },
+        {
+          "title": "Indian Ocean Dipole (IOD) & Monsoon Coupling",
+          "persistence": "dynamic_state",
+          "chain": {
+            "primary_planetary_driver": "Zonal SST anomalies across the equatorial Indian Ocean modify east-west sea-level pressure gradients between Sumatra and the Horn of Africa.",
+            "regional_mechanism": "During a Positive IOD, anomalous easterlies trigger upwelling off Java-Sumatra and push warm water westward toward the Arabian Sea, amplifying cross-equatorial moisture convergence.",
+            "local_derivative_feature": "Positive IOD enhances East African short rains and partially offsets El Nino suppression of the Indian Summer Monsoon.",
+            "consequence": "Modulates East African flood risk, Australian bushfire drought severity, and Indian kharif crop sowing stability."
+          }
+        },
+        {
+          "title": "Thermal Monsoon Reversal Mechanics",
+          "persistence": "dynamic_state",
+          "chain": {
+            "primary_planetary_driver": "High-altitude sensible heating of the Tibetan Plateau (~4,500 m) and low specific heat of Eurasia relative to the Indian Ocean under June solar insolation.",
+            "regional_mechanism": "Deep continental thermal low and upper-tropospheric Tibetan Anticyclone couple with the Mascarene High (30 deg S) to drive cross-equatorial Findlater Jet moisture advection.",
+            "local_derivative_feature": "Summer SW Monsoon floods South and Southeast Asia (Jun-Sep), reversing to dry continental NE Winter Monsoon outflow (Nov-Feb) when Eurasia cools under the Siberian High.",
+            "consequence": "Delivers 70-85% of South Asia's annual freshwater budget in four months and historically timed all trans-oceanic sailing schedules."
+          }
+        },
+        {
+          "title": "North Atlantic Oscillation (NAO) & Jet Stream Dipole",
+          "persistence": "dynamic_state",
+          "chain": {
+            "primary_planetary_driver": "Meridional sea-level pressure dipole between the Icelandic Subpolar Low (~65 deg N) and the Azores Subtropical High (~38 deg N) governs North Atlantic geostrophic westerly gradients.",
+            "regional_mechanism": "Positive NAO strengthens the pressure contrast and steers the North Atlantic Polar Jet northward; Negative NAO weakens the gradient, allowing Rossby wave blocking and southward Arctic cold outbreaks.",
+            "local_derivative_feature": "Alternating winter storm tracks bringing mild wet gales to NW Europe (NAO+) versus wet Mediterranean troughs and dry freezing winters in northern Europe (NAO-).",
+            "consequence": "Modulates European winter heating demand, Iberian hydropower drought cycles, and North Atlantic maritime storm routing."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sec_p0_lithosphere_relief",
+      "title": "Lithosphere & Relief: Tectonic Architecture",
+      "persistence": "permanent_geometry",
+      "summary": "Mantle convection drives divergent ocean-ridge spreading, convergent subduction arcs, and continental collision orogenies, constructing the permanent bathymetric and topographic boundary conditions of the planet.",
+      "causal_chains": [
+        {
+          "title": "Subduction & The Pacific Ring of Fire",
+          "persistence": "permanent_geometry",
+          "chain": {
+            "primary_planetary_driver": "Dense oceanic lithosphere cools, thickens, and sinks under gravity into the asthenosphere along convergent plate margins.",
+            "regional_mechanism": "Hydrous minerals dehydrated from the subducting slab lower the melting point of the overlying mantle wedge, generating buoyant calc-alkaline magmas.",
+            "local_derivative_feature": "Deep ocean trenches (Mariana, Peru-Chile, Tonga, Java) paired with explosive stratovolcanic island and continental arcs ring the Pacific basin.",
+            "consequence": "Generates Earth's largest megathrust earthquakes and tsunamis while creating fertile volcanic ash soils supporting dense populations in Java, Japan, and the Andes."
+          }
+        },
+        {
+          "title": "Continental Collision Orogeny (Alpine-Himalayan Belt)",
+          "persistence": "permanent_geometry",
+          "chain": {
+            "primary_planetary_driver": "Rapid northward drift of the Indian Plate (~15 cm/yr pre-collision) closed the Tethys Ocean and collided with the buoyant Eurasian continental crust ~50 Ma.",
+            "regional_mechanism": "Because low-density continental granite resists deep subduction, crustal shortening doubles lithospheric thickness through thrust faulting and plateau uplift.",
+            "local_derivative_feature": "Erects the Himalayas, Karakoram, Pamir Knot, and 4,500-m Tibetan Plateau as permanent planetary relief barriers.",
+            "consequence": "Diverts mid-latitude jet streams, powers the Asian summer monsoon engine, and feeds Asia's major transboundary rivers from high-altitude snowpacks and glaciers."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sec_p0_terrain_climate",
+      "title": "Terrain-Climate Interfaces: Orography & Continentality",
+      "persistence": "permanent_geometry",
+      "summary": "Permanent mountain barriers force moist airstreams upward into adiabatic cooling and windward deluge, leaving leeward basins parched under dry adiabatic descent and heightened continental thermal amplitude.",
+      "causal_chains": [
+        {
+          "title": "Orographic Lift & Adiabatic Rain Shadows",
+          "persistence": "permanent_geometry",
+          "chain": {
+            "primary_planetary_driver": "Prevailing maritime winds or monsoon jets impinge perpendicularly against steep, permanent tectonic mountain barriers.",
+            "regional_mechanism": "Forced ascent expands air parcels at the dry adiabatic lapse rate (~9.8 C/km) until saturation at the Lifting Condensation Level, releasing latent heat on windward slopes (~5-6 C/km).",
+            "local_derivative_feature": "Extreme windward precipitation strips atmospheric moisture (Western Ghats, Meghalaya, Andes, Cascades), leaving descending leeward air hot and desiccated as Foehn/Chinook winds.",
+            "consequence": "Produces hyper-humid windward biodiversity hotspots directly adjacent to rain-shadow deserts and steppes (Deccan, Taklamakan, Atacama, Patagonia, Great Basin)."
+          }
+        },
+        {
+          "title": "Continentality & Snow-Ice Albedo Feedback",
+          "persistence": "dynamic_state",
+          "chain": {
+            "primary_planetary_driver": "Water's high specific heat capacity and vertical mixing contrast sharply with low thermal inertia of dry rock and soil in deep continental interiors.",
+            "regional_mechanism": "Interiors far from maritime advection experience extreme summer heating and winter radiative cooling, amplified when seasonal snow cover raises surface albedo from ~0.2 to >0.8.",
+            "local_derivative_feature": "Forms the intense winter Siberian Anticyclone and deep summer Asian thermal low across inner Eurasia.",
+            "consequence": "Drives steppe pastoralism, permafrost dynamics, and seasonal atmospheric pressure reversals across the Eurasian landmass."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sec_p0_hydrology_chokepoints",
+      "title": "Hydrology & Human Chokepoints",
+      "persistence": "permanent_geometry",
+      "summary": "Continental divides route precipitation through Strahler-ordered river networks to oceanic outlets or endorheic sinks, while tectonic gaps and drowned valleys create strategic maritime straits and mountain passes.",
+      "causal_chains": [
+        {
+          "title": "Watershed Divides, Strahler Hierarchy & Alluvial Deltas",
+          "persistence": "permanent_geometry",
+          "chain": {
+            "primary_planetary_driver": "Orogenic uplift establishes continental drainage divides separating glacial-snowmelt headwaters from monsoonal or equatorial lowland catchments.",
+            "regional_mechanism": "First-order headwater streams coalesce down-gradient into high-order trunk rivers (Strahler order 6-10) transporting eroded sediment loads across low-gradient floodplains.",
+            "local_derivative_feature": "Fluvial velocity drops at coastal base level, depositing fertile alluvial fans and prograding deltaic plains (Ganga-Brahmaputra, Mekong, Nile, Yangtze).",
+            "consequence": "Concentrates multi-crop irrigated civilizations on deltaic silts while creating transboundary upstream-downstream hydro-political dependencies."
+          }
+        },
+        {
+          "title": "Tectonic & Eustatic Chokepoint Formation",
+          "persistence": "permanent_geometry",
+          "chain": {
+            "primary_planetary_driver": "Crustal rifting, fault-bounded erosion, and post-glacial Holocene sea-level rise (~120 m since LGM) sculpt narrow gaps across continental and oceanic barriers.",
+            "regional_mechanism": "Submerged river valleys and tectonic grabens form constricted marine straits, while fluvial headward erosion carves low cols through high mountain chains.",
+            "local_derivative_feature": "Funneling corridors (Malacca, Hormuz, Gibraltar, Bosporus; Khyber, Bolan, Brenner) compress maritime lanes and terrestrial corridors to widths of a few kilometers.",
+            "consequence": "Grants outsized geopolitical leverage, toll revenue, and invasion/trade-route permanence across millennia of human history."
+          }
+        }
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "feat_itcz",
+      "name": "Intertropical Convergence Zone (ITCZ)",
+      "layer": "wind_belts",
+      "persistence": "dynamic_state",
+      "geometry_type": "wind_field",
+      "dynamic_states": {
+        "month_1": "Southern Hemisphere shift (~5-12 deg S over Indian Ocean/Australia, ~0-3 deg N over Atlantic)",
+        "month_7": "Northern Hemisphere shift (~22-28 deg N Monsoon Trough over South Asia, ~10-15 deg N over Sahel/Atlantic)"
+      },
+      "anchor_coords": [[5.0, -150.0], [8.0, -35.0], [18.0, 45.0], [24.0, 82.0], [12.0, 125.0]],
+      "linked_countries": ["IND", "BGD", "MMR", "LKA", "MDV"],
+      "causal_chain": {
+        "primary_planetary_driver": "Peak solar zenith heating shifts seasonally between 23.44 deg N and 23.44 deg S.",
+        "regional_mechanism": "Continental landmasses heat faster than oceans, pulling the equatorial low-pressure convergence trough far north over South Asia in July.",
+        "local_derivative_feature": "Deep cumulonimbus cloud bands migrate seasonally across the tropics, dragging trade wind convergence and monsoon rainfall.",
+        "consequence": "Controls wet-season onset and agricultural calendars from the Sahel through India to Southeast Asia."
+      },
+      "mechanism_notes": "Dynamic planetary convergence trough migrating latitudinally by month; widest seasonal excursion occurs over the Indian Ocean-Eurasian landmass."
+    },
+    {
+      "id": "feat_hadley_cell",
+      "name": "Hadley Cell & Subtropical High Belt",
+      "layer": "wind_belts",
+      "persistence": "dynamic_state",
+      "geometry_type": "wind_field",
+      "dynamic_states": {
+        "month_1": "Subsidence belt centered near 22-25 deg N (Mascarene High shifts south)",
+        "month_7": "Subsidence belt expands poleward to 30-35 deg N over oceans; Mascarene High intensifies near 30 deg S"
+      },
+      "anchor_coords": [[28.0, -35.0], [25.0, 25.0], [-28.0, 65.0], [-25.0, -110.0]],
+      "linked_countries": ["AFG", "PAK", "IND"],
+      "causal_chain": {
+        "primary_planetary_driver": "Equatorial radiative surplus drives buoyant tropospheric ascent while Coriolis torque halts poleward upper flow near 30 deg latitude.",
+        "regional_mechanism": "Upper-air convergence forces adiabatic subsidence and compression warming across the subtropical ridge.",
+        "local_derivative_feature": "Persistent semi-permanent oceanic anticyclones (Azores, North Pacific, Mascarene Highs) and continental subtropical desert belts.",
+        "consequence": "Maintains arid belts across Sahara-Arabia-Thar while anchoring the Mascarene High pressure pump for the Indian Summer Monsoon."
+      },
+      "mechanism_notes": "Thermally direct meridional overturning cell extending roughly 0-30 deg latitude in each hemisphere."
+    },
+    {
+      "id": "feat_walker_circulation",
+      "name": "Pacific Walker Circulation",
+      "layer": "ocean_currents",
+      "persistence": "dynamic_state",
+      "geometry_type": "wind_field",
+      "dynamic_states": {
+        "neutral": "Ascent over Maritime Continent (~130 deg E), eastward upper return, subsidence over cold eastern Pacific (~85 deg W)",
+        "el_nino": "Convective ascent shifts eastward to central Pacific (~170 deg W); subsidence suppresses Indonesia and India",
+        "la_nina": "Enhanced ascent and hyper-convection over Maritime Continent; strong surface easterlies across equatorial Pacific"
+      },
+      "anchor_coords": [[0.0, 125.0], [0.0, 170.0], [0.0, -130.0], [0.0, -82.0]],
+      "linked_countries": ["IND", "CHN", "LKA"],
+      "causal_chain": {
+        "primary_planetary_driver": "Zonal sea-surface temperature contrast between the Indo-Pacific Warm Pool and eastern Pacific upwelling cold tongue.",
+        "regional_mechanism": "Warm western Pacific air rises and flows eastward aloft to sink over the cold Humboldt-cooled eastern Pacific, returning westward as Equatorial Trade Winds.",
+        "local_derivative_feature": "East-west atmospheric overturning loop coupled directly to the slope of the equatorial Pacific thermocline.",
+        "consequence": "Governs interannual droughts and floods across Australia, Indonesia, South Asia, and coastal South America via ENSO phase shifts."
+      },
+      "mechanism_notes": "Zonal equatorial overturning cell linking Indo-Pacific convection to eastern Pacific subsidence."
+    },
+    {
+      "id": "feat_enso_warm_pool",
+      "name": "Indo-Pacific Warm Pool (ENSO Engine)",
+      "layer": "ocean_currents",
+      "persistence": "dynamic_state",
+      "geometry_type": "polygon_region",
+      "dynamic_states": {
+        "neutral": "Warm surface waters (>28 C) banked in western tropical Pacific (~120-165 deg E)",
+        "el_nino": "Weakened trades allow Kelvin waves to spread warm pool eastward toward 100 deg W; western thermocline shoals",
+        "la_nina": "Stronger easterlies compress warm pool westward toward Maritime Continent and eastern Indian Ocean"
+      },
+      "physical_metrics": {
+        "thermal_class": "warm"
+      },
+      "anchor_coords": [[-5.0, 120.0], [5.0, 150.0], [0.0, 170.0], [-8.0, 140.0]],
+      "linked_countries": ["CHN", "IND", "MMR"],
+      "causal_chain": {
+        "primary_planetary_driver": "Easterly Pacific Trade Winds drive westward surface Ekman drift of sun-warmed equatorial water.",
+        "regional_mechanism": "Piles up the planet's largest reservoir of >28 C water against the Maritime Continent, depressing the western thermocline to ~150-200 m.",
+        "local_derivative_feature": "Intense latent heat release fuels global atmospheric Rossby wave trains during ENSO shifts.",
+        "consequence": "Acts as Earth's primary interannual climate pacemaker, modulating Indian monsoon rainfall and global agricultural prices."
+      },
+      "mechanism_notes": "Largest warm water mass on Earth; longitudinal migration defines El Nino and La Nina."
+    },
+    {
+      "id": "feat_amoc",
+      "name": "Atlantic Meridional Overturning Circulation (AMOC)",
+      "layer": "ocean_currents",
+      "persistence": "dynamic_state",
+      "geometry_type": "animated_spline",
+      "dynamic_states": {
+        "neutral": "Active deep water formation in Greenland-Iceland-Norwegian and Labrador seas (~15-18 Sv)",
+        "weakened": "Freshwater melt input reduces surface density, slowing northward Gulf Stream heat transport"
+      },
+      "physical_metrics": {
+        "thermal_class": "deep",
+        "depth_m": 3200
+      },
+      "anchor_coords": [[68.0, -5.0], [58.0, -35.0], [38.0, -68.0], [10.0, -45.0], [-30.0, -25.0]],
+      "linked_countries": [],
+      "causal_chain": {
+        "primary_planetary_driver": "Excess Atlantic evaporation leaves salty surface water that loses heat rapidly in high-latitude subpolar basins.",
+        "regional_mechanism": "High-density cold saline water sinks to form North Atlantic Deep Water, pulling warm tropical Atlantic surface flow northward.",
+        "local_derivative_feature": "Continuous meridional heat conveyor delivering ~1.2 PW northward across the subtropical North Atlantic.",
+        "consequence": "Stabilizes temperate NW European climate and anchors the mean northern position of the Atlantic ITCZ."
+      },
+      "mechanism_notes": "Global thermohaline engine linking subpolar sinking to cross-equatorial surface heat transport."
+    },
+    {
+      "id": "feat_tibetan_plateau",
+      "name": "Tibetan Plateau (Thermal Elevated Heat Source)",
+      "layer": "relief_bathymetry",
+      "persistence": "permanent_geometry",
+      "geometry_type": "polygon_region",
+      "physical_metrics": {
+        "elevation_m": 4500,
+        "boundary_type": "collision"
+      },
+      "anchor_coords": [[33.0, 82.0], [34.5, 92.0], [31.0, 98.0], [29.5, 86.0]],
+      "linked_countries": ["CHN", "IND", "NPL", "BTN", "PAK"],
+      "causal_chain": {
+        "primary_planetary_driver": "India-Eurasia continental collision uplifted ~2.5 million km2 of crust to ~4,500 m elevation.",
+        "regional_mechanism": "Elevated rocky plateau absorbs summer insolation at mid-tropospheric altitude, creating an intense elevated heat source and upper-level anticyclone.",
+        "local_derivative_feature": "Splits the winter Subtropical Westerly Jet into northern and southern branches and anchors the summer South Asian Monsoon low.",
+        "consequence": "Acts simultaneously as the mechanical and thermal switchboard of Asian climate and the Third Pole cryospheric water tower."
+      },
+      "mechanism_notes": "Permanent tectonic plateau (~4,500 m avg elevation) generating dynamic seasonal jet splitting and thermal monsoon forcing."
+    },
+    {
+      "id": "feat_sw_monsoon",
+      "name": "South Asian Southwest Summer Monsoon",
+      "layer": "wind_belts",
+      "persistence": "dynamic_state",
+      "geometry_type": "wind_field",
+      "dynamic_states": {
+        "month_1": "Inactive; replaced by dry continental NE Winter Monsoon",
+        "month_7": "Peak cross-equatorial Findlater Jet (SW winds 15-25 m/s) feeding Arabian Sea and Bay of Bengal branches"
+      },
+      "anchor_coords": [[-10.0, 58.0], [5.0, 52.0], [14.0, 68.0], [18.0, 86.0], [25.0, 88.0]],
+      "linked_countries": ["IND", "PAK", "BGD", "NPL", "BTN", "LKA", "MMR", "MDV"],
+      "causal_chain": {
+        "primary_planetary_driver": "June solar heating over the Tibetan Plateau and North Indian plains paired with Southern Hemisphere winter cooling in the Mascarene High.",
+        "regional_mechanism": "Southeast Trade Winds cross the equator along the East African highlands, deflecting rightward under Coriolis force into the humid SW Findlater Jet.",
+        "local_derivative_feature": "Splits into Arabian Sea and Bay of Bengal moisture branches that collide with the Western Ghats, Arakan Yoma, and Himalayas.",
+        "consequence": "Provides ~75-80% of India's annual rainfall, powering kharif agriculture while triggering floods in Assam and Bangladesh."
+      },
+      "mechanism_notes": "Dynamic summer atmospheric reversal (June-September) coupled to Somali Current reversal and Mascarene-Tibetan pressure gradient."
+    },
+    {
+      "id": "feat_ne_monsoon",
+      "name": "Asian Northeast Winter Monsoon",
+      "layer": "wind_belts",
+      "persistence": "dynamic_state",
+      "geometry_type": "wind_field",
+      "dynamic_states": {
+        "month_1": "Peak dry continental outflow from Siberian/Tibetan High; picks up moisture over Bay of Bengal to wet Tamil Nadu and Sri Lanka",
+        "month_7": "Inactive; displaced northward by SW Summer Monsoon"
+      },
+      "anchor_coords": [[35.0, 105.0], [24.0, 85.0], [15.0, 83.0], [10.0, 79.0], [6.0, 75.0]],
+      "linked_countries": ["IND", "LKA", "BGD", "CHN", "MDV"],
+      "causal_chain": {
+        "primary_planetary_driver": "Winter radiative cooling over snow-covered Eurasia establishes the high-pressure Siberian Anticyclone.",
+        "regional_mechanism": "Cold dense continental air flows southward down the pressure gradient toward the warmer equatorial Indian Ocean, deflecting right into NE Trade/Monsoon winds.",
+        "local_derivative_feature": "Dry across northern India, the NE airstream acquires latent moisture crossing the Bay of Bengal before striking the Coromandel Coast and Sri Lanka.",
+        "consequence": "Delivers primary winter rainfall to Tamil Nadu and eastern Sri Lanka while enabling predictable winter downwind dhow voyages toward East Africa."
+      },
+      "mechanism_notes": "Dynamic winter atmospheric reversal (November-February) driven by continental radiative cooling."
+    }
+  ],
+  "causal_edges": [
+    {
+      "source": "feat_hadley_cell",
+      "relation": "drives_convergence_into",
+      "target": "feat_itcz",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_itcz",
+      "relation": "migrates_north_to_fuel",
+      "target": "feat_sw_monsoon",
+      "condition": "month in [6,7,8,9]"
+    },
+    {
+      "source": "feat_tibetan_plateau",
+      "relation": "thermal_low_draws",
+      "target": "feat_sw_monsoon",
+      "condition": "month in [6,7,8,9]"
+    },
+    {
+      "source": "feat_tibetan_plateau",
+      "relation": "winter_cooling_reinforces",
+      "target": "feat_ne_monsoon",
+      "condition": "month in [11,12,1,2]"
+    },
+    {
+      "source": "feat_enso_warm_pool",
+      "relation": "couples_thermally_with",
+      "target": "feat_walker_circulation",
+      "condition": "permanent"
+    },
+    {
+      "source": "feat_walker_circulation",
+      "relation": "el_nino_subsidence_suppresses",
+      "target": "feat_sw_monsoon",
+      "condition": "enso == el_nino"
+    },
+    {
+      "source": "feat_walker_circulation",
+      "relation": "la_nina_ascent_strengthens",
+      "target": "feat_sw_monsoon",
+      "condition": "enso == la_nina"
+    },
+    {
+      "source": "feat_amoc",
+      "relation": "stabilizes_latitude_of",
+      "target": "feat_itcz",
+      "condition": "permanent"
+    }
+  ],
+  "historical_anchors": []
+}

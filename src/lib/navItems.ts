@@ -8,9 +8,10 @@ import {
   Radio,
   Trophy,
   User,
+  Compass,
 } from 'lucide-react';
 
-export type NavTab = 'arena' | 'tracker' | 'library' | 'humanities' | 'observatory' | 'leaderboard' | 'profile';
+export type NavTab = 'arena' | 'tracker' | 'library' | 'humanities' | 'observatory' | 'globe' | 'leaderboard' | 'profile';
 
 export interface NavItem {
   id: NavTab | 'home';
@@ -29,6 +30,7 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'library', label: 'Study Library', shortLabel: 'Library', icon: Layers, hotkey: '4', group: 'vault' },
   { id: 'humanities', label: 'Primary Thinkers', shortLabel: 'Thinkers', icon: BookOpen, hotkey: '5', group: 'vault' },
   { id: 'observatory', label: 'The Observatory', shortLabel: 'Observatory', icon: Radio, hotkey: '6', group: 'vault' },
+  { id: 'globe', label: 'Earth Systems', shortLabel: 'Globe', icon: Compass, hotkey: '9', group: 'vault' },
   { id: 'leaderboard', label: 'Leaderboard', shortLabel: 'Rank', icon: Trophy, hotkey: '7', group: 'system' },
 ];
 

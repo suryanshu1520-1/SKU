@@ -110,6 +110,12 @@ export default function AnimatedNavIcon({
             <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19" />
           </>
         )}
+        {id === 'globe' && (
+          <>
+            <circle cx="12" cy="12" r="10" />
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+          </>
+        )}
         {id === 'leaderboard' && (
           <>
             <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
@@ -518,6 +524,25 @@ export default function AnimatedNavIcon({
               r="4"
               animate={isHovered ? { y: [0, -2.5, 0.8, 0] } : { y: 0 }}
               transition={{ duration: 0.45, ease: 'easeOut' }}
+            />
+          </g>
+        )}
+
+        {/* ─────────────────────────────────────────────────────────────
+            9. GLOBE (EARTH SYSTEMS) — Orbital Astrolabe & Compass Needle
+        ───────────────────────────────────────────────────────────── */}
+        {id === 'globe' && (
+          <g>
+            <circle cx="12" cy="12" r="10" />
+            <motion.polygon
+              points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"
+              animate={
+                isHovered
+                  ? { rotate: [0, 35, -15, 0], scale: [1, 1.12, 1] }
+                  : { rotate: 0, scale: 1 }
+              }
+              transition={{ duration: 0.65, ease: 'easeOut' }}
+              style={{ transformOrigin: '12px 12px' }}
             />
           </g>
         )}
