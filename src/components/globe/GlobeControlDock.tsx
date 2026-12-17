@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, Footprints, Search, BookOpen } from 'lucide-react';
 import type { EarthSystemLayer } from '../../types/earthSystems';
 import {
@@ -119,6 +119,8 @@ interface GlobeLensDeckProps {
   biomeFocus?: number;
   onBiomeFocus?: (num: number) => void;
   onOpenConcept?: (id: string) => void;
+  /** Bumped when a reading drawer (e.g. a lesson) opens: fold the card for now without remembering it. */
+  foldNonce?: number;
 }
 
 const CARD_KEY = 'tark.globe.lensCardOpen';
@@ -155,9 +157,14 @@ export default function GlobeLensDeck({
   biomeFocus = 0,
   onBiomeFocus,
   onOpenConcept,
+  foldNonce = 0,
 }: GlobeLensDeckProps) {
   // The card remembers being folded: switching lens updates it but never forces it open
   const [isCardOpen, setIsCardOpenState] = useState(readCardOpen);
+  // One reading surface at a time: a lesson opening folds the card (not persisted)
+  useEffect(() => {
+    if (foldNonce > 0) setIsCardOpenState(false);
+  }, [foldNonce]);
   const setIsCardOpen = useCallback((open: boolean) => {
     setIsCardOpenState(open);
     try {

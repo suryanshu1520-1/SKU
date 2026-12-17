@@ -5,6 +5,8 @@ import {
   FEATURE_REGISTRY,
   HISTORICAL_ANCHOR_REGISTRY,
 } from '../../src/data/earth-systems/index.ts';
+import { ALL_LESSON_TYPED_EDGES, ALL_LESSONS } from '../../src/data/earth-systems/lessons/index.ts';
+import { validateTypedEdgesEvidence } from '../../src/components/globe/reasoningEngine.ts';
 import type {
   CausalChainStep,
   EarthSystemLayer,
@@ -372,6 +374,12 @@ function main() {
     }
   }
 
+  // TypedCausalEdge Evidence Gate audit across cross-disciplinary lessons
+  const evidenceViolations = validateTypedEdgesEvidence(ALL_LESSON_TYPED_EDGES);
+  for (const evErr of evidenceViolations) {
+    addViolation('EVIDENCE_GATE', 'Typed Causal Provenance', evErr);
+  }
+
   // Print structured audit summary
   console.log('====================================================================');
   console.log('  TARK UNIFIED EARTH-SYSTEMS CURRICULUM RUBRIC AUDIT');
@@ -382,6 +390,7 @@ function main() {
   console.log(`Historical Anchors      : ${totalAnchors}`);
   console.log(`Country Dossiers (LOD3) : ${totalDossiers} (required: 8-12)`);
   console.log(`Causal Graph Edges      : ${CAUSAL_EDGE_LIST.length} (unresolved: ${unresolvedEdges})`);
+  console.log(`Cross-Subject Lessons   : ${ALL_LESSONS.length} (${ALL_LESSON_TYPED_EDGES.length} typed evidenced edges)`);
   console.log(
     `4-Step Causal Chains    : ${passedCausalChains}/${totalCausalChains} passed (>=${MIN_STEP_CHARS} chars/step, distinct, no placeholders)`
   );

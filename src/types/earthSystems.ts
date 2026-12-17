@@ -63,6 +63,188 @@ export interface CausalEdge {
   condition?: string; // e.g. "month in [6,7,8,9]", "enso == el_nino", "permanent"
 }
 
+export type Discipline = 'physical' | 'history' | 'polity' | 'economy';
+export type EdgeKind = 'causes' | 'enables' | 'constrains' | 'governs' | 'funds' | 'contests';
+export type Strength = 'necessary' | 'contributing';
+export type EvidenceKind = 'primary' | 'secondary' | 'textbook' | 'model';
+export type EdgeConfidence = 'established' | 'textbook' | 'contested';
+
+export interface SourceRecord {
+  id: string;
+  title: string;
+  url?: string;
+  publisher: string;
+  licence: string;
+  retrieved_at: string;
+  note?: string;
+}
+
+export interface Evidence {
+  source_id: string;
+  span?: string;
+  kind: EvidenceKind;
+}
+
+export interface TypedCausalEdge extends CausalEdge {
+  id: string;
+  kind: EdgeKind;
+  from_discipline: Discipline;
+  to_discipline: Discipline;
+  strength: Strength;
+  /** Astronomical year (1 BCE = 0, 268 BCE = -267). Required on non-physical edges. */
+  valid_from?: number;
+  valid_to?: number;
+  confidence: EdgeConfidence;
+  evidence: Evidence[];
+  contested_by?: string[];
+  summary?: string;
+}
+
+export interface ReasoningNode {
+  id: string;
+  label: string;
+  discipline: Discipline;
+  lat?: number;
+  lon?: number;
+  feature_ref?: string;
+  summary: string;
+}
+
+export type TimeStopKey = 'deep_time' | 'ice_age' | 'history' | 'modern' | 'this_month';
+export type PromptKind = 'shade-months' | 'drop-pin' | 'draw-line' | 'remove-node' | 'allocate';
+
+export interface ScenePrompt {
+  kind: PromptKind;
+  instruction: string;
+  answer_ref: string;
+  tolerance?: number;
+  options?: Array<{ id: string; label: string }>;
+  allocation_total?: number;
+  allocation_unit?: string;
+}
+
+export interface Scene {
+  id: string;
+  title: string;
+  narration: string;
+  camera: { lat: number; lon: number; distance: number };
+  time: {
+    stop?: TimeStopKey;
+    year?: number;
+    month?: number;
+    enso?: 'neutral' | 'el_nino' | 'la_nina';
+    sea_level_m?: number;
+  };
+  layers: EarthSystemLayer[];
+  highlight: string[];
+  active_break_node?: string;
+  prompt?: ScenePrompt;
+  sources?: Evidence[];
+}
+
+/** One 10-day period of a treaty sharing schedule (e.g. Farakka Annexure II). */
+export interface HydrographPoint {
+  month: number;
+  /** The period, e.g. '1–10 Jan'. */
+  label: string;
+  inbound_cusecs: number;
+  india_share: number;
+  bangladesh_share: number;
+  /** Periods where the 35,000-cusec alternate guarantee applies, and to whom. */
+  guaranteed_to?: 'india' | 'bangladesh';
+}
+
+export interface LessonDefinition {
+  id: string;
+  title: string;
+  subtitle: string;
+  region: string;
+  hook_stat: string;
+  nodes: ReasoningNode[];
+  edges: TypedCausalEdge[];
+  scenes: Scene[];
+  hydrograph?: HydrographPoint[];
+  mains_prompt: {
+    question: string;
+    word_limit: number;
+    key_points: string[];
+  };
+}
+
+export type EvidencePrecision = 'approximate' | 'moderately_precise' | 'fixed_by_law';
+
+export interface EvidenceSite {
+  id: string;
+  name: string;
+  lat: number;
+  lon: number;
+  site_type: 'edict' | 'capital' | 'port' | 'treaty_line' | 'barrage';
+  inscription_or_clause: string;
+  source_id: string;
+}
+
+export interface HistoricalEvidenceLayer {
+  id: string;
+  era_label: string;
+  year: number;
+  title: string;
+  precision: EvidencePrecision;
+  confidence_note: string;
+  boundary_disclaimer: string;
+  evidence_sites: EvidenceSite[];
+  /** Soft zone centres + radius in degrees, rendered without sharp frontier polygons. */
+  soft_reach?: Array<{ lat: number; lon: number; radius_deg: number }>;
+  treaty_polylines?: Array<[number, number][]>;
+}
+
+export interface CoreSampleStrata {
+  id: string;
+  title: string;
+  lat: number;
+  lon: number;
+  iso3: string;
+  strata: {
+    land_climate: {
+      summary: string;
+      koppen_code: string;
+      koppen_note: string;
+      points: string[];
+    };
+    history_evidence: {
+      summary: string;
+      year_range: string;
+      evidence_refs: string[];
+      points: string[];
+    };
+    polity_governance: {
+      summary: string;
+      constitutional_provisions: string[];
+      points: string[];
+      source_ids: string[];
+    };
+    economy_livelihood: {
+      summary: string;
+      key_assets: string[];
+      points: string[];
+      source_ids: string[];
+    };
+  };
+}
+
+export interface CounterfactualWalkResult {
+  removedNodeIds: string[];
+  failedNodeIds: string[];
+  weakenedNodeIds: string[];
+  disruptedEdges: Array<{
+    edgeId: string;
+    target: string;
+    strength: Strength;
+    effect: 'failed' | 'weakened';
+  }>;
+  summary: string;
+  disclaimer: string;
+}
+
 export interface HistoricalAnchor {
   id: string; // e.g. "hist_hippalus_monsoon_trade"
   coords: [number, number]; // [lat, lon]
@@ -125,6 +307,7 @@ export interface EarthSystemsManifestModule {
   sections: CurriculumSection[];
   features: SpatialFeature[];
   causal_edges: CausalEdge[];
+  typed_causal_edges?: TypedCausalEdge[];
   historical_anchors: HistoricalAnchor[];
   country_dossiers?: CountryCausalDossier[];
 }
@@ -151,6 +334,14 @@ export interface TarkGlobeDebugState {
   biomesOn?: boolean;
   /** Glossary entry open in the concept panel. */
   conceptId?: string | null;
+  /** Reasoning Engine state (optional for backward compatibility). */
+  lessonId?: string | null;
+  sceneId?: string | null;
+  timeStop?: TimeStopKey;
+  seaLevelM?: number;
+  historicalYear?: number | null;
+  brokenNodeIds?: string[];
+  windParticlesOn?: boolean;
 }
 
 declare global {

@@ -7,6 +7,15 @@ import type { EarthSystemLayer as LayerKey } from '../../types/earthSystems';
 import { BIOMES, BIOME_BY_NUM } from './globeBiomes';
 import type { GeodataTectonicBoundary } from './geoMath';
 import knowledgeBase from '../../data/earth-systems/knowledge-base.json';
+import {
+  ALL_52_PLATES,
+  CHOKEPOINTS_AND_CORRIDORS,
+  CORE_60_LANDFORMS,
+  INDIA_AND_GLOBAL_HAZARDS,
+  PLATE_KINEMATICS_BY_CODE,
+  RING_OF_FIRE_SEGMENTS,
+  VERIFIED_CROPS_MATRIX,
+} from '../../data/earth-systems/verifiedAtlasCatalog';
 
 export type ConceptKind = 'system' | 'plate' | 'biome' | 'boundary' | 'hazard' | 'place' | 'bloc' | 'crop';
 
@@ -378,34 +387,127 @@ export function getConcept(id: string, boundaries?: GeodataTectonicBoundary[] | 
       .map(([o, types]) => `Meets the ${plateName(o)}: ${[...types].map((t) => BOUNDARY_WORD[t as keyof typeof BOUNDARY_WORD] ?? t).join(', ')}.`);
     const types = new Set([...meets.values()].flatMap((t) => [...t]));
     const extra = KB_PLATE.get(code);
+    const kin = PLATE_KINEMATICS_BY_CODE[code];
+    const kinPoints = kin
+      ? [
+          `NNR-MORVEL56 motion: ${kin.speedMmYr} mm/yr RMS (${kin.direction}) · PB2002 ${kin.tier} plate.`,
+          `Boundary classes: ${kin.neighboursAndClasses}.`,
+          `Key landforms & hazards: ${kin.keyLandformAndHazard}.`,
+        ]
+      : [];
     const related = [...[...meets.keys()].map((o) => `plate-${o}`), ...[...types].filter((t) => t in SYSTEMS), 'plate-tectonics'];
     for (const r of extra?.related ?? []) if (!related.includes(r) && r !== id) related.push(r);
     return {
       id,
-      title: plateTitle(code, name ?? code),
+      title: plateTitle(code, name ?? kin?.name ?? code),
       kind: 'plate',
-      body: note?.body ?? extra?.body ?? `One of the ${Object.keys(plateNames).length || 52} plates in the PB2002 plate model.`,
-      points: [...(extra?.points ?? []), ...points],
+      body: note?.body ?? extra?.body ?? `${kin?.name ?? name ?? code} Plate (${kin?.tier ?? 'PB2002'} tier), drifting ${kin ? `${kin.speedMmYr} mm/yr ${kin.direction}` : ''} within the 52-plate PB2002 global kinematic network.`,
+      points: [...kinPoints, ...(extra?.points ?? []), ...points],
       related,
       layers: ['tectonics'],
       flyTo: note?.flyTo ?? extra?.flyTo,
       examAngle: extra?.examAngle,
-      sources: extra?.sources,
+      sources: extra?.sources ?? [{ title: 'Bird (2003) PB2002 & Argus et al. (2011) NNR-MORVEL56', year: 2011 }],
     };
   }
+  const cat = CATALOG_CONCEPTS.get(id);
+  if (cat) return cat;
   return null;
 }
 
+const CATALOG_CONCEPTS = new Map<string, Concept>();
+
+for (const crop of VERIFIED_CROPS_MATRIX) {
+  if (KB_BY_ID.has(crop.id)) continue;
+  CATALOG_CONCEPTS.set(crop.id, {
+    id: crop.id,
+    title: `${crop.name}: agro-climatic belt`,
+    kind: 'crop',
+    body: `${crop.name} grows across ${crop.soil} regions with ${crop.tempC} temperature and ${crop.rainCm} rainfall (${crop.indiaSeason}). Global top producers: ${crop.globalTop.join(', ')}.`,
+    points: [
+      `India standing: ${crop.indiaStanding}`,
+      `Top Indian states: ${crop.indiaTopStates}`,
+      `Frost tolerance: ${crop.frostTolerance}`,
+    ],
+    related: crop.enablingSystems,
+    layers: ['wind_belts', 'rivers_basins'],
+    sources: [{ title: crop.sourceNote, year: 2025 }],
+  });
+}
+
+for (const lf of CORE_60_LANDFORMS) {
+  const id = `landform-${lf.id}`;
+  CATALOG_CONCEPTS.set(id, {
+    id,
+    title: `${lf.name} (${lf.geneticType})`,
+    kind: 'place',
+    body: lf.processChain,
+    related: ['plate-tectonics', 'orographic-rain'],
+    layers: ['relief_bathymetry', 'tectonics'],
+    flyTo: [lf.lat, lf.lon, 2.3],
+    sources: [{ title: 'NCERT Physical Geography / USGS / NASA Earth Observatory Synthesis', year: 2025 }],
+  });
+}
+
+for (const seg of RING_OF_FIRE_SEGMENTS) {
+  const id = `rof-${seg.id}`;
+  CATALOG_CONCEPTS.set(id, {
+    id,
+    title: `Ring of Fire · ${seg.segment}`,
+    kind: 'hazard',
+    body: `Subduction geometry: ${seg.plates} along ${seg.trenchDepth}, feeding the ${seg.volcanicArc} volcanic chain.`,
+    points: [`Largest recorded earthquake: ${seg.largestQuake}`, `Major historical eruption: ${seg.largestEruption}`],
+    related: ['ring-of-fire', 'subduction', 'tsunami'],
+    layers: ['tectonics'],
+    sources: [{ title: 'USGS / Bird (2003) PB2002 Subduction Segments', year: 2025 }],
+  });
+}
+
+for (const haz of INDIA_AND_GLOBAL_HAZARDS) {
+  CATALOG_CONCEPTS.set(haz.id, {
+    id: haz.id,
+    title: haz.name,
+    kind: 'hazard',
+    body: `${haz.keyFacts} ${haz.updateNote}`,
+    related: ['plate-tectonics', 'tropical-cyclone', 'tsunami'],
+    layers: ['tectonics', 'wind_belts'],
+    sources: [{ title: haz.primarySource, year: 2026 }],
+  });
+}
+
+for (const cp of CHOKEPOINTS_AND_CORRIDORS) {
+  CATALOG_CONCEPTS.set(cp.id, {
+    id: cp.id,
+    title: cp.name,
+    kind: 'place',
+    body: `${cp.connects}. Throughput/scale: ${cp.metric}. ${cp.geopoliticalNote}`,
+    related: ['ocean-gyre', 'monsoon'],
+    layers: ['historical_chokepoints', 'ocean_currents'],
+    flyTo: [cp.lat, cp.lon, 2.4],
+    sources: [{ title: 'EIA / MEA Strategic Corridors & Maritime Chokepoints Register', year: 2026 }],
+  });
+}
+
+const KNOWN_PLATE_CODES = ALL_52_PLATES.map((p) => p.code);
+
 /** Everything the search box can find in the glossary. */
 export function conceptIndex(): { id: string; title: string; kind: ConceptKind }[] {
+  const plateCodes = Object.keys(plateNames).length > 0 ? Object.keys(plateNames) : KNOWN_PLATE_CODES;
   return [
     ...Object.entries(SYSTEMS).map(([id, s]) => ({ id, title: s.title, kind: s.kind })),
     ...BIOMES.map((b) => ({ id: `biome-${b.num}`, title: b.name, kind: 'biome' as const })),
-    ...Object.keys(plateNames).map((code) => ({ id: `plate-${code}`, title: plateName(code), kind: 'plate' as const })),
+    ...plateCodes.map((code) => ({ id: `plate-${code}`, title: plateName(code), kind: 'plate' as const })),
     ...[...KB_BY_ID.values()].map((c) => ({ id: c.id, title: c.title, kind: c.kind })),
+    ...[...CATALOG_CONCEPTS.values()].map((c) => ({ id: c.id, title: c.title, kind: c.kind })),
   ];
 }
 
 export function conceptTitle(id: string): string {
-  return SYSTEMS[id]?.title ?? KB_BY_ID.get(id)?.title ?? (id.startsWith('biome-') ? BIOME_BY_NUM[Number(id.slice(6))]?.short : null) ?? (id.startsWith('plate-') ? plateName(id.slice(6)) : id);
+  return (
+    SYSTEMS[id]?.title ??
+    KB_BY_ID.get(id)?.title ??
+    CATALOG_CONCEPTS.get(id)?.title ??
+    (id.startsWith('biome-') ? BIOME_BY_NUM[Number(id.slice(6))]?.short : null) ??
+    (id.startsWith('plate-') ? plateName(id.slice(6)) : id)
+  );
 }

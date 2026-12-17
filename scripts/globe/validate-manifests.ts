@@ -1,4 +1,8 @@
 import { ALL_EARTH_MODULES } from '../../src/data/earth-systems/index.ts';
+import { ALL_LESSON_TYPED_EDGES, ALL_LESSONS } from '../../src/data/earth-systems/lessons/index.ts';
+import { HISTORICAL_EVIDENCE_LAYERS } from '../../src/data/earth-systems/historicalEvidence.ts';
+import { SOURCES } from '../../src/data/earth-systems/sources.ts';
+import { validateTypedEdgesEvidence } from '../../src/components/globe/reasoningEngine.ts';
 import type {
   CausalChainStep,
   EarthSystemLayer,
@@ -440,6 +444,31 @@ function main() {
     }
   }
 
+  // Pass 4: TypedCausalEdge Evidence Gate & Lesson/Evidence Layer Integrity
+  const moduleTypedEdges = ALL_EARTH_MODULES.flatMap((m) => m.typed_causal_edges ?? []);
+  const allTypedEdges = [...moduleTypedEdges, ...ALL_LESSON_TYPED_EDGES];
+  const typedErrors = validateTypedEdgesEvidence(allTypedEdges);
+  for (const err of typedErrors) {
+    fail(`EvidenceGate: ${err}`);
+  }
+  for (const lesson of ALL_LESSONS) {
+    const nodeIds = new Set(lesson.nodes.map((n) => n.id));
+    for (const edge of lesson.edges) {
+      if (!nodeIds.has(edge.source)) fail(`Lesson '${lesson.id}' edge '${edge.id}' unresolved source '${edge.source}'`);
+      if (!nodeIds.has(edge.target)) fail(`Lesson '${lesson.id}' edge '${edge.id}' unresolved target '${edge.target}'`);
+    }
+    if (lesson.scenes.length < 6) {
+      fail(`Lesson '${lesson.id}' must define >= 6 scenes, found ${lesson.scenes.length}`);
+    }
+  }
+  for (const layer of HISTORICAL_EVIDENCE_LAYERS) {
+    for (const site of layer.evidence_sites) {
+      if (!SOURCES[site.source_id]) {
+        fail(`HistoricalEvidence '${layer.id}' site '${site.id}' cites unknown source_id '${site.source_id}'`);
+      }
+    }
+  }
+
   if (errors.length > 0) {
     console.error(`\n[validate-manifests] FAILED with ${errors.length} error(s):\n`);
     for (const err of errors) {
@@ -451,10 +480,11 @@ function main() {
   const totalFeatures = featureIds.size;
   const totalAnchors = anchorIds.size;
   const totalEdges = ALL_EARTH_MODULES.reduce((acc, m) => acc + m.causal_edges.length, 0);
+  const totalTypedEdges = allTypedEdges.length;
   const totalCountries = countryIds.size;
 
   console.log(
-    `[validate-manifests] PASS — Modules: ${ALL_EARTH_MODULES.length}, Features: ${totalFeatures}, Historical Anchors: ${totalAnchors}, Causal Edges: ${totalEdges}, Country Dossiers: ${totalCountries}`
+    `[validate-manifests] PASS — Modules: ${ALL_EARTH_MODULES.length}, Features: ${totalFeatures}, Historical Anchors: ${totalAnchors}, Causal Edges: ${totalEdges}, Typed Evidenced Edges: ${totalTypedEdges}, Lessons: ${ALL_LESSONS.length}, Country Dossiers: ${totalCountries}`
   );
 }
 

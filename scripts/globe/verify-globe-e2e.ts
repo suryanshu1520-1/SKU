@@ -367,6 +367,53 @@ async function main() {
         `[verify-globe-e2e] Control 7 (Pin fly-to + Causal Illumination + Dossier) PASS: illuminated=${debugAfterKhyber.illuminatedFeatureIds.length}`
       );
 
+      // 8b. Control 8: Reasoning Engine — Farakka Lesson, Predict Before Reveal, Break the Earth & Time Ladder
+      await page.getByTestId('open-lesson-btn').click();
+      await page.getByTestId('lesson-reasoning-drawer').waitFor({ state: 'visible', timeout: 10000 });
+      await page.getByTestId('scene-step-2').click();
+      await page.getByTestId('predict-prompt-box').waitFor({ state: 'visible', timeout: 5000 });
+      // The schedule is the answer, so it must stay hidden until the prediction is committed
+      assert(
+        (await page.getByTestId('lesson-sharing-schedule').count()) === 0,
+        'Sharing schedule must not be visible before the prediction is checked'
+      );
+      for (const m of [3, 4, 5]) {
+        await page.getByTestId(`predict-month-${m}`).click();
+      }
+      await page.getByTestId('predict-submit-btn').click();
+      const predFeedback = await page.getByTestId('prediction-feedback').innerText();
+      assert(/100%/.test(predFeedback), `Expected 100% for March–May (below 75,000 cusecs), got "${predFeedback}"`);
+      await page.getByTestId('lesson-sharing-schedule').waitFor({ state: 'visible', timeout: 5000 });
+
+      await page.getByTestId('lesson-tab-break').click();
+      await page.getByTestId('break-node-node_farakka_barrage').click();
+      await page.waitForFunction(
+        () => window.__TARK_GLOBE_DEBUG__?.brokenNodeIds?.includes('node_farakka_barrage'),
+        { timeout: 5000 }
+      );
+      await page.getByTestId('contested-mechanism-note').click();
+
+      await page.getByTestId('time-ladder-toggle-btn').click();
+      await page.getByTestId('time-stop-ice_age').click();
+      await page.waitForFunction(
+        () => window.__TARK_GLOBE_DEBUG__?.seaLevelM === -120 && window.__TARK_GLOBE_DEBUG__?.timeStop === 'ice_age',
+        { timeout: 5000 }
+      );
+      // Ice Age must not show the history evidence overlay
+      assert(
+        (await page.getByTestId('time-ladder-bar').innerText()).includes('Sea level'),
+        'Ice Age stop should show the sea-level control'
+      );
+      await page.getByTestId('time-stop-history').click();
+      await page.getByTestId('history-year--267').click();
+      await page.waitForFunction(
+        () => window.__TARK_GLOBE_DEBUG__?.historicalYear === -267 && window.__TARK_GLOBE_DEBUG__?.timeStop === 'history',
+        { timeout: 5000 }
+      );
+      // Close lesson and switch back to modern view cleanly
+      await page.getByLabel('Close lesson drawer').click();
+      console.log('[verify-globe-e2e] Control 8 (Reasoning Engine, Farakka, Break-the-Earth, Time Ladder) PASS');
+
       // 9. Verify /earth-systems alias route
       console.log('[verify-globe-e2e] Verifying /earth-systems route...');
       await page.goto(`${BASE_URL}/earth-systems`, { waitUntil: 'domcontentloaded', timeout: 30000 });
