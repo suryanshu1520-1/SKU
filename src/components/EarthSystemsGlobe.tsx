@@ -1,3 +1,6 @@
+import SailPanel from './globe/SailPanel';
+import { useSailMission } from './globe/sailSession';
+import { OSC_REGIONS, regionTone, type IodPhase } from '../data/earth-systems/oscillations';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, AlertTriangle, X, Globe2, RotateCcw, MousePointerClick, Map as MapIcon, Compass, Clock } from 'lucide-react';
 import type {
@@ -58,7 +61,7 @@ import {
 } from './globe/globeAtlas';
 import CurriculumBrowserModal from './globe/CurriculumBrowserModal';
 import ChainWalkOverlay, { WALK_STEPS } from './globe/ChainWalkOverlay';
-import { getMorphInfluence, type GlobeGeodata } from './globe/geoMath';
+import { getMorphInfluence, sampleElevNorm, type GlobeGeodata } from './globe/geoMath';
 import {
   BASE_LABELS,
   LENS_BY_KEY,
@@ -113,6 +116,9 @@ export default function EarthSystemsGlobe({
   const [zExaggeration, setZExaggeration] = useState<number>(6);
   const [activeMonth, setActiveMonth] = useState<number>(7);
   const [ensoPhase, setEnsoPhase] = useState<EnsoPhase>('neutral');
+  const [iodPhase, setIodPhase] = useState<IodPhase>('neutral');
+  const [sailOpen, setSailOpen] = useState(false);
+  const sailMission = useSailMission();
   const [activeOrographicBarrier, setActiveOrographicBarrier] =
     useState<OrographicBarrierKey | null>(null);
   const [activeRiverKey, setActiveRiverKey] = useState<RiverTraceKey | null>(null);
@@ -284,8 +290,10 @@ export default function EarthSystemsGlobe({
   const activeHistoricalEvidence = useMemo(() => {
     // Evidence-shaded history belongs to the history stops only (never on the Ice Age shelf)
     if (timeStop !== 'history' && timeStop !== 'modern') return null;
+    // The evidence layers (Ashoka, Radcliffe, Farakka) belong to the Ganga story: keep them out of other lessons
+    if (activeLessonId && activeLessonId !== 'lesson_farakka') return null;
     return selectHistoricalEvidenceForYear(historicalYear);
-  }, [timeStop, historicalYear]);
+  }, [timeStop, historicalYear, activeLessonId]);
 
 
 
@@ -462,6 +470,7 @@ export default function EarthSystemsGlobe({
     setZExaggeration(6);
     setActiveMonth(7);
     setEnsoPhase('neutral');
+    setIodPhase('neutral');
     setMeasureActive(false);
     setMeasurePoints([]);
     setCameraTargetLatLon([20, 78]);
@@ -765,6 +774,25 @@ export default function EarthSystemsGlobe({
     setWebGLError(msg);
   }, []);
 
+  // Sail it yourself: the sea test uses the same relief grid as the globe
+  const isSea = useCallback((lat: number, lon: number) => sampleElevNorm(lat, lon, geodata?.elev_grid) < 0, [geodata]);
+  const handleSailFly = useCallback((lat: number, lon: number) => {
+    setCameraTargetLatLon([lat, lon]);
+    setFlyNonce((n) => n + 1);
+  }, []);
+
+  // Phase dial: turning an ocean's dial brings that ocean round to face you
+  const handleDialEnso = useCallback((p: EnsoPhase) => {
+    setEnsoPhase(p);
+    setCameraTargetLatLon([0, -150]);
+    setFlyNonce((n) => n + 1);
+  }, []);
+  const handleDialIod = useCallback((p: IodPhase) => {
+    setIodPhase(p);
+    setCameraTargetLatLon([-2, 80]);
+    setFlyNonce((n) => n + 1);
+  }, []);
+
   // Expose deterministic debug state for Playwright & telemetry
   useEffect(() => {
     const debugState: TarkGlobeDebugState = {
@@ -792,6 +820,7 @@ export default function EarthSystemsGlobe({
       historicalYear,
       brokenNodeIds,
       windParticlesOn: layerVisibility.wind_belts,
+      iodPhase,
     };
     window.__TARK_GLOBE_DEBUG__ = debugState;
   }, [
@@ -801,6 +830,7 @@ export default function EarthSystemsGlobe({
     morphInfluence,
     activeMonth,
     ensoPhase,
+    iodPhase,
     illuminatedNodeIds,
     cameraTargetLatLon,
     layerVisibility,
@@ -954,8 +984,31 @@ export default function EarthSystemsGlobe({
       swatch: activeHistoricalEvidence?.precision === 'fixed_by_law' ? '#5fc4d4' : '#fbbf24',
       priority: 960 - i,
     }));
-    return [...pins, ...evidencePins, ...riverEnds, ...BASE_LABELS, ...reference, ...riverLabels, ...stories, ...biomeLabels, ...features].sort((a, b) => b.priority - a.priority);
-  }, [layerVisibility, selectedNodeId, illuminatedSet, atlas, mapLayers, atlasPins, rivers, riverFocusId, riverFocus, isPlaceVisible, storyPins, biomesOn, biomeFocus, activeHistoricalEvidence]);
+    // Phase dial: name each shaded index region and say which way it has swung
+    const oscPins: GlobeLabel[] = OSC_REGIONS.flatMap((r, i) => {
+      const tone = regionTone(r.id, ensoPhase, iodPhase);
+      if (!tone) return [];
+      return [
+        {
+          key: `osc-${r.id}`,
+          text: `${r.name}: ${tone === 'warm' ? 'warmer' : 'cooler'} than normal`,
+          lat: (r.latMin + r.latMax) / 2,
+          lon: (r.lonMin + r.lonMax) / 2,
+          kind: 'pin' as const,
+          swatch: tone === 'warm' ? '#f87171' : '#38bdf8',
+          priority: 950 - i,
+        },
+      ];
+    });
+    // Sail it yourself: name the harbours
+    const sailPins: GlobeLabel[] = sailMission
+      ? [
+          { key: 'sail-start', text: `From ${sailMission.start.name}`, lat: sailMission.start.lat, lon: sailMission.start.lon, kind: 'pin' as const, swatch: '#eca058', priority: 990 },
+          { key: 'sail-target', text: `To ${sailMission.target.name.replace(/^the /, '')}`, lat: sailMission.target.lat, lon: sailMission.target.lon, kind: 'pin' as const, swatch: '#5fc4d4', priority: 991 },
+        ]
+      : [];
+    return [...sailPins, ...pins, ...evidencePins, ...oscPins, ...riverEnds, ...BASE_LABELS, ...reference, ...riverLabels, ...stories, ...biomeLabels, ...features].sort((a, b) => b.priority - a.priority);
+  }, [layerVisibility, selectedNodeId, illuminatedSet, atlas, mapLayers, atlasPins, rivers, riverFocusId, riverFocus, isPlaceVisible, storyPins, biomesOn, biomeFocus, activeHistoricalEvidence, ensoPhase, iodPhase, sailMission]);
 
   // Reading a biome (from a label, the place reader or search) lights it on the map
   useEffect(() => {
@@ -1011,6 +1064,7 @@ export default function EarthSystemsGlobe({
         morphInfluence={morphInfluence}
         activeMonth={activeMonth}
         ensoPhase={ensoPhase}
+        iodPhase={iodPhase}
         activeOrographicBarrier={activeOrographicBarrier}
         activeRiverKey={activeRiverKey}
         selectedNodeId={selectedNodeId}
@@ -1344,6 +1398,10 @@ export default function EarthSystemsGlobe({
                 onExit={handleExitWalk}
               />
             </div>
+          ) : sailOpen ? (
+            <div className="relative md:static w-full">
+              <SailPanel isSea={isSea} onFly={handleSailFly} onClose={() => setSailOpen(false)} onOpenConcept={handleOpenConcept} />
+            </div>
           ) : (
             <GlobeLensDeck
               lens={lens}
@@ -1355,7 +1413,10 @@ export default function EarthSystemsGlobe({
               activeMonth={activeMonth}
               onChangeMonth={setActiveMonth}
               ensoPhase={ensoPhase}
-              onChangeEnsoPhase={setEnsoPhase}
+              onChangeEnsoPhase={handleDialEnso}
+              iodPhase={iodPhase}
+              onChangeIodPhase={handleDialIod}
+              onOpenSail={() => setSailOpen(true)}
               activeOrographicBarrier={activeOrographicBarrier}
               onTriggerOrographic={handleTriggerOrographic}
               activeRiverKey={activeRiverKey}
@@ -1412,7 +1473,7 @@ export default function EarthSystemsGlobe({
         </div>
       )}
 
-      {/* Cross-Subject Reasoning Lesson Drawer (Farakka 8-scene & Kaveri 6-scene) */}
+      {/* Cross-subject lesson drawer: every lesson in the library */}
       {isLessonVisible && activeLesson && (
         <div className="pointer-events-auto absolute z-35 left-0 right-0 bottom-0 h-[62%] md:h-auto md:left-auto md:top-4 md:right-4 md:bottom-4 md:w-[404px] flex flex-col">
           <LessonReasoningDrawer

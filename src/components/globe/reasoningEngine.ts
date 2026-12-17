@@ -162,6 +162,8 @@ const PREDICTION_ANSWERS: Record<
     truthSummary: string;
     misconceptionConceptId: string;
     gapExplanation: string;
+    /** Said when the prediction matches exactly (shade-months) or lands in range (drop-pin). */
+    matchNote?: string;
   }
 > = {
   'ans_farakka_lean_months': {
@@ -169,6 +171,7 @@ const PREDICTION_ANSWERS: Record<
     truthSummary:
       'In the treaty’s 1949–88 averages (Annexure II), flow first drops below 75,000 cusecs on 1–10 March (74,419) and stays below it until 11–20 May (73,590). January and February stay above it.',
     misconceptionConceptId: 'monsoon',
+    matchNote: 'Exact match: the squeeze runs from March to mid-May.',
     gapExplanation:
       'January (about 90,000–1,07,500 cusecs) and February (about 79,000–86,000) are dry but still above 75,000, so India takes its full 40,000 then. The squeeze runs from March to mid-May.',
   },
@@ -190,10 +193,37 @@ const PREDICTION_ANSWERS: Record<
   },
   'ans_cauvery_sw_monsoon_pin': {
     pin: [12.38, 75.49],
+    matchNote: 'Your pin is within the tolerance of Talakaveri, the Kaveri’s source.',
     truthSummary: 'Talakaveri in Kodagu (Western Ghats, Karnataka) captures the heavy June–September SW monsoon feeding Kabini, Hemavati and Harangi.',
     misconceptionConceptId: 'orographic-rain',
     gapExplanation:
       'Karnataka reservoirs fill during the SW monsoon (Jun–Sep), whereas lower delta Tamil Nadu (Thanjavur) relies primarily on the Oct–Dec NE monsoon — creating a two-calendar mismatch.',
+  },
+  'ans_air_worst_months': {
+    months: [11, 12, 1],
+    truthSummary:
+      'In CAQM’s monthly averages for 2018–2025, only November (about 347), December (about 335) and January (about 315) average “Very Poor” (above 300). October is “Poor” (about 228). July to September are the cleanest.',
+    misconceptionConceptId: 'lapse-rate',
+    matchNote: 'Exact match: November, December and January.',
+    gapExplanation:
+      'The farm fires end by late November, yet December and January stay nearly as bad. The winter weather, not only the smoke, keeps the air dirty.',
+  },
+  'ans_air_smoke_source': {
+    pin: [30.3, 75.4],
+    matchNote: 'Your pin is in the paddy fields of Punjab, upwind of Delhi.',
+    truthSummary:
+      'Most farm fires burn in Punjab’s paddy fields, north-west of Delhi: 7,206 of the 7,682 counted in 2026. After the monsoon the light winds blow from the north-west, towards Delhi.',
+    misconceptionConceptId: 'monsoon',
+    gapExplanation:
+      'Look upwind. After the monsoon withdraws, Delhi’s light winds come mostly from the north-west, across Punjab and Haryana.',
+  },
+  'ans_air_break_cause': {
+    nodeId: 'node_air_winter_lid',
+    truthSummary:
+      'Only the winter lid is necessary. Switch off every farm fire and November still has a shallow, stagnant boundary layer trapping Delhi’s own emissions, which is why December and January stay “Very Poor” after the fires stop.',
+    misconceptionConceptId: 'lapse-rate',
+    gapExplanation:
+      'Smoke adds to the peak, but its share is contested (from about 10% to over 50% on single days). The weather lid acts every winter, with or without fires.',
   },
   'ans_cauvery_break_monsoon': {
     nodeId: 'node_cauvery_sw_monsoon',
@@ -230,7 +260,7 @@ export function evaluatePrediction(prompt: ScenePrompt, sub: PredictionSubmissio
       scorePct: score,
       truthSummary: ans.truthSummary,
       gapNote: exact
-        ? 'Exact match: the treaty’s lean season runs 1 January – 31 May.'
+        ? ans.matchNote ?? 'Exact match.'
         : `You shaded ${picked.size} month(s); key gap: ${ans.gapExplanation}`,
       misconceptionConceptId: exact ? undefined : ans.misconceptionConceptId,
     };
@@ -280,7 +310,7 @@ export function evaluatePrediction(prompt: ScenePrompt, sub: PredictionSubmissio
       correct: ok,
       scorePct: ok ? 100 : Math.max(10, Math.round(100 - degErr * 6)),
       truthSummary: ans.truthSummary,
-      gapNote: ok ? 'Your pin is within the tolerance of Talakaveri, the Kaveri’s source.' : ans.gapExplanation,
+      gapNote: ok ? ans.matchNote ?? 'Your pin is close enough.' : ans.gapExplanation,
       misconceptionConceptId: ok ? undefined : ans.misconceptionConceptId,
     };
   }

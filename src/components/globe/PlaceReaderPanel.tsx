@@ -1,3 +1,4 @@
+import { lessonsNear } from '../../data/earth-systems/lessons';
 import { X, MapPin, ArrowUpRight, CircleSlash, Layers, Landmark, Coins, History } from 'lucide-react';
 import { COUNTRY_DOSSIER_REGISTRY } from '../../data/earth-systems';
 import { findNearestCoreSample } from '../../data/earth-systems/coreSampleIndia';
@@ -78,12 +79,9 @@ export default function PlaceReaderPanel({
   const ends = river ? riverEnds(river) : null;
   const riverMeta = river?.name ? INDIAN_RIVERS_META_BY_NAME[river.name.toLowerCase()] : undefined;
   const coreSample = report ? findNearestCoreSample(report.lat, report.lon, report.countryIso3) : null;
-  // Only two slices have a guided lesson behind them
-  const coreLessonId = coreSample?.id.includes('cauvery')
-    ? 'lesson_cauvery'
-    : coreSample?.id.includes('farakka')
-    ? 'lesson_farakka'
-    : null;
+  // Lessons whose places lie near this point: the place leads into the lesson
+  const nearLessons = report && !report.isOcean ? lessonsNear(report.lat, report.lon) : [];
+  const coreLessonId = coreSample ? nearLessons[0]?.lesson.id ?? null : null;
   const dossierIso = report?.countryIso3 && COUNTRY_DOSSIER_REGISTRY[report.countryIso3] ? report.countryIso3 : null;
   const atlasIso = report?.countryIso3 && COUNTRY_ATLAS_BY_ISO[report.countryIso3] ? report.countryIso3 : null;
 
@@ -418,10 +416,34 @@ export default function PlaceReaderPanel({
                     onClick={() => onOpenLesson(coreLessonId)}
                     className={`mt-3 w-full h-10 rounded-[7px] bg-[#0194a8]/20 border border-[#5fc4d4]/45 text-[#7fd6e4] hover:bg-[#0194a8]/30 font-sans text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer ${focusRing}`}
                   >
-                    Start the {coreLessonId === 'lesson_cauvery' ? 'Kaveri' : 'Farakka'} lesson
+                    Start the {nearLessons[0]?.lesson.short_name} lesson
                     <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                 )}
+              </section>
+            )}
+
+            {onOpenLesson && nearLessons.length > 0 && !coreSample && (
+              <section data-testid="place-lessons" className={section}>
+                <h3 className={heading}>Lessons that pass through here</h3>
+                <ul className="mt-2 space-y-1.5">
+                  {nearLessons.map(({ lesson, nodeLabel }) => (
+                    <li key={lesson.id}>
+                      <button
+                        type="button"
+                        data-testid={`place-lesson-${lesson.id}`}
+                        onClick={() => onOpenLesson(lesson.id)}
+                        className={`w-full min-h-11 px-3 py-2 rounded-[7px] bg-[#0194a8]/15 border border-[#5fc4d4]/35 hover:bg-[#0194a8]/25 text-left cursor-pointer ${focusRing}`}
+                      >
+                        <span className="flex items-center justify-between gap-2 font-sans text-[14px] font-semibold text-[#7fd6e4]">
+                          {lesson.short_name} · {lesson.minutes} min
+                          <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        </span>
+                        <span className="mt-0.5 block font-sans text-[12px] leading-snug text-[#b5c1d1]">Near here: {nodeLabel}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               </section>
             )}
 

@@ -154,8 +154,40 @@ export interface HydrographPoint {
   guaranteed_to?: 'india' | 'bangladesh';
 }
 
+/** A lesson family: one reusable question shape (see docs/globe/GLOBE_DEPTH_ROADMAP.md §2). */
+export type LessonFamilyKey =
+  | 'shared_water'
+  | 'air_and_season'
+  | 'chokepoints'
+  | 'empires'
+  | 'lines_on_map'
+  | 'hazards'
+  | 'industry'
+  | 'food_and_farm'
+  | 'people_moving'
+  | 'changing_climate'
+  | 'federal_map'
+  | 'ports_and_power';
+
+export interface MonthlySeries {
+  /** What is measured, e.g. "Delhi, average AQI". */
+  label: string;
+  /** Twelve values, January first. */
+  values: number[];
+  /** A threshold line drawn across the chart, e.g. the "Very Poor" AQI band. */
+  threshold?: { value: number; label: string };
+  caption: string;
+  source_id: string;
+}
+
 export interface LessonDefinition {
   id: string;
+  /** Which family of lessons this belongs to, for the lesson library. */
+  family: LessonFamilyKey;
+  /** One or two words for the library list, e.g. "Farakka". */
+  short_name: string;
+  /** Rough time to work through every scene, in minutes. */
+  minutes: number;
   title: string;
   subtitle: string;
   region: string;
@@ -164,6 +196,8 @@ export interface LessonDefinition {
   edges: TypedCausalEdge[];
   scenes: Scene[];
   hydrograph?: HydrographPoint[];
+  /** A sourced value for each month, revealed after a shade-months prediction. */
+  monthly_series?: MonthlySeries;
   mains_prompt: {
     question: string;
     word_limit: number;
@@ -344,6 +378,8 @@ export interface TarkGlobeDebugState {
   historicalYear?: number | null;
   brokenNodeIds?: string[];
   windParticlesOn?: boolean;
+  /** Indian Ocean Dipole phase on the phase dial. */
+  iodPhase?: 'negative' | 'neutral' | 'positive';
 }
 
 declare global {

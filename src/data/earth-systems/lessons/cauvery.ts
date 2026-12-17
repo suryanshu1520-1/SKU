@@ -2,6 +2,9 @@ import type { LessonDefinition } from '../../../types/earthSystems';
 
 export const CAUVERY_LESSON: LessonDefinition = {
   id: 'lesson_cauvery',
+  family: 'shared_water',
+  short_name: 'Kaveri',
+  minutes: 10,
   title: 'The Kaveri (Cauvery) Basin',
   subtitle: 'Why two opposite monsoons inside one Peninsular plateau pit Karnataka’s Kharif upland against Tamil Nadu’s Samba delta — and how Article 262 decides.',
   region: 'Southern Peninsular Plateau & Delta (Karnataka, Tamil Nadu, Kerala, Puducherry)',
