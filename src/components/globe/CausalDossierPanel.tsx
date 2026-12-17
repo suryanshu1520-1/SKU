@@ -8,6 +8,7 @@ import type {
   SpatialFeature,
 } from '../../types/earthSystems';
 import { COUNTRY_DOSSIER_REGISTRY } from '../../data/earth-systems';
+import { LinkedText } from './conceptLinks';
 import {
   LAYER_META,
   countryName,
@@ -30,6 +31,8 @@ interface CausalDossierPanelProps {
   onSelectCountry: (iso3: string) => void;
   onClearSelection: () => void;
   onStartWalk?: (nodeId: string) => void;
+  /** Opens a glossary explainer for a linked term in the chain text. */
+  onOpenConcept?: (id: string) => void;
 }
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e0d0ab]';
@@ -44,7 +47,7 @@ const STORY: { key: keyof CausalChainStep; scale: string }[] = [
   { key: 'consequence', scale: 'What it means for people' },
 ];
 
-function CausalStory({ chain }: { chain: CausalChainStep }) {
+function CausalStory({ chain, onOpenConcept }: { chain: CausalChainStep; onOpenConcept?: (id: string) => void }) {
   return (
     <ol className="relative">
       {STORY.map((step, i) => {
@@ -62,7 +65,9 @@ function CausalStory({ chain }: { chain: CausalChainStep }) {
             />
             <div>
               <p className={`font-sans text-[12px] ${isLast ? 'text-[#e0d0ab]' : 'text-[#8fa0b8]'}`}>{step.scale}</p>
-              <p className="font-serif text-[16px] leading-[1.55] text-[#f4ecd8] mt-0.5">{chain[step.key]}</p>
+              <p className="font-serif text-[16px] leading-[1.55] text-[#f4ecd8] mt-0.5">
+                <LinkedText text={chain[step.key]} onOpen={onOpenConcept} />
+              </p>
             </div>
           </li>
         );
@@ -195,6 +200,7 @@ export default function CausalDossierPanel({
   onSelectCountry,
   onClearSelection,
   onStartWalk,
+  onOpenConcept,
 }: CausalDossierPanelProps) {
   const activeNodeId = selectedAnchor?.id ?? selectedFeature?.id ?? null;
 
@@ -255,7 +261,7 @@ export default function CausalDossierPanel({
       </header>
 
       <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar overscroll-contain px-5 py-5">
-        {lede && <p className="font-serif text-[18px] leading-[1.5] text-[#f4ecd8]">{lede}</p>}
+        {lede && <p className="font-serif text-[18px] leading-[1.5] text-[#f4ecd8]"><LinkedText text={lede} onOpen={onOpenConcept} /></p>}
 
         {activeNodeId && onStartWalk && (
           <button
@@ -271,7 +277,7 @@ export default function CausalDossierPanel({
         {chain && (
           <section className={section}>
             <h3 className={`${heading} mb-4`}>Why it's here</h3>
-            <CausalStory chain={chain} />
+            <CausalStory chain={chain} onOpenConcept={onOpenConcept} />
           </section>
         )}
 
@@ -355,7 +361,7 @@ export default function CausalDossierPanel({
                     </button>
                   )}
                 </div>
-                <CausalStory chain={hma.causal_chain} />
+                <CausalStory chain={hma.causal_chain} onOpenConcept={onOpenConcept} />
               </section>
             ))}
 

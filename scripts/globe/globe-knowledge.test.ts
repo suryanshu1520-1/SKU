@@ -85,7 +85,7 @@ test('concepts: every link resolves, and plates read like a wiki', async () => {
     const p = getConcept(`plate-${code}`, geodata.tectonic_boundaries);
     assert.ok(p && p.body.length > 60, code);
   }
-  assert.equal(BIOMES.length, 14);
+  assert.equal(BIOMES.length, 16);
   for (const b of BIOMES) for (const s of b.systems) assert.ok(getConcept(s), `biome ${b.num} → ${s}`);
 });
 

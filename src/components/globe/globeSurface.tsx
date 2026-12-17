@@ -16,6 +16,7 @@ import {
 } from './globeFlat';
 import { POLITICAL_GLSL_BODY, POLITICAL_GLSL_HEAD } from './globePolitical';
 import { BIOME_GLSL_BODY, BIOME_GLSL_HEAD } from './globeBiomes';
+import { SOIL_GLSL_BODY, SOIL_GLSL_HEAD } from './globeSoil';
 
 /* ------------------------------------------------------------------ */
 /* Shared lighting state                                               */
@@ -52,6 +53,11 @@ export const planetUniforms = {
   uBiomeHover: { value: 0 },
   uBiomeFocusOn: { value: 0 },
   uBiomeTime: { value: 0 },
+  // Soils: per-pixel USDA texture class + a 16-texel colour table (see globeSoil.ts)
+  uSoilTex: { value: null as THREE.Texture | null },
+  uSoilLut: { value: null as THREE.Texture | null },
+  uSoilSize: { value: new THREE.Vector2(1440, 720) },
+  uSoilMix: { value: 0 },
 };
 
 const DETAIL_PATCH_URL = '/assets/globe/detail_south_asia.webp';
@@ -207,6 +213,7 @@ uniform vec4 uDetailBox;
 varying vec3 vGlobePos;
 ${POLITICAL_GLSL_HEAD}
 ${BIOME_GLSL_HEAD}
+${SOIL_GLSL_HEAD}
 `;
 
 const PLANET_DETAIL_BODY = /* glsl */ `
@@ -222,6 +229,7 @@ if (uHasDetail > 0.5) {
   }
 }
 ${BIOME_GLSL_BODY}
+${SOIL_GLSL_BODY}
 ${POLITICAL_GLSL_BODY}
 `;
 
@@ -281,7 +289,7 @@ export function applyPlanetShading(mat: THREE.MeshStandardMaterial) {
     injectFlatBuiltin(shader);
   };
   mat.userData._tarkFlat = true;
-  mat.customProgramCacheKey = () => 'tark-planet-v9';
+  mat.customProgramCacheKey = () => 'tark-planet-v10';
   mat.needsUpdate = true;
 }
 

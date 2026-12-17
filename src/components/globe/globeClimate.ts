@@ -101,7 +101,7 @@ export function classifyKoppen(
       code: 'Marine',
       label: 'Open Ocean Surface',
       group: 'Marine',
-      mechanism: 'Governed by wind-driven surface gyres, SST gradients, and latent heat flux rather than land Köppen classes.',
+      mechanism: 'Open sea: winds, currents and sea temperature set the weather here; land climate types do not apply.',
     };
   }
   const absLat = Math.abs(lat);
@@ -120,14 +120,14 @@ export function classifyKoppen(
         code: 'EF',
         label: 'Ice Cap / Perpetual Frost',
         group: 'E · Polar / Alpine',
-        mechanism: 'Warmest-month temperature ≤ 0 °C (Beck 2023); high ice-albedo feedback maintains year-round glacial cover.',
+        mechanism: 'Even the warmest month stays below freezing; bright ice reflects the sunlight, which keeps it frozen.',
       };
     }
     return {
       code: 'ET',
       label: 'Tundra / Alpine',
       group: 'E · Polar / Alpine',
-      mechanism: 'Warmest-month temperature between 0 °C and 10 °C; supports alpine meadows, permafrost, and sparse scrub.',
+      mechanism: 'The warmest month is between 0 °C and 10 °C: too cold for trees, warm enough for mosses, grasses and dwarf shrubs over frozen ground.',
     };
   }
 
@@ -140,14 +140,14 @@ export function classifyKoppen(
         code: coldDesert || !hot ? 'BWk' : 'BWh',
         label: coldDesert || !hot ? 'Cold Desert' : 'Hot Desert',
         group: 'B · Arid',
-        mechanism: 'Mean annual rainfall falls below 5 × threshold P_th due to subtropical sinking air, cold current inversion, or mountain rain shadow.',
+        mechanism: 'Very little rain: sinking subtropical air, a cold current offshore or mountains upwind keep the clouds away.',
       };
     }
     return {
       code: hot ? 'BSh' : 'BSk',
       label: hot ? 'Hot Semi-Arid Steppe' : 'Cold Semi-Arid Steppe',
       group: 'B · Arid',
-      mechanism: 'Transitional moisture deficit (5 × P_th ≤ MAP < 10 × P_th) bordering subtropical desert rims or rain-shadow interiors.',
+      mechanism: 'A little wetter than a desert, on the rim of the dry belts or in the lee of mountains.',
     };
   }
 
@@ -158,7 +158,7 @@ export function classifyKoppen(
         code: 'Af',
         label: 'Tropical Rainforest',
         group: 'A · Tropical',
-        mechanism: 'All months ≥ 18 °C and driest month ≥ 60 mm rain under near-permanent ITCZ convection.',
+        mechanism: 'Every month is warm and wet: the rain belt is overhead nearly all year.',
       };
     }
     if (inSouthAsiaMonsoon && (lat < 14 && lon >= 78 && lon <= 82)) {
@@ -166,7 +166,7 @@ export function classifyKoppen(
         code: 'As',
         label: 'Tropical Savanna (Winter-Wet NE Monsoon)',
         group: 'A · Tropical',
-        mechanism: 'Coromandel exception: lies in SW monsoon rain shadow, receiving peak rain Oct–Dec from northeast winds picking up Bay of Bengal moisture.',
+        mechanism: 'The Coromandel exception: sheltered from the summer monsoon, this coast gets most of its rain in October to December, from north-east winds that cross the Bay of Bengal.',
       };
     }
     if (inSouthAsiaMonsoon && (lon < 77.5 || lon > 88)) {
@@ -174,14 +174,14 @@ export function classifyKoppen(
         code: 'Am',
         label: 'Tropical Monsoon',
         group: 'A · Tropical',
-        mechanism: 'Brief dry season offset by massive windward orographic SW monsoon totals (P_dry ≥ 100 - MAP/25).',
+        mechanism: 'A short dry season, made up for by very heavy monsoon rain on slopes facing the south-west wind.',
       };
     }
     return {
       code: biomeNum === 1 ? 'Am' : 'Aw',
       label: biomeNum === 1 ? 'Tropical Monsoon' : 'Tropical Savanna (Wet/Dry)',
       group: 'A · Tropical',
-      mechanism: 'Pronounced wet summer and dry winter driven by seasonal north-south migration of the ITCZ and trade-wind belt.',
+      mechanism: 'A wet summer and a dry winter, as the rain belt follows the sun north and south.',
     };
   }
 
@@ -197,7 +197,7 @@ export function classifyKoppen(
         code: estThot >= 22 ? 'Dwa' : 'Dwb',
         label: 'Monsoon-Influenced Continental',
         group: 'D · Continental',
-        mechanism: 'Cold, dry Siberian-outflow winter alternating with warm monsoon summer rain (P_wdry < P_swet/10).',
+        mechanism: 'Bitter, dry winter winds from Siberia, then warm monsoon rain in summer.',
         ncertNote,
       };
     }
@@ -205,7 +205,7 @@ export function classifyKoppen(
       code: absLat >= 53 ? 'Dfc' : estThot >= 22 ? 'Dfa' : 'Dfb',
       label: absLat >= 53 ? 'Subarctic / Taiga' : 'Humid Continental',
       group: 'D · Continental',
-      mechanism: 'Strong landmass continentality and mid-latitude cyclonic precipitation through all seasons.',
+      mechanism: 'Deep inside a large continent, so summers and winters are extreme; passing storms bring rain or snow in every season.',
       ncertNote,
     };
   }
@@ -216,7 +216,7 @@ export function classifyKoppen(
       code: estThot >= 22 ? 'Csa' : 'Csb',
       label: 'Mediterranean (Dry-Summer Subtropical)',
       group: 'C · Temperate',
-      mechanism: 'Poleward shift of subtropical high parches summers (P_sdry < 40 mm), while equatorward westerlies bring winter rain.',
+      mechanism: 'In summer the subtropical high moves over and dries everything out; in winter it retreats and westerly storms bring the rain.',
     };
   }
   if (inSouthAsiaMonsoon || inEastAsiaMonsoon) {
@@ -232,7 +232,7 @@ export function classifyKoppen(
       code: estElevM > 1400 ? 'Cwb' : 'Cwa',
       label: estElevM > 1400 ? 'Subtropical Highland Monsoon' : 'Monsoon-Influenced Humid Subtropical',
       group: 'C · Temperate',
-      mechanism: 'Distinct dry winter and wet SW monsoon summer (P_wdry < P_swet/10); typical across the Indo-Gangetic Plain.',
+      mechanism: 'A dry winter and a wet south-west monsoon summer, typical of the Ganga plain.',
     };
   }
   if (absLat >= 45 && kmSea < 600) {
@@ -247,7 +247,7 @@ export function classifyKoppen(
     code: estThot >= 22 ? 'Cfa' : 'Cfb',
     label: 'Humid Subtropical / Temperate',
     group: 'C · Temperate',
-    mechanism: 'Mild winters (0 °C < T_cold < 18 °C) with year-round moisture from storm tracks or onshore flows.',
+    mechanism: 'Mild winters, with moisture all year from passing storms or winds off the sea.',
     ncertNote: estTcold <= 3 ? 'Beck et al. (2023) use 0 °C as the Temperate/Continental boundary (vs. NCERT Class 11 -3 °C).' : undefined,
   };
 }
@@ -320,4 +320,68 @@ export function explainPlace(
   const koppen = classifyKoppen(lat, lon, clampedEn, ocean, kmSea, biome?.biome.num ?? null, Boolean(cold));
 
   return { factors, biome, plate, river: ocean ? null : nearestRiver(d.rivers, lat, lon, 25), koppen };
+}
+
+/**
+ * A Köppen code in plain words: what the year is like, and each letter decoded. Letter meanings
+ * follow the Köppen–Geiger definitions used by Peel et al. (2007) and Beck et al. (2023).
+ */
+export interface KoppenPlain {
+  year: string;
+  letters: { letter: string; meaning: string }[];
+}
+
+const KOPPEN_YEAR: Record<string, string> = {
+  Af: 'Hot and wet all year. There is no dry season: it rains most afternoons.',
+  Am: 'Hot all year, with a short dry spell and then very heavy monsoon rain.',
+  Aw: 'Hot all year, with a wet season when the rain belt is overhead and a long dry season when it moves away.',
+  As: 'Hot all year. Unusually, the rain comes in autumn and early winter, not in summer.',
+  BWh: 'Hot desert: very little rain in any month, scorching summers and warm winters.',
+  BWk: 'Cold desert: very little rain, hot summers and freezing winters.',
+  BSh: 'Hot and semi-arid: a short, unreliable rainy season and a long dry one.',
+  BSk: 'Semi-arid steppe: dry most of the year, with hot summers and cold winters.',
+  Cwa: 'Hot, wet summers and mild, dry winters. Nearly all the year’s rain falls in the monsoon months.',
+  Cwb: 'Mild all year because of the height: wet summers and dry, cool winters.',
+  Cfa: 'Hot, humid summers and mild winters, with rain in every season.',
+  Cfb: 'Mild summers and cool winters, with rain spread through the year.',
+  Csa: 'Hot, dry summers and mild, rainy winters.',
+  Csb: 'Warm, dry summers and mild, rainy winters.',
+  Dwa: 'Hot, wet summers and very cold, dry winters.',
+  Dwb: 'Warm, wet summers and very cold, dry winters.',
+  Dfa: 'Hot summers and freezing winters, with rain or snow in every season.',
+  Dfb: 'Warm summers and long freezing winters, with rain or snow in every season.',
+  Dfc: 'Short cool summers and very long, severe winters.',
+  ET: 'Cold all year: even the warmest month stays below 10 °C, too cold for trees.',
+  EF: 'Frozen all year: no month rises above freezing.',
+};
+
+const FIRST: Record<string, string> = {
+  A: 'Tropical: every month averages 18 °C or more',
+  B: 'Dry: more water could evaporate than falls as rain',
+  C: 'Temperate: the coldest month is above 0 °C but below 18 °C',
+  D: 'Continental: the coldest month is below 0 °C, and summers are warm',
+  E: 'Polar or high mountain: the warmest month is below 10 °C',
+};
+
+function secondLetter(first: string, l: string): string | null {
+  if (first === 'A') return ({ f: 'wet all year, no dry month', m: 'monsoon: a short dry season, made up for by very heavy rain', w: 'a dry season in winter', s: 'a dry season in summer' } as Record<string, string>)[l] ?? null;
+  if (first === 'B') return ({ W: 'desert', S: 'steppe: semi-arid, a little wetter than desert' } as Record<string, string>)[l] ?? null;
+  if (first === 'E') return ({ T: 'tundra: some months above freezing', F: 'ice cap: no month above freezing' } as Record<string, string>)[l] ?? null;
+  return ({ f: 'no dry season', w: 'dry winter: the driest winter month gets a tenth of the wettest summer month’s rain, or less', s: 'dry summer' } as Record<string, string>)[l] ?? null;
+}
+
+function thirdLetter(first: string, l: string): string | null {
+  if (first === 'B') return ({ h: 'hot: the year averages 18 °C or more', k: 'cold: the year averages below 18 °C' } as Record<string, string>)[l] ?? null;
+  return ({ a: 'hot summer: the warmest month averages 22 °C or more', b: 'warm summer: at least four months average 10 °C or more', c: 'cool, short summer', d: 'very cold winter' } as Record<string, string>)[l] ?? null;
+}
+
+export function koppenPlain(code: string): KoppenPlain | null {
+  if (!/^[A-E]/.test(code)) return null;
+  const first = code[0];
+  const letters = [{ letter: first, meaning: FIRST[first] }];
+  const s = code[1] && secondLetter(first, code[1]);
+  if (s) letters.push({ letter: code[1], meaning: s });
+  const t = code[2] && thirdLetter(first, code[2]);
+  if (t) letters.push({ letter: code[2], meaning: t });
+  return { year: KOPPEN_YEAR[code] ?? '', letters };
 }

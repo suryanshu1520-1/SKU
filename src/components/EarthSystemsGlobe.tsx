@@ -25,6 +25,7 @@ import OrographicCrossSection, {
   BARRIER_FEATURE_IDS,
   type OrographicBarrierKey,
 } from './globe/OrographicCrossSection';
+import SoilLegend from './globe/SoilLegend';
 import CausalDossierPanel from './globe/CausalDossierPanel';
 import PlaceReaderPanel from './globe/PlaceReaderPanel';
 import CountryAtlasPanel from './globe/CountryAtlasPanel';
@@ -167,10 +168,11 @@ export default function EarthSystemsGlobe({
   // Political map (?style=political&colour=groupings&bloc=asean) and country atlas (?atlas=VNM)
   const urlParam = (k: string) => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : null);
   const [mapStyle, setMapStyle] = useState<MapStyle>(() => (urlParam('style') === 'political' ? 'political' : 'physical'));
-  const [colourBy, setColourBy] = useState<PoliticalColourBy>(() => (urlParam('colour') === 'groupings' ? 'groupings' : 'countries'));
+  // The political map shows neutral countries and, when one is chosen, a grouping's members lit
+  const colourBy: PoliticalColourBy = 'groupings';
   const [bloc, setBloc] = useState<string>(() => {
     const b = urlParam('bloc');
-    return b && BLOC_BY_KEY[b] ? b : 'asean';
+    return b && BLOC_BY_KEY[b] ? b : '';
   });
   const [atlasIso, setAtlasIso] = useState<string | null>(() => {
     const a = urlParam('atlas')?.toUpperCase();
@@ -634,17 +636,13 @@ export default function EarthSystemsGlobe({
     const political = viewMode === 'map' && mapStyle === 'political';
     if (political) url.searchParams.set('style', 'political');
     else url.searchParams.delete('style');
-    if (political && colourBy === 'groupings') {
-      url.searchParams.set('colour', 'groupings');
-      url.searchParams.set('bloc', bloc);
-    } else {
-      url.searchParams.delete('colour');
-      url.searchParams.delete('bloc');
-    }
+    url.searchParams.delete('colour');
+    if (political && bloc) url.searchParams.set('bloc', bloc);
+    else url.searchParams.delete('bloc');
     if (atlasIso) url.searchParams.set('atlas', atlasIso);
     else url.searchParams.delete('atlas');
     window.history.replaceState(null, '', url.pathname + url.search);
-  }, [viewMode, mapProjection, mapStyle, colourBy, bloc, atlasIso]);
+  }, [viewMode, mapProjection, mapStyle, bloc, atlasIso]);
 
   const applyWalkStep = useCallback((nodeId: string, step: number) => {
     const clamped = Math.max(0, Math.min(WALK_STEPS.length - 1, step));
@@ -785,6 +783,7 @@ export default function EarthSystemsGlobe({
       atlasIso3: atlasIso,
       riverFocusId,
       biomesOn,
+      soilsOn: mapLayers.soils,
       conceptId: conceptStack[conceptStack.length - 1] ?? null,
       lessonId: activeLessonId,
       sceneId: activeLesson?.scenes[lessonSceneIdx]?.id ?? null,
@@ -811,6 +810,7 @@ export default function EarthSystemsGlobe({
     atlasIso,
     riverFocusId,
     biomesOn,
+    mapLayers.soils,
     conceptStack,
     activeLessonId,
     activeLesson,
@@ -944,8 +944,18 @@ export default function EarthSystemsGlobe({
           priority: biomeFocus ? 870 : 58,
         }))
       : [];
-    return [...pins, ...riverEnds, ...BASE_LABELS, ...reference, ...riverLabels, ...stories, ...biomeLabels, ...features].sort((a, b) => b.priority - a.priority);
-  }, [layerVisibility, selectedNodeId, illuminatedSet, atlas, mapLayers, atlasPins, rivers, riverFocusId, riverFocus, isPlaceVisible, storyPins, biomesOn, biomeFocus]);
+    // History evidence: each cited site as a named pin that stays the same size at every zoom
+    const evidencePins: GlobeLabel[] = (activeHistoricalEvidence?.evidence_sites ?? []).map((site, i) => ({
+      key: `ev-${site.id}`,
+      text: site.name,
+      lat: site.lat,
+      lon: site.lon,
+      kind: 'pin',
+      swatch: activeHistoricalEvidence?.precision === 'fixed_by_law' ? '#5fc4d4' : '#fbbf24',
+      priority: 960 - i,
+    }));
+    return [...pins, ...evidencePins, ...riverEnds, ...BASE_LABELS, ...reference, ...riverLabels, ...stories, ...biomeLabels, ...features].sort((a, b) => b.priority - a.priority);
+  }, [layerVisibility, selectedNodeId, illuminatedSet, atlas, mapLayers, atlasPins, rivers, riverFocusId, riverFocus, isPlaceVisible, storyPins, biomesOn, biomeFocus, activeHistoricalEvidence]);
 
   // Reading a biome (from a label, the place reader or search) lights it on the map
   useEffect(() => {
@@ -1031,6 +1041,7 @@ export default function EarthSystemsGlobe({
         riverNet={riverNet}
         riverFocus={isPlaceVisible ? riverFocus : null}
         biomesOn={biomesOn}
+        soilsOn={mapLayers.soils}
         biomeFocus={biomeFocus}
         storyPins={storyPins}
         onOpenConcept={handleOpenConcept}
@@ -1089,7 +1100,7 @@ export default function EarthSystemsGlobe({
             })}
           </div>
           <GlobeSearch index={searchIndex} onPick={handleSearchPick} />
-          <MapLayersMenu value={mapLayers} onChange={handleChangeMapLayer} />
+          <MapLayersMenu value={mapLayers} onChange={handleChangeMapLayer} systems={layerVisibility} onToggleSystem={handleToggleLayer} />
           <button
             type="button"
             data-testid="open-lesson-btn"
@@ -1234,8 +1245,6 @@ export default function EarthSystemsGlobe({
             onClearMeasure={() => setMeasurePoints([])}
             mapStyle={mapStyle}
             onChangeMapStyle={setMapStyle}
-            colourBy={colourBy}
-            onChangeColourBy={setColourBy}
             bloc={bloc}
             onChangeBloc={setBloc}
             onNow={() => {
@@ -1300,6 +1309,9 @@ export default function EarthSystemsGlobe({
             </span>
           )}
         </div>
+        {mapLayers.soils && (
+          <SoilLegend onOpenConcept={handleOpenConcept} onClose={() => setMapLayers((prev) => ({ ...prev, soils: false }))} />
+        )}
 
         {activeOrographicBarrier && (
           <div className="pointer-events-auto w-full max-w-[680px]">
@@ -1309,6 +1321,7 @@ export default function EarthSystemsGlobe({
               feature={FEATURE_REGISTRY[BARRIER_FEATURE_IDS[activeOrographicBarrier]]}
               onSelectBarrier={handleTriggerOrographic}
               onClose={() => setActiveOrographicBarrier(null)}
+              onOpenConcept={handleOpenConcept}
             />
           </div>
         )}
@@ -1373,6 +1386,7 @@ export default function EarthSystemsGlobe({
             onSelectCountry={handleSelectCountry}
             onClearSelection={handleClearSelection}
             onStartWalk={handleStartWalk}
+            onOpenConcept={handleOpenConcept}
           />
         </div>
       )}
@@ -1392,6 +1406,8 @@ export default function EarthSystemsGlobe({
             onSelectRiver={handleSelectRiver}
             onSelectRiverName={handleSelectRiverName}
             onOpenLesson={handleOpenLesson}
+            soilsOn={mapLayers.soils}
+            onShowSoils={() => setMapLayers((prev) => ({ ...prev, soils: true }))}
           />
         </div>
       )}
@@ -1426,6 +1442,7 @@ export default function EarthSystemsGlobe({
             lastPickedCoords={placePick}
             masteryLedger={masteryLedger}
             onRecordProgress={(update) => setMasteryLedger((prev) => recordMasteryResult(prev, update))}
+            onOpenConcept={handleOpenConcept}
           />
         </div>
       )}
@@ -1445,7 +1462,6 @@ export default function EarthSystemsGlobe({
               // Light the grouping's members on the political map, the same view as Map tools → Groupings
               setViewMode('map');
               setMapStyle('political');
-              setColourBy('groupings');
               setBloc(key);
             }}
             onFly={handleFlyTo}

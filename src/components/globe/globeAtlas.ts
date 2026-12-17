@@ -62,6 +62,10 @@ export interface Atlas {
   regions: AtlasPoint[];
   marine: AtlasPoint[];
   lakes: AtlasLake[];
+  /** Named ranges, plateaus, deserts, plains, deltas, basins (Natural Earth regions). */
+  landforms?: AtlasPoint[];
+  /** Named peaks and passes, with heights in metres (Natural Earth elevation points). */
+  peaks?: (AtlasPoint & { elev: number | null })[];
 }
 
 let atlasPromise: Promise<Atlas> | null = null;
@@ -91,22 +95,24 @@ export type MapLayerKey =
   | 'water'
   | 'rivers'
   | 'biomes'
+  | 'soils'
   | 'graticule'
   | 'clouds'
   | 'nightLights';
 
 export const MAP_LAYERS: { key: MapLayerKey; label: string; hint: string }[] = [
   { key: 'borders', label: 'Borders', hint: 'Country outlines' },
-  { key: 'countries', label: 'Country names', hint: 'Grow with zoom' },
+  { key: 'countries', label: 'Country names', hint: 'More appear as you zoom in' },
   { key: 'states', label: 'Indian states', hint: 'States and union territories' },
   { key: 'cities', label: 'Cities', hint: 'More appear as you zoom in' },
-  { key: 'physical', label: 'Mountains & deserts', hint: 'Ranges, plateaus, plains' },
+  { key: 'physical', label: 'Mountains, deserts & peaks', hint: 'Ranges, plateaus, deserts, plains and deltas; peaks with their heights' },
   { key: 'water', label: 'Seas & lakes', hint: 'Gulfs, bays, straits, lakes' },
-  { key: 'rivers', label: 'Rivers', hint: 'Every named river; tap one to follow it' },
-  { key: 'biomes', label: 'Biomes', hint: 'Forest, grassland, desert, tundra…' },
+  { key: 'rivers', label: 'All rivers', hint: 'Every named river, with names; tap one to follow it' },
+  { key: 'biomes', label: 'Biomes', hint: 'Colours the land by what grows: forest, scrub, desert, tundra…' },
+  { key: 'soils', label: 'Soils', hint: 'Colours the land by topsoil: sand, loam, clay' },
   { key: 'graticule', label: 'Latitude lines', hint: 'Equator, tropics, polar circles' },
-  { key: 'clouds', label: 'Clouds', hint: 'Typical cloud belts' },
-  { key: 'nightLights', label: 'City lights', hint: 'Glow on the night side' },
+  { key: 'clouds', label: 'Clouds', hint: 'A typical day’s cloud belts, drifting' },
+  { key: 'nightLights', label: 'City lights', hint: 'Cities glow on the night side of the Earth' },
 ];
 
 export const DEFAULT_MAP_LAYERS: Record<MapLayerKey, boolean> = {
@@ -118,6 +124,7 @@ export const DEFAULT_MAP_LAYERS: Record<MapLayerKey, boolean> = {
   water: true,
   rivers: true,
   biomes: false,
+  soils: false,
   graticule: false,
   clouds: true,
   nightLights: true,
@@ -211,6 +218,30 @@ export function buildAtlasLabels(atlas: Atlas | null, layers: Record<MapLayerKey
     }
   }
   if (layers.physical) {
+    for (const r of atlas.landforms ?? []) {
+      out.push({
+        key: `lf-${r.n}-${r.lat}-${r.lon}`,
+        text: r.n,
+        lat: r.lat,
+        lon: r.lon,
+        kind: 'landform',
+        priority: 38 - r.rank * 2,
+        placeLatLon: [r.lat, r.lon],
+        maxDist: r.rank <= 1 ? 3.6 : r.rank <= 2 ? 3.0 : r.rank <= 3 ? 2.5 : r.rank <= 4 ? 2.1 : 1.8,
+      });
+    }
+    for (const p of atlas.peaks ?? []) {
+      out.push({
+        key: `pk-${p.n}-${p.lat}-${p.lon}`,
+        text: p.elev ? `${p.n} ${p.elev.toLocaleString('en-GB')} m` : p.n,
+        lat: p.lat,
+        lon: p.lon,
+        kind: 'peak',
+        priority: 30 - p.rank * 2,
+        placeLatLon: [p.lat, p.lon],
+        maxDist: p.rank <= 2 ? 2.4 : p.rank <= 5 ? 1.9 : 1.6,
+      });
+    }
     for (const r of atlas.regions) {
       out.push({
         key: `rg-${r.n}-${r.lat}-${r.lon}`,

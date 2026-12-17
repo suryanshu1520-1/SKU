@@ -332,6 +332,8 @@ export interface TarkGlobeDebugState {
   riverFocusId?: string | null;
   /** Biome colours showing on the land. */
   biomesOn?: boolean;
+  /** Soil texture layer (SoilGrids) on the land. */
+  soilsOn?: boolean;
   /** Glossary entry open in the concept panel. */
   conceptId?: string | null;
   /** Reasoning Engine state (optional for backward compatibility). */

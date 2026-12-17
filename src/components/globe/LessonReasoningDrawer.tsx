@@ -6,6 +6,7 @@ import { CHINA_INDIA_MONSOON_NOTE } from './reasoningHelpers';
 import { breakTheEarth, evaluatePrediction, type MasteryLedger, type PredictionEvaluation } from './reasoningEngine';
 import type { Discipline, HydrographPoint, LessonDefinition, Scene } from '../../types/earthSystems';
 import { MONTH_NAMES } from './geoMath';
+import { LinkedText } from './conceptLinks';
 
 const DISCIPLINE_COLOR: Record<Discipline, { dot: string; text: string; label: string }> = {
   physical: { dot: 'bg-[#5fc4d4]', text: 'text-[#7fd6e4]', label: 'Physical' },
@@ -29,6 +30,8 @@ interface LessonReasoningDrawerProps {
   lastPickedCoords: [number, number] | null;
   masteryLedger: MasteryLedger;
   onRecordProgress: (update: { sceneId?: string; misconceptionConceptId?: string; mainsLessonId?: string }) => void;
+  /** Opens a glossary explainer for a linked term in the narration. */
+  onOpenConcept?: (id: string) => void;
 }
 
 /** Short name for the lesson switch, e.g. "The Ganga at Farakka" -> "Farakka". */
@@ -122,6 +125,7 @@ export default function LessonReasoningDrawer({
   lastPickedCoords,
   masteryLedger,
   onRecordProgress,
+  onOpenConcept,
 }: LessonReasoningDrawerProps) {
   const [tab, setTab] = useState<'scenes' | 'break'>('scenes');
   const [shadedMonths, setShadedMonths] = useState<number[]>([]);
@@ -287,7 +291,9 @@ export default function LessonReasoningDrawer({
                   </p>
                 )}
               </div>
-              <p className="font-serif text-[16px] leading-[1.6] text-[#dfe6ef]">{scene.narration}</p>
+              <p className="font-serif text-[16px] leading-[1.6] text-[#dfe6ef]">
+                <LinkedText text={scene.narration} onOpen={onOpenConcept} />
+              </p>
 
               {/* Predict before reveal: one question, then the evidence */}
               {scene.prompt && (

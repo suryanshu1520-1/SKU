@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { ChevronDown, Ruler, SunMoon, X } from 'lucide-react';
 import { MAP_PROJECTIONS, type MapProjection } from './globeFlat';
 import { BLOCS, BLOC_BY_KEY, UNSHADED_MEMBERS } from './globeBlocs';
-import type { MapStyle, PoliticalColourBy } from './globePolitical';
+import type { MapStyle } from './globePolitical';
 import { compassPoint, formatKm, formatMinutes, measure, type LatLon } from './globeMeasure';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -66,8 +66,6 @@ export interface MapToolsPanelProps {
   onClearMeasure: () => void;
   mapStyle: MapStyle;
   onChangeMapStyle: (s: MapStyle) => void;
-  colourBy: PoliticalColourBy;
-  onChangeColourBy: (c: PoliticalColourBy) => void;
   bloc: string;
   onChangeBloc: (key: string) => void;
   /** Snap the day-and-night line to this moment (real month and UTC time). */
@@ -227,35 +225,20 @@ export default function MapToolsPanel(props: MapToolsPanelProps) {
           </div>
           {props.mapStyle === 'political' && (
             <div className="mt-2.5">
-              <div role="group" aria-label="Colour countries by" className="flex items-center gap-1.5 font-sans text-[13px]">
-                <span className="text-[#8fa0b8] mr-1">Colour by</span>
-                {(
-                  [
-                    ['countries', 'Countries'],
-                    ['groupings', 'Groupings'],
-                  ] as const
-                ).map(([k, label]) => (
-                  <button
-                    key={k}
-                    type="button"
-                    aria-pressed={props.colourBy === k}
-                    data-testid={`map-colour-${k}`}
-                    onClick={() => props.onChangeColourBy(k)}
-                    className={`h-8 px-2.5 rounded-full cursor-pointer ${focusRing} ${
-                      props.colourBy === k ? 'bg-[#0a2148] text-[#f4ecd8] font-semibold ring-1 ring-[#e0d0ab]/50' : 'text-[#b5c1d1] hover:text-[#f4ecd8]'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              {props.colourBy === 'countries' ? (
-                <p className="mt-2 font-sans text-[12px] text-[#8fa0b8]">
-                  Neighbours never share a colour. India’s states and UTs are coloured one by one.
-                </p>
-              ) : (
                 <>
-                  <div role="group" aria-label="Grouping" className="mt-2 flex flex-wrap gap-1">
+                  <p className="font-sans text-[12px] text-[#8fa0b8]">Light up a grouping: its members turn gold, India orange.</p>
+                  <div role="group" aria-label="Grouping" className="mt-1.5 flex flex-wrap gap-1">
+                    <button
+                      type="button"
+                      aria-pressed={!props.bloc}
+                      data-testid="map-bloc-none"
+                      onClick={() => props.onChangeBloc('')}
+                      className={`h-7 px-2.5 rounded-full font-sans text-[12px] cursor-pointer ${focusRing} ${
+                        !props.bloc ? 'bg-[#e0d0ab] text-[#050b1a] font-semibold' : 'bg-[#050b1a] text-[#b5c1d1] hover:text-[#f4ecd8]'
+                      }`}
+                    >
+                      None
+                    </button>
                     {BLOCS.map((b) => (
                       <button
                         key={b.key}
@@ -295,7 +278,6 @@ export default function MapToolsPanel(props: MapToolsPanelProps) {
                     </div>
                   )}
                 </>
-              )}
             </div>
           )}
 

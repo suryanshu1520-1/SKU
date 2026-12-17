@@ -1,4 +1,5 @@
 import React, { Suspense, lazy } from 'react';
+import { LinkedText } from './conceptLinks';
 import { ArrowLeft, ArrowUpRight, Eye, Navigation, X } from 'lucide-react';
 import type { Concept } from './globeConcepts';
 import { conceptTitle } from './globeConcepts';
@@ -83,7 +84,7 @@ export default function ConceptPanel({ concept: c, canGoBack, onBack, onClose, o
 
       <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar overscroll-contain px-5 py-5">
         <p key={`b-${c.id}`} className={`font-serif text-[17px] leading-[1.55] text-[#f4ecd8] ${riseClass}`} style={rise(0)}>
-          {c.body}
+          <LinkedText text={c.body} onOpen={onOpen} skip={c.id} />
         </p>
 
         <Suspense fallback={null}>
@@ -95,7 +96,9 @@ export default function ConceptPanel({ concept: c, canGoBack, onBack, onClose, o
             {c.points.map((p, i) => (
               <li key={p} className={`flex gap-2.5 font-serif text-[15px] leading-[1.5] text-[#c9d3e0] ${riseClass}`} style={rise(i + 1)}>
                 <span aria-hidden="true" className="mt-[9px] w-1.5 h-1.5 rounded-full bg-[#e0d0ab]/60 shrink-0" />
-                {p}
+                <span>
+                  <LinkedText text={p} onOpen={onOpen} skip={c.id} />
+                </span>
               </li>
             ))}
           </ul>

@@ -1,6 +1,7 @@
 import React, {
   Component,
   Suspense,
+  memo,
   useCallback,
   useEffect,
   useMemo,
@@ -81,6 +82,7 @@ import { DetailPatchLoader,
 } from './globeSurface';
 import { FLOW_SPEED, SoftMarkers, bearingTangent, cometsAlongCurve, hash01, type SoftMarker } from './globeMarkers';
 import { biomeAt, loadBiomes, makeBiomeLut, paintBiomeLut, type BiomeData } from './globeBiomes';
+import { loadSoil, makeSoilLut, type SoilData } from './globeSoil';
 import type { RiverRec } from './globeRivers';
 
 // Configure local-first Draco decoder before loading any GLB
@@ -139,6 +141,8 @@ interface EarthGlobeCanvasProps {
   /** Biome colours on the land, and which biome (0 = all) is in focus. */
   biomesOn?: boolean;
   biomeFocus?: number;
+  /** Topsoil texture colours on the land (SoilGrids). */
+  soilsOn?: boolean;
   /** "Why here?" pins that open a glossary entry. */
   storyPins?: StoryPin[];
   onOpenConcept?: (id: string) => void;
@@ -240,10 +244,15 @@ function StarDust() {
 }
 
 /**
- * Projects map labels onto the screen every other frame, hides the ones on the far side or
- * outside their zoom band, and drops lower-priority labels that would collide. Writes straight
- * to the DOM so the React tree never re-renders while the globe turns.
+ * Projects map labels onto the screen, hides the ones on the far side or outside their zoom
+ * band, and drops lower-priority labels that would collide. Writes straight to the DOM so the
+ * React tree never re-renders while the globe turns. Runs every frame while the view moves, so
+ * labels stay glued to the ground, and does nothing at all while it is still; it never reads
+ * back from the DOM except once per label to measure it.
  */
+/** Label sizes by kind, text and state: they do not change as the globe turns. */
+const LABEL_SIZE_CACHE = new Map<string, [number, number]>();
+
 function LabelProjector({
   labels,
   layerRef,
@@ -260,83 +269,139 @@ function LabelProjector({
       }),
     [labels]
   );
-  const widths = useRef<Map<string, [number, number]>>(new Map());
+  const state = useMemo(
+    () => ({
+      els: [] as HTMLElement[],
+      /** Width and height per label, measured once */
+      wh: new Float32Array(labels.length * 2),
+      shown: new Uint8Array(labels.length),
+      /** Last written x, y and opacity, to skip writes that would change nothing */
+      last: new Float32Array(labels.length * 3).fill(-1),
+      key: '',
+    }),
+    [labels]
+  );
   const tmp = useMemo(
     () => ({ v: new THREE.Vector3(), c: new THREE.Vector3(), m: new THREE.Vector3(), n: new THREE.Vector3(), placed: [] as number[] }),
     []
   );
-  const tick = useRef(0);
-
-  useEffect(() => {
-    widths.current.clear();
-  }, [labels]);
 
   useFrame(() => {
-    tick.current += 1;
-    if (tick.current % 2 === 1) return;
     const root = layerRef.current;
     if (!root) return;
+    if (state.els.length !== labels.length) {
+      state.els = Array.from(root.children) as HTMLElement[];
+      if (state.els.length !== labels.length) return;
+      state.key = '';
+      // Measure every label in one go, before anything is written this frame: reading sizes
+      // between style writes would force a fresh layout per label
+      for (let i = 0; i < labels.length; i++) {
+        const l = labels[i];
+        const id = `${l.kind}|${l.text}|${l.state ?? ''}`;
+        let m = LABEL_SIZE_CACHE.get(id);
+        if (!m) {
+          const el = state.els[i];
+          m = [el.offsetWidth || l.text.length * 7 + 16, el.offsetHeight || 20];
+          LABEL_SIZE_CACHE.set(id, m);
+        }
+        state.wh[i * 2] = m[0];
+        state.wh[i * 2 + 1] = m[1];
+      }
+      // Carry over what each element already shows (React keeps elements whose key survives),
+      // so a new label list only touches the labels that are new: 2 = new, not yet set up
+      for (let i = 0; i < labels.length; i++) {
+        const st = state.els[i].style;
+        state.shown[i] = st.visibility !== 'visible' ? 2 : st.display === 'none' ? 0 : 1;
+      }
+    }
     const dist = flatState.viewDist;
     const flat = getFlat();
+    // Nothing moved since the last pass: the labels are already right
+    const e = camera.matrixWorld.elements;
+    const key = `${e[12].toFixed(5)},${e[13].toFixed(5)},${e[14].toFixed(5)},${e[0].toFixed(5)},${e[5].toFixed(5)},${e[10].toFixed(5)},${e[1].toFixed(5)},${flat.toFixed(4)},${size.width},${size.height},${(camera as THREE.PerspectiveCamera).zoom}`;
+    if (key === state.key) return;
+    state.key = key;
+
     const placed = tmp.placed;
     placed.length = 0;
+    const camPos = camera.position;
 
     for (let i = 0; i < labels.length; i++) {
-      const el = root.children[i] as HTMLElement | undefined;
-      if (!el) continue;
+      const el = state.els[i];
       const l = labels[i];
-      const pt = points[i];
       let visible = !(l.maxDist && dist > l.maxDist) && !(l.minDist && dist < l.minDist);
       let facing = 0;
-      let p = pt.sphere;
 
       if (visible) {
+        const pt = points[i];
+        let p = pt.sphere;
         if (flat < 1e-4) {
           tmp.n.copy(p).normalize();
         } else {
           // Follow the globe ⇄ map morph: the label rides its place wherever the surface goes
           p = morphLatLon(tmp.m, pt.latR, pt.lonR, 1.03, tmp.n);
         }
-        tmp.c.copy(camera.position).sub(p).normalize();
+        tmp.c.copy(camPos).sub(p).normalize();
         facing = tmp.c.dot(tmp.n);
         if (facing < 0.2) visible = false;
-      }
 
-      if (visible) {
-        tmp.v.copy(p).project(camera);
-        const x = (tmp.v.x * 0.5 + 0.5) * size.width;
-        const y = (-tmp.v.y * 0.5 + 0.5) * size.height;
-        let wh = widths.current.get(l.key);
-        if (!wh) {
-          wh = [el.offsetWidth || l.text.length * 7 + 16, el.offsetHeight || 20];
-          widths.current.set(l.key, wh);
-        }
-        // Dotted labels put their dot on the place (feature buttons: 6 px padding + 3 px dot),
-        // so the dot sits on the soft pin beneath it rather than beside it
-        const x0 = l.kind === 'city' || l.kind === 'pin' ? x - 6 : l.kind === 'feature' && (l.nodeId || l.conceptId) ? x - 9 : x - wh[0] / 2;
-        const y0 = y - wh[1] / 2;
-        const x1 = x0 + wh[0];
-        const y1 = y0 + wh[1];
-        // Keep clear of the screen edges and of the title bar along the top
-        if (x0 < 4 || y0 < 64 || x1 > size.width - 4 || y1 > size.height - 4) visible = false;
-        else {
-          for (let k = 0; k < placed.length; k += 4) {
-            if (x0 < placed[k + 2] + 6 && x1 > placed[k] - 6 && y0 < placed[k + 3] + 2 && y1 > placed[k + 1] - 2) {
-              visible = false;
-              break;
+        if (visible) {
+          tmp.v.copy(p).project(camera);
+          const x = (tmp.v.x * 0.5 + 0.5) * size.width;
+          const y = (-tmp.v.y * 0.5 + 0.5) * size.height;
+          const w = state.wh[i * 2];
+          const h = state.wh[i * 2 + 1];
+          // Dotted labels put their dot on the place (feature buttons: 6 px padding + 3 px dot),
+          // so the dot sits on the soft pin beneath it rather than beside it
+          const x0 = l.kind === 'city' || l.kind === 'pin' ? x - 6 : l.kind === 'peak' ? x - 5 : l.kind === 'feature' && (l.nodeId || l.conceptId) ? x - 9 : x - w / 2;
+          const y0 = y - h / 2;
+          const x1 = x0 + w;
+          const y1 = y0 + h;
+          // Keep clear of the screen edges and of the title bar along the top
+          if (x0 < 4 || y0 < 64 || x1 > size.width - 4 || y1 > size.height - 4) visible = false;
+          else {
+            for (let k = 0; k < placed.length; k += 4) {
+              if (x0 < placed[k + 2] + 6 && x1 > placed[k] - 6 && y0 < placed[k + 3] + 2 && y1 > placed[k + 1] - 2) {
+                visible = false;
+                break;
+              }
+            }
+          }
+          if (visible) {
+            placed.push(x0, y0, x1, y1);
+            const fade = Math.min(1, (facing - 0.2) * 5);
+            const op = Math.round((l.state === 'dimmed' ? fade * 0.3 : fade) * 50) / 50;
+            const j = i * 3;
+            // Sub-pixel positions keep slow pans smooth; skip the write when nothing changed
+            const rx = Math.round(x0 * 4) / 4;
+            const ry = Math.round(y0 * 4) / 4;
+            if (state.last[j] !== rx || state.last[j + 1] !== ry) {
+              // A 2D move paints into the label layer; a 3D one would give every label its own
+              // compositor layer, and re-layering ~100 of them each frame costs more than the paint
+              el.style.transform = `translate(${rx}px, ${ry}px)`;
+              state.last[j] = rx;
+              state.last[j + 1] = ry;
+            }
+            if (state.last[j + 2] !== op) {
+              el.style.opacity = String(op);
+              state.last[j + 2] = op;
             }
           }
         }
-        if (visible) {
-          placed.push(x0, y0, x1, y1);
-          el.style.transform = `translate3d(${x0.toFixed(1)}px, ${y0.toFixed(1)}px, 0)`;
-          const fade = Math.min(1, (facing - 0.2) * 5);
-          el.style.opacity = String(l.state === 'dimmed' ? fade * 0.3 : fade);
-        }
       }
 
-      const want = visible ? 'visible' : 'hidden';
-      if (el.style.visibility !== want) el.style.visibility = want;
+      const want = visible ? 1 : 0;
+      if (state.shown[i] !== want) {
+        if (state.shown[i] === 2) el.style.visibility = 'visible';
+        state.shown[i] = want;
+        // Hidden labels leave rendering entirely, so hit-testing and compositing only ever
+        // see the hundred or so on screen; sizes were measured up front, before any was hidden
+        el.style.display = visible ? '' : 'none';
+        if (!visible) {
+          state.last[i * 3] = -1;
+          state.last[i * 3 + 1] = -1;
+        }
+      }
     }
   });
 
@@ -353,6 +418,8 @@ const LABEL_CLASS: Record<GlobeLabel['kind'], string> = {
   country: 'font-sans text-[12px] font-semibold uppercase tracking-[0.14em] text-[#f4ecd8]/85',
   state: 'font-sans text-[11px] font-medium uppercase tracking-[0.1em] text-[#e0d0ab]/70',
   region: 'font-serif italic text-[13px] tracking-[0.03em] text-[#e6c98f]/85',
+  landform: 'font-serif italic text-[13px] tracking-[0.08em] text-[#e9cf98]/90',
+  peak: 'font-sans text-[11px] text-[#f0dcb0]',
   city: 'font-sans text-[12px] text-[#eef2f7]',
   graticule: 'font-sans text-[11px] font-medium text-[#f0c987]/80',
   pin: '',
@@ -360,7 +427,7 @@ const LABEL_CLASS: Record<GlobeLabel['kind'], string> = {
   river: 'font-serif italic text-[12px] tracking-[0.02em] text-[#8fd0f0]',
 };
 
-function GlobeLabelLayer({
+const GlobeLabelLayer = memo(function GlobeLabelLayer({
   labels,
   layerRef,
   onSelectNode,
@@ -374,9 +441,9 @@ function GlobeLabelLayer({
   onOpenConcept?: (id: string) => void;
 }) {
   return (
-    <div ref={layerRef} className="pointer-events-none absolute inset-0 z-10 overflow-hidden" aria-label="Map labels">
+    <div ref={layerRef} className="pointer-events-none absolute inset-0 z-10 overflow-hidden [contain:strict]" aria-label="Map labels">
       {labels.map((l) => {
-        const base = 'absolute left-0 top-0 whitespace-nowrap will-change-transform [visibility:hidden]';
+        const base = 'absolute left-0 top-0 whitespace-nowrap [visibility:hidden]';
         if (l.kind === 'city') {
           return (
             <span
@@ -404,7 +471,7 @@ function GlobeLabelLayer({
               aria-hidden="true"
               className={`${base} inline-flex items-center gap-1.5 h-6 pl-1 pr-2 rounded-full bg-[#071630]/90 border border-[#5fc4d4]/60 font-sans text-[12px] font-medium text-[#f4ecd8]`}
             >
-              <span className="w-[9px] h-[9px] shrink-0 rounded-full bg-[#5fc4d4] ring-2 ring-[#050b1a]" />
+              <span className="w-[9px] h-[9px] shrink-0 rounded-full ring-2 ring-[#050b1a]" style={{ background: l.swatch ?? '#5fc4d4' }} />
               {l.text}
             </span>
           );
@@ -421,6 +488,16 @@ function GlobeLabelLayer({
             >
               {l.text}
             </button>
+          );
+        }
+        if (l.kind === 'peak') {
+          return (
+            <span key={l.key} aria-hidden="true" className={`${base} inline-flex items-center gap-1 ${LABEL_CLASS.peak} [text-shadow:0_0_4px_#050b1a,0_0_8px_#050b1a]`}>
+              <svg width="10" height="9" viewBox="0 0 10 9" className="shrink-0" aria-hidden="true">
+                <path d="M5 1.2 L8.8 7.8 L1.2 7.8 Z" fill="#e0b979" stroke="#050b1a" strokeWidth="1.2" strokeLinejoin="round" />
+              </svg>
+              {l.text}
+            </span>
           );
         }
         const conceptId = l.conceptId;
@@ -458,7 +535,7 @@ function GlobeLabelLayer({
       })}
     </div>
   );
-}
+});
 
 /**
  * Distance tool on the planet: the great circle (shortest route, solid) and the rhumb line
@@ -741,6 +818,36 @@ function BiomeLayer({ on, focus }: { on: boolean; focus: number }) {
   return null;
 }
 
+/** Loads the soil texture-class map when the layer is first switched on, and fades it in. */
+function SoilLayer({ on }: { on: boolean }) {
+  const [data, setData] = useState<SoilData | null>(null);
+  useEffect(() => {
+    if (!on || data) return;
+    let cancelled = false;
+    loadSoil()
+      .then((d) => {
+        if (!cancelled) setData(d);
+      })
+      .catch((err) => console.warn('[globe] soil load warning:', err));
+    return () => {
+      cancelled = true;
+    };
+  }, [on, data]);
+  useEffect(() => {
+    if (!data) return;
+    planetUniforms.uSoilTex.value = data.texture;
+    planetUniforms.uSoilSize.value.set(data.width, data.height);
+    planetUniforms.uSoilLut.value = makeSoilLut(data.legend);
+  }, [data]);
+  useFrame((_, dt) => {
+    const target = on && data ? 1 : 0;
+    const u = planetUniforms.uSoilMix;
+    u.value += (target - u.value) * Math.min(1, dt * 5);
+    if (Math.abs(target - u.value) < 0.002) u.value = target;
+  });
+  return null;
+}
+
 /** Builds the political ID map once, repaints its colour table on change, and fades it in. */
 function PoliticalLayer({
   atlas,
@@ -830,6 +937,7 @@ interface GlobeSceneProps {
   riverFocus: RiverRec | null;
   biomesOn: boolean;
   biomeFocus: number;
+  soilsOn: boolean;
   storyPins: StoryPin[];
   seaLevelM: number;
   historicalEvidence: HistoricalEvidenceLayer | null;
@@ -869,6 +977,7 @@ function GlobeScene({
   riverFocus,
   biomesOn,
   biomeFocus,
+  soilsOn,
   storyPins,
   seaLevelM,
   historicalEvidence,
@@ -876,6 +985,7 @@ function GlobeScene({
   const reliefGltf = useGLTF('/assets/globe/earth_relief.glb');
   const layersGltf = useGLTF('/assets/globe/earth_layers.glb');
   const { camera, size, gl, raycaster, scene } = useThree();
+  const r3fGet = useThree((st) => st.get);
   const setEvents = useThree((s) => s.setEvents);
   useSurfaceMask(atlas);
   // Portrait screens see a narrow slice of the globe, so default fly-tos stand further back
@@ -1852,6 +1962,12 @@ function GlobeScene({
         onStart={() => {
           flyStateRef.current.active = false;
           viewRef.current.mapFly = null;
+          // No hover hit-testing while the globe is being dragged: it is the costliest
+          // thing a pointer move does, and nothing can be hovered mid-drag anyway
+          r3fGet().events.enabled = false;
+        }}
+        onEnd={() => {
+          r3fGet().events.enabled = true;
         }}
       />
 
@@ -1875,6 +1991,7 @@ function GlobeScene({
       <TradeArcs arcs={arcs} />
       <RiverFocusLines river={riverFocus} />
       <BiomeLayer on={biomesOn} focus={biomeFocus} />
+      <SoilLayer on={soilsOn} />
       <StoryMarkers pins={storyPins} morphInfluence={morphInfluence} elevGrid={elevGrid} />
       <PoliticalLayer atlas={atlas} mapStyle={mapStyle} colourBy={colourBy} bloc={bloc} highlight={highlight} />
       <DetailPatchLoader />
@@ -2337,28 +2454,23 @@ function GlobeScene({
       {historicalEvidence && (
         <group>
           {historicalEvidence.soft_reach?.map((zone, zi) => {
-            const pts: [number, number, number][] = [];
-            for (let a = 0; a <= 36; a++) {
-              const ang = (a / 36) * Math.PI * 2;
-              pts.push(
-                latLonToVector3(
-                  zone.lat + Math.sin(ang) * zone.radius_deg,
-                  zone.lon + Math.cos(ang) * zone.radius_deg,
-                  1.0 + LAYER_OFFSETS.historical_chokepoints + 0.004
-                )
-              );
+            // A dashed ring for an approximate sphere of influence; it follows the globe ⇄ map morph
+            const ring: [number, number][] = [];
+            for (let a = 0; a <= 48; a++) {
+              const ang = (a / 48) * Math.PI * 2;
+              ring.push([zone.lat + Math.sin(ang) * zone.radius_deg, zone.lon + (Math.cos(ang) * zone.radius_deg) / Math.max(0.35, Math.cos((zone.lat * Math.PI) / 180))]);
             }
             return (
               <Line
                 key={`${historicalEvidence.id}-reach-${zi}`}
-                points={pts}
+                points={generateCoupledCurvePoints(ring, morphInfluence, LAYER_OFFSETS.historical_chokepoints + 0.004, elevGrid, 2)}
                 color="#e0d0ab"
-                lineWidth={2.0}
+                lineWidth={1.6}
                 dashed
-                dashSize={0.025}
-                gapSize={0.02}
+                dashSize={0.02}
+                gapSize={0.018}
                 transparent
-                opacity={0.34}
+                opacity={0.4}
               />
             );
           })}
@@ -2378,27 +2490,7 @@ function GlobeScene({
               opacity={0.92}
             />
           ))}
-          {historicalEvidence.evidence_sites.map((site) => {
-            const sPos = latLonToVector3(site.lat, site.lon, 1.0 + LAYER_OFFSETS.historical_chokepoints + 0.014);
-            return (
-              <mesh
-                key={site.id}
-                position={sPos}
-                onPointerOver={(e) => {
-                  e.stopPropagation();
-                  onHover({
-                    title: site.name,
-                    subtitle: `${historicalEvidence.era_label} (${site.site_type}) · ${site.inscription_or_clause}`,
-                    coords: [site.lat, site.lon],
-                  });
-                }}
-                onPointerOut={() => onHover(null)}
-              >
-                <sphereGeometry args={[0.015, 10, 8]} />
-                <meshBasicMaterial color={historicalEvidence.precision === 'fixed_by_law' ? '#5fc4d4' : '#fbbf24'} />
-              </mesh>
-            );
-          })}
+          {/* Evidence sites are drawn as named pins in the label layer (EarthSystemsGlobe) */}
         </group>
       )}
     </>
@@ -2409,6 +2501,7 @@ const NO_DAY_NIGHT = { on: false, hourUtc: 12 };
 const NO_POINTS: LatLon[] = [];
 const NO_HIGHLIGHT: CountryHighlight = { focusIso: null, partners: [], kind: null };
 const NO_ARCS: TradeArc[] = [];
+const NO_LABELS: GlobeLabel[] = [];
 
 export default function EarthGlobeCanvas(props: EarthGlobeCanvasProps) {
   const [hoverInfo, setHoverInfo] = useState<HoverInfo | null>(null);
@@ -2416,7 +2509,7 @@ export default function EarthGlobeCanvas(props: EarthGlobeCanvasProps) {
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const labelLayerRef = useRef<HTMLDivElement | null>(null);
   const pickRef = useRef<((ndcX: number, ndcY: number) => [number, number] | null) | null>(null);
-  const labels = props.labels ?? [];
+  const labels = props.labels ?? NO_LABELS;
   const { onPickPlace } = props;
 
   // Start already facing the opening region instead of flying in from the North Atlantic
@@ -2560,6 +2653,7 @@ export default function EarthGlobeCanvas(props: EarthGlobeCanvasProps) {
               riverFocus={props.riverFocus ?? null}
               biomesOn={props.biomesOn ?? false}
               biomeFocus={props.biomeFocus ?? 0}
+              soilsOn={props.soilsOn ?? false}
               storyPins={props.storyPins ?? EMPTY_STORY}
               seaLevelM={props.seaLevelM ?? 0}
               historicalEvidence={props.historicalEvidence ?? null}

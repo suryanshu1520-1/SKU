@@ -5,7 +5,9 @@ Inputs (Natural Earth, public domain) in scripts/globe/raw/naturalearth/:
   ne_10m_admin_0_countries_ind   country polygons drawn from India's official point of view
   ne_10m_admin_1_states_provinces  Indian states and union territories
   ne_10m_populated_places_simple   cities
-  ne_10m_geography_regions_points  named ranges, deserts, plateaus, plains, basins
+  ne_10m_geography_regions_points  islands, capes, waterfalls, poles
+  ne_10m_geography_regions_polys   named ranges, deserts, plateaus, plains, basins, deltas, valleys
+  ne_10m_geography_regions_elevation_points  named peaks and passes, with heights
   ne_10m_geography_marine_polys    seas, gulfs, bays, straits
   ne_50m_lakes                     lakes
 
@@ -246,6 +248,96 @@ def label_point(geom):
     return best[1]
 
 
+LANDFORM_KINDS = {
+    "Range/mtn": "range", "Plateau": "plateau", "Desert": "desert", "Plain": "plain", "Delta": "delta",
+    "Basin": "basin", "Valley": "valley", "Lowland": "lowland", "Tundra": "tundra", "Wetlands": "wetland",
+    "Gorge": "gorge", "Foothills": "foothills", "Depression": "depression", "Peninsula": "peninsula",
+    "Pen/cape": "peninsula", "Isthmus": "isthmus", "Geoarea": "region",
+}
+
+
+def inside(ring, x, y):
+    c = False
+    j = len(ring) - 1
+    for i in range(len(ring)):
+        xi, yi = ring[i][0], ring[i][1]
+        xj, yj = ring[j][0], ring[j][1]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / ((yj - yi) or 1e-12) + xi:
+            c = not c
+        j = i
+    return c
+
+
+def seg_dist(px, py, ax, ay, bx, by):
+    dx, dy = bx - ax, by - ay
+    t = ((px - ax) * dx + (py - ay) * dy) / ((dx * dx + dy * dy) or 1e-12)
+    t = max(0.0, min(1.0, t))
+    return math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+
+
+def interior_point(geom):
+    """A label point well inside the largest polygon (a coarse pole of inaccessibility), so the
+    name of a curving range sits on the range, not in the valley its arc encloses."""
+    best_poly, best_area = None, -1.0
+    for poly in polygons(geom):
+        area, _ = ring_area_centroid(poly[0])
+        if area > best_area:
+            best_poly, best_area = poly, area
+    if not best_poly:
+        return None
+    ring = best_poly[0]
+    if len(ring) > 400:
+        step = len(ring) // 400 + 1
+        ring = ring[::step] + [ring[-1]]
+    xs = [p[0] for p in ring]
+    ys = [p[1] for p in ring]
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    best, best_d = None, -1.0
+    n = 24
+    for i in range(n + 1):
+        for j in range(n + 1):
+            x = x0 + (x1 - x0) * (i + 0.5) / (n + 1)
+            y = y0 + (y1 - y0) * (j + 0.5) / (n + 1)
+            if not inside(ring, x, y):
+                continue
+            d = min(seg_dist(x, y, ring[k][0], ring[k][1], ring[k + 1][0], ring[k + 1][1]) for k in range(len(ring) - 1))
+            if d > best_d:
+                best, best_d = (y, x), d
+    if best is None:
+        _, c = ring_area_centroid(ring)
+        return c
+    return best
+
+
+def build_landforms():
+    out = []
+    for f in load("ne_10m_geography_regions_polys"):
+        p = f["properties"]
+        kind = LANDFORM_KINDS.get(p.get("FEATURECLA"))
+        name = p.get("NAME_EN") or p.get("NAME")
+        if not kind or not name:
+            continue
+        pt = interior_point(f["geometry"])
+        if not pt:
+            continue
+        out.append({"n": name.strip(), "kind": kind, "lat": round(pt[0], 2), "lon": round(pt[1], 2), "rank": p.get("SCALERANK") or 6})
+    return out
+
+
+def build_peaks():
+    out = []
+    for f in load("ne_10m_geography_regions_elevation_points"):
+        p = f["properties"]
+        kind = p.get("featurecla")
+        name = p.get("name")
+        if kind not in ("mountain", "pass") or not name:
+            continue
+        x, y = f["geometry"]["coordinates"]
+        elev = p.get("elevation")
+        out.append({"n": name, "kind": "pass" if kind == "pass" else "peak", "lat": round(y, 3), "lon": round(x, 3), "elev": int(elev) if elev else None, "rank": p["scalerank"]})
+    return out
+
+
 def build_marine():
     out = []
     for f in load("ne_10m_geography_marine_polys"):
@@ -287,12 +379,26 @@ def main():
         "regions": build_regions(),
         "marine": build_marine(),
         "lakes": build_lakes(),
+        "landforms": build_landforms(),
+        "peaks": build_peaks(),
     }
     OUT.write_text(json.dumps(atlas, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     counts = {k: len(v) for k, v in atlas.items() if isinstance(v, list)}
     print(f"[build_atlas] wrote {OUT} ({OUT.stat().st_size // 1024} KB) {counts}")
 
 
+def add_landforms():
+    """Add only the landform and peak layers to an existing atlas.json."""
+    atlas = json.loads(OUT.read_text(encoding="utf-8"))
+    atlas["landforms"] = build_landforms()
+    atlas["peaks"] = build_peaks()
+    OUT.write_text(json.dumps(atlas, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    print(f"[build_atlas] landforms {len(atlas['landforms'])}, peaks {len(atlas['peaks'])}, {OUT.stat().st_size // 1024} KB")
+
+
 if __name__ == "__main__":
     sys.setrecursionlimit(10000)
-    main()
+    if "--landforms" in sys.argv:
+        add_landforms()
+    else:
+        main()

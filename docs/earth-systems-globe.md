@@ -11,8 +11,11 @@ Interactive 3D & 2D geography, history, and geopolitics learning engine pairing 
 
 1. **Deterministic Geospatial Data Layer (`scripts/globe/` → `public/assets/globe/`)**
    - [`scripts/globe/fetch-geodata.py`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/scripts/globe/fetch-geodata.py) → `globe_geodata.json` (relief, coastlines, Natural Earth rivers, PB2002 tectonic boundaries, volcanoes, orographic transects).
-   - [`scripts/globe/build_biomes.py`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/scripts/globe/build_biomes.py) → `biomes.json` + `biomes.png` (biome classification overlay).
+   - [`scripts/globe/build_biomes.py`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/scripts/globe/build_biomes.py) → `biomes.json` + `biomes.png` (16-class biome classification overlay including Dry scrub and thorn forest and Monsoon forest via `--resplit`).
+   - [`scripts/globe/build_atlas.py`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/scripts/globe/build_atlas.py) → `atlas.json` (Natural Earth 10m landforms and elevation peaks via `--landforms`).
    - [`scripts/globe/build_rivers.py`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/scripts/globe/build_rivers.py) → `rivers.json` (global river vector network).
+   - [`scripts/globe/build_soil.py`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/scripts/globe/build_soil.py) → `public/assets/globe/soil/` (`texture_d0..d5.png`, `classes.png`, `chem.png`, `soil.json` from ISRIC SoilGrids 2.0: 6 depths to 2 m, 12 USDA classes, 30 WRB groups, organic carbon, pH).
+   - [`scripts/globe/build_history.py`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/scripts/globe/build_history.py) → `public/assets/globe/history/` (51 `.bin` tiles + `entities.json` from Seshat Cliopatria, 0.25° grid, 3400 BCE–2024 CE).
    - `plates.json` — PB2002 plate boundary rings (`PA`, `OK`, `PS`, `AM`, etc.) for interactive plate overlays and Blender cutaway alignment.
    - Raw and intermediate downloads under `scripts/globe/raw/`, `scripts/globe/processed/`, and `*.blend1` backups are gitignored; compiled `public/assets/globe/*` and `public/assets/draco/*` assets are committed for local-first serving.
 2. **Epistemic Causal Graph, Knowledge Base & Country Atlas (`src/types/earthSystems.ts`, `src/data/earth-systems/`)**
@@ -40,9 +43,11 @@ Interactive 3D & 2D geography, history, and geopolitics learning engine pairing 
 | Surface / Control | Component(s) | Mechanics |
 |---|---|---|
 | 7 Coupled Layers Dock | `GlobeControlDock.tsx`, `MapLayersMenu.tsx` | Relief `Z_Exaggeration` (`1x–25x`), Tectonics & Volcanoes, Month `1–12` ITCZ/Monsoon, ENSO (`Neutral`/`El Niño`/`La Niña`), Orographic triggers, River upstream traces, and 32 Historical/Pass/Strait pins |
-| Map Lenses, Blocs & 2D Projections | `MapToolsPanel.tsx`, `globeLenses.ts`, `globeFlat.ts`, `globePolitical.ts`, `globeBlocs.ts`, `globeMeasure.ts` | Lens switcher (`Everything`, `Rain`, `Biomes`, `Political`), bloc member highlighting, 3D globe ↔ 2D map projection toggle, day/night terminator, and great-circle distance ruler |
-| Glossary & 3D Explainer Cutaways | `ConceptPanel.tsx`, `ExplainerModel.tsx`, `globeConcepts.ts` | Cross-linked concept entries with live layer switching and embedded R3F cutaway models with animated flow-tube UVs and anchor labels |
-| Country Atlas, Dossiers & Search | `CountryAtlasPanel.tsx`, `CountryMenu.tsx`, `CausalDossierPanel.tsx`, `PlaceReaderPanel.tsx`, `GlobeSearch.tsx` | Instant search across features/countries/concepts, place-bound map pin highlights, trade arcs, and 4-step causal chain drawers |
+| Map Lenses, Blocs & 2D Projections | `MapToolsPanel.tsx`, `globeLenses.ts`, `globeFlat.ts`, `globePolitical.ts`, `globeBlocs.ts`, `globeMeasure.ts`, `EarthGlobeCanvas.tsx` | Lens switcher (`Everything`, `Rain`, `Biomes`, `Political`), bloc member highlighting, 3D globe ↔ 2D map projection toggle, day/night terminator, great-circle distance ruler, and 60 fps label culling / batched transforms |
+| Glossary, Inline Concepts & 3D Cutaways | `ConceptPanel.tsx`, `ExplainerModel.tsx`, `globeConcepts.ts`, `conceptLinks.tsx`, `conceptSources.ts` | Cross-linked concept entries with live layer switching, inline cited links (AMS, NCERT Class XI, NOAA, USGS, USDA, IUSS WRB), and embedded R3F cutaway models with animated flow-tube UVs and anchor labels |
+| Soil Layers & 2 m Profile | `SoilProfilePanel.tsx`, `SoilLegend.tsx`, `globeSoil.ts`, `globeRaster.ts` | ISRIC SoilGrids 2.0 6-depth 2 m texture profiles, 12 USDA classes / 30 WRB groups, organic carbon, pH, off-thread raster decode, and single-pixel lookup |
+| Place History Timeline | `PlaceTimeline.tsx`, `globeHistory.ts`, `historicalEvidence.ts` | Seshat Cliopatria 3400 BCE–2024 CE tiled place timelines (RELATION rows stripped, Wikipedia/Wikidata links) merged with nearby curated archaeological/treaty sites |
+| Country Atlas, Dossiers & Search | `CountryAtlasPanel.tsx`, `CountryMenu.tsx`, `CausalDossierPanel.tsx`, `PlaceReaderPanel.tsx`, `GlobeSearch.tsx` | Instant search across features/countries/concepts, place-bound map pin highlights, trade arcs, 4-step causal chain drawers, and Soil/History place depth tabs |
 | Orographic Profile & Curriculum | `OrographicCrossSection.tsx`, `CurriculumBrowserModal.tsx` | Interactive SVG elevation transect and full Phase 0–4 manifest browser |
 
 ---
@@ -61,6 +66,6 @@ npm run validate:globe-manifests   # Schema, registry, and edge integrity across
 npm run audit:globe-rubric         # 4-step causal chain & permanent/dynamic rubric audit
 npm run verify:globe-glb           # Base relief & layer .glb verification
 npx tsx scripts/globe/verify-explainers.ts  # Explainer .glb size, tris, nodes, UVs, and previews
-npx tsx --test scripts/globe/globe-unit.test.ts scripts/globe/globe-atlas.test.ts scripts/globe/globe-country-atlas.test.ts scripts/globe/globe-knowledge.test.ts scripts/globe/globe-map.test.ts scripts/globe/globe-reasoning.test.ts
+npx tsx --test scripts/globe/globe-unit.test.ts scripts/globe/globe-atlas.test.ts scripts/globe/globe-country-atlas.test.ts scripts/globe/globe-knowledge.test.ts scripts/globe/globe-map.test.ts scripts/globe/globe-reasoning.test.ts scripts/globe/globe-place-depth.test.ts
 npm run test:globe-e2e             # Playwright WebGL E2E across controls and routes
 ```

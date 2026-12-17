@@ -27,7 +27,7 @@ export const INDIA_CORE_SAMPLES: CoreSampleStrata[] = [
       },
       history_evidence: {
         summary: 'From Mauryan delta port Tamralipti through the August 1947 Radcliffe Partition bisecting Murshidabad and Khulna.',
-        year_range: 'c. 268 BCE – 2026 CE',
+        year_range: 'c. 268 BCE – 2026',
         evidence_refs: ['ev_pataliputra', 'ev_tamralipti', 'ev_murshidabad'],
         points: [
           '1947 Radcliffe Line split the undivided delta, leaving Farakka upstream in India and main Padma flow downstream in East Pakistan/Bangladesh.',
@@ -72,7 +72,7 @@ export const INDIA_CORE_SAMPLES: CoreSampleStrata[] = [
       },
       history_evidence: {
         summary: 'The Kallanai (Grand Anicut), traditionally dated to the Chola king Karikala, settled delta rice agriculture centuries before 1892/1924 Mysore–Madras agreements & 1956 Reorganisation.',
-        year_range: 'c. 150 CE – 2018 CE',
+        year_range: 'c. 150 CE – 2018',
         evidence_refs: [],
         points: [
           'States Reorganisation Act 1956 merged Coorg (Kodagu) into Mysore/Karnataka, placing headwaters and main delta under rival state governments.',
@@ -116,7 +116,7 @@ export const INDIA_CORE_SAMPLES: CoreSampleStrata[] = [
       },
       history_evidence: {
         summary: 'Ahom riverine polity resisted Mughal advance along forested monsoon terrain before 1826 Yandabo integration & 1972 NE reorganisation.',
-        year_range: 'c. 1228 CE – 1987 CE',
+        year_range: 'c. 1228–1987',
         evidence_refs: [],
         points: [
           'Assam Accord (1985), Inner Line Permit (Bengal Eastern Frontier Regulation 1873) & state carvings reshaped NE administrative map.',

@@ -7,6 +7,7 @@ import type { EarthSystemLayer as LayerKey } from '../../types/earthSystems';
 import { BIOMES, BIOME_BY_NUM } from './globeBiomes';
 import type { GeodataTectonicBoundary } from './geoMath';
 import knowledgeBase from '../../data/earth-systems/knowledge-base.json';
+import { AGENCY_SOURCES, CONCEPT_SOURCES, ncertFpgPdf } from '../../data/earth-systems/conceptSources';
 import {
   ALL_52_PLATES,
   CHOKEPOINTS_AND_CORRIDORS,
@@ -103,6 +104,72 @@ const SYSTEMS: Record<string, Base> = {
     points: ['Sahara, Arabia, Thar, Kalahari and inland Australia.', 'In summer the high drifts poleward and brings the dry season to Mediterranean climates.'],
     related: ['hadley-cell', 'trade-winds', 'westerlies'],
     layers: ['wind_belts'],
+  },
+  adiabatic: {
+    title: 'Adiabatic cooling and warming',
+    kind: 'system',
+    body: 'When air rises, the pressure around it falls, so it expands and cools, even though no heat is taken away. When air sinks, it is squeezed and warms. “Adiabatic” names exactly this: a change of temperature with no heat added or removed. Dry air changes by about 9.8 °C for every kilometre it rises or sinks. Once it is saturated and cloud is forming, the heat released by condensation slows the cooling (the moist adiabatic rate, which varies with temperature).',
+    points: [
+      'Air forced up a windward slope cools adiabatically until it reaches its dew point; cloud forms and rain falls (orographic rain).',
+      'The same air, now dry, sinks down the leeward side and warms adiabatically. NCERT describes this warm, dry wind on the lee of mountains, which can melt snow in a short time; the Föhn of the Alps and the Chinook of the Rockies are examples.',
+    ],
+    related: ['subsidence', 'lapse-rate', 'orographic-rain', 'rain-shadow'],
+    sources: CONCEPT_SOURCES['adiabatic'],
+  },
+  subsidence: {
+    title: 'Subsidence: sinking air',
+    kind: 'system',
+    body: 'In weather, subsidence is air descending slowly over a wide area. As it sinks it is compressed and warms adiabatically, so its relative humidity falls and clouds evaporate. Broad subsidence under the subtropical highs is why the great hot deserts sit near 30 degrees, and why skies under a high are usually clear.',
+    points: [
+      'Sinking air can end up warmer than the air beneath it. That warm lid (a subsidence inversion) stops rising air and clouds from growing tall.',
+      'In geology the word means something else: the ground itself sinking, as in Darwin’s explanation of coral atolls, or land settling where groundwater is over-pumped.',
+    ],
+    related: ['adiabatic', 'subtropical-high', 'hadley-cell', 'cold-current'],
+    layers: ['wind_belts'],
+    sources: CONCEPT_SOURCES['subsidence'],
+  },
+  'lapse-rate': {
+    title: 'Lapse rate',
+    kind: 'system',
+    body: 'The rate at which temperature falls with height. In the lower atmosphere it averages about 6.5 °C for every 1,000 m, the normal lapse rate, which is why hill stations are cooler than the plains below them. A parcel of air that rises or sinks follows its own, adiabatic rate instead: about 9.8 °C per kilometre while it is dry.',
+    points: [
+      'On a long, clear, calm winter night the ground loses heat fast and the air touching it can become colder than the air above: an inversion of temperature, which traps fog and smoke in valleys.',
+    ],
+    related: ['altitude', 'adiabatic', 'subsidence'],
+    sources: CONCEPT_SOURCES['lapse-rate'],
+  },
+  'soil-texture': {
+    title: 'Soil texture',
+    kind: 'system',
+    body: 'The mix of sand, silt and clay particles in a soil. Under the USDA limits, sand grains are 0.05 to 2 mm across, silt 0.002 to 0.05 mm, and clay finer than 0.002 mm. The mix decides how fast water drains, how much the soil holds for plants and how easily it is worked: sandy soils drain fast and dry out, while clayey soils hold water and nutrients but can waterlog and crack.',
+    points: [
+      'The USDA texture triangle sorts any mix into twelve classes, from sand to clay; a loam is a balanced mix of all three.',
+      'The soil layer on this globe colours each place by the texture class of its top 30 cm, worked out from SoilGrids’ modelled clay, sand and silt.',
+    ],
+    related: ['soil-profile', 'soil-groups'],
+    sources: CONCEPT_SOURCES['soil-texture'],
+  },
+  'soil-profile': {
+    title: 'Soil profile and horizons',
+    kind: 'system',
+    body: 'Dig a pit and a soil shows layers, called horizons. On top lies decaying leaf litter (O); then dark topsoil rich in humus and life (A); then the subsoil (B), where clay, iron and minerals washed down from above collect; then broken-up parent rock (C); and finally solid bedrock (R). A young soil has few or weak horizons; a mature one has them all.',
+    points: [
+      'NCERT lists five soil-forming factors: parent material, topography, climate, biological activity and time.',
+      'The profile in the place reader shows modelled clay, sand and silt at six depths down to 2 m, with organic carbon and pH. It is an estimate for the area, not a dug pit.',
+    ],
+    related: ['soil-texture', 'soil-groups'],
+    sources: CONCEPT_SOURCES['soil-profile'],
+  },
+  'soil-groups': {
+    title: 'World soil groups (WRB)',
+    kind: 'system',
+    body: 'The World Reference Base for Soil Resources is the international soil classification of the International Union of Soil Sciences. It sorts soils into Reference Soil Groups by the horizons and properties seen in a profile, and each name hints at the story. Ferralsols are deeply weathered, iron-rich tropical soils; Vertisols are heavy clays that swell when wet and crack when dry; Chernozems are the black, humus-rich soils of the steppes; Podzols are bleached, acid soils under northern conifers; Arenosols are sands; Fluvisols are young river deposits.',
+    points: [
+      'The current (2022) edition has 32 groups. The globe uses SoilGrids’ map, which follows the 2006 edition’s 30 groups, so you will still see Albeluvisols (since renamed Retisols).',
+      'India’s black cotton soils (regur) of the Deccan lava plateau are cracking clays of the kind WRB calls Vertisols.',
+    ],
+    related: ['soil-profile', 'soil-texture'],
+    sources: CONCEPT_SOURCES['soil-groups'],
   },
   'trade-winds': {
     title: 'Trade winds',
@@ -348,9 +415,60 @@ export function plateName(code: string): string {
 
 const BOUNDARY_WORD = { convergent: 'colliding', divergent: 'pulling apart', transform: 'sliding past' } as const;
 
+/* Where each hand-written system is taught: NCERT Class XI Fundamentals of Physical Geography,
+   chapters checked by searching the 2026-27 reprint PDFs for the term (17 Dec 2026). */
+const NCERT_CHAPTER: Record<number, string> = {
+  3: 'Ch. 3 Interior of the Earth (earthquakes and tsunamis)',
+  4: 'Ch. 4 Distribution of Oceans and Continents',
+  6: 'Ch. 6 Landforms and their Evolution',
+  8: 'Ch. 8 Solar Radiation, Heat Balance and Temperature',
+  9: 'Ch. 9 Atmospheric Circulation and Weather Systems',
+  10: 'Ch. 10 Water in the Atmosphere',
+  11: 'Ch. 11 World Climate and Climate Change',
+  12: 'Ch. 12 Water (Oceans)',
+};
+const SYSTEM_CHAPTERS: Record<string, number[]> = {
+  latitude: [8],
+  itcz: [9],
+  'convectional-rain': [10],
+  'hadley-cell': [9],
+  'subtropical-high': [9],
+  westerlies: [9],
+  'polar-easterlies': [9],
+  coriolis: [9],
+  monsoon: [9, 11],
+  'orographic-rain': [10],
+  'rain-shadow': [10],
+  continentality: [8],
+  altitude: [8],
+  'cold-current': [12],
+  'warm-current': [12],
+  'el-nino': [9],
+  'temperate-cyclones': [9],
+  'tropical-cyclone': [9],
+  permafrost: [11],
+  'river-floodplain': [6],
+  'tides-deltas': [6],
+  'plate-tectonics': [4],
+  convergent: [4],
+  divergent: [4],
+  transform: [4],
+  subduction: [4],
+  tsunami: [3],
+};
+function ncertSources(id: string): ConceptSource[] | undefined {
+  if (AGENCY_SOURCES[id]) return AGENCY_SOURCES[id];
+  const ch = SYSTEM_CHAPTERS[id];
+  if (!ch) return undefined;
+  return ch.map((n) => ({
+    title: `NCERT, Fundamentals of Physical Geography (Class XI), ${NCERT_CHAPTER[n]}`,
+    url: ncertFpgPdf(n),
+  }));
+}
+
 export function getConcept(id: string, boundaries?: GeodataTectonicBoundary[] | null): Concept | null {
   const s = SYSTEMS[id];
-  if (s) return { id, ...s };
+  if (s) return { id, ...s, sources: s.sources ?? ncertSources(id) };
   const kb = KB_BY_ID.get(id);
   if (kb) return kb;
   if (id.startsWith('biome-')) {

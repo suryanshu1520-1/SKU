@@ -35,7 +35,7 @@ export const HISTORICAL_EVIDENCE_LAYERS: HistoricalEvidenceLayer[] = [
   },
   {
     id: 'hist_ev_partition_1947',
-    era_label: '1947 CE (Radcliffe Boundary Award)',
+    era_label: '1947 (Radcliffe Boundary Award)',
     year: 1947,
     title: 'Partition & Bengal Delta Hydrological Split',
     precision: 'fixed_by_law',
@@ -57,7 +57,7 @@ export const HISTORICAL_EVIDENCE_LAYERS: HistoricalEvidenceLayer[] = [
   },
   {
     id: 'hist_ev_farakka_1996',
-    era_label: '1996–2026 CE (Ganga Water Treaty Regime)',
+    era_label: '1996–2026 (Ganga Water Treaty Regime)',
     year: 1996,
     title: 'Farakka–Hardinge Bridge Bilateral Sharing Corridor',
     precision: 'fixed_by_law',

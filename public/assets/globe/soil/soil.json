@@ -1,0 +1,234 @@
+{
+ "source": {
+  "title": "SoilGrids 2.0 (ISRIC — World Soil Information)",
+  "citation": "Poggio, L. et al. (2021). SoilGrids 2.0: producing soil information for the globe with quantified spatial uncertainty. SOIL 7, 217–240.",
+  "url": "https://doi.org/10.5194/soil-7-217-2021",
+  "service": "https://maps.isric.org",
+  "licence": "CC BY 4.0",
+  "resolution": "0.25 degrees (resampled by the ISRIC WCS from 250 m predictions)",
+  "built": "2026-12-17",
+  "note": "Model predictions, not field surveys: each cell is SoilGrids’ mean estimate. The texture class is computed here from the predicted clay, sand and silt of the top 30 cm using the USDA rules."
+ },
+ "depths": [
+  "0-5cm",
+  "5-15cm",
+  "15-30cm",
+  "30-60cm",
+  "60-100cm",
+  "100-200cm"
+ ],
+ "usda": [
+  {
+   "id": 1,
+   "name": "Clay",
+   "color": "#c86b4a"
+  },
+  {
+   "id": 2,
+   "name": "Silty clay",
+   "color": "#b77a63"
+  },
+  {
+   "id": 3,
+   "name": "Sandy clay",
+   "color": "#d48a55"
+  },
+  {
+   "id": 4,
+   "name": "Clay loam",
+   "color": "#c99a6b"
+  },
+  {
+   "id": 5,
+   "name": "Silty clay loam",
+   "color": "#b9a07f"
+  },
+  {
+   "id": 6,
+   "name": "Sandy clay loam",
+   "color": "#d9a96f"
+  },
+  {
+   "id": 7,
+   "name": "Loam",
+   "color": "#b8a35e"
+  },
+  {
+   "id": 8,
+   "name": "Silt loam",
+   "color": "#a7ae7a"
+  },
+  {
+   "id": 9,
+   "name": "Sandy loam",
+   "color": "#e2c27b"
+  },
+  {
+   "id": 10,
+   "name": "Silt",
+   "color": "#9fb39a"
+  },
+  {
+   "id": 11,
+   "name": "Loamy sand",
+   "color": "#ead08f"
+  },
+  {
+   "id": 12,
+   "name": "Sand",
+   "color": "#f2e2a8"
+  }
+ ],
+ "wrb": [
+  {
+   "id": 1,
+   "name": "Acrisols",
+   "color": "#9b1270"
+  },
+  {
+   "id": 2,
+   "name": "Albeluvisols",
+   "color": "#ceab76"
+  },
+  {
+   "id": 3,
+   "name": "Alisols",
+   "color": "#bc1f47"
+  },
+  {
+   "id": 4,
+   "name": "Andosols",
+   "color": "#243d9a"
+  },
+  {
+   "id": 5,
+   "name": "Arenosols",
+   "color": "#a91d99"
+  },
+  {
+   "id": 6,
+   "name": "Calcisols",
+   "color": "#52da36"
+  },
+  {
+   "id": 7,
+   "name": "Cambisols",
+   "color": "#f9e05f"
+  },
+  {
+   "id": 8,
+   "name": "Chernozems",
+   "color": "#3c2323"
+  },
+  {
+   "id": 9,
+   "name": "Cryosols",
+   "color": "#e8fdfd"
+  },
+  {
+   "id": 10,
+   "name": "Durisols",
+   "color": "#e9c8a9"
+  },
+  {
+   "id": 11,
+   "name": "Ferralsols",
+   "color": "#dc7e3d"
+  },
+  {
+   "id": 12,
+   "name": "Fluvisols",
+   "color": "#38f3ff"
+  },
+  {
+   "id": 13,
+   "name": "Gleysols",
+   "color": "#7a99c7"
+  },
+  {
+   "id": 14,
+   "name": "Gypsisols",
+   "color": "#f8fbd3"
+  },
+  {
+   "id": 15,
+   "name": "Histosols",
+   "color": "#4d4433"
+  },
+  {
+   "id": 16,
+   "name": "Kastanozems",
+   "color": "#8b5739"
+  },
+  {
+   "id": 17,
+   "name": "Leptosols",
+   "color": "#d5d7d9"
+  },
+  {
+   "id": 18,
+   "name": "Lixisols",
+   "color": "#f4a6b6"
+  },
+  {
+   "id": 19,
+   "name": "Luvisols",
+   "color": "#f29eb6"
+  },
+  {
+   "id": 20,
+   "name": "Nitisols",
+   "color": "#ff6e2e"
+  },
+  {
+   "id": 21,
+   "name": "Phaeozems",
+   "color": "#b8834f"
+  },
+  {
+   "id": 22,
+   "name": "Planosols",
+   "color": "#f49d7b"
+  },
+  {
+   "id": 23,
+   "name": "Plinthosols",
+   "color": "#7b0000"
+  },
+  {
+   "id": 24,
+   "name": "Podzols",
+   "color": "#00c900"
+  },
+  {
+   "id": 25,
+   "name": "Regosols",
+   "color": "#ffe1c9"
+  },
+  {
+   "id": 26,
+   "name": "Solonchaks",
+   "color": "#ff00fe"
+  },
+  {
+   "id": 27,
+   "name": "Solonetz",
+   "color": "#ffd7d8"
+  },
+  {
+   "id": 28,
+   "name": "Stagnosols",
+   "color": "#41c1fe"
+  },
+  {
+   "id": 29,
+   "name": "Umbrisols",
+   "color": "#7b6b62"
+  },
+  {
+   "id": 30,
+   "name": "Vertisols",
+   "color": "#9e7c49"
+  }
+ ]
+}
