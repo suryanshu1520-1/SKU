@@ -1,3 +1,5 @@
+import PhaseDial from './PhaseDial';
+import type { IodPhase } from '../../data/earth-systems/oscillations';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, Footprints, Search, BookOpen } from 'lucide-react';
 import { LinkedText } from './conceptLinks';
@@ -67,11 +69,6 @@ const ENSO_DESCRIPTIONS: Record<EnsoPhase, string> = {
     'La Niña: trade winds strengthen, the western warm pool deepens, and cold water surges up along South America.',
 };
 
-const ENSO_LABELS: Record<EnsoPhase, string> = {
-  neutral: 'Normal',
-  el_nino: 'El Niño',
-  la_nina: 'La Niña',
-};
 
 const BARRIER_OPTIONS = [
   { key: 'himalayas', label: 'Himalayas' },
@@ -108,6 +105,10 @@ interface GlobeLensDeckProps {
   onChangeMonth: (month: number) => void;
   ensoPhase: EnsoPhase;
   onChangeEnsoPhase: (phase: EnsoPhase) => void;
+  iodPhase: IodPhase;
+  onChangeIodPhase: (phase: IodPhase) => void;
+  /** Opens “Sail it yourself”. */
+  onOpenSail?: () => void;
   activeOrographicBarrier: OrographicBarrierKey | null;
   onTriggerOrographic: (barrier: OrographicBarrierKey) => void;
   activeRiverKey: RiverTraceKey | null;
@@ -147,6 +148,9 @@ export default function GlobeLensDeck({
   onChangeMonth,
   ensoPhase,
   onChangeEnsoPhase,
+  iodPhase,
+  onChangeIodPhase,
+  onOpenSail,
   activeOrographicBarrier,
   onTriggerOrographic,
   activeRiverKey,
@@ -296,26 +300,27 @@ export default function GlobeLensDeck({
       case 'ocean':
         return (
           <div className="space-y-2.5">
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Pacific state">
-              {(Object.keys(ENSO_LABELS) as EnsoPhase[]).map((id) => {
-                const active = ensoPhase === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    data-testid={`control-enso-${id}`}
-                    aria-pressed={active}
-                    onClick={() => onChangeEnsoPhase(id)}
-                    className={`${choiceBase} ${active ? choiceActive : choiceIdle}`}
-                  >
-                    {ENSO_LABELS[id]}
-                  </button>
-                );
-              })}
-            </div>
-            <p data-testid="readout-enso-state" className="font-serif text-[16px] leading-snug text-[#f4ecd8]">
+            <p data-testid="readout-enso-state" className="font-serif text-[15px] leading-snug text-[#f4ecd8]">
               {ENSO_DESCRIPTIONS[ensoPhase]}
             </p>
+            <PhaseDial
+              ensoPhase={ensoPhase}
+              onChangeEnsoPhase={onChangeEnsoPhase}
+              iodPhase={iodPhase}
+              onChangeIodPhase={onChangeIodPhase}
+              onOpenConcept={onOpenConcept}
+            />
+            {onOpenSail && (
+              <button
+                type="button"
+                data-testid="sail-open"
+                onClick={onOpenSail}
+                className={`w-full text-left rounded-[8px] border border-[#eca058]/40 bg-[#eca058]/10 hover:bg-[#eca058]/15 px-3 py-2.5 cursor-pointer ${focusRing}`}
+              >
+                <span className="block font-sans text-[12px] font-semibold uppercase tracking-[0.08em] text-[#eca058]">Sail it yourself</span>
+                <span className="block mt-0.5 font-serif text-[15px] leading-snug text-[#f4ecd8]">Steer a caravel on the real winds. Can you get it home?</span>
+              </button>
+            )}
           </div>
         );
       case 'rivers':

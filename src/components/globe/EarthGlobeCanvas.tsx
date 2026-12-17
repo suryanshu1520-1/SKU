@@ -1,3 +1,6 @@
+import SailLayer from './SailLayer';
+import OscillationLayer from './OscillationLayer';
+import type { IodPhase } from '../../data/earth-systems/oscillations';
 import React, {
   Component,
   Suspense,
@@ -110,6 +113,8 @@ interface EarthGlobeCanvasProps {
   morphInfluence: number;
   activeMonth: number;
   ensoPhase: EnsoPhase;
+  /** Indian Ocean Dipole phase (phase dial). */
+  iodPhase?: IodPhase;
   activeOrographicBarrier: OrographicBarrierKey | null;
   activeRiverKey: RiverTraceKey | null;
   selectedNodeId: string | null;
@@ -909,6 +914,7 @@ interface GlobeSceneProps {
   morphInfluence: number;
   activeMonth: number;
   ensoPhase: EnsoPhase;
+  iodPhase: IodPhase;
   activeOrographicBarrier: OrographicBarrierKey | null;
   activeRiverKey: RiverTraceKey | null;
   selectedNodeId: string | null;
@@ -949,6 +955,7 @@ function GlobeScene({
   morphInfluence,
   activeMonth,
   ensoPhase,
+  iodPhase,
   activeOrographicBarrier,
   activeRiverKey,
   selectedNodeId,
@@ -1992,6 +1999,8 @@ function GlobeScene({
       <RiverFocusLines river={riverFocus} />
       <BiomeLayer on={biomesOn} focus={biomeFocus} />
       <SoilLayer on={soilsOn} />
+      <OscillationLayer ensoPhase={ensoPhase} iodPhase={iodPhase} on />
+      <SailLayer />
       <StoryMarkers pins={storyPins} morphInfluence={morphInfluence} elevGrid={elevGrid} />
       <PoliticalLayer atlas={atlas} mapStyle={mapStyle} colourBy={colourBy} bloc={bloc} highlight={highlight} />
       <DetailPatchLoader />
@@ -2625,6 +2634,7 @@ export default function EarthGlobeCanvas(props: EarthGlobeCanvasProps) {
               morphInfluence={props.morphInfluence}
               activeMonth={props.activeMonth}
               ensoPhase={props.ensoPhase}
+              iodPhase={props.iodPhase ?? 'neutral'}
               activeOrographicBarrier={props.activeOrographicBarrier}
               activeRiverKey={props.activeRiverKey}
               selectedNodeId={props.selectedNodeId}

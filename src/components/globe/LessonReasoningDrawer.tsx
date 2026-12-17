@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, BookCheck, CheckCircle2, ExternalLink, Scale, ShieldAlert, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookCheck, CheckCircle2, ChevronDown, Clock, ExternalLink, Library, Scale, ShieldAlert, X } from 'lucide-react';
 import { SOURCES } from '../../data/earth-systems/sources';
-import { ALL_LESSONS } from '../../data/earth-systems/lessons';
+import { LESSON_LIBRARY } from '../../data/earth-systems/lessons';
 import { CHINA_INDIA_MONSOON_NOTE } from './reasoningHelpers';
 import { breakTheEarth, evaluatePrediction, type MasteryLedger, type PredictionEvaluation } from './reasoningEngine';
-import type { Discipline, HydrographPoint, LessonDefinition, Scene } from '../../types/earthSystems';
+import type { Discipline, HydrographPoint, LessonDefinition, MonthlySeries, Scene } from '../../types/earthSystems';
 import { MONTH_NAMES } from './geoMath';
 import { LinkedText } from './conceptLinks';
 
@@ -34,11 +34,68 @@ interface LessonReasoningDrawerProps {
   onOpenConcept?: (id: string) => void;
 }
 
-/** Short name for the lesson switch, e.g. "The Ganga at Farakka" -> "Farakka". */
-function shortName(l: LessonDefinition): string {
-  if (l.id === 'lesson_farakka') return 'Farakka';
-  if (l.id === 'lesson_cauvery') return 'Kaveri';
-  return l.region || l.title;
+/** The subjects a lesson runs through, in a fixed order. */
+function lessonDisciplines(l: LessonDefinition): Discipline[] {
+  const present = new Set(l.nodes.map((n) => n.discipline));
+  return (['physical', 'history', 'polity', 'economy'] as const).filter((d) => present.has(d));
+}
+
+/**
+ * A sourced value for each month, revealed after the student shades their guess. Their shaded
+ * months are outlined, so the gap between guess and data is visible at a glance.
+ */
+function MonthlySeriesChart({ series, shaded }: { series: MonthlySeries; shaded: number[] }) {
+  const w = 340;
+  const h = 150;
+  const top = 12;
+  const bottom = 20;
+  const innerH = h - top - bottom;
+  const max = Math.max(...series.values, series.threshold?.value ?? 0) * 1.08;
+  const slot = (w - 8) / 12;
+  const y = (v: number) => top + innerH * (1 - v / max);
+  const src = SOURCES[series.source_id];
+  return (
+    <figure data-testid="lesson-monthly-series" className="mt-3 rounded-[8px] bg-[#050b1a] border border-[rgba(224,208,171,0.16)] p-3">
+      <p className="font-sans text-[12px] font-semibold text-[#e0d0ab]">{series.label}</p>
+      <svg viewBox={`0 0 ${w} ${h}`} className="mt-1 w-full h-auto block" role="img" aria-label={series.label}>
+        {series.values.map((v, i) => {
+          const x = 4 + i * slot + 2;
+          const bw = slot - 4;
+          const over = series.threshold ? v > series.threshold.value : false;
+          const guessed = shaded.includes(i + 1);
+          return (
+            <g key={i}>
+              <title>{`${MONTH_NAMES[i]}: ${fmt(v)}`}</title>
+              <rect x={x} y={y(v)} width={bw} height={top + innerH - y(v)} rx={3} fill={over ? '#f87171' : '#5fc4d4'} opacity={over ? 0.9 : 0.55} />
+              {guessed && <rect x={x - 1.5} y={top - 2} width={bw + 3} height={innerH + 4} rx={4} fill="none" stroke="#e0d0ab" strokeWidth={1.4} strokeDasharray="3 2" />}
+              <text x={x + bw / 2} y={h - 6} textAnchor="middle" fill="#8fa0b8" fontSize="9" fontFamily="inherit">
+                {MONTH_NAMES[i].slice(0, 1)}
+              </text>
+            </g>
+          );
+        })}
+        {series.threshold && (
+          <line x1={4} x2={w - 4} y1={y(series.threshold.value)} y2={y(series.threshold.value)} stroke="#f4ecd8" strokeDasharray="4 3" strokeWidth={1.1} opacity={0.8} />
+        )}
+      </svg>
+      <ul className="mt-1.5 space-y-0.5 font-sans text-[12px] text-[#b5c1d1]">
+        {series.threshold && (
+          <li className="flex items-center gap-1.5">
+            <span className="w-3 border-t border-dashed border-[#f4ecd8]" />
+            {series.threshold.label}
+          </li>
+        )}
+        <li className="flex items-center gap-1.5">
+          <span className="w-3 h-2.5 rounded-[2px] border border-dashed border-[#e0d0ab]" />
+          Months you shaded
+        </li>
+      </ul>
+      <figcaption className="mt-2 font-sans text-[12px] leading-snug text-[#8fa0b8]">
+        {series.caption}
+        {src && <> Source: {src.publisher}.</>}
+      </figcaption>
+    </figure>
+  );
 }
 
 /**
@@ -128,6 +185,7 @@ export default function LessonReasoningDrawer({
   onOpenConcept,
 }: LessonReasoningDrawerProps) {
   const [tab, setTab] = useState<'scenes' | 'break'>('scenes');
+  const [libraryOpen, setLibraryOpen] = useState(false);
   const [shadedMonths, setShadedMonths] = useState<number[]>([]);
   const [chosenNodeId, setChosenNodeId] = useState<string>('');
   const [indiaPct, setIndiaPct] = useState<number>(50);
@@ -192,29 +250,21 @@ export default function LessonReasoningDrawer({
     >
       <header className="shrink-0 px-5 pt-4 pb-3 border-b border-[rgba(224,208,171,0.12)]">
         <div className="flex items-center justify-between gap-2">
-          <div role="group" aria-label="Lesson" className="h-8 p-0.5 rounded-[7px] bg-[#050b1a] border border-[rgba(224,208,171,0.16)] inline-flex">
-            {ALL_LESSONS.map((l) => {
-              const active = l.id === lesson.id;
-              return (
-                <button
-                  key={l.id}
-                  type="button"
-                  aria-pressed={active}
-                  data-testid={`lesson-switch-${l.id}`}
-                  onClick={() => {
-                    setPredictionResult(null);
-                    setTab('scenes');
-                    onSelectLesson(l.id);
-                  }}
-                  className={`h-full px-3 rounded-[5px] font-sans text-[13px] cursor-pointer ${focusRing} ${
-                    active ? 'bg-[#e0d0ab] text-[#050b1a] font-semibold' : 'text-[#b5c1d1] hover:text-[#f4ecd8]'
-                  }`}
-                >
-                  {shortName(l)}
-                </button>
-              );
-            })}
-          </div>
+          <button
+            type="button"
+            data-testid="lesson-library-toggle"
+            aria-expanded={libraryOpen}
+            onClick={() => setLibraryOpen((o) => !o)}
+            className={`h-8 px-2.5 rounded-[7px] border inline-flex items-center gap-1.5 font-sans text-[13px] cursor-pointer motion-safe:transition-colors ${focusRing} ${
+              libraryOpen
+                ? 'bg-[#0a2148] border-[rgba(224,208,171,0.45)] text-[#f4ecd8]'
+                : 'bg-[#050b1a] border-[rgba(224,208,171,0.16)] text-[#e0d0ab] hover:text-[#f4ecd8]'
+            }`}
+          >
+            <Library className="w-3.5 h-3.5 text-[#5fc4d4]" aria-hidden="true" />
+            All lessons
+            <ChevronDown className={`w-3.5 h-3.5 motion-safe:transition-transform ${libraryOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+          </button>
           <button
             type="button"
             onClick={onClose}
@@ -224,6 +274,56 @@ export default function LessonReasoningDrawer({
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
+        {libraryOpen && (
+          <div data-testid="lesson-library" className="mt-3 max-h-[46vh] overflow-y-auto overscroll-contain rounded-[8px] bg-[#050b1a] border border-[rgba(224,208,171,0.16)] p-2 motion-safe:animate-[tark-fade-in_140ms_ease-out]">
+            {LESSON_LIBRARY.map(({ family, lessons }) => (
+              <section key={family.key} data-testid={`lesson-family-${family.key}`} className="mb-1 last:mb-0">
+                <p className="px-2 pt-1.5 font-sans text-[12px] font-semibold uppercase tracking-[0.08em] text-[#e0d0ab]">{family.label}</p>
+                <p className="px-2 pb-1 font-serif text-[14px] italic text-[#8fa0b8]">{family.question}</p>
+                <ul>
+                  {lessons.map((l) => {
+                    const active = l.id === lesson.id;
+                    return (
+                      <li key={l.id}>
+                        <button
+                          type="button"
+                          aria-pressed={active}
+                          data-testid={`lesson-switch-${l.id}`}
+                          onClick={() => {
+                            setPredictionResult(null);
+                            setTab('scenes');
+                            setLibraryOpen(false);
+                            onSelectLesson(l.id);
+                          }}
+                          className={`w-full min-h-11 px-2 py-1.5 rounded-[6px] text-left cursor-pointer motion-safe:transition-colors ${focusRing} ${
+                            active ? 'bg-[#0a2148] ring-1 ring-[#e0d0ab]/40' : 'hover:bg-[rgba(224,208,171,0.06)]'
+                          }`}
+                        >
+                          <span className="flex items-center justify-between gap-2">
+                            <span className={`font-sans text-[14px] ${active ? 'text-[#f4ecd8] font-semibold' : 'text-[#dfe6ef]'}`}>{l.short_name}</span>
+                            <span className="inline-flex items-center gap-1 font-sans text-[12px] text-[#8fa0b8]">
+                              <Clock className="w-3 h-3" aria-hidden="true" />
+                              {l.minutes} min · {l.scenes.length} scenes
+                            </span>
+                          </span>
+                          <span className="mt-0.5 block font-sans text-[12px] leading-snug text-[#8fa0b8]">{l.region}</span>
+                          <span className="mt-1 flex flex-wrap gap-x-2.5 gap-y-0.5">
+                            {lessonDisciplines(l).map((d) => (
+                              <span key={d} className={`inline-flex items-center gap-1 font-sans text-[12px] ${DISCIPLINE_COLOR[d].text}`}>
+                                <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${DISCIPLINE_COLOR[d].dot}`} />
+                                {DISCIPLINE_COLOR[d].label}
+                              </span>
+                            ))}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </div>
+        )}
         <h2 className="mt-3 font-serif text-[22px] leading-[1.15]">{lesson.title}</h2>
         <p className="mt-1 font-sans text-[13px] leading-snug text-[#b5c1d1]">{lesson.hook_stat}</p>
 
@@ -424,6 +524,9 @@ export default function LessonReasoningDrawer({
               )}
 
               {showSchedule && lesson.hydrograph && <SharingSchedule rows={lesson.hydrograph} />}
+              {lesson.monthly_series && scene.prompt?.kind === 'shade-months' && predictionResult && (
+                <MonthlySeriesChart series={lesson.monthly_series} shaded={shadedMonths} />
+              )}
 
               {/* Last scene: write it out, then compare with the marking points */}
               {isLast && (

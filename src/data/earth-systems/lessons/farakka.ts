@@ -2,6 +2,9 @@ import type { LessonDefinition } from '../../../types/earthSystems';
 
 export const FARAKKA_LESSON: LessonDefinition = {
   id: 'lesson_farakka',
+  family: 'shared_water',
+  short_name: 'Farakka',
+  minutes: 12,
   title: 'The Ganga at Farakka',
   subtitle: 'How one dry-season river connects Partition cartography, treaty law, NW-1 navigation and Sundarbans salinity.',
   region: 'Lower Ganga–Hooghly–Padma Basin (West Bengal & Bangladesh)',
