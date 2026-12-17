@@ -104,9 +104,79 @@ export const BLOCS: Bloc[] = [
     seat: 'No secretariat',
     india: 'Not a member: India walked out of the talks in Nov 2019, citing the risk of cheap Chinese imports flooding in and its dairy and farm sectors.',
   },
+  {
+    key: 'eu',
+    label: 'EU',
+    full: 'European Union (27 Member States)',
+    members: ['AUT', 'BEL', 'BGR', 'HRV', 'CYP', 'CZE', 'DNK', 'EST', 'FIN', 'FRA', 'DEU', 'GRC', 'HUN', 'IRL', 'ITA', 'LVA', 'LTU', 'LUX', 'MLT', 'NLD', 'POL', 'PRT', 'ROU', 'SVK', 'SVN', 'ESP', 'SWE'],
+    founded: 'Maastricht 1993 (EEC 1957)',
+    seat: 'Brussels, Belgium',
+    india: 'India and the EU concluded their landmark Free Trade Agreement on 27 Jan 2026 alongside a Security & Defence Partnership; EU CBAM definitive phase began 1 Jan 2026.',
+  },
+  {
+    key: 'au',
+    label: 'AU',
+    full: 'African Union (55 Member States)',
+    members: ['AGO', 'BDI', 'BEN', 'BFA', 'BWA', 'CAF', 'CIV', 'CMR', 'COD', 'COG', 'COM', 'CPV', 'DJI', 'DZA', 'EGY', 'ERI', 'ETH', 'GAB', 'GHA', 'GIN', 'GMB', 'GNB', 'GNQ', 'KEN', 'LBR', 'LBY', 'LSO', 'MAR', 'MDG', 'MLI', 'MOZ', 'MRT', 'MUS', 'MWI', 'NAM', 'NER', 'NGA', 'RWA', 'SDN', 'SDS', 'SEN', 'SLE', 'SOM', 'STP', 'SWZ', 'SYC', 'TCD', 'TGO', 'TUN', 'TZA', 'UGA', 'ZAF', 'ZMB', 'ZWE', 'ESH'],
+    founded: 'Durban 2002 (OAU 1963)',
+    seat: 'Addis Ababa, Ethiopia',
+    india: 'India championed the AU’s permanent admission to the G20 during the 2023 New Delhi Presidency and partners across AfCFTA, ITEC, and AIKEYME maritime drills.',
+  },
+  {
+    key: 'commonwealth',
+    label: 'Commonwealth',
+    full: 'Commonwealth of Nations (56 Member States)',
+    members: ['ATG', 'AUS', 'BHS', 'BGD', 'BRB', 'BLZ', 'BWA', 'BRN', 'CMR', 'CAN', 'CYP', 'DMA', 'SWZ', 'FJI', 'GAB', 'GMB', 'GHA', 'GRD', 'GUY', 'IND', 'JAM', 'KEN', 'KIR', 'LSO', 'MWI', 'MYS', 'MDV', 'MLT', 'MUS', 'MOZ', 'NAM', 'NRU', 'NZL', 'NGA', 'PAK', 'PNG', 'RWA', 'KNA', 'LCA', 'VCT', 'WSM', 'SYC', 'SLE', 'SGP', 'SLB', 'ZAF', 'LKA', 'TZA', 'TGO', 'TON', 'TTO', 'TUV', 'UGA', 'GBR', 'VUT', 'ZMB'],
+    founded: '1949 London Declaration',
+    seat: 'London, United Kingdom',
+    india: 'India is a founding modern member under the 1949 London Declaration (allowing republics inside the association); excludes non-colonial misconceptions as Gabon, Togo, Mozambique and Rwanda are members.',
+  },
+  {
+    key: 'opec-plus',
+    label: 'OPEC+',
+    full: 'OPEC & OPEC+ (Post-1 May 2026 UAE Exit)',
+    members: ['DZA', 'COG', 'GNQ', 'GAB', 'IRN', 'IRQ', 'KWT', 'LBY', 'NGA', 'SAU', 'VEN', 'RUS', 'KAZ', 'AZE', 'BHR', 'BRN', 'MYS', 'MEX', 'OMN', 'SDS', 'SDN'],
+    founded: '1960 OPEC / 2016 DoC',
+    seat: 'Vienna, Austria',
+    india: 'Not a member: as a major crude importer, India’s inflation and import bill track OPEC+ supply quotas closely. UAE formally exited OPEC/OPEC+ effective 1 May 2026.',
+  },
+  {
+    key: 'gcc',
+    label: 'GCC',
+    full: 'Gulf Cooperation Council',
+    members: ['BHR', 'KWT', 'OMN', 'QAT', 'SAU', 'ARE'],
+    founded: '1981 (Abu Dhabi)',
+    seat: 'Riyadh, Saudi Arabia',
+    india: 'India’s largest regional trade-bloc partner and host to ~9.9M Indian diaspora workers; UAE CEPA (2022), Oman CEPA (2026), and India–GCC FTA negotiations (launched Feb 2026). Iran and Yemen are not members.',
+  },
+  {
+    key: 'ipef',
+    label: 'IPEF',
+    full: 'Indo-Pacific Economic Framework for Prosperity',
+    members: ['AUS', 'BRN', 'FJI', 'IND', 'IDN', 'JPN', 'MYS', 'NZL', 'PHL', 'SGP', 'KOR', 'THA', 'USA', 'VNM'],
+    founded: '2022 (Tokyo)',
+    seat: 'No secretariat',
+    india: 'A founding member in Pillars II (Supply Chains — Vice-Chair), III (Clean Economy), and IV (Fair Economy); opted out of Pillar I (Trade) as IPEF is not a traditional tariff FTA.',
+  },
+  {
+    key: 'i2u2',
+    label: 'I2U2',
+    full: 'India–Israel–UAE–USA (“West Asian Quad”)',
+    members: ['IND', 'ISR', 'ARE', 'USA'],
+    founded: '2021',
+    seat: 'No secretariat',
+    india: 'Pairs Gulf capital, US/Israeli agro-tech, and Indian industrial scale on food corridors and Gujarat hybrid renewable projects, enabled diplomatically by the 2020 Abraham Accords.',
+  },
 ];
 
-/** Island members too small for the map's country polygons: named in the note instead of shaded. */
-export const UNSHADED_MEMBERS: Record<string, string> = { MDV: 'Maldives', SYC: 'Seychelles' };
+/** Island/territory members absent from the map's simplified country polygons: named in the note instead of shaded. */
+export const UNSHADED_MEMBERS: Record<string, string> = {
+  MDV: 'Maldives',
+  SYC: 'Seychelles',
+  KNA: 'St Kitts and Nevis',
+  NRU: 'Nauru',
+  TUV: 'Tuvalu',
+  ESH: 'Sahrawi Arab Democratic Republic',
+};
 
 export const BLOC_BY_KEY: Record<string, Bloc> = Object.fromEntries(BLOCS.map((b) => [b.key, b]));

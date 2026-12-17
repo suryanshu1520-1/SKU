@@ -342,7 +342,10 @@ function latitudeZone(lat: number): string {
   return `${hemi} polar zone, beyond the ${lat >= 0 ? 'Arctic' : 'Antarctic'} Circle: at least one day of midnight sun and one of polar night each year.`;
 }
 
-function reliefWords(en: number): { text: string; ocean: boolean } {
+function reliefWords(en: number, onLandPolygon = false): { text: string; ocean: boolean } {
+  if (en < 0 && onLandPolygon) {
+    return { text: 'Low-lying coastal plain (coastal cell clamped ≥ 1 m inside land boundary).', ocean: false };
+  }
   if (en < -0.62) return { text: 'Deep ocean floor, far below the continental shelf.', ocean: true };
   if (en < -0.34) return { text: 'Open ocean over the continental slope.', ocean: true };
   if (en < 0) return { text: 'Shallow sea over the continental shelf.', ocean: true };
@@ -410,7 +413,7 @@ export function readPlace(
       state = atlas.states.find((s) => inRings(lon, lat, s.rings)) ?? null;
     }
   }
-  const relief = reliefWords(sampleElevNorm(lat, lon, geodata?.elev_grid));
+  const relief = reliefWords(sampleElevNorm(lat, lon, geodata?.elev_grid), Boolean(country));
   const isOcean = !country && relief.ocean;
 
   let title = '';

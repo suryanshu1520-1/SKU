@@ -1,5 +1,7 @@
-import { X, MapPin, ArrowUpRight, CircleSlash } from 'lucide-react';
+import { X, MapPin, ArrowUpRight, CircleSlash, Layers, Landmark, Coins, History } from 'lucide-react';
 import { COUNTRY_DOSSIER_REGISTRY } from '../../data/earth-systems';
+import { findNearestCoreSample } from '../../data/earth-systems/coreSampleIndia';
+import { INDIAN_RIVERS_META_BY_NAME } from '../../data/earth-systems/indianRiversMeta';
 import type { PlaceExtras } from './globeClimate';
 import { riverEnds } from './globeRivers';
 import { COUNTRY_ATLAS_BY_ISO } from '../../data/earth-systems/country-atlas';
@@ -14,11 +16,12 @@ interface PlaceReaderPanelProps {
   onSelectNode: (nodeId: string) => void;
   onSelectCountry: (iso3: string) => void;
   onOpenAtlas?: (iso3: string) => void;
-  /** Biome, climate systems, plate and river at this point (see globeClimate.ts). */
+  /** Biome, climate systems, plate, river and Köppen class at this point (see globeClimate.ts). */
   extras?: PlaceExtras | null;
   onOpenConcept?: (id: string) => void;
   onSelectRiver?: (id: string) => void;
   onSelectRiverName?: (name: string) => void;
+  onOpenLesson?: (lessonId: string) => void;
 }
 
 const BOUNDARY_WORD = { convergent: 'colliding', divergent: 'pulling apart', transform: 'sliding past each other' } as const;
@@ -42,6 +45,7 @@ export default function PlaceReaderPanel({
   onOpenConcept,
   onSelectRiver,
   onSelectRiverName,
+  onOpenLesson,
 }: PlaceReaderPanelProps) {
   const link = (id: string, text: string) =>
     onOpenConcept ? (
@@ -58,6 +62,14 @@ export default function PlaceReaderPanel({
     );
   const river = extras?.river?.river ?? null;
   const ends = river ? riverEnds(river) : null;
+  const riverMeta = river?.name ? INDIAN_RIVERS_META_BY_NAME[river.name.toLowerCase()] : undefined;
+  const coreSample = report ? findNearestCoreSample(report.lat, report.lon, report.countryIso3) : null;
+  // Only two slices have a guided lesson behind them
+  const coreLessonId = coreSample?.id.includes('cauvery')
+    ? 'lesson_cauvery'
+    : coreSample?.id.includes('farakka')
+    ? 'lesson_farakka'
+    : null;
   const dossierIso = report?.countryIso3 && COUNTRY_DOSSIER_REGISTRY[report.countryIso3] ? report.countryIso3 : null;
   const atlasIso = report?.countryIso3 && COUNTRY_ATLAS_BY_ISO[report.countryIso3] ? report.countryIso3 : null;
 
@@ -148,13 +160,44 @@ export default function PlaceReaderPanel({
                       </dd>
                     </div>
                   )}
+                  {riverMeta && (
+                    <div className="pt-2 border-t border-[rgba(95,196,212,0.18)] text-[12px] font-sans text-[#b5c1d1] space-y-1">
+                      <p>
+                        <span className="text-[#7fd6e4] font-semibold">{riverMeta.lengthKmNcert.toLocaleString('en-IN')} km</span> long (NCERT)
+                        {riverMeta.cwc2024Bcm !== null &&
+                          ` · ${riverMeta.cwc2024Bcm} BCM of water a year (CWC 2024, ${riverMeta.cwcRow ?? 'basin'})`}
+                      </p>
+                      <p>{riverMeta.treatyOrTribunalStatus}</p>
+                    </div>
+                  )}
                 </dl>
               </section>
             )}
 
-            {extras && (extras.factors.length > 0 || extras.biome) && (
+            {extras && (extras.factors.length > 0 || extras.biome || extras.koppen) && (
               <section data-testid="place-climate" className="mb-6">
                 <h3 className={heading}>Why the climate is like this</h3>
+                {extras.koppen && (
+                  <div
+                    data-testid="place-koppen-card"
+                    className="mt-2.5 rounded-[8px] bg-[#050b1a] border border-[rgba(95,196,212,0.28)] px-3 py-2.5 space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-sans text-[13px] font-semibold text-[#7fd6e4]">
+                        Köppen {extras.koppen.code} · {extras.koppen.label}{' '}
+                        <span className="font-normal text-[#8fa0b8]">(estimated)</span>
+                      </span>
+                      <span className="font-sans text-[11px] text-[#8fa0b8]">{extras.koppen.group}</span>
+                    </div>
+                    <p className="font-sans text-[12px] text-[#dfe6ef] leading-snug">{extras.koppen.mechanism}</p>
+                    <p className="font-sans text-[12px] text-[#8fa0b8] leading-snug">
+                      Estimated from latitude, height, distance to the sea and the biome here, not read from a measured climate map.
+                    </p>
+                    {extras.koppen.ncertNote && (
+                      <p className="font-sans text-[11.5px] text-[#fbbf24] leading-snug">{extras.koppen.ncertNote}</p>
+                    )}
+                  </div>
+                )}
                 {extras.biome && (
                   <p className="mt-2.5 flex items-start gap-2.5 font-serif text-[16px] leading-[1.45]">
                     <span aria-hidden="true" className="mt-[5px] w-3 h-3 rounded-[3px] shrink-0" style={{ background: extras.biome.biome.colour }} />
@@ -259,6 +302,73 @@ export default function PlaceReaderPanel({
                     </li>
                   ))}
                 </ul>
+              </section>
+            )}
+
+            {coreSample && (
+              <section data-testid="place-core-sample" className={section}>
+                <details className="group">
+                <summary className={`cursor-pointer list-none rounded-[6px] ${focusRing}`}>
+                  <h3 className={`${heading} flex items-center gap-1.5`}>
+                    <Layers className="w-3.5 h-3.5 text-[#5fc4d4]" aria-hidden="true" />
+                    Read this place across four subjects
+                  </h3>
+                  <p className="mt-1 font-sans text-[13px] text-[#8fa0b8]">
+                    {coreSample.title}: land, history, polity and economy.{' '}
+                    <span className="text-[#7fd6e4] group-open:hidden">Open</span>
+                  </p>
+                </summary>
+                <div className="mt-3 space-y-2.5">
+                  <div className="rounded-[8px] bg-[#050b1a] border border-[rgba(95,196,212,0.2)] p-3">
+                    <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7fd6e4]">
+                      1 · Land & Climate ({coreSample.strata.land_climate.koppen_code})
+                    </p>
+                    <p className="mt-1 font-serif text-[14.5px] text-[#dfe6ef]">{coreSample.strata.land_climate.summary}</p>
+                    <p className="mt-1 font-sans text-[11.5px] text-[#94a3b8]">{coreSample.strata.land_climate.points[0]}</p>
+                  </div>
+                  <div className="rounded-[8px] bg-[#050b1a] border border-[rgba(224,208,171,0.2)] p-3">
+                    <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-[#e0d0ab] flex items-center gap-1">
+                      <History className="w-3 h-3" aria-hidden="true" />
+                      2 · History & Evidence ({coreSample.strata.history_evidence.year_range})
+                    </p>
+                    <p className="mt-1 font-serif text-[14.5px] text-[#dfe6ef]">{coreSample.strata.history_evidence.summary}</p>
+                    <p className="mt-1 font-sans text-[11.5px] text-[#94a3b8]">{coreSample.strata.history_evidence.points[0]}</p>
+                  </div>
+                  <div className="rounded-[8px] bg-[#050b1a] border border-[#a78bfa]/30 p-3">
+                    <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-[#c4b5fd] flex items-center gap-1">
+                      <Landmark className="w-3 h-3" aria-hidden="true" />
+                      3 · Governance & Polity
+                    </p>
+                    <p className="mt-1 font-serif text-[14.5px] text-[#dfe6ef]">{coreSample.strata.polity_governance.summary}</p>
+                    <div className="mt-1.5 flex flex-wrap gap-1">
+                      {coreSample.strata.polity_governance.constitutional_provisions.map((prov) => (
+                        <span key={prov} className="px-2 py-0.5 rounded bg-[#0a2148] font-sans text-[12px] text-[#c4b5fd]">
+                          {prov}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="rounded-[8px] bg-[#050b1a] border border-[#34d399]/30 p-3">
+                    <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6ee7b7] flex items-center gap-1">
+                      <Coins className="w-3 h-3" aria-hidden="true" />
+                      4 · Economy & Trade Corridor
+                    </p>
+                    <p className="mt-1 font-serif text-[14.5px] text-[#dfe6ef]">{coreSample.strata.economy_livelihood.summary}</p>
+                    <p className="mt-1 font-sans text-[11.5px] text-[#94a3b8]">{coreSample.strata.economy_livelihood.key_assets.join(' · ')}</p>
+                  </div>
+                </div>
+                </details>
+                {onOpenLesson && coreLessonId && (
+                  <button
+                    type="button"
+                    data-testid="core-sample-open-lesson"
+                    onClick={() => onOpenLesson(coreLessonId)}
+                    className={`mt-3 w-full h-10 rounded-[7px] bg-[#0194a8]/20 border border-[#5fc4d4]/45 text-[#7fd6e4] hover:bg-[#0194a8]/30 font-sans text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer ${focusRing}`}
+                  >
+                    Start the {coreLessonId === 'lesson_cauvery' ? 'Kaveri' : 'Farakka'} lesson
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                )}
               </section>
             )}
 

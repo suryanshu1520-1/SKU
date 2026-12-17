@@ -15,8 +15,11 @@ import type { Line2, OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import type {
   EarthSystemLayer,
   HistoricalAnchor,
+  HistoricalEvidenceLayer,
   SpatialFeature,
 } from '../../types/earthSystems';
+import { LGM_LAND_BRIDGES } from './reasoningEngine';
+import { generateMonthlyClimatologyField } from './windField';
 import {
   FEATURE_REGISTRY,
   HISTORICAL_ANCHOR_REGISTRY,
@@ -154,6 +157,10 @@ interface EarthGlobeCanvasProps {
   highlight?: CountryHighlight;
   /** Trade arcs from a dossier country to its partners. */
   arcs?: TradeArc[];
+  /** Unified Time Ladder sea level offset (-120 m Ice Age LGM to 0 m present). */
+  seaLevelM?: number;
+  /** Evidence-shaded history overlay (cited Ashokan edicts vs 1947/1996 treaty lines). */
+  historicalEvidence?: HistoricalEvidenceLayer | null;
 }
 
 export interface CountryHighlight {
@@ -824,6 +831,8 @@ interface GlobeSceneProps {
   biomesOn: boolean;
   biomeFocus: number;
   storyPins: StoryPin[];
+  seaLevelM: number;
+  historicalEvidence: HistoricalEvidenceLayer | null;
 }
 
 function GlobeScene({
@@ -861,6 +870,8 @@ function GlobeScene({
   biomesOn,
   biomeFocus,
   storyPins,
+  seaLevelM,
+  historicalEvidence,
 }: GlobeSceneProps) {
   const reliefGltf = useGLTF('/assets/globe/earth_relief.glb');
   const layersGltf = useGLTF('/assets/globe/earth_layers.glb');
@@ -1299,7 +1310,10 @@ function GlobeScene({
     return pts;
   }, [activeMonth]);
 
-  const windSamples = useMemo(() => generateWindFieldSamples(activeMonth), [activeMonth]);
+  const windSamples = useMemo(
+    () => generateMonthlyClimatologyField(activeMonth, ensoPhase),
+    [activeMonth, ensoPhase]
+  );
   const windInstRef = useRef<THREE.InstancedMesh | null>(null);
 
   const windIlluminated =
@@ -1330,6 +1344,10 @@ function GlobeScene({
     windSamples.forEach((w, i) => {
       const colour = !windIlluminated
         ? '#475569'
+        : w.regime === 'somali_jet'
+        ? '#6ee7b7'
+        : w.regime === 'enso_walker_anomaly'
+        ? '#fbbf24'
         : w.belt === 'monsoon_sw'
         ? '#34d399'
         : w.belt === 'monsoon_ne'
@@ -1339,20 +1357,20 @@ function GlobeScene({
         : w.belt === 'polar'
         ? '#b9a6ff'
         : '#3cc6d6';
-      for (let k = 0; k < 3; k++) {
-        const lat = THREE.MathUtils.clamp(w.lat + (hash01(i, k + 1) - 0.5) * 11, -78, 78);
-        const lon = w.lon + (hash01(i, k + 11) - 0.5) * 17;
+      for (let k = 0; k < 2; k++) {
+        const lat = THREE.MathUtils.clamp(w.lat + (hash01(i, k + 1) - 0.5) * 9, -78, 78);
+        const lon = w.lon + (hash01(i, k + 11) - 0.5) * 14;
         p.set(...latLonToVector3(lat, lon, r));
         out.push({
           pos: [p.x, p.y, p.z],
           dir: bearingTangent(p, w.bearingDeg),
           color: colour,
-          size: 5.2 * Math.min(1.25, w.strength),
+          size: 4.8 * Math.min(1.3, w.strength),
           kind: 'comet',
-          travel: 0.13,
-          speed: 0.8 + 0.5 * w.strength,
-          phase: k / 3 + hash01(i, k + 21) * 0.25,
-          alpha: windIlluminated ? 0.9 : 0.35,
+          travel: 0.14,
+          speed: 0.78 + 0.45 * w.strength,
+          phase: k / 2 + hash01(i, k + 21) * 0.3,
+          alpha: windIlluminated ? 0.88 : 0.35,
         });
       }
     });
@@ -2287,6 +2305,102 @@ function GlobeScene({
           );
         })}
       </group>
+
+      {/* Reasoning Engine Overlay: Ice Age -120 m LGM Shelf Bridges */}
+      {seaLevelM <= -15 && (
+        <group>
+          {LGM_LAND_BRIDGES.filter((b) => seaLevelM <= b.exposeAtM).map((bridge) => {
+            const bPos = latLonToVector3(bridge.lat, bridge.lon, 1.0 + LAYER_OFFSETS.relief_bathymetry + 0.014);
+            return (
+              <mesh
+                key={bridge.id}
+                position={bPos}
+                onPointerOver={(e) => {
+                  e.stopPropagation();
+                  onHover({
+                    title: bridge.name,
+                    subtitle: `Exposed at ${seaLevelM} m sea level · ${bridge.humanStory}`,
+                    coords: [bridge.lat, bridge.lon],
+                  });
+                }}
+                onPointerOut={() => onHover(null)}
+              >
+                <sphereGeometry args={[0.022, 12, 10]} />
+                <meshBasicMaterial color="#e0d0ab" transparent opacity={0.55} />
+              </mesh>
+            );
+          })}
+        </group>
+      )}
+
+      {/* Reasoning Engine Overlay: Evidence-Shaded History (Approximate Reach vs Statutory Lines) */}
+      {historicalEvidence && (
+        <group>
+          {historicalEvidence.soft_reach?.map((zone, zi) => {
+            const pts: [number, number, number][] = [];
+            for (let a = 0; a <= 36; a++) {
+              const ang = (a / 36) * Math.PI * 2;
+              pts.push(
+                latLonToVector3(
+                  zone.lat + Math.sin(ang) * zone.radius_deg,
+                  zone.lon + Math.cos(ang) * zone.radius_deg,
+                  1.0 + LAYER_OFFSETS.historical_chokepoints + 0.004
+                )
+              );
+            }
+            return (
+              <Line
+                key={`${historicalEvidence.id}-reach-${zi}`}
+                points={pts}
+                color="#e0d0ab"
+                lineWidth={2.0}
+                dashed
+                dashSize={0.025}
+                gapSize={0.02}
+                transparent
+                opacity={0.34}
+              />
+            );
+          })}
+          {historicalEvidence.treaty_polylines?.map((line, li) => (
+            <Line
+              key={`${historicalEvidence.id}-treaty-${li}`}
+              points={generateCoupledCurvePoints(
+                line,
+                morphInfluence,
+                LAYER_OFFSETS.historical_chokepoints + 0.005,
+                elevGrid,
+                8
+              )}
+              color="#5fc4d4"
+              lineWidth={2.4}
+              transparent
+              opacity={0.92}
+            />
+          ))}
+          {historicalEvidence.evidence_sites.map((site) => {
+            const sPos = latLonToVector3(site.lat, site.lon, 1.0 + LAYER_OFFSETS.historical_chokepoints + 0.014);
+            return (
+              <mesh
+                key={site.id}
+                position={sPos}
+                onPointerOver={(e) => {
+                  e.stopPropagation();
+                  onHover({
+                    title: site.name,
+                    subtitle: `${historicalEvidence.era_label} (${site.site_type}) · ${site.inscription_or_clause}`,
+                    coords: [site.lat, site.lon],
+                  });
+                }}
+                onPointerOut={() => onHover(null)}
+              >
+                <sphereGeometry args={[0.015, 10, 8]} />
+                <meshBasicMaterial color={historicalEvidence.precision === 'fixed_by_law' ? '#5fc4d4' : '#fbbf24'} />
+              </mesh>
+            );
+          })}
+        </group>
+      )}
     </>
   );
 }
@@ -2447,6 +2561,8 @@ export default function EarthGlobeCanvas(props: EarthGlobeCanvasProps) {
               biomesOn={props.biomesOn ?? false}
               biomeFocus={props.biomeFocus ?? 0}
               storyPins={props.storyPins ?? EMPTY_STORY}
+              seaLevelM={props.seaLevelM ?? 0}
+              historicalEvidence={props.historicalEvidence ?? null}
             />
           </Suspense>
           <LabelProjector labels={labels} layerRef={labelLayerRef} />

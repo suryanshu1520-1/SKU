@@ -37,3 +37,62 @@ python scripts/globe/build_knowledge_base.py docs/globe/research/kb_concepts_raw
 - **Country dossiers (E.4)** for 3 countries: they overlap `country-atlas.ts`, so they need reconciling rather than appending.
 - **River scaffolds (D.1)**: GeoJSON for Damodar, Sabarmati, Luni and Barak. These are hand-drawn polylines and should be checked against HydroRIVERS before replacing Natural Earth lines.
 - **Tables**: Ring of Fire segments, 60 landforms, chokepoints, hazard layers, the 52-plate table. These are good candidates for the next pass, each needing the same fact check.
+
+## Reasoning-engine review (17 Dec 2026)
+
+Antigravity shipped the reasoning engine and lessons (Farakka, Kaveri), core samples, evidence-shaded history and
+a verified atlas catalogue. Before keeping it, I checked it against primary text. The Ganga treaty was read from its
+signed text (ADB copy). CWC 2024 basin figures were read from the PIB annexure. Other claims were checked against
+secondary sources.
+
+**Corrected**
+
+- **Farakka chart.** The monthly Jan–Dec "hydrograph" had no source. Its Jan–May values were 8–13k cusecs below the
+  treaty's own averages, and it gave India 40,000 cusecs from June to December, when the treaty shares nothing. It is
+  now the treaty's Annexure II: fifteen 10-day periods, 1 Jan–31 May (1949–88 averages), including the alternate
+  35,000-cusec guarantee. A test checks every row against the Annexure I formula. The chart stays hidden until the
+  student commits a prediction, because the chart is the answer.
+- **Predict question.** The new question is "which months dip below 75,000 cusecs?" (answer March–May), and it
+  follows from the schedule. The old "Jan–May" answer was the treaty season, not a prediction.
+- **Treaty power.** The lessons cited Entry 56 as the source of treaty power. Treaty-making is Union executive power
+  (Art. 73 with Union List Entries 10 and 14), and Art. 253 lets Parliament implement a treaty. Entry 56 covers
+  inter-State rivers. The mains marking point said "Art. 253 grants treaty-making competence"; that is fixed too.
+- **JRC vs Joint Committee.** The treaty's Joint Committee records flows at Farakka and Hardinge Bridge (Art. IV). The
+  JRC only takes disputes the Joint Committee cannot settle (Art. VII), and renewal is for the two governments (Art. XII).
+- **Ganga figure.** "581.75 BCM at Farakka" is the CWC figure for the whole Ganga basin, and is now labelled that way.
+- **Gorai.** The node was placed at Khulna; it now sits at the Kushtia offtake.
+- **Phantom source.** The "BWDB / JRC salinity" source had no document. It is replaced by Mirza (1998), *Environmental
+  Management* 22:711–722, verified via Crossref.
+- **Cauvery.** "14.75 TMC for Bengaluru" was wrong: 4.75 TMC was for Bengaluru and 10 TMC came from counting Tamil Nadu
+  groundwater. 177.25 TMC is Karnataka's delivery obligation at Biligundlu. The CWMA was notified by the Centre in
+  June 2018. Whether the 1924 agreement lapsed in 1974 is shown as disputed, not as fact.
+- **Atlas fixes:**
+  - Narmada is 49.95 BCM and Tapi 20.98 BCM.
+  - Indus is labelled "eastern rivers" and Barak "and others".
+  - Lonar crater is about 570 ka, not 50 ka.
+  - Landslides: 66.5% is the NW Himalaya alone.
+  - The 76% cyclone figure is a share of the legacy 7,516.6 km coastline.
+  - Hunga Tonga is about VEI 5.8.
+  - Kalsi is a Major Rock Edicts site.
+  - Maski was removed from the Kaveri core sample.
+  - The "~110 km" Hardinge Bridge distance was removed.
+- **Unfetched sources.** Uniform `retrieved_at: 2026-12-01` stamps on sources nobody fetched now read "not fetched".
+
+**Removed or changed in the UI**
+
+- **"Syllabus & Fog" tab removed.** Its "High/Medium incidence" labels came from substring matches on concept ids,
+  not from any paper analysis.
+- **Scoring.** `evaluatePrediction` used to award 100% for an unknown answer key and 80% for a mismatched prompt. It
+  also defaulted the Kaveri pin to the answer's own coordinates. All three now score nothing.
+- **Boos & Kuang.** The "switch" never changed the walk, so it is now a plainly labelled note on a real scientific
+  disagreement.
+- **Time ladder.** It is now a popover on the Time button; it used to be a strip covering the title and lens card.
+  The history overlay shows only at the History and Modern stops; it used to show Ashokan edicts on the Ice Age shelf.
+- **Core sample.** It is folded behind one line and appears only within about 4° of a sample; it used to show the
+  Farakka sample for any click in India. Its lesson button now appears only where a lesson exists.
+- **Köppen class.** It is labelled "estimated", because it is a latitude, height and coast rule of thumb, not a
+  climate map.
+- **Monospace** is gone from the lesson drawer, time ladder and place reader.
+
+**Still unverified:** the late-2026 status of the treaty rests on news reports only, with no MEA text. Rice and wheat
+2024–25 tonnages, Chabahar and FMR dates, and the 2026 seismic-code rollback rest on secondary sources.

@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, AlertTriangle, X, Globe2, RotateCcw, MousePointerClick, Map as MapIcon } from 'lucide-react';
+import { BookOpen, AlertTriangle, X, Globe2, RotateCcw, MousePointerClick, Map as MapIcon, Compass, Clock } from 'lucide-react';
 import type {
   CausalEdge,
   EarthSystemLayer,
   TarkGlobeDebugState,
+  TimeStopKey,
 } from '../types/earthSystems';
 import {
   COUNTRY_DOSSIER_REGISTRY,
@@ -37,6 +38,11 @@ import MapLayersMenu from './globe/MapLayersMenu';
 import GlobeSearch, { buildSearchIndex, type SearchHit } from './globe/GlobeSearch';
 import ConceptPanel from './globe/ConceptPanel';
 import { getConcept, setPlateNames, storyConcepts } from './globe/globeConcepts';
+import LessonReasoningDrawer from './globe/LessonReasoningDrawer';
+import { ALL_LESSONS, LESSON_BY_ID } from '../data/earth-systems/lessons';
+import { selectHistoricalEvidenceForYear } from '../data/earth-systems/historicalEvidence';
+import { loadMasteryLedger, recordMasteryResult, type MasteryLedger } from './globe/reasoningEngine';
+import { HISTORY_YEAR_STOPS, TIME_LADDER_STOPS } from './globe/reasoningHelpers';
 import { buildRiverLabels, loadRivers, riverRings, type RiverData } from './globe/globeRivers';
 import { BIOME_BY_NUM, BIOME_REGIONS, loadBiomes, type BiomeData } from './globe/globeBiomes';
 import { explainPlace, loadPlates, type PlateData } from './globe/globeClimate';
@@ -124,6 +130,15 @@ export default function EarthSystemsGlobe({
   const [meshCount, setMeshCount] = useState(0);
   const [webGLError, setWebGLError] = useState<string | null>(null);
   const [isCurriculumOpen, setIsCurriculumOpen] = useState(false);
+  const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
+  const [lessonSceneIdx, setLessonSceneIdx] = useState(0);
+  const [brokenNodeIds, setBrokenNodeIds] = useState<string[]>([]);
+  const [timeStop, setTimeStop] = useState<TimeStopKey>('this_month');
+  const [seaLevelM, setSeaLevelM] = useState<number>(0);
+  const [historicalYear, setHistoricalYear] = useState<number>(2026);
+  const [showTimeLadder, setShowTimeLadder] = useState(false);
+  const [lensFoldNonce, setLensFoldNonce] = useState(0);
+  const [masteryLedger, setMasteryLedger] = useState<MasteryLedger>(() => loadMasteryLedger());
 
   // Reference map: borders, names, cities, and the place a student has tapped
   const [atlas, setAtlas] = useState<Atlas | null>(null);
@@ -251,10 +266,86 @@ export default function EarthSystemsGlobe({
   const riverFocus = riverFocusId ? rivers?.byId.get(riverFocusId) ?? null : null;
   const placeExtras = useMemo(() => {
     if (!placePick) return null;
-    const ex = explainPlace(placePick[0], placePick[1], activeMonth, { geodata, biomes: biomeData, plates, rivers });
+    const onLandPolygon = Boolean(placeReport && !placeReport.isOcean);
+    const ex = explainPlace(placePick[0], placePick[1], activeMonth, {
+      geodata,
+      biomes: biomeData,
+      plates,
+      rivers,
+      onLandPolygon,
+    });
     if (riverFocus) ex.river = { river: riverFocus, km: 0 };
     return ex;
-  }, [placePick, activeMonth, geodata, biomeData, plates, rivers, riverFocus]);
+  }, [placePick, placeReport, activeMonth, geodata, biomeData, plates, rivers, riverFocus]);
+
+  const activeLesson = activeLessonId ? LESSON_BY_ID[activeLessonId] ?? ALL_LESSONS[0] : null;
+  const activeHistoricalEvidence = useMemo(() => {
+    // Evidence-shaded history belongs to the history stops only (never on the Ice Age shelf)
+    if (timeStop !== 'history' && timeStop !== 'modern') return null;
+    return selectHistoricalEvidenceForYear(historicalYear);
+  }, [timeStop, historicalYear]);
+
+
+
+  const syncSceneToGlobe = useCallback((lessonId: string, sceneIdx: number) => {
+    const lesson = LESSON_BY_ID[lessonId];
+    if (!lesson) return;
+    const scene = lesson.scenes[Math.max(0, Math.min(sceneIdx, lesson.scenes.length - 1))];
+    if (!scene) return;
+    setCameraTargetLatLon([scene.camera.lat, scene.camera.lon]);
+    setCameraDistance(scene.camera.distance);
+    setFlyNonce((n) => n + 1);
+    if (scene.time.month) setActiveMonth(scene.time.month);
+    if (scene.time.enso) setEnsoPhase(scene.time.enso);
+    if (scene.time.stop) setTimeStop(scene.time.stop);
+    if (typeof scene.time.sea_level_m === 'number') setSeaLevelM(scene.time.sea_level_m);
+    if (typeof scene.time.year === 'number') setHistoricalYear(scene.time.year);
+    setLayerVisibility({
+      relief_bathymetry: scene.layers.includes('relief_bathymetry'),
+      tectonics: scene.layers.includes('tectonics'),
+      wind_belts: scene.layers.includes('wind_belts'),
+      ocean_currents: scene.layers.includes('ocean_currents'),
+      orographic: scene.layers.includes('orographic'),
+      rivers_basins: scene.layers.includes('rivers_basins'),
+      historical_chokepoints: scene.layers.includes('historical_chokepoints'),
+    });
+    if (scene.highlight.length > 0) setIlluminatedNodeIds(scene.highlight);
+  }, []);
+
+  const handleOpenLesson = useCallback(
+    (lessonId = 'lesson_farakka') => {
+      setSelectedNodeId(null);
+      setSelectedCountryIso3(null);
+      setAtlasIso(null);
+      setPlacePick(null);
+      setActiveLessonId(lessonId);
+      setLessonSceneIdx(0);
+      setBrokenNodeIds([]);
+      setShowTimeLadder(false);
+      setLensFoldNonce((n) => n + 1);
+      syncSceneToGlobe(lessonId, 0);
+    },
+    [syncSceneToGlobe]
+  );
+
+  const handleSelectTimeStop = useCallback((stop: TimeStopKey) => {
+    const spec = TIME_LADDER_STOPS.find((s) => s.key === stop);
+    setTimeStop(stop);
+    setSeaLevelM(spec?.defaultSeaLevelM ?? 0);
+    if (spec?.defaultYear !== undefined) setHistoricalYear(spec.defaultYear);
+    if (stop === 'deep_time') {
+      setLayerVisibility((prev) => ({ ...prev, tectonics: true, relief_bathymetry: true }));
+    } else if (stop === 'history') {
+      setLayerVisibility((prev) => ({ ...prev, historical_chokepoints: true }));
+      setCameraTargetLatLon([24.5, 81.0]);
+      setCameraDistance(2.3);
+      setFlyNonce((n) => n + 1);
+    } else if (stop === 'ice_age') {
+      setCameraTargetLatLon([5.0, 98.0]);
+      setCameraDistance(2.6);
+      setFlyNonce((n) => n + 1);
+    }
+  }, []);
 
   const syncUrlParams = useCallback((featureId: string | null, countryIso3: string | null) => {
     if (typeof window === 'undefined') return;
@@ -695,6 +786,13 @@ export default function EarthSystemsGlobe({
       riverFocusId,
       biomesOn,
       conceptId: conceptStack[conceptStack.length - 1] ?? null,
+      lessonId: activeLessonId,
+      sceneId: activeLesson?.scenes[lessonSceneIdx]?.id ?? null,
+      timeStop,
+      seaLevelM,
+      historicalYear,
+      brokenNodeIds,
+      windParticlesOn: layerVisibility.wind_belts,
     };
     window.__TARK_GLOBE_DEBUG__ = debugState;
   }, [
@@ -714,6 +812,13 @@ export default function EarthSystemsGlobe({
     riverFocusId,
     biomesOn,
     conceptStack,
+    activeLessonId,
+    activeLesson,
+    lessonSceneIdx,
+    timeStop,
+    seaLevelM,
+    historicalYear,
+    brokenNodeIds,
   ]);
 
   useEffect(() => {
@@ -738,10 +843,11 @@ export default function EarthSystemsGlobe({
       : null
     : null;
   const isWalking = Boolean(chainWalk && walkSubject);
-  const isDossierVisible = !isWalking && Boolean(selectedFeature || selectedAnchor || selectedCountry);
+  const isLessonVisible = !isWalking && Boolean(activeLesson);
+  const isDossierVisible = !isWalking && !isLessonVisible && Boolean(selectedFeature || selectedAnchor || selectedCountry);
   const atlasDossier = atlasIso ? COUNTRY_ATLAS_BY_ISO[atlasIso] ?? null : null;
-  const isAtlasVisible = !isWalking && !isDossierVisible && Boolean(atlasDossier);
-  const isPlaceVisible = !isWalking && !isDossierVisible && !isAtlasVisible && Boolean(placePick);
+  const isAtlasVisible = !isWalking && !isLessonVisible && !isDossierVisible && Boolean(atlasDossier);
+  const isPlaceVisible = !isWalking && !isLessonVisible && !isDossierVisible && !isAtlasVisible && Boolean(placePick);
   const activeConcept = useMemo(
     () => (conceptStack.length ? getConcept(conceptStack[conceptStack.length - 1], geodata?.tectonic_boundaries) : null),
     // plates gate the plate entries' names
@@ -749,7 +855,7 @@ export default function EarthSystemsGlobe({
     [conceptStack, geodata, plates]
   );
   const isConceptVisible = !isWalking && Boolean(activeConcept);
-  const isDrawerOpen = isDossierVisible || isPlaceVisible || isAtlasVisible || isConceptVisible;
+  const isDrawerOpen = isLessonVisible || isDossierVisible || isPlaceVisible || isAtlasVisible || isConceptVisible;
   const searchIndex = useMemo(() => buildSearchIndex(atlas, rivers, Boolean(plates)), [atlas, rivers, plates]);
   const riverNet = useMemo(() => riverRings(rivers), [rivers]);
 
@@ -928,6 +1034,8 @@ export default function EarthSystemsGlobe({
         biomeFocus={biomeFocus}
         storyPins={storyPins}
         onOpenConcept={handleOpenConcept}
+        seaLevelM={seaLevelM}
+        historicalEvidence={activeHistoricalEvidence}
       />
 
       {/* Top bar: what this is, and the three ways out of the current view */}
@@ -936,7 +1044,7 @@ export default function EarthSystemsGlobe({
           <h1 className="max-md:sr-only font-sans text-[15px] md:text-[16px] font-semibold text-[#f4ecd8] leading-tight whitespace-nowrap">
             Earth-Systems Globe
           </h1>
-          <p className={`hidden font-serif text-[14px] italic text-[#b5c1d1] mt-0.5 ${isDrawerOpen ? 'xl:block' : 'lg:block'}`}>
+          <p className={`hidden font-serif text-[14px] italic text-[#b5c1d1] mt-0.5 ${isDrawerOpen ? '' : 'lg:block'}`}>
             {measureActive
               ? 'Click two places to measure the route between them.'
               : viewMode === 'map'
@@ -982,6 +1090,109 @@ export default function EarthSystemsGlobe({
           </div>
           <GlobeSearch index={searchIndex} onPick={handleSearchPick} />
           <MapLayersMenu value={mapLayers} onChange={handleChangeMapLayer} />
+          <button
+            type="button"
+            data-testid="open-lesson-btn"
+            onClick={() => (activeLessonId ? setActiveLessonId(null) : handleOpenLesson('lesson_farakka'))}
+            className={`h-9 max-md:h-10 px-3 rounded-[7px] text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e0d0ab] ${
+              activeLessonId
+                ? 'bg-[#0194a8] text-[#050b1a]'
+                : 'bg-[#071630] border border-[#5fc4d4]/45 text-[#7fd6e4] hover:bg-[#0a2148]'
+            }`}
+          >
+            <Compass className="w-3.5 h-3.5" aria-hidden="true" />
+            Lessons
+          </button>
+          <div className="relative">
+          <button
+            type="button"
+            data-testid="time-ladder-toggle-btn"
+            aria-expanded={showTimeLadder}
+            onClick={() => setShowTimeLadder((v) => !v)}
+            className={`h-9 max-md:h-10 px-2.5 rounded-[7px] text-[13px] inline-flex items-center gap-1.5 border cursor-pointer motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e0d0ab] ${
+              showTimeLadder || timeStop !== 'this_month'
+                ? 'bg-[#0a2148] border-[#e0d0ab]/60 text-[#e0d0ab]'
+                : 'bg-[#071630] border-[rgba(224,208,171,0.2)] text-[#b5c1d1] hover:text-[#f4ecd8]'
+            }`}
+          >
+            <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="max-sm:hidden">
+              {timeStop === 'this_month' ? 'Time' : TIME_LADDER_STOPS.find((s) => s.key === timeStop)?.short ?? 'Time'}
+            </span>
+          </button>
+          {showTimeLadder && (
+            <div
+              data-testid="time-ladder-bar"
+              className="absolute z-40 top-full right-0 mt-2 w-[min(360px,92vw)] p-3 rounded-[10px] bg-[#071630]/97 backdrop-blur-sm border border-[rgba(224,208,171,0.24)] shadow-xl text-left space-y-2.5 motion-safe:animate-[tark-fade-in_160ms_ease-out]"
+            >
+              <p className="font-sans text-[13px] text-[#b5c1d1]">When are you looking at the Earth?</p>
+              <div className="flex flex-wrap gap-1.5">
+                {TIME_LADDER_STOPS.map((st) => {
+                  const on = timeStop === st.key;
+                  return (
+                    <button
+                      key={st.key}
+                      type="button"
+                      data-testid={`time-stop-${st.key}`}
+                      aria-pressed={on}
+                      onClick={() => handleSelectTimeStop(st.key)}
+                      className={`h-8 px-2.5 rounded-[7px] font-sans text-[13px] border cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e0d0ab] ${
+                        on
+                          ? 'bg-[#e0d0ab] text-[#050b1a] border-[#e0d0ab] font-semibold'
+                          : 'border-[rgba(224,208,171,0.18)] text-[#b5c1d1] hover:text-[#f4ecd8]'
+                      }`}
+                    >
+                      {st.short}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="font-serif text-[14px] leading-snug text-[#dfe6ef]">
+                {TIME_LADDER_STOPS.find((s) => s.key === timeStop)?.caption}
+              </p>
+              {timeStop === 'ice_age' && (
+                <label className="block font-sans text-[13px] text-[#7fd6e4]">
+                  Sea level {seaLevelM} m <span className="text-[#8fa0b8]">(about −120 m at the last glacial maximum)</span>
+                  <input
+                    type="range"
+                    min={-120}
+                    max={0}
+                    step={5}
+                    value={seaLevelM}
+                    data-testid="sea-level-slider"
+                    onChange={(e) => setSeaLevelM(Number(e.target.value))}
+                    className="mt-1 w-full accent-[#5fc4d4] cursor-pointer"
+                  />
+                </label>
+              )}
+              {(timeStop === 'history' || timeStop === 'modern') && (
+                <div className="flex flex-wrap gap-1.5">
+                  {HISTORY_YEAR_STOPS.map((hy) => (
+                    <button
+                      key={hy.year}
+                      type="button"
+                      data-testid={`history-year-${hy.year}`}
+                      aria-pressed={historicalYear === hy.year}
+                      onClick={() => setHistoricalYear(hy.year)}
+                      className={`h-7 px-2 rounded-[6px] font-sans text-[13px] border cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e0d0ab] ${
+                        historicalYear === hy.year
+                          ? 'bg-[#5fc4d4] text-[#050b1a] border-[#5fc4d4] font-semibold'
+                          : 'border-white/15 text-[#b5c1d1]'
+                      }`}
+                    >
+                      {hy.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {activeHistoricalEvidence && (
+                <p className="font-sans text-[13px] leading-snug text-[#e0d0ab]/90 border-t border-white/10 pt-2">
+                  {activeHistoricalEvidence.era_label}: {activeHistoricalEvidence.boundary_disclaimer}
+                </p>
+              )}
+            </div>
+          )}
+          </div>
           <button
             type="button"
             onClick={() => setIsCurriculumOpen(true)}
@@ -1039,8 +1250,9 @@ export default function EarthSystemsGlobe({
       {/* Top centre: what the highlighting means right now, then any cross-section */}
       <div
         className={`pointer-events-none absolute z-20 top-[60px] md:top-[72px] left-3 right-3 flex flex-col items-center gap-2 ${
-          isDrawerOpen ? 'md:right-[428px]' : 'md:right-3'
-        } md:left-3`}
+          // With a drawer open, keep the banner clear of the lens column on the left as well
+          isDrawerOpen ? 'md:right-[428px] md:left-[340px]' : 'md:right-3 md:left-3'
+        }`}
       >
         <div
           data-testid="causal-illumination-banner"
@@ -1142,6 +1354,7 @@ export default function EarthSystemsGlobe({
               biomeFocus={biomeFocus}
               onBiomeFocus={setBiomeFocus}
               onOpenConcept={handleOpenConcept}
+              foldNonce={lensFoldNonce}
             />
           )}
         </div>
@@ -1178,6 +1391,41 @@ export default function EarthSystemsGlobe({
             onOpenConcept={handleOpenConcept}
             onSelectRiver={handleSelectRiver}
             onSelectRiverName={handleSelectRiverName}
+            onOpenLesson={handleOpenLesson}
+          />
+        </div>
+      )}
+
+      {/* Cross-Subject Reasoning Lesson Drawer (Farakka 8-scene & Kaveri 6-scene) */}
+      {isLessonVisible && activeLesson && (
+        <div className="pointer-events-auto absolute z-35 left-0 right-0 bottom-0 h-[62%] md:h-auto md:left-auto md:top-4 md:right-4 md:bottom-4 md:w-[404px] flex flex-col">
+          <LessonReasoningDrawer
+            lesson={activeLesson}
+            sceneIndex={lessonSceneIdx}
+            onSelectLesson={(id) => {
+              setActiveLessonId(id);
+              setLessonSceneIdx(0);
+              setBrokenNodeIds([]);
+              syncSceneToGlobe(id, 0);
+            }}
+            onSelectScene={(idx) => {
+              setLessonSceneIdx(idx);
+              syncSceneToGlobe(activeLesson.id, idx);
+            }}
+            onClose={() => {
+              setActiveLessonId(null);
+              setBrokenNodeIds([]);
+              // The lesson's scene highlight leaves with it
+              setIlluminatedNodeIds([]);
+            }}
+            brokenNodeIds={brokenNodeIds}
+            onToggleBreakNode={(nid) =>
+              setBrokenNodeIds((prev) => (prev.includes(nid) ? prev.filter((x) => x !== nid) : [...prev, nid]))
+            }
+            onResetBreaks={() => setBrokenNodeIds([])}
+            lastPickedCoords={placePick}
+            masteryLedger={masteryLedger}
+            onRecordProgress={(update) => setMasteryLedger((prev) => recordMasteryResult(prev, update))}
           />
         </div>
       )}
