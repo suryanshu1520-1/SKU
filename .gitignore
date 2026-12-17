@@ -144,3 +144,4 @@ docs/brand/TARK_Complete_Handover.txt
 scripts/globe/raw/
 scripts/globe/processed/
 *.blend1
+scripts/globe/.soil_cache/

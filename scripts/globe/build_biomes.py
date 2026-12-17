@@ -57,7 +57,43 @@ def rdp(pts, eps):
     return [p for p, k in zip(pts, keep) if k]
 
 
+XERIC_SCRUB = 15   # RESOLVE biome 13 ecoregions that are scrub, thorn forest or woodland, not desert
+MONSOON_FOREST = 16  # RESOLVE biome 1 ecoregions named moist deciduous forests
+
+
+def vegetation_class(name, biome):
+    """The colour class drawn on the globe. RESOLVE's 14 biomes are kept, but two are too broad to
+    read honestly at map scale: biome 13 lumps the Sahara with the Deccan thorn scrub, and biome 1
+    lumps the Amazon with the Gangetic moist deciduous forests. The split uses only RESOLVE's own
+    ecoregion names, so it can be checked against the source."""
+    n = name.lower()
+    if 'mangrove' in n:
+        return 14
+    if biome == 13 and 'desert' not in n:
+        return XERIC_SCRUB
+    if biome == 1 and 'moist deciduous' in n:
+        return MONSOON_FOREST
+    return biome if 1 <= biome <= 14 else 0
+
+
+def resplit(path_png, path_json):
+    """Re-apply vegetation_class to an existing biomes.png (R = class, G/B = ecoregion index)."""
+    import numpy as np
+    eco = json.load(open(path_json, encoding='utf-8'))['eco']
+    a = np.array(Image.open(path_png).convert('RGB'))
+    idx = a[..., 1].astype(np.int32) * 256 + a[..., 2]
+    table = np.zeros(len(eco) + 1, np.uint8)
+    for i, (name, biome, _realm) in enumerate(eco, start=1):
+        table[i] = vegetation_class(name, biome)
+    a[..., 0] = np.where(idx > 0, table[np.clip(idx, 0, len(eco))], a[..., 0])
+    Image.fromarray(a).save(path_png, optimize=True)
+    print('resplit', path_png, np.bincount(a[..., 0].ravel(), minlength=17).tolist(), file=sys.stderr)
+
+
 def main():
+    if '--resplit' in sys.argv:
+        resplit(os.path.join(OUT, 'biomes.png'), os.path.join(OUT, 'biomes.json'))
+        return
     sf = shapefile.Reader(os.path.join(RAW, 'ecoregions', 'x', 'Ecoregions2017.shp'), encoding='latin-1')
     fields = [f[0] for f in sf.fields[1:]]
     print(fields, file=sys.stderr)
@@ -88,8 +124,7 @@ def main():
     dr = ImageDraw.Draw(img)
     for area, name, biome, realm, rings in recs:
         idx = eco_index[(name, biome)]
-        b = biome if 1 <= biome <= 14 else 0
-        col = (b, idx // 256, idx % 256)
+        col = (vegetation_class(name, biome), idx // 256, idx % 256)
         for rg in rings:
             if len(rg) < 3:
                 continue

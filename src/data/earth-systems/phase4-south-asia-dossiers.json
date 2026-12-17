@@ -116,7 +116,7 @@
       "coords": [27.43, 89.41],
       "route_coords": [[26.85, 89.38], [27.43, 89.41], [27.49, 88.91]],
       "title": "Bhutanese Dzong & Duars Foothill Gateways",
-      "era_or_date": "1616 CE Shabdrung Unification - 1865 Duar War",
+      "era_or_date": "1616 Shabdrung Unification - 1865 Duar War",
       "anchor_type": "civilization_node",
       "terrain_link": "Steep north-south glacial valleys (Paro, Thimphu, Punakha) walled by 7,000-m peaks in the north and malarial foothill Duars passes in the south.",
       "linked_countries": ["BTN", "IND", "CHN"],
@@ -150,7 +150,7 @@
       "coords": [8.57, 81.23],
       "route_coords": [[6.03, 80.22], [8.57, 81.23], [13.08, 80.27]],
       "title": "Trincomalee & Galle Monsoon Naval Crossroads",
-      "era_or_date": "1st century CE Taprobane - 1945 CE Eastern Fleet",
+      "era_or_date": "1st century CE Taprobane - 1945 Eastern Fleet",
       "anchor_type": "maritime_lane",
       "terrain_link": "Deep drowned tectonic canyon harbor at Trincomalee positioned at the southern tip of India where Arabian Sea and Bay of Bengal wind regimes meet.",
       "linked_countries": ["LKA", "IND"],
@@ -167,7 +167,7 @@
       "coords": [21.17, 94.86],
       "route_coords": [[16.8, 96.15], [21.17, 94.86], [21.97, 96.08]],
       "title": "Bagan Irrawaddy Rain-Shadow Capital",
-      "era_or_date": "849-1297 CE Pagan Kingdom",
+      "era_or_date": "849-1297 Pagan Kingdom",
       "anchor_type": "civilization_node",
       "terrain_link": "Semi-arid central Irrawaddy bend (<600 mm/yr) sheltered behind the Arakan Yoma barrier.",
       "linked_countries": ["MMR"],
@@ -254,7 +254,7 @@
         },
         {
           "title": "Himalayan Shield & Northwestern Khyber Vulnerability",
-          "era_or_date": "c. 1500 BCE - 1761 CE",
+          "era_or_date": "c. 1500 BCE - 1761",
           "linked_anchor_id": "hist_khyber_pass",
           "causal_chain": {
             "primary_planetary_driver": "India-Eurasia collision sealed the north with 6,000-8,000 m Himalayas while leaving NW fault passes across the Hindu Kush.",
@@ -407,7 +407,7 @@
       "historical_memory_anchors": [
         {
           "title": "Dzong Consolidation & The 1865 Duar War",
-          "era_or_date": "1616-1865 CE",
+          "era_or_date": "1616-1865",
           "linked_anchor_id": "hist_paro_chumbi_corridor",
           "causal_chain": {
             "primary_planetary_driver": "Eastern Himalayan N-S spur topography divided the country into isolated high-walled valleys.",
@@ -495,7 +495,7 @@
       "historical_memory_anchors": [
         {
           "title": "Anuradhapura Hydraulic Civilization & Trincomalee Maritime Crossroads",
-          "era_or_date": "4th century BCE - 13th century CE / 1942 CE",
+          "era_or_date": "4th century BCE - 13th century CE / 1942",
           "linked_anchor_id": "hist_trincomalee_monsoon_hub",
           "causal_chain": {
             "primary_planetary_driver": "Sri Lanka's Central Highlands intercept SW monsoon rain, leaving northern plains seasonally dry directly on the trans-oceanic wind-reversal seam.",
@@ -587,7 +587,7 @@
       "historical_memory_anchors": [
         {
           "title": "Pagan Kingdom in the Irrawaddy Rain Shadow",
-          "era_or_date": "849-1297 CE",
+          "era_or_date": "849-1297",
           "linked_anchor_id": "hist_bagan_dry_zone",
           "causal_chain": {
             "primary_planetary_driver": "Arakan Yoma orographic wall blocks coastal monsoon deluge from reaching Myanmar's central basin.",
@@ -632,7 +632,7 @@
       "historical_memory_anchors": [
         {
           "title": "Bamiyan-Kabul-Khyber Silk Road Hinge",
-          "era_or_date": "330 BCE Alexander - 1526 CE Babur",
+          "era_or_date": "330 BCE Alexander - 1526 Babur",
           "linked_anchor_id": "hist_bamiyan_silk_crossroads",
           "causal_chain": {
             "primary_planetary_driver": "Hindu Kush collision divided the Central Asian steppe from the Indian subcontinent across a rugged highland knot.",

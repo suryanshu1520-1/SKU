@@ -3,11 +3,12 @@
  * meeting point of the systems the globe already draws (pressure belts, winds, currents,
  * mountains, latitude, height), plus what grows there and why.
  *
- * Map data: public/assets/globe/biomes.png (R = biome 1-14, G*256+B = ecoregion index) and
+ * Map data: public/assets/globe/biomes.png (R = map class 1-16: the 14 RESOLVE biomes, plus 15 dry scrub and 16 monsoon forest split out of biomes 13 and 1 by ecoregion name; G*256+B = ecoregion index) and
  * biomes.json (ecoregion names), from RESOLVE Ecoregions 2017 (Dinerstein et al.), CC-BY 4.0.
  * Built by scripts/globe/build_biomes.py.
  */
 import * as THREE from 'three';
+import { loadRaster, rasterTexture, type RasterSampler } from './globeRaster';
 import type { EarthSystemLayer as LayerKey } from '../../types/earthSystems';
 
 export interface BiomeDef {
@@ -25,13 +26,15 @@ export interface BiomeDef {
   india?: string;
   grows: string;
   examHook: string;
+  /** For a finer class split out of a RESOLVE biome: that biome's number. */
+  parent?: number;
 }
 
 export const BIOMES: BiomeDef[] = [
   {
     num: 1,
     name: 'Tropical and subtropical moist broadleaf forests',
-    short: 'Rainforest',
+    short: 'Tropical moist forest',
     colour: '#2f8a4c',
     climate: 'Hot and wet in every month, with little or no dry season. The forest stays green all year.',
     systems: ['itcz', 'convectional-rain', 'trade-winds', 'orographic-rain', 'warm-current'],
@@ -181,7 +184,7 @@ export const BIOMES: BiomeDef[] = [
   },
   {
     num: 13,
-    name: 'Deserts and xeric shrublands',
+    name: 'Deserts and xeric shrublands: true deserts',
     short: 'Desert',
     colour: '#e8c98f',
     climate: 'Less than about 250 mm of rain a year. Air that sinks, cool water offshore, mountains or sheer distance from the sea keep the rain away.',
@@ -205,6 +208,34 @@ export const BIOMES: BiomeDef[] = [
     grows: 'Fisheries and shrimp, honey and timber; the forest itself is a barrier against cyclone storm surges.',
     examHook: 'Sundarbans: the largest mangrove forest in the world and home of the Royal Bengal tiger.',
   },
+  {
+    num: 15,
+    parent: 13,
+    name: 'Deserts and xeric shrublands: dry scrub and thorn forest',
+    short: 'Dry scrub and thorn forest',
+    colour: '#c9a86a',
+    climate: 'Semi-arid rather than desert: a short, unreliable rainy season and a long dry one. Rain shadows and the edges of the subtropical highs make it.',
+    systems: ['rain-shadow', 'monsoon', 'subtropical-high'],
+    layers: ['orographic', 'wind_belts'],
+    where: 'Inland Deccan and the Aravallis, the Karoo in South Africa, the matorral of Mexico, the shrub steppe of the Great Basin and the mulga of Australia.',
+    india: 'The Deccan thorn scrub of interior Maharashtra, Karnataka, Telangana and Andhra Pradesh, in the rain shadow of the Western Ghats, and the Aravalli and north-western thorn scrub of Rajasthan, Gujarat and Haryana.',
+    grows: 'Thorny trees and shrubs such as babul (acacia), ber and khejri, with grasses. Farming is mostly rain-fed: jowar, bajra, pulses and oilseeds, and cotton on the black soils; sugarcane only with irrigation.',
+    examHook: 'RESOLVE files these with deserts because they are dry for most of the year; NCERT calls the Indian ones tropical thorn forests. Maharashtra is not a desert: its interior is semi-arid scrub because it lies in the rain shadow of the Western Ghats.',
+  },
+  {
+    num: 16,
+    parent: 1,
+    name: 'Tropical and subtropical moist broadleaf forests: moist deciduous (monsoon) forest',
+    short: 'Monsoon forest',
+    colour: '#5c9a45',
+    climate: 'Plenty of rain, but nearly all of it in the monsoon months; trees shed their leaves in the dry season to save water.',
+    systems: ['monsoon', 'itcz'],
+    layers: ['wind_belts'],
+    where: 'The Gangetic plains, the eastern Deccan and the slopes of the Western Ghats in India, and lowland Myanmar, Thailand and Laos.',
+    india: 'The Upper and Lower Gangetic plains, the East Deccan (Odisha, Chhattisgarh, Jharkhand) and the moist deciduous belts of the Western Ghats.',
+    grows: 'Sal and teak are the timber trees. Most of the original forest on the plains was cleared long ago for rice, wheat, sugarcane and, in Bengal, jute.',
+    examHook: 'NCERT\'s tropical moist deciduous forest: the commonest forest type in India, leafless for a few weeks before the monsoon.',
+  },
 ];
 
 /**
@@ -218,6 +249,9 @@ export const BIOME_REGIONS: { name: string; lat: number; lon: number; biome: num
   { name: 'Borneo rainforest', lat: 0.5, lon: 114, biome: 1 },
   { name: 'Western Ghats rainforest', lat: 12, lon: 75.5, biome: 1 },
   { name: 'Deccan dry forest', lat: 19, lon: 78, biome: 2 },
+  { name: 'Deccan thorn scrub', lat: 19.5, lon: 76, biome: 15 },
+  { name: 'Karoo scrub', lat: -31.5, lon: 22, biome: 15 },
+  { name: 'Gangetic monsoon forest', lat: 26.5, lon: 82, biome: 16 },
   { name: 'Mexican pine-oak forest', lat: 20, lon: -102, biome: 3 },
   { name: 'European broadleaf forest', lat: 50, lon: 10, biome: 4 },
   { name: 'Appalachian forest', lat: 38, lon: -82, biome: 4 },
@@ -242,9 +276,10 @@ export const BIOME_REGIONS: { name: string; lat: number; lon: number; biome: num
   { name: 'California chaparral', lat: 36, lon: -120, biome: 12 },
   { name: 'Sahara', lat: 23, lon: 12, biome: 13 },
   { name: 'Arabian Desert', lat: 22, lon: 47, biome: 13 },
-  { name: 'Kalahari', lat: -23, lon: 22, biome: 13 },
+  { name: 'Kalahari', lat: -23, lon: 22, biome: 15 },
   { name: 'Taklamakan', lat: 39, lon: 83, biome: 13 },
-  { name: 'Australian Outback', lat: -25, lon: 133, biome: 13 },
+  { name: 'Simpson Desert', lat: -25, lon: 137, biome: 13 },
+  { name: 'Central Ranges scrub', lat: -25, lon: 132, biome: 15 },
   { name: 'Sundarbans mangroves', lat: 21.9, lon: 89.2, biome: 14 },
 ];
 
@@ -257,45 +292,27 @@ export const BIOME_BY_NUM: Record<number, BiomeDef> = Object.fromEntries(BIOMES.
 export interface BiomeData {
   width: number;
   height: number;
-  pixels: Uint8ClampedArray;
   eco: [string, number, string][];
-  texture: THREE.DataTexture;
+  texture: THREE.Texture;
+  /** One-pixel lookups into biomes.png, so a hover or a tap never decodes the whole map. */
+  raster: RasterSampler;
 }
 
 let biomePromise: Promise<BiomeData> | null = null;
 
 export function loadBiomes(): Promise<BiomeData> {
   if (!biomePromise) {
-    const img = new Promise<HTMLImageElement>((resolve, reject) => {
-      const im = new Image();
-      im.onload = () => resolve(im);
-      im.onerror = () => reject(new Error('biomes.png'));
-      im.src = '/assets/globe/biomes.png';
-    });
     const names = fetch('/assets/globe/biomes.json').then((r) => {
       if (!r.ok) throw new Error(`biomes.json ${r.status}`);
       return r.json() as Promise<{ eco: [string, number, string][] }>;
     });
-    biomePromise = Promise.all([img, names]).then(([im, { eco }]) => {
-      const c = document.createElement('canvas');
-      c.width = im.naturalWidth;
-      c.height = im.naturalHeight;
-      const ctx = c.getContext('2d', { willReadFrequently: true });
-      if (!ctx) throw new Error('2d context');
-      ctx.drawImage(im, 0, 0);
-      const pixels = ctx.getImageData(0, 0, c.width, c.height).data;
-      // The globe samples with north at v = 1, so rows go in bottom-up
-      const flipped = new Uint8Array(pixels.length);
-      const row = c.width * 4;
-      for (let y = 0; y < c.height; y++) flipped.set(pixels.subarray(y * row, (y + 1) * row), (c.height - 1 - y) * row);
-      const texture = new THREE.DataTexture(flipped, c.width, c.height, THREE.RGBAFormat);
-      texture.magFilter = THREE.NearestFilter;
-      texture.minFilter = THREE.NearestFilter;
-      texture.generateMipmaps = false;
-      texture.wrapS = THREE.RepeatWrapping;
-      texture.needsUpdate = true;
-      return { width: c.width, height: c.height, pixels, eco, texture };
-    });
+    biomePromise = Promise.all([loadRaster('/assets/globe/biomes.png'), names]).then(([raster, { eco }]) => ({
+      width: raster.width,
+      height: raster.height,
+      eco,
+      texture: rasterTexture(raster),
+      raster,
+    }));
     biomePromise.catch(() => {
       biomePromise = null;
     });
@@ -306,21 +323,20 @@ export function loadBiomes(): Promise<BiomeData> {
 /** The biome and ecoregion under a point, or null at sea / on ice. */
 export function biomeAt(data: BiomeData | null, lat: number, lon: number): { biome: BiomeDef; ecoregion: string; realm: string } | null {
   if (!data) return null;
-  const x = Math.min(data.width - 1, Math.max(0, Math.floor(((lon + 180) / 360) * data.width)));
-  const y = Math.min(data.height - 1, Math.max(0, Math.floor(((90 - lat) / 180) * data.height)));
-  const i = (y * data.width + x) * 4;
-  const b = data.pixels[i];
-  const eco = data.pixels[i + 1] * 256 + data.pixels[i + 2];
+  const [b, g, bl] = data.raster.at(lat, lon);
+  const eco = g * 256 + bl;
   const biome = BIOME_BY_NUM[b];
   if (!biome) return null;
   const e = data.eco[eco - 1];
   return { biome, ecoregion: e?.[0] ?? '', realm: e?.[2] ?? '' };
 }
 
-/** 16 x 1 colour table: biome n at texel n. Alpha carries "focus" (1 = full, low = faded). */
+/** 32 x 1 colour table: class n at texel n. Alpha carries "focus" (1 = full, low = faded). */
+const BIOME_LUT_SIZE = 32;
+
 export function makeBiomeLut(): THREE.DataTexture {
-  const data = new Uint8Array(16 * 4);
-  const tex = new THREE.DataTexture(data, 16, 1, THREE.RGBAFormat);
+  const data = new Uint8Array(BIOME_LUT_SIZE * 4);
+  const tex = new THREE.DataTexture(data, BIOME_LUT_SIZE, 1, THREE.RGBAFormat);
   tex.magFilter = THREE.NearestFilter;
   tex.minFilter = THREE.NearestFilter;
   // Raw values, like the relief imagery it is mixed with: tagging it sRGB squared every
@@ -378,7 +394,7 @@ if (uBiomeMix > 0.001) {
     float wk = mix(1.0 - bf.x, bf.x, o.x) * mix(1.0 - bf.y, bf.y, o.y);
     float id = floor(texture2D(uBiomeTex, b0 + o / bsz).r * 255.0 + 0.5);
     if (id > 0.5) {
-      bacc += texture2D(uBiomeLut, vec2((id + 0.5) / 16.0, 0.5)) * wk;
+      bacc += texture2D(uBiomeLut, vec2((id + 0.5) / 32.0, 0.5)) * wk;
       bw += wk;
       bh += abs(id - uBiomeHover) < 0.5 ? wk : 0.0;
     }

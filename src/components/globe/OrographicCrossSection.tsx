@@ -2,6 +2,7 @@ import React from 'react';
 import { X } from 'lucide-react';
 import type { OrographicProfile } from './geoMath';
 import type { SpatialFeature } from '../../types/earthSystems';
+import { LinkedText } from './conceptLinks';
 
 export type OrographicBarrierKey = 'himalayas' | 'western_ghats' | 'andes' | 'cascades';
 
@@ -18,6 +19,8 @@ interface OrographicCrossSectionProps {
   feature?: SpatialFeature;
   onSelectBarrier: (key: OrographicBarrierKey) => void;
   onClose: () => void;
+  /** Opens a glossary explainer (adiabatic, rain shadow…) from the text below the chart. */
+  onOpenConcept?: (id: string) => void;
 }
 
 const BARRIER_LABELS: Record<OrographicBarrierKey, { short: string; wind: string; shadow: string }> = {
@@ -49,6 +52,7 @@ export default function OrographicCrossSection({
   feature,
   onSelectBarrier,
   onClose,
+  onOpenConcept,
 }: OrographicCrossSectionProps) {
   const profile = profiles?.[activeBarrier];
   const samples = profile?.samples ?? [];
@@ -155,7 +159,7 @@ export default function OrographicCrossSection({
             return (
               <g key={frac}>
                 <line x1={padL} y1={gy} x2={width - padR} y2={gy} stroke="rgba(224,208,171,0.1)" strokeDasharray="3 3" />
-                <text x={padL - 5} y={gy + 3} textAnchor="end" fill="#6e7d94" fontSize="9" fontFamily="JetBrains Mono, monospace">
+                <text x={padL - 5} y={gy + 3} textAnchor="end" fill="#6e7d94" fontSize="9">
                   {elevVal}m
                 </text>
               </g>
@@ -179,7 +183,7 @@ export default function OrographicCrossSection({
             strokeWidth="1.6"
             strokeDasharray="4 2"
           />
-          <text x={padL + 10} y={padT + 12} fill="#34d399" fontSize="9" fontFamily="JetBrains Mono, monospace">
+          <text x={padL + 10} y={padT + 12} fill="#34d399" fontSize="9">
             WINDWARD LIFT (~6.0°C/km)
           </text>
 
@@ -191,7 +195,7 @@ export default function OrographicCrossSection({
             strokeWidth="1.6"
             strokeDasharray="4 2"
           />
-          <text x={width - padR - 4} y={padT + 12} textAnchor="end" fill="#f87171" fontSize="9" fontFamily="JetBrains Mono, monospace">
+          <text x={width - padR - 4} y={padT + 12} textAnchor="end" fill="#f87171" fontSize="9">
             LEEWARD DESCENT (~9.8°C/km)
           </text>
 
@@ -199,17 +203,17 @@ export default function OrographicCrossSection({
           {peakSample && (
             <g>
               <circle cx={peakX} cy={peakY} r="3.5" fill="#e0d0ab" stroke="#050b1a" strokeWidth="1.5" />
-              <text x={peakX} y={Math.max(padT + 12, peakY - 7)} textAnchor="middle" fill="#e0d0ab" fontSize="9" fontWeight="bold" fontFamily="JetBrains Mono, monospace">
+              <text x={peakX} y={Math.max(padT + 12, peakY - 7)} textAnchor="middle" fill="#e0d0ab" fontSize="9" fontWeight="bold">
                 {peakSample.elev_m}m
               </text>
             </g>
           )}
 
           {/* Bottom distance axis */}
-          <text x={padL} y={height - 7} fill="#6e7d94" fontSize="9" fontFamily="JetBrains Mono, monospace">
+          <text x={padL} y={height - 7} fill="#6e7d94" fontSize="9">
             0 km ({meta.wind})
           </text>
-          <text x={width - padR} y={height - 7} textAnchor="end" fill="#6e7d94" fontSize="9" fontFamily="JetBrains Mono, monospace">
+          <text x={width - padR} y={height - 7} textAnchor="end" fill="#6e7d94" fontSize="9">
             {Math.round(maxDist)} km ({meta.shadow})
           </text>
         </svg>
@@ -219,13 +223,19 @@ export default function OrographicCrossSection({
         <div>
           <div className="font-sans text-[12px] text-[#34d399]">Windward condensation</div>
           <p className="font-serif text-[14px] leading-[1.45] text-[#b5c1d1] mt-0.5">
-            Moist adiabatic cooling (~6.0°C/km) reaches dew point on the {meta.wind} slope, releasing heavy orographic rain.
+            <LinkedText
+              text={`Moist adiabatic cooling (~6.0°C/km) reaches dew point on the ${meta.wind} slope, releasing heavy orographic rain.`}
+              onOpen={onOpenConcept}
+            />
           </p>
         </div>
         <div>
           <div className="font-sans text-[12px] text-[#f87171]">Leeward rain shadow</div>
           <p className="font-serif text-[14px] leading-[1.45] text-[#b5c1d1] mt-0.5">
-            Dried air subsides and warms at the dry adiabatic rate (~9.8°C/km), leaving {meta.shadow} arid.
+            <LinkedText
+              text={`Dried air subsides and warms at the dry adiabatic rate (~9.8°C/km), leaving ${meta.shadow} in rain shadow.`}
+              onOpen={onOpenConcept}
+            />
           </p>
         </div>
       </div>
@@ -233,7 +243,7 @@ export default function OrographicCrossSection({
       {feature && (
         <p className="max-md:hidden mt-3 pt-3 border-t border-[rgba(224,208,171,0.1)] font-serif text-[14px] leading-[1.45] text-[#b5c1d1]">
           <span className="font-sans text-[12px] text-[#e0d0ab] mr-2">Consequence</span>
-          {feature.causal_chain.consequence}
+          <LinkedText text={feature.causal_chain.consequence} onOpen={onOpenConcept} />
         </p>
       )}
     </section>

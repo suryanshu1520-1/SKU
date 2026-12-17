@@ -2,12 +2,15 @@ import { X, MapPin, ArrowUpRight, CircleSlash, Layers, Landmark, Coins, History 
 import { COUNTRY_DOSSIER_REGISTRY } from '../../data/earth-systems';
 import { findNearestCoreSample } from '../../data/earth-systems/coreSampleIndia';
 import { INDIAN_RIVERS_META_BY_NAME } from '../../data/earth-systems/indianRiversMeta';
-import type { PlaceExtras } from './globeClimate';
+import { koppenPlain, type PlaceExtras } from './globeClimate';
 import { riverEnds } from './globeRivers';
 import { COUNTRY_ATLAS_BY_ISO } from '../../data/earth-systems/country-atlas';
 import type { PlaceReport } from './globeAtlas';
 import { layerSwatch } from './globeAtlas';
 import { formatLatLon } from './globeLenses';
+import { LinkedText } from './conceptLinks';
+import PlaceTimeline from './PlaceTimeline';
+import SoilProfilePanel from './SoilProfilePanel';
 
 interface PlaceReaderPanelProps {
   report: PlaceReport | null;
@@ -22,11 +25,19 @@ interface PlaceReaderPanelProps {
   onSelectRiver?: (id: string) => void;
   onSelectRiverName?: (name: string) => void;
   onOpenLesson?: (lessonId: string) => void;
+  /** Whether the soil layer is on the globe, and how to switch it on from the soil section. */
+  soilsOn?: boolean;
+  onShowSoils?: () => void;
 }
 
 const BOUNDARY_WORD = { convergent: 'colliding', divergent: 'pulling apart', transform: 'sliding past each other' } as const;
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e0d0ab]';
+/** Drop the threshold formulas (P_wdry < P_swet/10 and the like): the letters above say it in words. */
+function plainMechanism(text: string) {
+  return text.replace(/\s*\([^)]*(?:P_|T_|P_th|MAP)[^)]*\)/g, '').replace(/\s+([.,;])/g, '$1');
+}
+
 const heading = 'font-sans text-[13px] font-semibold text-[#e0d0ab]';
 const section = 'pt-6 mt-6 border-t border-[rgba(224,208,171,0.1)]';
 
@@ -46,6 +57,8 @@ export default function PlaceReaderPanel({
   onSelectRiver,
   onSelectRiverName,
   onOpenLesson,
+  soilsOn,
+  onShowSoils,
 }: PlaceReaderPanelProps) {
   const link = (id: string, text: string) =>
     onOpenConcept ? (
@@ -61,6 +74,7 @@ export default function PlaceReaderPanel({
       <span>{text}</span>
     );
   const river = extras?.river?.river ?? null;
+  const kp = extras?.koppen ? koppenPlain(extras.koppen.code) : null;
   const ends = river ? riverEnds(river) : null;
   const riverMeta = river?.name ? INDIAN_RIVERS_META_BY_NAME[river.name.toLowerCase()] : undefined;
   const coreSample = report ? findNearestCoreSample(report.lat, report.lon, report.countryIso3) : null;
@@ -174,54 +188,93 @@ export default function PlaceReaderPanel({
               </section>
             )}
 
+            {!report.isOcean && <PlaceTimeline lat={report.lat} lon={report.lon} />}
+
             {extras && (extras.factors.length > 0 || extras.biome || extras.koppen) && (
               <section data-testid="place-climate" className="mb-6">
                 <h3 className={heading}>Why the climate is like this</h3>
-                {extras.koppen && (
-                  <div
-                    data-testid="place-koppen-card"
-                    className="mt-2.5 rounded-[8px] bg-[#050b1a] border border-[rgba(95,196,212,0.28)] px-3 py-2.5 space-y-1"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-sans text-[13px] font-semibold text-[#7fd6e4]">
-                        Köppen {extras.koppen.code} · {extras.koppen.label}{' '}
-                        <span className="font-normal text-[#8fa0b8]">(estimated)</span>
+                {kp?.year && (
+                  <p data-testid="place-climate-year" className="mt-2.5 font-serif text-[17px] leading-[1.45] text-[#f4ecd8]">
+                    {kp.year}
+                  </p>
+                )}
+
+                {extras.factors.length > 0 && (
+                  <>
+                    <p className="mt-4 font-sans text-[12px] font-semibold uppercase tracking-[0.08em] text-[#8fa0b8]">What makes it so</p>
+                    <ol className="mt-2 space-y-2.5">
+                      {extras.factors.map((f, i) => (
+                        <li key={`${f.concept}-${i}`} className="grid grid-cols-[20px_1fr] gap-2 font-serif text-[15px] leading-[1.5] text-[#dfe6ef]">
+                          <span
+                            aria-hidden="true"
+                            className="mt-[3px] w-5 h-5 rounded-full bg-[rgba(95,196,212,0.14)] text-[#7fd6e4] font-sans text-[11px] font-semibold inline-flex items-center justify-center"
+                          >
+                            {i + 1}
+                          </span>
+                          <span>
+                            <LinkedText text={f.text} onOpen={onOpenConcept} skip={f.concept} /> {link(f.concept, 'Why?')}
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                  </>
+                )}
+
+                {extras.biome && (
+                  <div className="mt-4 rounded-[8px] bg-[#050b1a] border border-[rgba(224,208,171,0.16)] px-3 py-2.5">
+                    <p className="flex items-start gap-2.5 font-serif text-[15px] leading-[1.45]">
+                      <span aria-hidden="true" className="mt-[5px] w-3 h-3 rounded-[3px] shrink-0" style={{ background: extras.biome.biome.colour }} />
+                      <span>
+                        The land shows it: {link(`biome-${extras.biome.biome.num}`, extras.biome.biome.short.toLowerCase())}
+                        {extras.biome.ecoregion && <span className="text-[#b5c1d1]"> ({extras.biome.ecoregion})</span>}.
                       </span>
-                      <span className="font-sans text-[11px] text-[#8fa0b8]">{extras.koppen.group}</span>
-                    </div>
-                    <p className="font-sans text-[12px] text-[#dfe6ef] leading-snug">{extras.koppen.mechanism}</p>
-                    <p className="font-sans text-[12px] text-[#8fa0b8] leading-snug">
-                      Estimated from latitude, height, distance to the sea and the biome here, not read from a measured climate map.
                     </p>
-                    {extras.koppen.ncertNote && (
-                      <p className="font-sans text-[11.5px] text-[#fbbf24] leading-snug">{extras.koppen.ncertNote}</p>
-                    )}
+                    <p className="mt-1.5 font-serif text-[14px] leading-[1.5] text-[#b5c1d1]">
+                      <span className="font-sans text-[12px] text-[#8fa0b8]">What grows: </span>
+                      {extras.biome.biome.grows}
+                    </p>
                   </div>
                 )}
-                {extras.biome && (
-                  <p className="mt-2.5 flex items-start gap-2.5 font-serif text-[16px] leading-[1.45]">
-                    <span aria-hidden="true" className="mt-[5px] w-3 h-3 rounded-[3px] shrink-0" style={{ background: extras.biome.biome.colour }} />
-                    <span>
-                      {link(`biome-${extras.biome.biome.num}`, extras.biome.biome.short)}
-                      {extras.biome.ecoregion && <span className="text-[#b5c1d1]">: {extras.biome.ecoregion}</span>}
-                    </span>
-                  </p>
+
+                {extras.koppen && (
+                  <details data-testid="place-koppen-card" className="group mt-4 rounded-[8px] border border-[rgba(95,196,212,0.28)] bg-[#050b1a]">
+                    <summary className="list-none cursor-pointer px-3 py-2.5 flex items-center justify-between gap-2 font-sans text-[13px] text-[#dfe6ef] [&::-webkit-details-marker]:hidden">
+                      <span>
+                        Climate type <span className="font-semibold text-[#7fd6e4]">{extras.koppen.code}</span>
+                        <span className="text-[#8fa0b8]"> · {extras.koppen.label}</span>
+                      </span>
+                      <span className="shrink-0 text-[12px] text-[#8fa0b8] group-open:hidden">What the letters mean</span>
+                      <span className="shrink-0 text-[12px] text-[#8fa0b8] hidden group-open:inline">Hide</span>
+                    </summary>
+                    <div className="px-3 pb-3 space-y-2">
+                      {kp && (
+                        <dl className="space-y-1.5">
+                          {kp.letters.map((l) => (
+                            <div key={l.letter} className="grid grid-cols-[22px_1fr] gap-2 items-baseline">
+                              <dt className="font-serif text-[18px] font-semibold text-[#7fd6e4] text-center">{l.letter}</dt>
+                              <dd className="font-sans text-[13px] leading-snug text-[#dfe6ef]">{l.meaning}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      )}
+                      <p className="font-sans text-[13px] leading-snug text-[#b5c1d1]">
+                        <LinkedText text={plainMechanism(extras.koppen.mechanism)} onOpen={onOpenConcept} />
+                      </p>
+                      {extras.koppen.ncertNote && <p className="font-sans text-[12px] leading-snug text-[#fbbf24]">{extras.koppen.ncertNote}</p>}
+                      <p className="font-sans text-[12px] leading-snug text-[#8fa0b8]">
+                        Köppen–Geiger classes, letters as defined by Peel et al. (2007) and Beck et al. (2023).
+                      </p>
+                    </div>
+                  </details>
                 )}
-                <ul className="mt-3 space-y-2.5">
-                  {extras.factors.map((f, i) => (
-                    <li key={`${f.concept}-${i}`} className="font-serif text-[15px] leading-[1.5] text-[#dfe6ef]">
-                      {f.text} {link(f.concept, 'Why?')}
-                    </li>
-                  ))}
-                </ul>
-                {extras.biome && (
-                  <p className="mt-3 font-serif text-[15px] leading-[1.5] text-[#b5c1d1]">
-                    <span className="font-sans text-[13px] text-[#8fa0b8]">What grows: </span>
-                    {extras.biome.biome.grows}
-                  </p>
-                )}
-                <p className="mt-2 font-sans text-[12px] text-[#6e7d94]">Rules of thumb from latitude, height, the coast and the season, not measured weather.</p>
+                <p className="mt-2 font-sans text-[12px] text-[#6e7d94]">
+                  Worked out from latitude, height, distance to the sea, the season and the vegetation here: an estimate, not a measured climate record.
+                </p>
               </section>
+            )}
+
+            {!report.isOcean && (
+              <SoilProfilePanel lat={report.lat} lon={report.lon} onOpenConcept={onOpenConcept} soilsOn={soilsOn} onShowSoils={onShowSoils} />
             )}
 
             {extras?.plate && (
@@ -323,7 +376,7 @@ export default function PlaceReaderPanel({
                     <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7fd6e4]">
                       1 · Land & Climate ({coreSample.strata.land_climate.koppen_code})
                     </p>
-                    <p className="mt-1 font-serif text-[14.5px] text-[#dfe6ef]">{coreSample.strata.land_climate.summary}</p>
+                    <p className="mt-1 font-serif text-[14.5px] text-[#dfe6ef]"><LinkedText text={coreSample.strata.land_climate.summary} onOpen={onOpenConcept} /></p>
                     <p className="mt-1 font-sans text-[11.5px] text-[#94a3b8]">{coreSample.strata.land_climate.points[0]}</p>
                   </div>
                   <div className="rounded-[8px] bg-[#050b1a] border border-[rgba(224,208,171,0.2)] p-3">

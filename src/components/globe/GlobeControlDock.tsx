@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, Footprints, Search, BookOpen } from 'lucide-react';
+import { LinkedText } from './conceptLinks';
 import type { EarthSystemLayer } from '../../types/earthSystems';
 import {
   FEATURE_REGISTRY,
@@ -463,7 +464,9 @@ export default function GlobeLensDeck({
               <ChevronDown className="w-4 h-4 rotate-180" aria-hidden="true" />
             </button>
           </header>
-          <p className="px-4 mt-1 font-serif text-[15px] leading-relaxed text-[#b5c1d1] max-w-[60ch]">{def.seeing}</p>
+          <p className="px-4 mt-1 font-serif text-[15px] leading-relaxed text-[#b5c1d1] max-w-[60ch]">
+            <LinkedText text={def.seeing} onOpen={onOpenConcept} />
+          </p>
 
           <div className="px-4 pt-3 pb-3">{renderControl()}</div>
 

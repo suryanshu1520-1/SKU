@@ -272,6 +272,10 @@ export type GlobeLabelKind =
   | 'state'
   | 'city'
   | 'region'
+  /** A named range, plateau, desert, plain, delta or basin. */
+  | 'landform'
+  /** A named peak or pass, with its height. */
+  | 'peak'
   | 'lake'
   | 'graticule'
   /** A marked place from a dossier (a crop or mine region). */
