@@ -1,0 +1,280 @@
+import type { LessonDefinition } from '../../../types/earthSystems';
+
+export const HORMUZ_LESSON: LessonDefinition = {
+  id: 'lesson_hormuz',
+  family: 'chokepoints',
+  short_name: 'Hormuz',
+  minutes: 12,
+  title: 'Strait of Hormuz: Energy, Remittances & Chabahar',
+  subtitle:
+    'How a 39-km tectonic bottleneck connects Persian Gulf geology, India’s crude & LNG lifeline, Gulf remittances, and Chabahar outside the strait.',
+  region: 'Persian Gulf, Strait of Hormuz & Gulf of Oman (West Asia–India Corridor)',
+  hook_stat:
+    'Roughly 20–21 million barrels of petroleum liquids a day (~20% of global consumption) and ~20% of global LNG squeeze through a 39-km strait with 2-mile shipping lanes.',
+  format: 'lesson',
+  authoring: {
+    version: 1,
+    author_role: 'curriculum',
+    evidence_checked_at: '2026-12-18',
+    tags: ['chokepoints', 'energy-security', 'remittances', 'chabahar', 'upsc-gs2-gs3'],
+  },
+  nodes: [
+    {
+      id: 'node_hormuz_arabia_eurasia',
+      label: 'Arabia–Eurasia Collision & Zagros Foreland',
+      discipline: 'physical',
+      lat: 27.1,
+      lon: 55.2,
+      feature_ref: 'feat_zagros_urals_interface',
+      summary:
+        'Arabian Plate subduction/collision beneath Iran pinched the Zagros foreland basin—trapping world-leading oil/gas anticlines while leaving only a narrow sea outlet at Musandam.',
+    },
+    {
+      id: 'node_hormuz_strait',
+      label: 'Strait of Hormuz (39 km Chokepoint)',
+      discipline: 'physical',
+      lat: 26.56,
+      lon: 56.25,
+      feature_ref: 'hist_hormuz_strait',
+      summary:
+        'Shallow tectonic sill (~39 km wide) connecting the Persian Gulf to the Gulf of Oman; inbound and outbound tankers use two 2-mile-wide lanes separated by a 2-mile buffer.',
+    },
+    {
+      id: 'node_hormuz_gulf_hydrocarbons',
+      label: 'Gulf Crude & Qatar LNG Exports',
+      discipline: 'economy',
+      lat: 26.0,
+      lon: 51.8,
+      summary:
+        'Saudi Arabia, Iraq, UAE, Kuwait, and Qatar ship ~20–21 mb/d of petroleum and ~20% of global LNG outward through Hormuz.',
+    },
+    {
+      id: 'node_hormuz_india_energy',
+      label: 'India’s Crude Basket & West-Coast Refineries',
+      discipline: 'economy',
+      lat: 22.4,
+      lon: 69.8,
+      summary:
+        'India imports ~87–88% of its crude; Gulf suppliers via Hormuz feed Jamnagar, Vadinar, Dahej LNG, and Kochi, while East–West/Fujairah pipelines bypass only a fraction of Gulf flow.',
+    },
+    {
+      id: 'node_hormuz_gcc_remittances',
+      label: 'GCC Diaspora & Remittance Lifeline',
+      discipline: 'economy',
+      lat: 24.5,
+      lon: 54.4,
+      summary:
+        'Roughly 8.9 million Indians work in GCC states, anchoring a quarter to a third of India’s >US$120 bn annual inward remittances.',
+    },
+    {
+      id: 'node_hormuz_chabahar',
+      label: 'Chabahar Port (Outside Hormuz on Gulf of Oman)',
+      discipline: 'polity',
+      lat: 25.29,
+      lon: 60.64,
+      summary:
+        'Operated by India under the May 2024 10-year Shahid Beheshti terminal contract; sits east of Hormuz on Iran’s Makran coast, linking Kandla/Mumbai to INSTC and Central Asia.',
+    },
+    {
+      id: 'node_hormuz_unclos_transit',
+      label: 'UNCLOS Transit Passage & Strategic Reserves',
+      discipline: 'polity',
+      lat: 26.3,
+      lon: 56.6,
+      summary:
+        'UNCLOS Part III grants unimpeded transit passage through straits used for international navigation, backed by India’s SPR (Visakhapatnam, Mangaluru, Padur).',
+    },
+  ],
+  edges: [
+    {
+      id: 'edge_hormuz_tectonics_strait',
+      source: 'node_hormuz_arabia_eurasia',
+      relation: 'constrains_outlet_to_musandam_sill',
+      target: 'node_hormuz_strait',
+      kind: 'causes',
+      from_discipline: 'physical',
+      to_discipline: 'physical',
+      strength: 'necessary',
+      confidence: 'established',
+      evidence: [
+        { source_id: 'src_pb2002_morvel', span: 'Arabian–Eurasian Zagros collision boundary', kind: 'primary' },
+        { source_id: 'src_eia_hormuz_2024', span: '39 km strait geometry between Iran and Oman/Musandam', kind: 'primary' },
+      ],
+      summary: 'Tectonic convergence created both the Gulf hydrocarbon foreland and its narrow maritime outlet.',
+    },
+    {
+      id: 'edge_hormuz_strait_exports',
+      source: 'node_hormuz_strait',
+      relation: 'funnels_global_gulf_hydrocarbons',
+      target: 'node_hormuz_gulf_hydrocarbons',
+      kind: 'enables',
+      from_discipline: 'physical',
+      to_discipline: 'economy',
+      strength: 'necessary',
+      valid_from: 1938,
+      confidence: 'established',
+      evidence: [
+        { source_id: 'src_eia_hormuz_2024', span: '~20–21 mb/d petroleum and ~20% global LNG transit Hormuz', kind: 'primary' },
+      ],
+    },
+    {
+      id: 'edge_hormuz_exports_india',
+      source: 'node_hormuz_gulf_hydrocarbons',
+      relation: 'supplies_crude_and_lng_to',
+      target: 'node_hormuz_india_energy',
+      kind: 'enables',
+      from_discipline: 'economy',
+      to_discipline: 'economy',
+      strength: 'necessary',
+      valid_from: 1973,
+      confidence: 'established',
+      evidence: [
+        { source_id: 'src_ppac_india_crude_2025', span: 'India ~87–88% crude import dependence and West Asian share', kind: 'primary' },
+      ],
+    },
+    {
+      id: 'edge_hormuz_exports_remittances',
+      source: 'node_hormuz_gulf_hydrocarbons',
+      relation: 'finances_gcc_labour_demand',
+      target: 'node_hormuz_gcc_remittances',
+      kind: 'enables',
+      from_discipline: 'economy',
+      to_discipline: 'economy',
+      strength: 'contributing',
+      valid_from: 1973,
+      confidence: 'established',
+      evidence: [
+        { source_id: 'src_rbi_remittances_2024', span: 'GCC share of India’s inward remittances', kind: 'primary' },
+        { source_id: 'src_mea_nri_gulf_2024', span: '~8.9 million Indians in GCC states', kind: 'primary' },
+      ],
+    },
+    {
+      id: 'edge_hormuz_chabahar_bypass',
+      source: 'node_hormuz_chabahar',
+      relation: 'bypasses_hormuz_for_eurasian_corridor',
+      target: 'node_hormuz_india_energy',
+      kind: 'enables',
+      from_discipline: 'polity',
+      to_discipline: 'economy',
+      strength: 'contributing',
+      valid_from: 2016,
+      confidence: 'established',
+      evidence: [
+        { source_id: 'src_mea_chabahar_2024', span: '10-year Shahid Beheshti terminal contract on Gulf of Oman', kind: 'primary' },
+      ],
+    },
+    {
+      id: 'edge_hormuz_unclos_governs',
+      source: 'node_hormuz_unclos_transit',
+      relation: 'protects_transit_passage_and_spr',
+      target: 'node_hormuz_strait',
+      kind: 'governs',
+      from_discipline: 'polity',
+      to_discipline: 'physical',
+      strength: 'contributing',
+      valid_from: 1994,
+      confidence: 'established',
+      evidence: [
+        { source_id: 'src_eia_hormuz_2024', span: 'Designated IMO TSS lanes across Hormuz', kind: 'primary' },
+      ],
+    },
+  ],
+  scenes: [
+    {
+      id: 'hormuz_s1_hook',
+      title: '1 · The 39-km Funnel',
+      narration:
+        'A fifth of the world’s traded petroleum liquids and a fifth of its LNG sail through two two-mile-wide lanes off Musandam. The same tectonic collision that folded Persian Gulf oil reservoirs pinched their only sea exit.',
+      camera: { lat: 26.4, lon: 56.2, distance: 1.95 },
+      time: { stop: 'modern', year: 2025, month: 6, enso: 'neutral', sea_level_m: 0 },
+      layers: ['relief_bathymetry', 'tectonics', 'historical_chokepoints'],
+      highlight: ['hist_hormuz_strait', 'feat_zagros_urals_interface'],
+      sources: [{ source_id: 'src_eia_hormuz_2024', kind: 'primary' }],
+    },
+    {
+      id: 'hormuz_s2_physical',
+      title: '2 · Why the Oil and the Strait Sit Together',
+      narration:
+        'The Arabian Plate dives northeast under Eurasia along the Zagros fold belt. That compression created giant carbonate traps under Kuwait, Iraq, Saudi Arabia, and Qatar — while raising the Musandam promontory into a shallow sea-level chokepoint.',
+      camera: { lat: 27.5, lon: 53.5, distance: 2.2 },
+      time: { stop: 'deep_time', year: 2025, month: 6, enso: 'neutral', sea_level_m: 0 },
+      layers: ['relief_bathymetry', 'tectonics'],
+      highlight: ['feat_zagros_urals_interface', 'hist_hormuz_strait'],
+      sources: [{ source_id: 'src_pb2002_morvel', kind: 'primary' }],
+    },
+    {
+      id: 'hormuz_s3_break',
+      title: '3 · Break It: Close the Chokepoint',
+      narration:
+        'Alternative pipelines across Saudi Arabia (East–West to Yanbu) and UAE (Habshan–Fujairah) cover only a fraction of Gulf exports, and LNG has no pipeline bypass. Which node halts both India’s Gulf crude/LNG flow and GCC maritime supply when removed?',
+      camera: { lat: 26.2, lon: 56.4, distance: 2.0 },
+      time: { stop: 'modern', year: 2025, month: 6, enso: 'neutral', sea_level_m: 0 },
+      layers: ['relief_bathymetry', 'historical_chokepoints'],
+      highlight: ['hist_hormuz_strait'],
+      active_break_node: 'node_hormuz_strait',
+      prompt: {
+        kind: 'remove-node',
+        instruction: 'Select the node whose removal directly severs Gulf crude and Qatari LNG exports to India.',
+        answer_ref: 'ans_hormuz_break_strait',
+        options: [
+          { id: 'node_hormuz_strait', label: 'Strait of Hormuz (39 km Chokepoint)' },
+          { id: 'node_hormuz_chabahar', label: 'Chabahar Port (Gulf of Oman)' },
+          { id: 'node_hormuz_unclos_transit', label: 'UNCLOS Transit Passage Regime' },
+        ],
+      },
+      sources: [{ source_id: 'src_eia_hormuz_2024', kind: 'primary' }],
+    },
+    {
+      id: 'hormuz_s4_economy',
+      title: '4 · Crude, LNG and Remittances',
+      narration:
+        'For India, Hormuz is a twin ledger: ~87–88% crude import dependence (feeding Jamnagar, Vadinar, and Dahej LNG) plus ~8.9 million Indians across the GCC sending home roughly a third of India’s >US$120 bn remittance inflows.',
+      camera: { lat: 23.0, lon: 63.0, distance: 2.5 },
+      time: { stop: 'modern', year: 2024, month: 10, enso: 'neutral', sea_level_m: 0 },
+      layers: ['relief_bathymetry', 'ocean_currents', 'historical_chokepoints'],
+      highlight: ['hist_hormuz_strait'],
+      sources: [
+        { source_id: 'src_ppac_india_crude_2025', kind: 'primary' },
+        { source_id: 'src_rbi_remittances_2024', kind: 'primary' },
+      ],
+    },
+    {
+      id: 'hormuz_s5_chabahar_pin',
+      title: '5 · Predict: Place India’s Bypass Port',
+      narration:
+        'To reach Afghanistan and Central Asia (INSTC) without transiting Pakistan or entering the Hormuz bottleneck, India signed a 10-year contract in May 2024 for Shahid Beheshti terminal. Drop a pin where it sits.',
+      camera: { lat: 25.3, lon: 59.5, distance: 2.0 },
+      time: { stop: 'modern', year: 2024, month: 5, enso: 'neutral', sea_level_m: 0 },
+      layers: ['relief_bathymetry', 'historical_chokepoints'],
+      highlight: ['hist_hormuz_strait'],
+      prompt: {
+        kind: 'drop-pin',
+        instruction: 'Drop a pin at Chabahar Port on Iran’s Makran coast outside the Strait of Hormuz.',
+        answer_ref: 'ans_hormuz_chabahar_pin',
+        tolerance: 3.0,
+      },
+      sources: [{ source_id: 'src_mea_chabahar_2024', kind: 'primary' }],
+    },
+    {
+      id: 'hormuz_s6_recall',
+      title: '6 · Recall: Law, Reserves & Bypass Routes',
+      narration:
+        'Tie geology, economics, and diplomacy together: UNCLOS transit passage keeps shipping lanes open on paper, Strategic Petroleum Reserves buy weeks of buffer, and Chabahar sits outside the strait — yet Gulf crude and LNG still hinge on Hormuz.',
+      camera: { lat: 25.5, lon: 58.5, distance: 2.3 },
+      time: { stop: 'modern', year: 2025, month: 6, enso: 'neutral', sea_level_m: 0 },
+      layers: ['relief_bathymetry', 'tectonics', 'historical_chokepoints'],
+      highlight: ['hist_hormuz_strait', 'feat_zagros_urals_interface'],
+    },
+  ],
+  mains_prompt: {
+    question:
+      'Why does a disruption in the Strait of Hormuz affect India through both its energy import bill and its current-account remittances, and what strategic role does Chabahar play? (150 words)',
+    word_limit: 150,
+    key_points: [
+      'Geological constriction at Musandam–Zagros leaves ~39 km width carrying ~20% of global petroleum and LNG trade.',
+      'India imports ~87–88% of its crude, heavily reliant on Iraq, Saudi Arabia, UAE, and Qatar LNG via Hormuz.',
+      'Roughly 8.9 million Indians in GCC states anchor ~25–33% of India’s >US$120 bn annual remittances.',
+      'Chabahar (Shahid Beheshti, May 2024 10-year pact) lies outside Hormuz on the Gulf of Oman, linking Kandla/Mumbai to INSTC.',
+    ],
+  },
+};

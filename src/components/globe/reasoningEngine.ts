@@ -1,6 +1,9 @@
+import { LESSON_PREDICTION_ANSWERS } from '../../data/earth-systems/lessons/predictionAnswers';
 import { SOURCES } from '../../data/earth-systems/sources';
 import type {
   CounterfactualWalkResult,
+  PredictionAnswerEntry,
+  PredictionAutopsyEntry,
   ScenePrompt,
   Strength,
   TypedCausalEdge,
@@ -152,20 +155,7 @@ export interface PredictionEvaluation {
 }
 
 /** Canonical truth answers keyed by ScenePrompt.answer_ref. */
-const PREDICTION_ANSWERS: Record<
-  string,
-  {
-    months?: number[];
-    pin?: [number, number];
-    nodeId?: string;
-    indiaShareRange?: [number, number];
-    truthSummary: string;
-    misconceptionConceptId: string;
-    gapExplanation: string;
-    /** Said when the prediction matches exactly (shade-months) or lands in range (drop-pin). */
-    matchNote?: string;
-  }
-> = {
+export const PREDICTION_ANSWERS: Record<string, PredictionAnswerEntry> = {
   'ans_farakka_lean_months': {
     months: [3, 4, 5],
     truthSummary:
@@ -232,7 +222,59 @@ const PREDICTION_ANSWERS: Record<
     gapExplanation:
       'Even before October’s NE monsoon reaches Tamil Nadu, summer paddy (Kuruvai) depends directly on upland Western Ghats rainfall crossing the border at Biligundlu.',
   },
+  ...LESSON_PREDICTION_ANSWERS,
 };
+
+function wrapDeltaLon(dLon: number): number {
+  let d = (((dLon + 180) % 360) + 360) % 360 - 180;
+  if (d === -180 && dLon > 0) d = 180;
+  return d;
+}
+
+function polylineLengthDeg(line: readonly [number, number][]): number {
+  let total = 0;
+  for (let i = 0; i < line.length - 1; i += 1) {
+    const dLat = line[i + 1][0] - line[i][0];
+    const dLon = wrapDeltaLon(line[i + 1][1] - line[i][1]);
+    total += Math.hypot(dLat, dLon);
+  }
+  return total;
+}
+
+function pointToSegmentDistDeg(
+  pt: [number, number],
+  a: [number, number],
+  b: [number, number]
+): number {
+  const dLat = b[0] - a[0];
+  const dLon = wrapDeltaLon(b[1] - a[1]);
+  const midLon = a[1] + dLon / 2;
+  const aLat = a[0];
+  const aLon = -dLon / 2;
+  const ptLat = pt[0];
+  const ptLon = wrapDeltaLon(pt[1] - midLon);
+
+  const lenSq = dLat * dLat + dLon * dLon;
+  if (lenSq === 0) return Math.hypot(ptLat - aLat, ptLon - aLon);
+  const t = Math.max(0, Math.min(1, ((ptLat - aLat) * dLat + (ptLon - aLon) * dLon) / lenSq));
+  return Math.hypot(ptLat - (aLat + t * dLat), ptLon - (aLon + t * dLon));
+}
+
+function pointToPolylineDistDeg(
+  pt: [number, number],
+  polyline: readonly [number, number][]
+): number {
+  if (polyline.length === 0) return Number.POSITIVE_INFINITY;
+  if (polyline.length === 1) {
+    return Math.hypot(pt[0] - polyline[0][0], wrapDeltaLon(pt[1] - polyline[0][1]));
+  }
+  let best = Number.POSITIVE_INFINITY;
+  for (let i = 0; i < polyline.length - 1; i += 1) {
+    const d = pointToSegmentDistDeg(pt, polyline[i], polyline[i + 1]);
+    if (d < best) best = d;
+  }
+  return best;
+}
 
 export function evaluatePrediction(prompt: ScenePrompt, sub: PredictionSubmission): PredictionEvaluation {
   const ans = PREDICTION_ANSWERS[prompt.answer_ref];
@@ -304,13 +346,85 @@ export function evaluatePrediction(prompt: ScenePrompt, sub: PredictionSubmissio
       };
     }
     const [lat, lon] = sub.pickedPin;
-    const degErr = Math.hypot(lat - ans.pin[0], lon - ans.pin[1]);
+    if (
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lon) ||
+      lat < -90 ||
+      lat > 90 ||
+      lon < -180 ||
+      lon > 180
+    ) {
+      return {
+        correct: false,
+        scorePct: 0,
+        truthSummary: ans.truthSummary,
+        gapNote: 'Invalid pin coordinates — click the globe to drop a valid pin.',
+        misconceptionConceptId: ans.misconceptionConceptId,
+      };
+    }
+    const degErr = Math.hypot(lat - ans.pin[0], wrapDeltaLon(lon - ans.pin[1]));
     const ok = degErr <= (prompt.tolerance ?? 5);
     return {
       correct: ok,
       scorePct: ok ? 100 : Math.max(10, Math.round(100 - degErr * 6)),
       truthSummary: ans.truthSummary,
       gapNote: ok ? ans.matchNote ?? 'Your pin is close enough.' : ans.gapExplanation,
+      misconceptionConceptId: ok ? undefined : ans.misconceptionConceptId,
+    };
+  }
+
+  if (prompt.kind === 'draw-line' && ans.line && ans.line.length > 0) {
+    const drawn = sub.drawnLine;
+    if (!drawn || drawn.length < 2) {
+      return {
+        correct: false,
+        scorePct: 0,
+        truthSummary: ans.truthSummary,
+        gapNote: 'Draw a line with at least two points on the globe before checking.',
+        misconceptionConceptId: ans.misconceptionConceptId,
+      };
+    }
+    const hasInvalidPoint = drawn.some(
+      (p) => !Array.isArray(p) || p.length < 2 || !Number.isFinite(p[0]) || !Number.isFinite(p[1])
+    );
+    if (hasInvalidPoint) {
+      return {
+        correct: false,
+        scorePct: 0,
+        truthSummary: ans.truthSummary,
+        gapNote: 'Invalid line coordinates — draw a valid path on the globe before checking.',
+        misconceptionConceptId: ans.misconceptionConceptId,
+      };
+    }
+    let sumDrawnToTruth = 0;
+    for (const pt of drawn) {
+      sumDrawnToTruth += pointToPolylineDistDeg(pt, ans.line);
+    }
+    let sumTruthToDrawn = 0;
+    for (const pt of ans.line) {
+      sumTruthToDrawn += pointToPolylineDistDeg(pt, drawn);
+    }
+    const meanDistDeg =
+      (sumDrawnToTruth / drawn.length + sumTruthToDrawn / ans.line.length) / 2;
+    const tolerance = prompt.tolerance ?? ans.lineToleranceDeg ?? 2.5;
+    const targetLengthDeg = polylineLengthDeg(ans.line);
+    const drawnLengthDeg = polylineLengthDeg(drawn);
+    const isShortStub = targetLengthDeg > 0.5 && drawnLengthDeg < targetLengthDeg * 0.35;
+    const ok = !isShortStub && meanDistDeg <= tolerance;
+    const scorePct = ok
+      ? Math.max(75, Math.round(100 - meanDistDeg * 8))
+      : isShortStub
+        ? Math.min(55, Math.max(10, Math.round(100 - meanDistDeg * 14)))
+        : Math.max(10, Math.round(100 - meanDistDeg * 14));
+    return {
+      correct: ok,
+      scorePct,
+      truthSummary: ans.truthSummary,
+      gapNote: ok
+        ? ans.matchNote ?? 'Your drawn line closely follows the evidence trace.'
+        : isShortStub
+          ? `Your drawn line only covers a fraction of the required path. ${ans.gapExplanation}`
+          : ans.gapExplanation,
       misconceptionConceptId: ok ? undefined : ans.misconceptionConceptId,
     };
   }
@@ -394,33 +508,63 @@ export interface MasteryLedger {
   misconceptions: Record<string, number>;
   completedScenes: string[];
   completedMainsPrompts: string[];
+  predictionLog?: PredictionAutopsyEntry[];
 }
 
 const MASTERY_STORAGE_KEY = 'tark_globe_mastery_v1';
+const MAX_PREDICTION_LOG_ENTRIES = 250;
 
 export function loadMasteryLedger(): MasteryLedger {
   if (typeof window === 'undefined' || !window.localStorage) {
-    return { clearedConcepts: [], misconceptions: {}, completedScenes: [], completedMainsPrompts: [] };
+    return {
+      clearedConcepts: [],
+      misconceptions: {},
+      completedScenes: [],
+      completedMainsPrompts: [],
+      predictionLog: [],
+    };
   }
   try {
     const raw = window.localStorage.getItem(MASTERY_STORAGE_KEY);
-    if (!raw) return { clearedConcepts: [], misconceptions: {}, completedScenes: [], completedMainsPrompts: [] };
+    if (!raw) {
+      return {
+        clearedConcepts: [],
+        misconceptions: {},
+        completedScenes: [],
+        completedMainsPrompts: [],
+        predictionLog: [],
+      };
+    }
     const parsed = JSON.parse(raw) as Partial<MasteryLedger>;
     return {
       clearedConcepts: Array.isArray(parsed.clearedConcepts) ? parsed.clearedConcepts : [],
       misconceptions: parsed.misconceptions && typeof parsed.misconceptions === 'object' ? parsed.misconceptions : {},
       completedScenes: Array.isArray(parsed.completedScenes) ? parsed.completedScenes : [],
       completedMainsPrompts: Array.isArray(parsed.completedMainsPrompts) ? parsed.completedMainsPrompts : [],
+      predictionLog: Array.isArray(parsed.predictionLog) ? parsed.predictionLog : [],
     };
   } catch {
-    return { clearedConcepts: [], misconceptions: {}, completedScenes: [], completedMainsPrompts: [] };
+    return {
+      clearedConcepts: [],
+      misconceptions: {},
+      completedScenes: [],
+      completedMainsPrompts: [],
+      predictionLog: [],
+    };
   }
 }
 
 export function saveMasteryLedger(ledger: MasteryLedger): void {
   if (typeof window === 'undefined' || !window.localStorage) return;
   try {
-    window.localStorage.setItem(MASTERY_STORAGE_KEY, JSON.stringify(ledger));
+    const normalized: MasteryLedger = {
+      clearedConcepts: [...ledger.clearedConcepts],
+      misconceptions: { ...ledger.misconceptions },
+      completedScenes: [...ledger.completedScenes],
+      completedMainsPrompts: [...ledger.completedMainsPrompts],
+      predictionLog: Array.isArray(ledger.predictionLog) ? [...ledger.predictionLog] : [],
+    };
+    window.localStorage.setItem(MASTERY_STORAGE_KEY, JSON.stringify(normalized));
   } catch {
     // Storage quota or private mode; silently degrade.
   }
@@ -435,6 +579,7 @@ export function recordMasteryResult(
     misconceptions: { ...ledger.misconceptions },
     completedScenes: [...ledger.completedScenes],
     completedMainsPrompts: [...ledger.completedMainsPrompts],
+    predictionLog: [...(ledger.predictionLog ?? [])],
   };
   if (update.sceneId && !next.completedScenes.includes(update.sceneId)) {
     next.completedScenes.push(update.sceneId);
@@ -449,6 +594,29 @@ export function recordMasteryResult(
   if (update.mainsLessonId && !next.completedMainsPrompts.includes(update.mainsLessonId)) {
     next.completedMainsPrompts.push(update.mainsLessonId);
   }
+  saveMasteryLedger(next);
+  return next;
+}
+
+export function logPredictionAutopsy(
+  ledger: MasteryLedger,
+  entry: Omit<PredictionAutopsyEntry, 'id' | 'timestampIso'>
+): MasteryLedger {
+  const timestampIso = new Date().toISOString();
+  const id = `autopsy_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const nextEntry: PredictionAutopsyEntry = {
+    ...entry,
+    id,
+    timestampIso,
+  };
+  const updatedLog = [...(ledger.predictionLog ?? []), nextEntry].slice(-MAX_PREDICTION_LOG_ENTRIES);
+  const next: MasteryLedger = {
+    clearedConcepts: [...ledger.clearedConcepts],
+    misconceptions: { ...ledger.misconceptions },
+    completedScenes: [...ledger.completedScenes],
+    completedMainsPrompts: [...ledger.completedMainsPrompts],
+    predictionLog: updatedLog,
+  };
   saveMasteryLedger(next);
   return next;
 }

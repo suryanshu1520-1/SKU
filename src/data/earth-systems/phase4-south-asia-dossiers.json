@@ -93,6 +93,249 @@
       "condition": "month in [5,6,7,8,9]"
     }
   ],
+  "typed_causal_edges": [
+    {
+      "id": "tce_p4_01_himalayas_kathmandu_kerung",
+      "source": "feat_himalayas_barrier",
+      "relation": "channels_transhimalayan_trade_via",
+      "target": "hist_kathmandu_kerung_route",
+      "condition": "permanent",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": 630,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_unesco_silk_roads_passes",
+          "span": "Trishuli–Kerung transverse Himalayan gorges linking Kathmandu Valley to Lhasa since Licchavi era",
+          "kind": "secondary"
+        }
+      ],
+      "summary": "Antecedent river gorges across the central Himalayas funneled Nepal–Tibet trade through the Kathmandu–Kerung axis."
+    },
+    {
+      "id": "tce_p4_02_himalayas_paro_chumbi",
+      "source": "feat_himalayas_barrier",
+      "relation": "funnels_eastern_duars_to",
+      "target": "hist_paro_chumbi_corridor",
+      "condition": "permanent",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": 1616,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_imperial_gazetteer_1908",
+          "span": "Bhutanese Duars foothill passes and Chumbi–Paro highland valley gateways",
+          "kind": "primary"
+        }
+      ],
+      "summary": "North–south eastern Himalayan valleys and malarial Duar passes constrained Bhutanese statecraft and Chumbi trade routes."
+    },
+    {
+      "id": "tce_p4_03_ganga_sonargaon",
+      "source": "feat_river_ganga",
+      "relation": "sustained_riverine_entrepot_at",
+      "target": "hist_bengal_sonargaon_delta",
+      "condition": "permanent",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": 1338,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_ibn_battuta_rihla",
+          "span": "14th-century riverine trade and textile ports of Sonargaon in Bengal",
+          "kind": "primary"
+        },
+        {
+          "source_id": "src_abulfazl_ain_i_akbari",
+          "span": "Mughal Bengal Subah deltaic revenue and muslin export infrastructure",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Ganga–Padma silt deposition and navigable channels anchored the Sonargaon–Dhaka riverine textile entrepot."
+    },
+    {
+      "id": "tce_p4_04_brahmaputra_sonargaon",
+      "source": "feat_river_brahmaputra",
+      "relation": "nourished_alluvial_trade_of",
+      "target": "hist_bengal_sonargaon_delta",
+      "condition": "permanent",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "contributing",
+      "valid_from": 1338,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_habib_mughal_atlas",
+          "span": "Brahmaputra–Meghna riverine network converging around Sonargaon and Dhaka",
+          "kind": "secondary"
+        }
+      ],
+      "summary": "Old Brahmaputra and Meghna channels linked Assam and East Bengal agrarian surpluses to Sonargaon's river ports."
+    },
+    {
+      "id": "tce_p4_05_ne_monsoon_trincomalee",
+      "source": "feat_ne_monsoon",
+      "relation": "timed_winter_sailings_past",
+      "target": "hist_trincomalee_monsoon_hub",
+      "condition": "month in [11,12,1,2]",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": 1,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_chola_epigraphy_sii",
+          "span": "Bay of Bengal Chola–Ilam (Sri Lanka) naval crossings timed by NE and SW monsoon winds",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Winter NE monsoon winds carried fleets from the Bay of Bengal and Malacca into Trincomalee's sheltered deep-water harbor."
+    },
+    {
+      "id": "tce_p4_06_sw_monsoon_trincomalee",
+      "source": "feat_sw_monsoon",
+      "relation": "timed_summer_sailings_past",
+      "target": "hist_trincomalee_monsoon_hub",
+      "condition": "month in [6,7,8,9]",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": 1,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_chola_leiden_plates",
+          "span": "Summer SW monsoon voyages rounding Sri Lanka toward Nagapattinam and Southeast Asia",
+          "kind": "secondary"
+        }
+      ],
+      "summary": "Summer SW monsoon winds propelled Arabian Sea shipping around Sri Lanka into Bay of Bengal corridors past Trincomalee."
+    },
+    {
+      "id": "tce_p4_07_arakan_bagan",
+      "source": "feat_arakan_yoma",
+      "relation": "cast_dry_zone_shield_over",
+      "target": "hist_bagan_dry_zone",
+      "condition": "permanent",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": 849,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_ncert_india_physical",
+          "span": "Orographic rain-shadow mechanism applied east of the 3,000-m Arakan Yoma arc",
+          "kind": "textbook"
+        },
+        {
+          "source_id": "src_usgs_tectonics_plate",
+          "span": "Arakan Yoma subduction ridge shielding Myanmar's Central Dry Zone",
+          "kind": "primary"
+        }
+      ],
+      "summary": "The Arakan Yoma rain shadow created an open, low-disease dry savanna core around Bagan along the middle Irrawaddy."
+    },
+    {
+      "id": "tce_p4_08_irrawaddy_bagan",
+      "source": "feat_river_irrawaddy",
+      "relation": "linked_rice_heartland_to",
+      "target": "hist_bagan_dry_zone",
+      "condition": "permanent",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": 849,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_unesco_silk_roads_passes",
+          "span": "Navigable Irrawaddy trunk linking Bagan's dry-zone weirs to the wet lower delta",
+          "kind": "secondary"
+        }
+      ],
+      "summary": "The navigable Irrawaddy River supplied year-round Kachin snowmelt transport connecting Bagan to delta rice surpluses."
+    },
+    {
+      "id": "tce_p4_09_hindu_kush_bamiyan",
+      "source": "feat_hindu_kush",
+      "relation": "funneled_silk_road_caravans_at",
+      "target": "hist_bamiyan_silk_crossroads",
+      "condition": "permanent",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": 100,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_unesco_silk_roads_passes",
+          "span": "Bamiyan intermontane basin below Shibar Pass connecting Balkh (Oxus) and Kabul",
+          "kind": "secondary"
+        }
+      ],
+      "summary": "High glaciated Hindu Kush ridges forced Silk Road caravans bridging Bactria and Gandhara through Bamiyan and Shibar Pass."
+    },
+    {
+      "id": "tce_p4_10_indian_ridge_male",
+      "source": "feat_indian_ocean_ridge",
+      "relation": "built_hotspot_atoll_platform_of",
+      "target": "hist_male_cowrie_atoll",
+      "condition": "permanent",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": 850,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_usgs_tectonics_plate",
+          "span": "Chagos–Laccadive hotspot ridge hosting Darwinian coral atolls of the Maldives",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Subsiding volcanic foundations along the Chagos–Laccadive ridge produced the equatorial coral lagoons of the Maldives."
+    },
+    {
+      "id": "tce_p4_11_sw_monsoon_male",
+      "source": "feat_sw_monsoon",
+      "relation": "routed_dhow_navigation_through",
+      "target": "hist_male_cowrie_atoll",
+      "condition": "month in [5,6,7,8,9]",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "contributing",
+      "valid_from": 850,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_ibn_battuta_rihla",
+          "span": "14th-century cowrie shell currency and monsoon dhow stopovers in the Maldives",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Equatorial SW monsoon winds and currents routed Indian Ocean dhows directly past Malé for water, coir, and cowrie shells."
+    }
+  ],
   "historical_anchors": [
     {
       "id": "hist_kathmandu_kerung_route",

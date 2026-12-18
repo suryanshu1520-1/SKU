@@ -1,12 +1,13 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookCheck, CheckCircle2, ChevronDown, Clock, ExternalLink, Library, Scale, ShieldAlert, X } from 'lucide-react';
 import { SOURCES } from '../../data/earth-systems/sources';
-import { LESSON_LIBRARY } from '../../data/earth-systems/lessons';
+import { ALL_MASTERCLASSES, FOLLOW_ON_TOPICS, LESSON_LIBRARY } from '../../data/earth-systems/lessons';
 import { CHINA_INDIA_MONSOON_NOTE } from './reasoningHelpers';
-import { breakTheEarth, evaluatePrediction, type MasteryLedger, type PredictionEvaluation } from './reasoningEngine';
+import { PREDICTION_ANSWERS, breakTheEarth, evaluatePrediction, type MasteryLedger, type PredictionEvaluation } from './reasoningEngine';
 import type { Discipline, HydrographPoint, LessonDefinition, MonthlySeries, Scene } from '../../types/earthSystems';
 import { MONTH_NAMES } from './geoMath';
 import { LinkedText } from './conceptLinks';
+import { isShallowCitation, SHALLOW_CITATION_NOTE } from './sourceDepth';
 
 const DISCIPLINE_COLOR: Record<Discipline, { dot: string; text: string; label: string }> = {
   physical: { dot: 'bg-[#5fc4d4]', text: 'text-[#7fd6e4]', label: 'Physical' },
@@ -32,6 +33,10 @@ interface LessonReasoningDrawerProps {
   onRecordProgress: (update: { sceneId?: string; misconceptionConceptId?: string; mainsLessonId?: string }) => void;
   /** Opens a glossary explainer for a linked term in the narration. */
   onOpenConcept?: (id: string) => void;
+  /** Draw-line prompts: the student's line, and (after checking) the true one, for the globe to draw. */
+  /** Fly the camera to a point (follow-on topics). */
+  onFlyTo?: (lat: number, lon: number) => void;
+  onLessonLine?: (line: { drawn: [number, number][]; truth: [number, number][] | null } | null) => void;
 }
 
 /** The subjects a lesson runs through, in a fixed order. */
@@ -170,6 +175,120 @@ function SharingSchedule({ rows }: { rows: HydrographPoint[] }) {
   );
 }
 
+const RECALL_KEY = (id: string) => `tark.globe.masterclass.${id}`;
+
+/**
+ * Masterclass: a harder Mains question with an answer structure, then three short recall
+ * questions that come due 1, 3 and 7 days after the student first finishes the lesson.
+ */
+function MasterclassBox({ spec, unlocked }: { spec: (typeof ALL_MASTERCLASSES)[string]; unlocked: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [shown, setShown] = useState<number[]>([]);
+  const [startedAt, setStartedAt] = useState<number | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const v = window.localStorage?.getItem(RECALL_KEY(spec.lesson_id));
+    return v ? Number(v) : null;
+  });
+  useEffect(() => {
+    if (!unlocked || startedAt) return;
+    const now = Date.now();
+    window.localStorage?.setItem(RECALL_KEY(spec.lesson_id), String(now));
+    setStartedAt(now);
+  }, [unlocked, startedAt, spec.lesson_id]);
+  const daysSince = startedAt ? Math.floor((Date.now() - startedAt) / 86400000) : -1;
+  return (
+    <div data-testid="masterclass-box" className="rounded-[8px] border border-[#eca058]/35 bg-[#eca058]/[0.06] p-3.5 space-y-2.5">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className={`w-full flex items-center justify-between gap-2 text-left cursor-pointer ${focusRing}`}
+      >
+        <span className="font-sans text-[12px] font-semibold uppercase tracking-[0.08em] text-[#eca058]">Masterclass · go deeper</span>
+        <ChevronDown className={`w-4 h-4 text-[#eca058] transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+      </button>
+      {open && (
+        <>
+          <p className="font-serif text-[15px] leading-[1.45] text-[#f4ecd8]">{spec.mains_prompt.question}</p>
+          {spec.mains_prompt.model_structure && (
+            <div>
+              <p className="font-sans text-[12px] font-semibold text-[#e0d0ab]">How to structure it</p>
+              <ol className="mt-1 space-y-1 list-decimal pl-4 font-sans text-[13px] leading-snug text-[#dfe6ef]">
+                {spec.mains_prompt.model_structure.map((m) => (
+                  <li key={m}>{m}</li>
+                ))}
+              </ol>
+            </div>
+          )}
+          <div className="pt-2 border-t border-[rgba(224,208,171,0.14)]">
+            <p className="font-sans text-[12px] font-semibold text-[#e0d0ab]">Come back to remember it</p>
+            {!startedAt && <p className="mt-1 font-sans text-[13px] text-[#8fa0b8]">Show the marking points above to start the recall clock.</p>}
+            <ul className="mt-1.5 space-y-2">
+              {spec.recall_prompts.map((r) => {
+                const due = startedAt !== null && daysSince >= r.day;
+                const isShown = shown.includes(r.day);
+                return (
+                  <li key={r.day} data-testid={`masterclass-recall-${r.day}`} className="font-sans text-[13px] leading-snug">
+                    <span className={`font-semibold ${due ? 'text-[#34d399]' : 'text-[#8fa0b8]'}`}>
+                      Day {r.day}
+                      {startedAt ? (due ? ' · due now' : ` · in ${r.day - daysSince} day${r.day - daysSince === 1 ? '' : 's'}`) : ''}
+                    </span>
+                    {due && (
+                      <>
+                        <span className="block text-[#dfe6ef]">{r.question}</span>
+                        {isShown ? (
+                          <ul className="mt-1 space-y-0.5">
+                            {r.key_points.map((k) => (
+                              <li key={k} className="text-[#d1fae5]">✓ {k}</li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <button type="button" onClick={() => setShown([...shown, r.day])} className={`mt-0.5 text-[#7fd6e4] hover:underline cursor-pointer ${focusRing}`}>
+                            Check my memory
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Where the lesson's family goes next: related places, each one tap away on the globe. */
+function FollowOns({ family, onFlyTo }: { family: LessonDefinition['family']; onFlyTo?: (lat: number, lon: number) => void }) {
+  const topics = FOLLOW_ON_TOPICS.filter((t) => t.family === family);
+  if (!topics.length) return null;
+  return (
+    <div data-testid="lesson-follow-ons" className="rounded-[8px] border border-[rgba(224,208,171,0.16)] p-3.5">
+      <p className="font-sans text-[12px] font-semibold uppercase tracking-[0.08em] text-[#e0d0ab]">Where this goes next</p>
+      <ul className="mt-2 space-y-2.5">
+        {topics.map((t) => (
+          <li key={t.id} data-testid={`follow-on-${t.id}`}>
+            <button
+              type="button"
+              onClick={() => onFlyTo?.(t.coords[0], t.coords[1])}
+              className={`text-left font-serif text-[15px] leading-snug text-[#f4ecd8] hover:text-[#7fd6e4] cursor-pointer ${focusRing}`}
+            >
+              {t.title}
+            </button>
+            <p className="font-sans text-[12px] text-[#8fa0b8]">{t.key_dates}</p>
+            <p className="mt-0.5 font-sans text-[13px] leading-snug text-[#b5c1d1]">{t.summary}</p>
+            <p className="mt-0.5 font-sans text-[12px] text-[#8fa0b8]">
+              {t.source_ids.map((id) => SOURCES[id]?.publisher).filter(Boolean).join(' · ')}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export default function LessonReasoningDrawer({
   lesson,
   sceneIndex,
@@ -183,12 +302,16 @@ export default function LessonReasoningDrawer({
   masteryLedger,
   onRecordProgress,
   onOpenConcept,
+  onLessonLine,
+  onFlyTo,
 }: LessonReasoningDrawerProps) {
   const [tab, setTab] = useState<'scenes' | 'break'>('scenes');
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [shadedMonths, setShadedMonths] = useState<number[]>([]);
   const [chosenNodeId, setChosenNodeId] = useState<string>('');
   const [indiaPct, setIndiaPct] = useState<number>(50);
+  const [drawnLine, setDrawnLine] = useState<[number, number][]>([]);
+  const lastPickRef = useRef<[number, number] | null>(lastPickedCoords);
   const [predictionResult, setPredictionResult] = useState<PredictionEvaluation | null>(null);
   const [mainsDraft, setMainsDraft] = useState('');
   const [mainsRevealed, setMainsRevealed] = useState(false);
@@ -215,12 +338,38 @@ export default function LessonReasoningDrawer({
     ? Array.from(new Set(lesson.hydrograph.map((r) => r.month)))
     : MONTH_NAMES.map((_, i) => i + 1);
   const allocFlow = 65000;
-  const canSubmit = scene.prompt?.kind === 'drop-pin' ? Boolean(lastPickedCoords) : true;
+  const isDraw = scene.prompt?.kind === 'draw-line';
+  const minLinePoints = Math.max(2, scene.prompt?.line_hint?.expected_points_min ?? 2);
+  const canSubmit =
+    scene.prompt?.kind === 'drop-pin' ? Boolean(lastPickedCoords) : isDraw ? drawnLine.length >= minLinePoints : true;
+  // Farakka's allocate prompt splits a river between two countries; any other allocate is one share
+  const isRiverSplit = scene.prompt?.kind === 'allocate' && Boolean(lesson.hydrograph?.length);
+
+  // Draw-line: every click on the globe adds a point while the prompt is open
+  useEffect(() => {
+    if (lastPickedCoords === lastPickRef.current) return;
+    lastPickRef.current = lastPickedCoords;
+    if (!isDraw || !lastPickedCoords || predictionResult) return;
+    setDrawnLine((prev) => [...prev, lastPickedCoords]);
+  }, [lastPickedCoords, isDraw, predictionResult]);
+
+  // Tell the globe what to draw: the student's line, then the true line once checked
+  useEffect(() => {
+    if (!onLessonLine) return;
+    if (!isDraw) {
+      onLessonLine(null);
+      return;
+    }
+    const truth = predictionResult && scene.prompt ? (PREDICTION_ANSWERS[scene.prompt.answer_ref]?.line ?? null) : null;
+    onLessonLine({ drawn: drawnLine, truth: truth as [number, number][] | null });
+  }, [onLessonLine, isDraw, drawnLine, predictionResult, scene.prompt]);
+  useEffect(() => () => onLessonLine?.(null), [onLessonLine]);
 
   const handleSceneChange = (nextIdx: number) => {
     setPredictionResult(null);
     setShadedMonths([]);
     setChosenNodeId('');
+    setDrawnLine([]);
     onSelectScene(Math.max(0, Math.min(lesson.scenes.length - 1, nextIdx)));
   };
 
@@ -235,6 +384,7 @@ export default function LessonReasoningDrawer({
       chosenNodeId,
       pickedPin: lastPickedCoords ?? undefined,
       allocations: { indiaPct, bangladeshPct: 100 - indiaPct },
+      drawnLine: isDraw ? drawnLine : undefined,
     });
     setPredictionResult(res);
     onRecordProgress({ sceneId: scene.id, misconceptionConceptId: res.misconceptionConceptId });
@@ -276,7 +426,7 @@ export default function LessonReasoningDrawer({
         </div>
         {libraryOpen && (
           <div data-testid="lesson-library" className="mt-3 max-h-[46vh] overflow-y-auto overscroll-contain rounded-[8px] bg-[#050b1a] border border-[rgba(224,208,171,0.16)] p-2 motion-safe:animate-[tark-fade-in_140ms_ease-out]">
-            {LESSON_LIBRARY.map(({ family, lessons }) => (
+            {LESSON_LIBRARY.map(({ family, lessons, sparks }) => (
               <section key={family.key} data-testid={`lesson-family-${family.key}`} className="mb-1 last:mb-0">
                 <p className="px-2 pt-1.5 font-sans text-[12px] font-semibold uppercase tracking-[0.08em] text-[#e0d0ab]">{family.label}</p>
                 <p className="px-2 pb-1 font-serif text-[14px] italic text-[#8fa0b8]">{family.question}</p>
@@ -315,6 +465,32 @@ export default function LessonReasoningDrawer({
                               </span>
                             ))}
                           </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                  {sparks.map((sp) => {
+                    const active = sp.id === lesson.id;
+                    return (
+                      <li key={sp.id}>
+                        <button
+                          type="button"
+                          aria-pressed={active}
+                          data-testid={`lesson-switch-${sp.id}`}
+                          onClick={() => {
+                            setPredictionResult(null);
+                            setTab('scenes');
+                            setLibraryOpen(false);
+                            onSelectLesson(sp.id);
+                          }}
+                          className={`w-full px-2 py-1 rounded-[6px] text-left cursor-pointer flex items-center justify-between gap-2 ${focusRing} ${
+                            active ? 'bg-[#0a2148] ring-1 ring-[#e0d0ab]/40' : 'hover:bg-[rgba(224,208,171,0.06)]'
+                          }`}
+                        >
+                          <span className="font-sans text-[13px] text-[#b5c1d1]">
+                            <span className="font-semibold text-[#eca058]">Spark</span> · {sp.title}
+                          </span>
+                          <span className="shrink-0 font-sans text-[12px] text-[#8fa0b8]">{sp.minutes} min</span>
                         </button>
                       </li>
                     );
@@ -452,7 +628,7 @@ export default function LessonReasoningDrawer({
                     </div>
                   )}
 
-                  {scene.prompt.kind === 'allocate' && (
+                  {scene.prompt.kind === 'allocate' && isRiverSplit && (
                     <label className="block font-sans text-[13px] text-[#dfe6ef] tabular-nums">
                       India <strong className="text-[#e0d0ab]">{fmt(Math.round((allocFlow * indiaPct) / 100))}</strong> · Bangladesh{' '}
                       <strong className="text-[#7fd6e4]">{fmt(Math.round((allocFlow * (100 - indiaPct)) / 100))}</strong> cusecs
@@ -468,6 +644,57 @@ export default function LessonReasoningDrawer({
                         className="mt-2 w-full accent-[#e0d0ab] cursor-pointer"
                       />
                     </label>
+                  )}
+
+                  {scene.prompt.kind === 'allocate' && !isRiverSplit && (
+                    <label className="block font-sans text-[13px] text-[#dfe6ef] tabular-nums">
+                      Your answer: <strong className="text-[#e0d0ab]">{indiaPct}</strong> {scene.prompt.allocation_unit ?? '%'}
+                      <input
+                        type="range"
+                        min={0}
+                        max={scene.prompt.allocation_total ?? 100}
+                        step={1}
+                        value={indiaPct}
+                        data-testid="predict-allocate-slider"
+                        aria-label={scene.prompt.allocation_unit ?? 'Share'}
+                        onChange={(e) => setIndiaPct(Number(e.target.value))}
+                        className="mt-2 w-full accent-[#e0d0ab] cursor-pointer"
+                      />
+                    </label>
+                  )}
+
+                  {scene.prompt.kind === 'draw-line' && (
+                    <div data-testid="predict-draw-line" className="space-y-2">
+                      <p className="font-sans text-[13px] leading-snug text-[#b5c1d1]">
+                        Click the globe to place points along your line
+                        {scene.prompt.line_hint?.start_label ? `, starting near ${scene.prompt.line_hint.start_label}` : ''}
+                        {scene.prompt.line_hint?.end_label ? ` and ending near ${scene.prompt.line_hint.end_label}` : ''}. At least {minLinePoints} points.
+                      </p>
+                      <div className="flex items-center gap-2">
+                        <span className="font-sans text-[13px] text-[#e0d0ab] tabular-nums">{drawnLine.length} placed</span>
+                        <button
+                          type="button"
+                          data-testid="predict-line-undo"
+                          disabled={!drawnLine.length || Boolean(predictionResult)}
+                          onClick={() => setDrawnLine((p) => p.slice(0, -1))}
+                          className={`h-8 px-2.5 rounded-[7px] border border-[rgba(224,208,171,0.2)] font-sans text-[13px] text-[#b5c1d1] hover:text-[#f4ecd8] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${focusRing}`}
+                        >
+                          Undo
+                        </button>
+                        <button
+                          type="button"
+                          data-testid="predict-line-clear"
+                          disabled={!drawnLine.length}
+                          onClick={() => {
+                            setDrawnLine([]);
+                            setPredictionResult(null);
+                          }}
+                          className={`h-8 px-2.5 rounded-[7px] border border-[rgba(224,208,171,0.2)] font-sans text-[13px] text-[#b5c1d1] hover:text-[#f4ecd8] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${focusRing}`}
+                        >
+                          Start over
+                        </button>
+                      </div>
+                    </div>
                   )}
 
                   {scene.prompt.kind === 'drop-pin' && (
@@ -571,6 +798,12 @@ export default function LessonReasoningDrawer({
                 </div>
               )}
 
+              {isLast && ALL_MASTERCLASSES[lesson.id] && (
+                <MasterclassBox spec={ALL_MASTERCLASSES[lesson.id]} unlocked={mainsRevealed} />
+              )}
+
+              {isLast && <FollowOns family={lesson.family} onFlyTo={onFlyTo} />}
+
               <div className="pt-1 flex items-center justify-between">
                 <button
                   type="button"
@@ -617,6 +850,7 @@ export default function LessonReasoningDrawer({
                       <span className="text-[#dfe6ef]">{src.title}</span>
                     )}
                     <span className="block text-[#8fa0b8]">{src.publisher}</span>
+                    {isShallowCitation(src.url) && <span className="block text-[12px] text-[#fbbf24]/90">{src.url ? SHALLOW_CITATION_NOTE : 'No link: a printed source.'}</span>}
                   </li>
                 ))}
               </ul>

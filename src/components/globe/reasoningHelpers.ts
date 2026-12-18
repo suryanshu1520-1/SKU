@@ -22,7 +22,7 @@ export const TIME_LADDER_STOPS: TimeLadderStopSpec[] = [
     label: 'Deep Time (Tectonics)',
     short: 'Deep Time',
     defaultSeaLevelM: 0,
-    caption: '52-plate PB2002 / NNR-MORVEL56 drift, Himalayan collision & Deccan Traps over millions of years.',
+    caption: 'Amber lines are the coastlines of that age, reconstructed by GPlates (Müller et al. 2022). The land colours underneath are today’s.',
   },
   {
     key: 'ice_age',
@@ -46,7 +46,7 @@ export const TIME_LADDER_STOPS: TimeLadderStopSpec[] = [
     short: 'Modern',
     defaultYear: 1996,
     defaultSeaLevelM: 0,
-    caption: 'Post-independence reorganisation, interstate river tribunals (Art. 262), and 1996 Farakka Treaty.',
+    caption: 'The measured record since 1950: global temperature, El Niño and La Niña years, and CO₂.',
   },
   {
     key: 'this_month',
@@ -60,6 +60,10 @@ export const TIME_LADDER_STOPS: TimeLadderStopSpec[] = [
 
 export const HISTORY_YEAR_STOPS = [
   { year: -267, label: '268 BCE · Ashoka' },
+  { year: 1025, label: '1025 · Chola' },
+  { year: 1325, label: '1325 · Delhi Sultanate' },
+  { year: 1605, label: '1605 · Mughal' },
+  { year: 1858, label: '1858 · Crown & Presidencies' },
   { year: 1947, label: '1947 · Radcliffe' },
   { year: 1996, label: '1996 · Farakka' },
 ];

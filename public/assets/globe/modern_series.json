@@ -1,0 +1,8478 @@
+{
+  "annual": [
+    {
+      "co2_ppm": null,
+      "co2_unc_ppm": null,
+      "enso_state": "la_nina",
+      "gistemp_djf_c": -0.24,
+      "gistemp_jd_c": -0.17,
+      "gistemp_jja_c": -0.1,
+      "gistemp_mam_c": -0.13,
+      "gistemp_son_c": -0.22,
+      "nino34_ann_c": -0.88,
+      "nino34_djf_c": -1.4,
+      "nino34_jjas_c": -0.63,
+      "nino34_son_c": -0.62,
+      "year": 1950
+    },
+    {
+      "co2_ppm": null,
+      "co2_unc_ppm": null,
+      "enso_state": "el_nino",
+      "gistemp_djf_c": -0.33,
+      "gistemp_jd_c": -0.07,
+      "gistemp_jja_c": -0.01,
+      "gistemp_mam_c": -0.12,
+      "gistemp_son_c": 0.04,
+      "nino34_ann_c": 0.45,
+      "nino34_djf_c": -0.66,
+      "nino34_jjas_c": 0.79,
+      "nino34_son_c": 1.03,
+      "year": 1951
+    },
+    {
+      "co2_ppm": null,
+      "co2_unc_ppm": null,
+      "enso_state": "neutral",
+      "gistemp_djf_c": 0.13,
+      "gistemp_jd_c": 0.01,
+      "gistemp_jja_c": 0.02,
+      "gistemp_mam_c": -0.03,
+      "gistemp_son_c": -0.02,
+      "nino34_ann_c": -0.02,
+      "nino34_djf_c": 0.53,
+      "nino34_jjas_c": -0.33,
+      "nino34_son_c": 0.04,
+      "year": 1952
+    },
+    {
+      "co2_ppm": null,
+      "co2_unc_ppm": null,
+      "enso_state": "el_nino",
+      "gistemp_djf_c": 0.07,
+      "gistemp_jd_c": 0.08,
+      "gistemp_jja_c": 0.06,
+      "gistemp_mam_c": 0.14,
+      "gistemp_son_c": 0.03,
+      "nino34_ann_c": 0.62,
+      "nino34_djf_c": 0.25,
+      "nino34_jjas_c": 0.74,
+      "nino34_son_c": 0.78,
+      "year": 1953
+    },
+    {
+      "co2_ppm": null,
+      "co2_unc_ppm": null,
+      "enso_state": "la_nina",
+      "gistemp_djf_c": -0.1,
+      "gistemp_jd_c": -0.13,
+      "gistemp_jja_c": -0.18,
+      "gistemp_mam_c": -0.16,
+      "gistemp_son_c": -0.01,
+      "nino34_ann_c": -0.33,
+      "nino34_djf_c": 0.41,
+      "nino34_jjas_c": -0.74,
+      "nino34_son_c": -0.51,
+      "year": 1954
+    },
+    {
+      "co2_ppm": null,
+      "co2_unc_ppm": null,
+      "enso_state": "la_nina",
+      "gistemp_djf_c": -0.07,
+      "gistemp_jd_c": -0.14,
+      "gistemp_jja_c": -0.07,
+      "gistemp_mam_c": -0.25,
+      "gistemp_son_c": -0.14,
+      "nino34_ann_c": -0.94,
+      "nino34_djf_c": -0.5,
+      "nino34_jjas_c": -0.83,
+      "nino34_son_c": -1.44,
+      "year": 1955
+    },
+    {
+      "co2_ppm": null,
+      "co2_unc_ppm": null,
+      "enso_state": "neutral",
+      "gistemp_djf_c": -0.22,
+      "gistemp_jd_c": -0.19,
+      "gistemp_jja_c": -0.17,
+      "gistemp_mam_c": -0.26,
+      "gistemp_son_c": -0.19,
+      "nino34_ann_c": -0.54,
+      "nino34_djf_c": -1.17,
+      "nino34_jjas_c": -0.49,
+      "nino34_son_c": -0.38,
+      "year": 1956
+    },
+    {
+      "co2_ppm": null,
+      "co2_unc_ppm": null,
+      "enso_state": "el_nino",
+      "gistemp_djf_c": -0.06,
+      "gistemp_jd_c": 0.05,
+      "gistemp_jja_c": 0.11,
+      "gistemp_mam_c": 0.01,
+      "gistemp_son_c": 0.06,
+      "nino34_ann_c": 0.78,
+      "nino34_djf_c": -0.27,
+      "nino34_jjas_c": 0.94,
+      "nino34_son_c": 1.16,
+      "year": 1957
+    },
+    {
+      "co2_ppm": null,
+      "co2_unc_ppm": null,
+      "enso_state": "neutral",
+      "gistemp_djf_c": 0.25,
+      "gistemp_jd_c": 0.06,
+      "gistemp_jja_c": -0.03,
+      "gistemp_mam_c": 0.05,
+      "gistemp_son_c": 0.01,
+      "nino34_ann_c": 0.71,
+      "nino34_djf_c": 1.69,
+      "nino34_jjas_c": 0.36,
+      "nino34_son_c": 0.3,
+      "year": 1958
+    },
+    {
+      "co2_ppm": 315.98,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "neutral",
+      "gistemp_djf_c": 0.05,
+      "gistemp_jd_c": 0.03,
+      "gistemp_jja_c": 0.01,
+      "gistemp_mam_c": 0.12,
+      "gistemp_son_c": -0.07,
+      "nino34_ann_c": 0.23,
+      "nino34_djf_c": 0.61,
+      "nino34_jjas_c": -0.17,
+      "nino34_son_c": 0.11,
+      "year": 1959
+    },
+    {
+      "co2_ppm": 316.91,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "neutral",
+      "gistemp_djf_c": 0.04,
+      "gistemp_jd_c": -0.02,
+      "gistemp_jja_c": -0.02,
+      "gistemp_mam_c": -0.19,
+      "gistemp_son_c": 0.01,
+      "nino34_ann_c": 0.05,
+      "nino34_djf_c": 0.03,
+      "nino34_jjas_c": 0.09,
+      "nino34_son_c": 0.09,
+      "year": 1960
+    },
+    {
+      "co2_ppm": 317.64,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "neutral",
+      "gistemp_djf_c": 0.15,
+      "gistemp_jd_c": 0.06,
+      "gistemp_jja_c": 0.04,
+      "gistemp_mam_c": 0.12,
+      "gistemp_son_c": 0.04,
+      "nino34_ann_c": -0.01,
+      "nino34_djf_c": 0.01,
+      "nino34_jjas_c": -0.03,
+      "nino34_son_c": -0.21,
+      "year": 1961
+    },
+    {
+      "co2_ppm": 318.45,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "neutral",
+      "gistemp_djf_c": 0.01,
+      "gistemp_jd_c": 0.03,
+      "gistemp_jja_c": 0.01,
+      "gistemp_mam_c": 0.03,
+      "gistemp_son_c": 0.02,
+      "nino34_ann_c": -0.17,
+      "nino34_djf_c": -0.15,
+      "nino34_jjas_c": -0.09,
+      "nino34_son_c": -0.25,
+      "year": 1962
+    },
+    {
+      "co2_ppm": 318.99,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "el_nino",
+      "gistemp_djf_c": 0.04,
+      "gistemp_jd_c": 0.05,
+      "gistemp_jja_c": 0.11,
+      "gistemp_mam_c": -0.09,
+      "gistemp_son_c": 0.15,
+      "nino34_ann_c": 0.56,
+      "nino34_djf_c": -0.33,
+      "nino34_jjas_c": 0.85,
+      "nino34_son_c": 1.14,
+      "year": 1963
+    },
+    {
+      "co2_ppm": 319.62,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "la_nina",
+      "gistemp_djf_c": -0.07,
+      "gistemp_jd_c": -0.2,
+      "gistemp_jja_c": -0.1,
+      "gistemp_mam_c": -0.26,
+      "gistemp_son_c": -0.27,
+      "nino34_ann_c": -0.39,
+      "nino34_djf_c": 0.95,
+      "nino34_jjas_c": -0.7,
+      "nino34_son_c": -0.79,
+      "year": 1964
+    },
+    {
+      "co2_ppm": 320.04,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "el_nino",
+      "gistemp_djf_c": -0.18,
+      "gistemp_jd_c": -0.11,
+      "gistemp_jja_c": -0.09,
+      "gistemp_mam_c": -0.15,
+      "gistemp_son_c": -0.09,
+      "nino34_ann_c": 0.83,
+      "nino34_djf_c": -0.51,
+      "nino34_jjas_c": 1.18,
+      "nino34_son_c": 1.7,
+      "year": 1965
+    },
+    {
+      "co2_ppm": 321.37,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "neutral",
+      "gistemp_djf_c": -0.1,
+      "gistemp_jd_c": -0.06,
+      "gistemp_jja_c": 0.0,
+      "gistemp_mam_c": -0.07,
+      "gistemp_son_c": -0.07,
+      "nino34_ann_c": 0.27,
+      "nino34_djf_c": 1.24,
+      "nino34_jjas_c": 0.18,
+      "nino34_son_c": -0.12,
+      "year": 1966
+    },
+    {
+      "co2_ppm": 322.18,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "neutral",
+      "gistemp_djf_c": -0.1,
+      "gistemp_jd_c": -0.02,
+      "gistemp_jja_c": -0.02,
+      "gistemp_mam_c": 0.04,
+      "gistemp_son_c": -0.01,
+      "nino34_ann_c": -0.31,
+      "nino34_djf_c": -0.46,
+      "nino34_jjas_c": -0.14,
+      "nino34_son_c": -0.4,
+      "year": 1967
+    },
+    {
+      "co2_ppm": 323.05,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "el_nino",
+      "gistemp_djf_c": -0.15,
+      "gistemp_jd_c": -0.08,
+      "gistemp_jja_c": -0.1,
+      "gistemp_mam_c": 0.0,
+      "gistemp_son_c": -0.05,
+      "nino34_ann_c": 0.06,
+      "nino34_djf_c": -0.61,
+      "nino34_jjas_c": 0.39,
+      "nino34_son_c": 0.51,
+      "year": 1968
+    },
+    {
+      "co2_ppm": 324.62,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "el_nino",
+      "gistemp_djf_c": -0.14,
+      "gistemp_jd_c": 0.05,
+      "gistemp_jja_c": 0.01,
+      "gistemp_mam_c": 0.12,
+      "gistemp_son_c": 0.1,
+      "nino34_ann_c": 0.71,
+      "nino34_djf_c": 0.99,
+      "nino34_jjas_c": 0.43,
+      "nino34_son_c": 0.72,
+      "year": 1969
+    },
+    {
+      "co2_ppm": 325.68,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "la_nina",
+      "gistemp_djf_c": 0.18,
+      "gistemp_jd_c": 0.03,
+      "gistemp_jja_c": -0.03,
+      "gistemp_mam_c": 0.03,
+      "gistemp_son_c": 0.06,
+      "nino34_ann_c": -0.28,
+      "nino34_djf_c": 0.47,
+      "nino34_jjas_c": -0.6,
+      "nino34_son_c": -0.72,
+      "year": 1970
+    },
+    {
+      "co2_ppm": 326.32,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "la_nina",
+      "gistemp_djf_c": -0.1,
+      "gistemp_jd_c": -0.08,
+      "gistemp_jja_c": -0.08,
+      "gistemp_mam_c": -0.1,
+      "gistemp_son_c": -0.06,
+      "nino34_ann_c": -0.88,
+      "nino34_djf_c": -1.29,
+      "nino34_jjas_c": -0.67,
+      "nino34_son_c": -0.77,
+      "year": 1971
+    },
+    {
+      "co2_ppm": 327.46,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "el_nino",
+      "gistemp_djf_c": -0.16,
+      "gistemp_jd_c": 0.01,
+      "gistemp_jja_c": 0.07,
+      "gistemp_mam_c": 0.0,
+      "gistemp_son_c": 0.04,
+      "nino34_ann_c": 0.83,
+      "nino34_djf_c": -0.56,
+      "nino34_jjas_c": 1.11,
+      "nino34_son_c": 1.69,
+      "year": 1972
+    },
+    {
+      "co2_ppm": 329.68,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "la_nina",
+      "gistemp_djf_c": 0.26,
+      "gistemp_jd_c": 0.16,
+      "gistemp_jja_c": 0.12,
+      "gistemp_mam_c": 0.26,
+      "gistemp_son_c": 0.08,
+      "nino34_ann_c": -0.59,
+      "nino34_djf_c": 1.55,
+      "nino34_jjas_c": -1.04,
+      "nino34_son_c": -1.57,
+      "year": 1973
+    },
+    {
+      "co2_ppm": 330.19,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "la_nina",
+      "gistemp_djf_c": -0.14,
+      "gistemp_jd_c": -0.07,
+      "gistemp_jja_c": 0.01,
+      "gistemp_mam_c": -0.07,
+      "gistemp_son_c": -0.07,
+      "nino34_ann_c": -0.89,
+      "nino34_djf_c": -1.87,
+      "nino34_jjas_c": -0.4,
+      "nino34_son_c": -0.68,
+      "year": 1974
+    },
+    {
+      "co2_ppm": 331.13,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "la_nina",
+      "gistemp_djf_c": 0.03,
+      "gistemp_jd_c": -0.01,
+      "gistemp_jja_c": -0.06,
+      "gistemp_mam_c": 0.11,
+      "gistemp_son_c": -0.1,
+      "nino34_ann_c": -0.98,
+      "nino34_djf_c": -0.56,
+      "nino34_jjas_c": -1.13,
+      "nino34_son_c": -1.31,
+      "year": 1975
+    },
+    {
+      "co2_ppm": 332.03,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "el_nino",
+      "gistemp_djf_c": -0.09,
+      "gistemp_jd_c": -0.1,
+      "gistemp_jja_c": -0.11,
+      "gistemp_mam_c": -0.16,
+      "gistemp_son_c": -0.12,
+      "nino34_ann_c": -0.03,
+      "nino34_djf_c": -1.49,
+      "nino34_jjas_c": 0.32,
+      "nino34_son_c": 0.79,
+      "year": 1976
+    },
+    {
+      "co2_ppm": 333.84,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "el_nino",
+      "gistemp_djf_c": 0.17,
+      "gistemp_jd_c": 0.18,
+      "gistemp_jja_c": 0.22,
+      "gistemp_mam_c": 0.28,
+      "gistemp_son_c": 0.07,
+      "nino34_ann_c": 0.53,
+      "nino34_djf_c": 0.72,
+      "nino34_jjas_c": 0.39,
+      "nino34_son_c": 0.69,
+      "year": 1977
+    },
+    {
+      "co2_ppm": 335.41,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "neutral",
+      "gistemp_djf_c": 0.06,
+      "gistemp_jd_c": 0.07,
+      "gistemp_jja_c": -0.04,
+      "gistemp_mam_c": 0.15,
+      "gistemp_son_c": 0.07,
+      "nino34_ann_c": -0.05,
+      "nino34_djf_c": 0.71,
+      "nino34_jjas_c": -0.36,
+      "nino34_son_c": -0.27,
+      "year": 1978
+    },
+    {
+      "co2_ppm": 336.83,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "neutral",
+      "gistemp_djf_c": 0.02,
+      "gistemp_jd_c": 0.16,
+      "gistemp_jja_c": 0.11,
+      "gistemp_mam_c": 0.13,
+      "gistemp_son_c": 0.26,
+      "nino34_ann_c": 0.31,
+      "nino34_djf_c": 0.2,
+      "nino34_jjas_c": 0.22,
+      "nino34_son_c": 0.48,
+      "year": 1979
+    },
+    {
+      "co2_ppm": 338.76,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "neutral",
+      "gistemp_djf_c": 0.39,
+      "gistemp_jd_c": 0.26,
+      "gistemp_jja_c": 0.2,
+      "gistemp_mam_c": 0.31,
+      "gistemp_son_c": 0.21,
+      "nino34_ann_c": 0.24,
+      "nino34_djf_c": 0.62,
+      "nino34_jjas_c": 0.1,
+      "nino34_son_c": -0.06,
+      "year": 1980
+    },
+    {
+      "co2_ppm": 340.12,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "neutral",
+      "gistemp_djf_c": 0.39,
+      "gistemp_jd_c": 0.32,
+      "gistemp_jja_c": 0.32,
+      "gistemp_mam_c": 0.35,
+      "gistemp_son_c": 0.16,
+      "nino34_ann_c": -0.27,
+      "nino34_djf_c": -0.26,
+      "nino34_jjas_c": -0.22,
+      "nino34_son_c": -0.15,
+      "year": 1981
+    },
+    {
+      "co2_ppm": 341.48,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "el_nino",
+      "gistemp_djf_c": 0.2,
+      "gistemp_jd_c": 0.14,
+      "gistemp_jja_c": 0.08,
+      "gistemp_mam_c": 0.12,
+      "gistemp_son_c": 0.15,
+      "nino34_ann_c": 0.93,
+      "nino34_djf_c": -0.04,
+      "nino34_jjas_c": 0.99,
+      "nino34_son_c": 1.83,
+      "year": 1982
+    },
+    {
+      "co2_ppm": 343.15,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "la_nina",
+      "gistemp_djf_c": 0.46,
+      "gistemp_jd_c": 0.31,
+      "gistemp_jja_c": 0.26,
+      "gistemp_mam_c": 0.34,
+      "gistemp_son_c": 0.28,
+      "nino34_ann_c": 0.46,
+      "nino34_djf_c": 2.15,
+      "nino34_jjas_c": 0.13,
+      "nino34_son_c": -0.76,
+      "year": 1983
+    },
+    {
+      "co2_ppm": 344.87,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "la_nina",
+      "gistemp_djf_c": 0.2,
+      "gistemp_jd_c": 0.16,
+      "gistemp_jja_c": 0.14,
+      "gistemp_mam_c": 0.22,
+      "gistemp_son_c": 0.14,
+      "nino34_ann_c": -0.55,
+      "nino34_djf_c": -0.63,
+      "nino34_jjas_c": -0.34,
+      "nino34_son_c": -0.61,
+      "year": 1984
+    },
+    {
+      "co2_ppm": 346.35,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "neutral",
+      "gistemp_djf_c": 0.05,
+      "gistemp_jd_c": 0.12,
+      "gistemp_jja_c": 0.12,
+      "gistemp_mam_c": 0.15,
+      "gistemp_son_c": 0.1,
+      "nino34_ann_c": -0.56,
+      "nino34_djf_c": -1.01,
+      "nino34_jjas_c": -0.42,
+      "nino34_son_c": -0.3,
+      "year": 1985
+    },
+    {
+      "co2_ppm": 347.61,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "el_nino",
+      "gistemp_djf_c": 0.26,
+      "gistemp_jd_c": 0.18,
+      "gistemp_jja_c": 0.13,
+      "gistemp_mam_c": 0.25,
+      "gistemp_son_c": 0.09,
+      "nino34_ann_c": 0.27,
+      "nino34_djf_c": -0.4,
+      "nino34_jjas_c": 0.35,
+      "nino34_son_c": 0.87,
+      "year": 1986
+    },
+    {
+      "co2_ppm": 349.31,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "el_nino",
+      "gistemp_djf_c": 0.29,
+      "gistemp_jd_c": 0.32,
+      "gistemp_jja_c": 0.33,
+      "gistemp_mam_c": 0.23,
+      "gistemp_son_c": 0.32,
+      "nino34_ann_c": 1.19,
+      "nino34_djf_c": 1.18,
+      "nino34_jjas_c": 1.38,
+      "nino34_son_c": 1.42,
+      "year": 1987
+    },
+    {
+      "co2_ppm": 351.69,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "la_nina",
+      "gistemp_djf_c": 0.49,
+      "gistemp_jd_c": 0.39,
+      "gistemp_jja_c": 0.37,
+      "gistemp_mam_c": 0.46,
+      "gistemp_son_c": 0.29,
+      "nino34_ann_c": -0.89,
+      "nino34_djf_c": 0.63,
+      "nino34_jjas_c": -1.21,
+      "nino34_son_c": -1.54,
+      "year": 1988
+    },
+    {
+      "co2_ppm": 353.2,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "neutral",
+      "gistemp_djf_c": 0.24,
+      "gistemp_jd_c": 0.27,
+      "gistemp_jja_c": 0.28,
+      "gistemp_mam_c": 0.27,
+      "gistemp_son_c": 0.28,
+      "nino34_ann_c": -0.61,
+      "nino34_djf_c": -1.63,
+      "nino34_jjas_c": -0.34,
+      "nino34_son_c": -0.24,
+      "year": 1989
+    },
+    {
+      "co2_ppm": 354.45,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "neutral",
+      "gistemp_djf_c": 0.41,
+      "gistemp_jd_c": 0.45,
+      "gistemp_jja_c": 0.39,
+      "gistemp_mam_c": 0.61,
+      "gistemp_son_c": 0.38,
+      "nino34_ann_c": 0.27,
+      "nino34_djf_c": 0.19,
+      "nino34_jjas_c": 0.26,
+      "nino34_son_c": 0.28,
+      "year": 1990
+    },
+    {
+      "co2_ppm": 355.7,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "el_nino",
+      "gistemp_djf_c": 0.44,
+      "gistemp_jd_c": 0.41,
+      "gistemp_jja_c": 0.46,
+      "gistemp_mam_c": 0.4,
+      "gistemp_son_c": 0.34,
+      "nino34_ann_c": 0.66,
+      "nino34_djf_c": 0.36,
+      "nino34_jjas_c": 0.68,
+      "nino34_son_c": 0.83,
+      "year": 1991
+    },
+    {
+      "co2_ppm": 356.54,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "neutral",
+      "gistemp_djf_c": 0.4,
+      "gistemp_jd_c": 0.22,
+      "gistemp_jja_c": 0.14,
+      "gistemp_mam_c": 0.36,
+      "gistemp_son_c": 0.03,
+      "nino34_ann_c": 0.61,
+      "nino34_djf_c": 1.54,
+      "nino34_jjas_c": 0.23,
+      "nino34_son_c": -0.22,
+      "year": 1992
+    },
+    {
+      "co2_ppm": 357.21,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "neutral",
+      "gistemp_djf_c": 0.31,
+      "gistemp_jd_c": 0.23,
+      "gistemp_jja_c": 0.19,
+      "gistemp_mam_c": 0.31,
+      "gistemp_son_c": 0.13,
+      "nino34_ann_c": 0.38,
+      "nino34_djf_c": 0.13,
+      "nino34_jjas_c": 0.28,
+      "nino34_son_c": 0.21,
+      "year": 1993
+    },
+    {
+      "co2_ppm": 358.96,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "el_nino",
+      "gistemp_djf_c": 0.15,
+      "gistemp_jd_c": 0.31,
+      "gistemp_jja_c": 0.32,
+      "gistemp_mam_c": 0.33,
+      "gistemp_son_c": 0.39,
+      "nino34_ann_c": 0.37,
+      "nino34_djf_c": 0.07,
+      "nino34_jjas_c": 0.29,
+      "nino34_son_c": 0.66,
+      "year": 1994
+    },
+    {
+      "co2_ppm": 360.97,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "la_nina",
+      "gistemp_djf_c": 0.57,
+      "gistemp_jd_c": 0.45,
+      "gistemp_jja_c": 0.44,
+      "gistemp_mam_c": 0.4,
+      "gistemp_son_c": 0.41,
+      "nino34_ann_c": -0.22,
+      "nino34_djf_c": 0.89,
+      "nino34_jjas_c": -0.43,
+      "nino34_son_c": -0.96,
+      "year": 1995
+    },
+    {
+      "co2_ppm": 362.74,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "neutral",
+      "gistemp_djf_c": 0.32,
+      "gistemp_jd_c": 0.33,
+      "gistemp_jja_c": 0.37,
+      "gistemp_mam_c": 0.31,
+      "gistemp_son_c": 0.3,
+      "nino34_ann_c": -0.4,
+      "nino34_djf_c": -0.88,
+      "nino34_jjas_c": -0.26,
+      "nino34_son_c": -0.33,
+      "year": 1996
+    },
+    {
+      "co2_ppm": 363.88,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "el_nino",
+      "gistemp_djf_c": 0.37,
+      "gistemp_jd_c": 0.47,
+      "gistemp_jja_c": 0.43,
+      "gistemp_mam_c": 0.4,
+      "gistemp_son_c": 0.59,
+      "nino34_ann_c": 1.15,
+      "nino34_djf_c": -0.4,
+      "nino34_jjas_c": 1.63,
+      "nino34_son_c": 2.25,
+      "year": 1997
+    },
+    {
+      "co2_ppm": 366.84,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "la_nina",
+      "gistemp_djf_c": 0.69,
+      "gistemp_jd_c": 0.61,
+      "gistemp_jja_c": 0.69,
+      "gistemp_mam_c": 0.65,
+      "gistemp_son_c": 0.42,
+      "nino34_ann_c": 0.05,
+      "nino34_djf_c": 2.22,
+      "nino34_jjas_c": -0.73,
+      "nino34_son_c": -1.12,
+      "year": 1998
+    },
+    {
+      "co2_ppm": 368.54,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "la_nina",
+      "gistemp_djf_c": 0.56,
+      "gistemp_jd_c": 0.38,
+      "gistemp_jja_c": 0.35,
+      "gistemp_mam_c": 0.3,
+      "gistemp_son_c": 0.37,
+      "nino34_ann_c": -1.08,
+      "nino34_djf_c": -1.5,
+      "nino34_jjas_c": -0.9,
+      "nino34_son_c": -1.13,
+      "year": 1999
+    },
+    {
+      "co2_ppm": 369.71,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "la_nina",
+      "gistemp_djf_c": 0.41,
+      "gistemp_jd_c": 0.39,
+      "gistemp_jja_c": 0.4,
+      "gistemp_mam_c": 0.49,
+      "gistemp_son_c": 0.32,
+      "nino34_ann_c": -0.77,
+      "nino34_djf_c": -1.46,
+      "nino34_jjas_c": -0.43,
+      "nino34_son_c": -0.53,
+      "year": 2000
+    },
+    {
+      "co2_ppm": 371.32,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "neutral",
+      "gistemp_djf_c": 0.39,
+      "gistemp_jd_c": 0.54,
+      "gistemp_jja_c": 0.53,
+      "gistemp_mam_c": 0.55,
+      "gistemp_son_c": 0.58,
+      "nino34_ann_c": -0.29,
+      "nino34_djf_c": -0.76,
+      "nino34_jjas_c": -0.1,
+      "nino34_son_c": -0.26,
+      "year": 2001
+    },
+    {
+      "co2_ppm": 373.45,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "el_nino",
+      "gistemp_djf_c": 0.71,
+      "gistemp_jd_c": 0.63,
+      "gistemp_jja_c": 0.56,
+      "gistemp_mam_c": 0.7,
+      "gistemp_son_c": 0.59,
+      "nino34_ann_c": 0.55,
+      "nino34_djf_c": -0.14,
+      "nino34_jjas_c": 0.63,
+      "nino34_son_c": 1.0,
+      "year": 2002
+    },
+    {
+      "co2_ppm": 375.98,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "neutral",
+      "gistemp_djf_c": 0.59,
+      "gistemp_jd_c": 0.62,
+      "gistemp_jja_c": 0.57,
+      "gistemp_mam_c": 0.59,
+      "gistemp_son_c": 0.62,
+      "nino34_ann_c": 0.21,
+      "nino34_djf_c": 0.9,
+      "nino34_jjas_c": 0.09,
+      "nino34_son_c": 0.23,
+      "year": 2003
+    },
+    {
+      "co2_ppm": 377.7,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "el_nino",
+      "gistemp_djf_c": 0.69,
+      "gistemp_jd_c": 0.54,
+      "gistemp_jja_c": 0.38,
+      "gistemp_mam_c": 0.54,
+      "gistemp_son_c": 0.61,
+      "nino34_ann_c": 0.4,
+      "nino34_djf_c": 0.34,
+      "nino34_jjas_c": 0.44,
+      "nino34_son_c": 0.61,
+      "year": 2004
+    },
+    {
+      "co2_ppm": 379.98,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "neutral",
+      "gistemp_djf_c": 0.62,
+      "gistemp_jd_c": 0.68,
+      "gistemp_jja_c": 0.62,
+      "gistemp_mam_c": 0.68,
+      "gistemp_son_c": 0.74,
+      "nino34_ann_c": 0.03,
+      "nino34_djf_c": 0.62,
+      "nino34_jjas_c": -0.05,
+      "nino34_son_c": -0.27,
+      "year": 2005
+    },
+    {
+      "co2_ppm": 382.09,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "el_nino",
+      "gistemp_djf_c": 0.66,
+      "gistemp_jd_c": 0.64,
+      "gistemp_jja_c": 0.64,
+      "gistemp_mam_c": 0.53,
+      "gistemp_son_c": 0.7,
+      "nino34_ann_c": 0.06,
+      "nino34_djf_c": -0.86,
+      "nino34_jjas_c": 0.24,
+      "nino34_son_c": 0.72,
+      "year": 2006
+    },
+    {
+      "co2_ppm": 384.02,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "la_nina",
+      "gistemp_djf_c": 0.84,
+      "gistemp_jd_c": 0.67,
+      "gistemp_jja_c": 0.6,
+      "gistemp_mam_c": 0.73,
+      "gistemp_son_c": 0.6,
+      "nino34_ann_c": -0.62,
+      "nino34_djf_c": 0.63,
+      "nino34_jjas_c": -0.63,
+      "nino34_son_c": -1.37,
+      "year": 2007
+    },
+    {
+      "co2_ppm": 385.83,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "neutral",
+      "gistemp_djf_c": 0.4,
+      "gistemp_jd_c": 0.55,
+      "gistemp_jja_c": 0.52,
+      "gistemp_mam_c": 0.6,
+      "gistemp_son_c": 0.66,
+      "nino34_ann_c": -0.8,
+      "nino34_djf_c": -1.75,
+      "nino34_jjas_c": -0.31,
+      "nino34_son_c": -0.35,
+      "year": 2008
+    },
+    {
+      "co2_ppm": 387.64,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "el_nino",
+      "gistemp_djf_c": 0.58,
+      "gistemp_jd_c": 0.66,
+      "gistemp_jja_c": 0.69,
+      "gistemp_mam_c": 0.6,
+      "gistemp_son_c": 0.73,
+      "nino34_ann_c": 0.27,
+      "nino34_djf_c": -0.88,
+      "nino34_jjas_c": 0.53,
+      "nino34_son_c": 0.93,
+      "year": 2009
+    },
+    {
+      "co2_ppm": 390.1,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "la_nina",
+      "gistemp_djf_c": 0.76,
+      "gistemp_jd_c": 0.73,
+      "gistemp_jja_c": 0.66,
+      "gistemp_mam_c": 0.85,
+      "gistemp_son_c": 0.72,
+      "nino34_ann_c": -0.44,
+      "nino34_djf_c": 1.48,
+      "nino34_jjas_c": -1.09,
+      "nino34_son_c": -1.54,
+      "year": 2010
+    },
+    {
+      "co2_ppm": 391.85,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "la_nina",
+      "gistemp_djf_c": 0.49,
+      "gistemp_jd_c": 0.61,
+      "gistemp_jja_c": 0.69,
+      "gistemp_mam_c": 0.61,
+      "gistemp_son_c": 0.6,
+      "nino34_ann_c": -0.77,
+      "nino34_djf_c": -1.29,
+      "nino34_jjas_c": -0.45,
+      "nino34_son_c": -0.94,
+      "year": 2011
+    },
+    {
+      "co2_ppm": 394.06,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "neutral",
+      "gistemp_djf_c": 0.52,
+      "gistemp_jd_c": 0.65,
+      "gistemp_jja_c": 0.63,
+      "gistemp_mam_c": 0.7,
+      "gistemp_son_c": 0.77,
+      "nino34_ann_c": -0.05,
+      "nino34_djf_c": -0.7,
+      "nino34_jjas_c": 0.31,
+      "nino34_son_c": 0.29,
+      "year": 2012
+    },
+    {
+      "co2_ppm": 396.74,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "neutral",
+      "gistemp_djf_c": 0.62,
+      "gistemp_jd_c": 0.68,
+      "gistemp_jja_c": 0.67,
+      "gistemp_mam_c": 0.6,
+      "gistemp_son_c": 0.77,
+      "nino34_ann_c": -0.26,
+      "nino34_djf_c": -0.24,
+      "nino34_jjas_c": -0.37,
+      "nino34_son_c": -0.13,
+      "year": 2013
+    },
+    {
+      "co2_ppm": 398.81,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "el_nino",
+      "gistemp_djf_c": 0.67,
+      "gistemp_jd_c": 0.75,
+      "gistemp_jja_c": 0.7,
+      "gistemp_mam_c": 0.82,
+      "gistemp_son_c": 0.78,
+      "nino34_ann_c": 0.23,
+      "nino34_djf_c": -0.23,
+      "nino34_jjas_c": 0.13,
+      "nino34_son_c": 0.52,
+      "year": 2014
+    },
+    {
+      "co2_ppm": 401.01,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "el_nino",
+      "gistemp_djf_c": 0.86,
+      "gistemp_jd_c": 0.9,
+      "gistemp_jja_c": 0.78,
+      "gistemp_mam_c": 0.84,
+      "gistemp_son_c": 0.99,
+      "nino34_ann_c": 1.47,
+      "nino34_djf_c": 0.74,
+      "nino34_jjas_c": 1.6,
+      "nino34_son_c": 2.29,
+      "year": 2015
+    },
+    {
+      "co2_ppm": 404.41,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "la_nina",
+      "gistemp_djf_c": 1.24,
+      "gistemp_jd_c": 1.01,
+      "gistemp_jja_c": 0.89,
+      "gistemp_mam_c": 1.13,
+      "gistemp_son_c": 0.89,
+      "nino34_ann_c": 0.49,
+      "nino34_djf_c": 2.51,
+      "nino34_jjas_c": -0.22,
+      "nino34_son_c": -0.51,
+      "year": 2016
+    },
+    {
+      "co2_ppm": 406.76,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "neutral",
+      "gistemp_djf_c": 1.0,
+      "gistemp_jd_c": 0.92,
+      "gistemp_jja_c": 0.8,
+      "gistemp_mam_c": 1.0,
+      "gistemp_son_c": 0.83,
+      "nino34_ann_c": -0.05,
+      "nino34_djf_c": -0.07,
+      "nino34_jjas_c": 0.03,
+      "nino34_son_c": -0.43,
+      "year": 2017
+    },
+    {
+      "co2_ppm": 408.72,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "el_nino",
+      "gistemp_djf_c": 0.87,
+      "gistemp_jd_c": 0.85,
+      "gistemp_jja_c": 0.8,
+      "gistemp_mam_c": 0.86,
+      "gistemp_son_c": 0.89,
+      "nino34_ann_c": 0.16,
+      "nino34_djf_c": -0.7,
+      "nino34_jjas_c": 0.26,
+      "nino34_son_c": 0.82,
+      "year": 2018
+    },
+    {
+      "co2_ppm": 411.65,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "el_nino",
+      "gistemp_djf_c": 0.94,
+      "gistemp_jd_c": 0.98,
+      "gistemp_jja_c": 0.93,
+      "gistemp_mam_c": 1.01,
+      "gistemp_son_c": 0.97,
+      "nino34_ann_c": 0.65,
+      "nino34_djf_c": 1.0,
+      "nino34_jjas_c": 0.31,
+      "nino34_son_c": 0.51,
+      "year": 2019
+    },
+    {
+      "co2_ppm": 414.21,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "la_nina",
+      "gistemp_djf_c": 1.18,
+      "gistemp_jd_c": 1.01,
+      "gistemp_jja_c": 0.89,
+      "gistemp_mam_c": 1.1,
+      "gistemp_son_c": 0.97,
+      "nino34_ann_c": -0.21,
+      "nino34_djf_c": 0.71,
+      "nino34_jjas_c": -0.4,
+      "nino34_son_c": -1.0,
+      "year": 2020
+    },
+    {
+      "co2_ppm": 416.41,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "la_nina",
+      "gistemp_djf_c": 0.75,
+      "gistemp_jd_c": 0.85,
+      "gistemp_jja_c": 0.86,
+      "gistemp_mam_c": 0.81,
+      "gistemp_son_c": 0.94,
+      "nino34_ann_c": -0.65,
+      "nino34_djf_c": -0.99,
+      "nino34_jjas_c": -0.39,
+      "nino34_son_c": -0.76,
+      "year": 2021
+    },
+    {
+      "co2_ppm": 418.53,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "la_nina",
+      "gistemp_djf_c": 0.89,
+      "gistemp_jd_c": 0.89,
+      "gistemp_jja_c": 0.94,
+      "gistemp_mam_c": 0.9,
+      "gistemp_son_c": 0.86,
+      "nino34_ann_c": -0.77,
+      "nino34_djf_c": -0.75,
+      "nino34_jjas_c": -0.74,
+      "nino34_son_c": -0.89,
+      "year": 2022
+    },
+    {
+      "co2_ppm": 421.08,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "el_nino",
+      "gistemp_djf_c": 0.88,
+      "gistemp_jd_c": 1.17,
+      "gistemp_jja_c": 1.16,
+      "gistemp_mam_c": 1.05,
+      "gistemp_son_c": 1.41,
+      "nino34_ann_c": 0.83,
+      "nino34_djf_c": -0.54,
+      "nino34_jjas_c": 1.14,
+      "nino34_son_c": 1.75,
+      "year": 2023
+    },
+    {
+      "co2_ppm": 424.61,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "neutral",
+      "gistemp_djf_c": 1.35,
+      "gistemp_jd_c": 1.28,
+      "gistemp_jja_c": 1.24,
+      "gistemp_mam_c": 1.29,
+      "gistemp_son_c": 1.28,
+      "nino34_ann_c": 0.41,
+      "nino34_djf_c": 1.84,
+      "nino34_jjas_c": 0.0,
+      "nino34_son_c": -0.19,
+      "year": 2024
+    },
+    {
+      "co2_ppm": 427.35,
+      "co2_unc_ppm": 0.12,
+      "enso_state": "la_nina",
+      "gistemp_djf_c": 1.29,
+      "gistemp_jd_c": 1.19,
+      "gistemp_jja_c": 1.08,
+      "gistemp_mam_c": 1.22,
+      "gistemp_son_c": 1.21,
+      "nino34_ann_c": -0.28,
+      "nino34_djf_c": -0.45,
+      "nino34_jjas_c": -0.19,
+      "nino34_son_c": -0.57,
+      "year": 2025
+    }
+  ],
+  "meta": {
+    "attribution": "NOAA Climate Prediction Center (CPC), NOAA Global Monitoring Laboratory (GML), and NASA Goddard Institute for Space Studies (GISS)",
+    "licence": "US Government Public Domain / CC0",
+    "licence_class": "public_domain",
+    "range_years": [
+      1950,
+      2025
+    ],
+    "sources": [
+      {
+        "id": "src_noaa_cpc_nino34",
+        "licence": "US Government Public Domain",
+        "licence_class": "public_domain",
+        "name": "NOAA CPC Detrended Niño 3.4 Index (1950–present)",
+        "publisher": "NOAA Climate Prediction Center",
+        "url": "https://www.cpc.ncep.noaa.gov/data/indices/detrend.nino34.ascii.txt"
+      },
+      {
+        "id": "src_noaa_gml_co2",
+        "licence": "US Government Public Domain",
+        "licence_class": "public_domain",
+        "name": "NOAA GML Mauna Loa Atmospheric CO2 (ppm)",
+        "publisher": "NOAA Global Monitoring Laboratory",
+        "url": "https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_mlo.txt"
+      },
+      {
+        "id": "src_nasa_giss_gistemp",
+        "licence": "CC0 / US Government Public Domain",
+        "licence_class": "cc0",
+        "name": "NASA GISS Surface Temperature Analysis (GISTEMP v4, 1951–1980 baseline)",
+        "publisher": "NASA Goddard Institute for Space Studies",
+        "url": "https://data.giss.nasa.gov/gistemp/tabledata_v4/GLB.Ts+dSST.csv"
+      }
+    ],
+    "title": "Modern Earth-System Time Series (1950–2025)"
+  },
+  "monthly": [
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.26,
+      "month": 1,
+      "nino34_anom_c": -1.33,
+      "year": 1950,
+      "ym": "1950-01"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.27,
+      "month": 2,
+      "nino34_anom_c": -1.46,
+      "year": 1950,
+      "ym": "1950-02"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.08,
+      "month": 3,
+      "nino34_anom_c": -0.8,
+      "year": 1950,
+      "ym": "1950-03"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.21,
+      "month": 4,
+      "nino34_anom_c": -1.09,
+      "year": 1950,
+      "ym": "1950-04"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.11,
+      "month": 5,
+      "nino34_anom_c": -1.34,
+      "year": 1950,
+      "ym": "1950-05"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.05,
+      "month": 6,
+      "nino34_anom_c": -0.85,
+      "year": 1950,
+      "ym": "1950-06"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.09,
+      "month": 7,
+      "nino34_anom_c": -0.48,
+      "year": 1950,
+      "ym": "1950-07"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.16,
+      "month": 8,
+      "nino34_anom_c": -0.5,
+      "year": 1950,
+      "ym": "1950-08"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.11,
+      "month": 9,
+      "nino34_anom_c": -0.7,
+      "year": 1950,
+      "ym": "1950-09"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.2,
+      "month": 10,
+      "nino34_anom_c": -0.45,
+      "year": 1950,
+      "ym": "1950-10"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.34,
+      "month": 11,
+      "nino34_anom_c": -0.71,
+      "year": 1950,
+      "ym": "1950-11"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.22,
+      "month": 12,
+      "nino34_anom_c": -0.82,
+      "year": 1950,
+      "ym": "1950-12"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.34,
+      "month": 1,
+      "nino34_anom_c": -0.81,
+      "year": 1951,
+      "ym": "1951-01"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.41,
+      "month": 2,
+      "nino34_anom_c": -0.34,
+      "year": 1951,
+      "ym": "1951-02"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.2,
+      "month": 3,
+      "nino34_anom_c": 0.1,
+      "year": 1951,
+      "ym": "1951-03"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.14,
+      "month": 4,
+      "nino34_anom_c": 0.15,
+      "year": 1951,
+      "ym": "1951-04"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.01,
+      "month": 5,
+      "nino34_anom_c": 0.26,
+      "year": 1951,
+      "ym": "1951-05"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.07,
+      "month": 6,
+      "nino34_anom_c": 0.42,
+      "year": 1951,
+      "ym": "1951-06"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.01,
+      "month": 7,
+      "nino34_anom_c": 0.84,
+      "year": 1951,
+      "ym": "1951-07"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.06,
+      "month": 8,
+      "nino34_anom_c": 0.89,
+      "year": 1951,
+      "ym": "1951-08"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.05,
+      "month": 9,
+      "nino34_anom_c": 0.99,
+      "year": 1951,
+      "ym": "1951-09"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.08,
+      "month": 10,
+      "nino34_anom_c": 1.21,
+      "year": 1951,
+      "ym": "1951-10"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.01,
+      "month": 11,
+      "nino34_anom_c": 0.9,
+      "year": 1951,
+      "ym": "1951-11"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.15,
+      "month": 12,
+      "nino34_anom_c": 0.78,
+      "year": 1951,
+      "ym": "1951-12"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.11,
+      "month": 1,
+      "nino34_anom_c": 0.45,
+      "year": 1952,
+      "ym": "1952-01"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.11,
+      "month": 2,
+      "nino34_anom_c": 0.35,
+      "year": 1952,
+      "ym": "1952-02"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.08,
+      "month": 3,
+      "nino34_anom_c": 0.01,
+      "year": 1952,
+      "ym": "1952-03"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.03,
+      "month": 4,
+      "nino34_anom_c": 0.63,
+      "year": 1952,
+      "ym": "1952-04"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.03,
+      "month": 5,
+      "nino34_anom_c": -0.08,
+      "year": 1952,
+      "ym": "1952-05"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.03,
+      "month": 6,
+      "nino34_anom_c": -0.74,
+      "year": 1952,
+      "ym": "1952-06"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.04,
+      "month": 7,
+      "nino34_anom_c": -0.48,
+      "year": 1952,
+      "ym": "1952-07"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.05,
+      "month": 8,
+      "nino34_anom_c": -0.1,
+      "year": 1952,
+      "ym": "1952-08"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.07,
+      "month": 9,
+      "nino34_anom_c": -0.0,
+      "year": 1952,
+      "ym": "1952-09"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.0,
+      "month": 10,
+      "nino34_anom_c": 0.22,
+      "year": 1952,
+      "ym": "1952-10"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.13,
+      "month": 11,
+      "nino34_anom_c": -0.09,
+      "year": 1952,
+      "ym": "1952-11"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.02,
+      "month": 12,
+      "nino34_anom_c": -0.45,
+      "year": 1952,
+      "ym": "1952-12"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.07,
+      "month": 1,
+      "nino34_anom_c": 0.72,
+      "year": 1953,
+      "ym": "1953-01"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.15,
+      "month": 2,
+      "nino34_anom_c": 0.48,
+      "year": 1953,
+      "ym": "1953-02"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.11,
+      "month": 3,
+      "nino34_anom_c": 0.3,
+      "year": 1953,
+      "ym": "1953-03"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.19,
+      "month": 4,
+      "nino34_anom_c": 0.68,
+      "year": 1953,
+      "ym": "1953-04"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.11,
+      "month": 5,
+      "nino34_anom_c": 0.71,
+      "year": 1953,
+      "ym": "1953-05"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.12,
+      "month": 6,
+      "nino34_anom_c": 0.93,
+      "year": 1953,
+      "ym": "1953-06"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.01,
+      "month": 7,
+      "nino34_anom_c": 0.59,
+      "year": 1953,
+      "ym": "1953-07"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.05,
+      "month": 8,
+      "nino34_anom_c": 0.39,
+      "year": 1953,
+      "ym": "1953-08"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.05,
+      "month": 9,
+      "nino34_anom_c": 1.07,
+      "year": 1953,
+      "ym": "1953-09"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.08,
+      "month": 10,
+      "nino34_anom_c": 0.33,
+      "year": 1953,
+      "ym": "1953-10"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.03,
+      "month": 11,
+      "nino34_anom_c": 0.94,
+      "year": 1953,
+      "ym": "1953-11"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.05,
+      "month": 12,
+      "nino34_anom_c": 0.3,
+      "year": 1953,
+      "ym": "1953-12"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.24,
+      "month": 1,
+      "nino34_anom_c": 0.45,
+      "year": 1954,
+      "ym": "1954-01"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.1,
+      "month": 2,
+      "nino34_anom_c": 0.49,
+      "year": 1954,
+      "ym": "1954-02"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.15,
+      "month": 3,
+      "nino34_anom_c": 0.13,
+      "year": 1954,
+      "ym": "1954-03"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.14,
+      "month": 4,
+      "nino34_anom_c": -0.56,
+      "year": 1954,
+      "ym": "1954-04"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.2,
+      "month": 5,
+      "nino34_anom_c": -0.37,
+      "year": 1954,
+      "ym": "1954-05"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.19,
+      "month": 6,
+      "nino34_anom_c": -0.49,
+      "year": 1954,
+      "ym": "1954-06"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.19,
+      "month": 7,
+      "nino34_anom_c": -0.55,
+      "year": 1954,
+      "ym": "1954-07"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.17,
+      "month": 8,
+      "nino34_anom_c": -0.96,
+      "year": 1954,
+      "ym": "1954-08"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.1,
+      "month": 9,
+      "nino34_anom_c": -0.96,
+      "year": 1954,
+      "ym": "1954-09"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.02,
+      "month": 10,
+      "nino34_anom_c": -0.26,
+      "year": 1954,
+      "ym": "1954-10"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.08,
+      "month": 11,
+      "nino34_anom_c": -0.32,
+      "year": 1954,
+      "ym": "1954-11"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.18,
+      "month": 12,
+      "nino34_anom_c": -0.6,
+      "year": 1954,
+      "ym": "1954-12"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.13,
+      "month": 1,
+      "nino34_anom_c": -0.39,
+      "year": 1955,
+      "ym": "1955-01"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.16,
+      "month": 2,
+      "nino34_anom_c": -0.51,
+      "year": 1955,
+      "ym": "1955-02"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.32,
+      "month": 3,
+      "nino34_anom_c": -0.52,
+      "year": 1955,
+      "ym": "1955-03"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.22,
+      "month": 4,
+      "nino34_anom_c": -0.69,
+      "year": 1955,
+      "ym": "1955-04"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.2,
+      "month": 5,
+      "nino34_anom_c": -1.05,
+      "year": 1955,
+      "ym": "1955-05"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.13,
+      "month": 6,
+      "nino34_anom_c": -0.58,
+      "year": 1955,
+      "ym": "1955-06"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.11,
+      "month": 7,
+      "nino34_anom_c": -0.99,
+      "year": 1955,
+      "ym": "1955-07"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.02,
+      "month": 8,
+      "nino34_anom_c": -0.59,
+      "year": 1955,
+      "ym": "1955-08"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.11,
+      "month": 9,
+      "nino34_anom_c": -1.16,
+      "year": 1955,
+      "ym": "1955-09"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.05,
+      "month": 10,
+      "nino34_anom_c": -1.55,
+      "year": 1955,
+      "ym": "1955-10"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.25,
+      "month": 11,
+      "nino34_anom_c": -1.6,
+      "year": 1955,
+      "ym": "1955-11"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.28,
+      "month": 12,
+      "nino34_anom_c": -1.59,
+      "year": 1955,
+      "ym": "1955-12"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.13,
+      "month": 1,
+      "nino34_anom_c": -1.33,
+      "year": 1956,
+      "ym": "1956-01"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.24,
+      "month": 2,
+      "nino34_anom_c": -0.58,
+      "year": 1956,
+      "ym": "1956-02"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.21,
+      "month": 3,
+      "nino34_anom_c": -0.5,
+      "year": 1956,
+      "ym": "1956-03"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.28,
+      "month": 4,
+      "nino34_anom_c": -0.62,
+      "year": 1956,
+      "ym": "1956-04"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.29,
+      "month": 5,
+      "nino34_anom_c": -0.41,
+      "year": 1956,
+      "ym": "1956-05"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.15,
+      "month": 6,
+      "nino34_anom_c": -0.42,
+      "year": 1956,
+      "ym": "1956-06"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.09,
+      "month": 7,
+      "nino34_anom_c": -0.56,
+      "year": 1956,
+      "ym": "1956-07"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.25,
+      "month": 8,
+      "nino34_anom_c": -0.66,
+      "year": 1956,
+      "ym": "1956-08"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.19,
+      "month": 9,
+      "nino34_anom_c": -0.32,
+      "year": 1956,
+      "ym": "1956-09"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.23,
+      "month": 10,
+      "nino34_anom_c": -0.29,
+      "year": 1956,
+      "ym": "1956-10"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.15,
+      "month": 11,
+      "nino34_anom_c": -0.54,
+      "year": 1956,
+      "ym": "1956-11"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.06,
+      "month": 12,
+      "nino34_anom_c": -0.28,
+      "year": 1956,
+      "ym": "1956-12"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.09,
+      "month": 1,
+      "nino34_anom_c": -0.34,
+      "year": 1957,
+      "ym": "1957-01"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.03,
+      "month": 2,
+      "nino34_anom_c": -0.19,
+      "year": 1957,
+      "ym": "1957-02"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": -0.05,
+      "month": 3,
+      "nino34_anom_c": 0.37,
+      "year": 1957,
+      "ym": "1957-03"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.0,
+      "month": 4,
+      "nino34_anom_c": 0.6,
+      "year": 1957,
+      "ym": "1957-04"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.09,
+      "month": 5,
+      "nino34_anom_c": 0.93,
+      "year": 1957,
+      "ym": "1957-05"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.15,
+      "month": 6,
+      "nino34_anom_c": 0.65,
+      "year": 1957,
+      "ym": "1957-06"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.02,
+      "month": 7,
+      "nino34_anom_c": 0.89,
+      "year": 1957,
+      "ym": "1957-07"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.15,
+      "month": 8,
+      "nino34_anom_c": 1.35,
+      "year": 1957,
+      "ym": "1957-08"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.09,
+      "month": 9,
+      "nino34_anom_c": 0.87,
+      "year": 1957,
+      "ym": "1957-09"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.01,
+      "month": 10,
+      "nino34_anom_c": 1.17,
+      "year": 1957,
+      "ym": "1957-10"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.08,
+      "month": 11,
+      "nino34_anom_c": 1.43,
+      "year": 1957,
+      "ym": "1957-11"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.15,
+      "month": 12,
+      "nino34_anom_c": 1.57,
+      "year": 1957,
+      "ym": "1957-12"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.39,
+      "month": 1,
+      "nino34_anom_c": 1.86,
+      "year": 1958,
+      "ym": "1958-01"
+    },
+    {
+      "co2_ppm": null,
+      "gistemp_c": 0.22,
+      "month": 2,
+      "nino34_anom_c": 1.64,
+      "year": 1958,
+      "ym": "1958-02"
+    },
+    {
+      "co2_ppm": 315.71,
+      "gistemp_c": 0.08,
+      "month": 3,
+      "nino34_anom_c": 1.28,
+      "year": 1958,
+      "ym": "1958-03"
+    },
+    {
+      "co2_ppm": 317.45,
+      "gistemp_c": 0.01,
+      "month": 4,
+      "nino34_anom_c": 0.6,
+      "year": 1958,
+      "ym": "1958-04"
+    },
+    {
+      "co2_ppm": 317.51,
+      "gistemp_c": 0.06,
+      "month": 5,
+      "nino34_anom_c": 0.65,
+      "year": 1958,
+      "ym": "1958-05"
+    },
+    {
+      "co2_ppm": 317.27,
+      "gistemp_c": -0.09,
+      "month": 6,
+      "nino34_anom_c": 0.47,
+      "year": 1958,
+      "ym": "1958-06"
+    },
+    {
+      "co2_ppm": 315.87,
+      "gistemp_c": 0.05,
+      "month": 7,
+      "nino34_anom_c": 0.37,
+      "year": 1958,
+      "ym": "1958-07"
+    },
+    {
+      "co2_ppm": 314.93,
+      "gistemp_c": -0.05,
+      "month": 8,
+      "nino34_anom_c": 0.47,
+      "year": 1958,
+      "ym": "1958-08"
+    },
+    {
+      "co2_ppm": 313.21,
+      "gistemp_c": -0.03,
+      "month": 9,
+      "nino34_anom_c": 0.13,
+      "year": 1958,
+      "ym": "1958-09"
+    },
+    {
+      "co2_ppm": 312.42,
+      "gistemp_c": 0.04,
+      "month": 10,
+      "nino34_anom_c": 0.25,
+      "year": 1958,
+      "ym": "1958-10"
+    },
+    {
+      "co2_ppm": 313.33,
+      "gistemp_c": 0.02,
+      "month": 11,
+      "nino34_anom_c": 0.52,
+      "year": 1958,
+      "ym": "1958-11"
+    },
+    {
+      "co2_ppm": 314.67,
+      "gistemp_c": 0.01,
+      "month": 12,
+      "nino34_anom_c": 0.32,
+      "year": 1958,
+      "ym": "1958-12"
+    },
+    {
+      "co2_ppm": 315.58,
+      "gistemp_c": 0.08,
+      "month": 1,
+      "nino34_anom_c": 0.86,
+      "year": 1959,
+      "ym": "1959-01"
+    },
+    {
+      "co2_ppm": 316.49,
+      "gistemp_c": 0.07,
+      "month": 2,
+      "nino34_anom_c": 0.65,
+      "year": 1959,
+      "ym": "1959-02"
+    },
+    {
+      "co2_ppm": 316.65,
+      "gistemp_c": 0.18,
+      "month": 3,
+      "nino34_anom_c": 0.43,
+      "year": 1959,
+      "ym": "1959-03"
+    },
+    {
+      "co2_ppm": 317.72,
+      "gistemp_c": 0.16,
+      "month": 4,
+      "nino34_anom_c": 0.37,
+      "year": 1959,
+      "ym": "1959-04"
+    },
+    {
+      "co2_ppm": 318.29,
+      "gistemp_c": 0.04,
+      "month": 5,
+      "nino34_anom_c": 0.39,
+      "year": 1959,
+      "ym": "1959-05"
+    },
+    {
+      "co2_ppm": 318.15,
+      "gistemp_c": 0.03,
+      "month": 6,
+      "nino34_anom_c": -0.01,
+      "year": 1959,
+      "ym": "1959-06"
+    },
+    {
+      "co2_ppm": 316.54,
+      "gistemp_c": 0.03,
+      "month": 7,
+      "nino34_anom_c": -0.31,
+      "year": 1959,
+      "ym": "1959-07"
+    },
+    {
+      "co2_ppm": 314.8,
+      "gistemp_c": -0.01,
+      "month": 8,
+      "nino34_anom_c": -0.22,
+      "year": 1959,
+      "ym": "1959-08"
+    },
+    {
+      "co2_ppm": 313.84,
+      "gistemp_c": -0.06,
+      "month": 9,
+      "nino34_anom_c": -0.15,
+      "year": 1959,
+      "ym": "1959-09"
+    },
+    {
+      "co2_ppm": 313.33,
+      "gistemp_c": -0.07,
+      "month": 10,
+      "nino34_anom_c": 0.26,
+      "year": 1959,
+      "ym": "1959-10"
+    },
+    {
+      "co2_ppm": 314.81,
+      "gistemp_c": -0.08,
+      "month": 11,
+      "nino34_anom_c": 0.23,
+      "year": 1959,
+      "ym": "1959-11"
+    },
+    {
+      "co2_ppm": 315.58,
+      "gistemp_c": 0.0,
+      "month": 12,
+      "nino34_anom_c": 0.22,
+      "year": 1959,
+      "ym": "1959-12"
+    },
+    {
+      "co2_ppm": 316.43,
+      "gistemp_c": 0.0,
+      "month": 1,
+      "nino34_anom_c": -0.02,
+      "year": 1960,
+      "ym": "1960-01"
+    },
+    {
+      "co2_ppm": 316.98,
+      "gistemp_c": 0.13,
+      "month": 2,
+      "nino34_anom_c": -0.12,
+      "year": 1960,
+      "ym": "1960-02"
+    },
+    {
+      "co2_ppm": 317.58,
+      "gistemp_c": -0.35,
+      "month": 3,
+      "nino34_anom_c": 0.23,
+      "year": 1960,
+      "ym": "1960-03"
+    },
+    {
+      "co2_ppm": 319.03,
+      "gistemp_c": -0.15,
+      "month": 4,
+      "nino34_anom_c": 0.09,
+      "year": 1960,
+      "ym": "1960-04"
+    },
+    {
+      "co2_ppm": 320.03,
+      "gistemp_c": -0.08,
+      "month": 5,
+      "nino34_anom_c": 0.19,
+      "year": 1960,
+      "ym": "1960-05"
+    },
+    {
+      "co2_ppm": 319.58,
+      "gistemp_c": -0.04,
+      "month": 6,
+      "nino34_anom_c": -0.13,
+      "year": 1960,
+      "ym": "1960-06"
+    },
+    {
+      "co2_ppm": 318.18,
+      "gistemp_c": -0.04,
+      "month": 7,
+      "nino34_anom_c": -0.05,
+      "year": 1960,
+      "ym": "1960-07"
+    },
+    {
+      "co2_ppm": 315.9,
+      "gistemp_c": 0.02,
+      "month": 8,
+      "nino34_anom_c": 0.22,
+      "year": 1960,
+      "ym": "1960-08"
+    },
+    {
+      "co2_ppm": 314.17,
+      "gistemp_c": 0.07,
+      "month": 9,
+      "nino34_anom_c": 0.31,
+      "year": 1960,
+      "ym": "1960-09"
+    },
+    {
+      "co2_ppm": 313.83,
+      "gistemp_c": 0.06,
+      "month": 10,
+      "nino34_anom_c": 0.06,
+      "year": 1960,
+      "ym": "1960-10"
+    },
+    {
+      "co2_ppm": 315.0,
+      "gistemp_c": -0.11,
+      "month": 11,
+      "nino34_anom_c": -0.1,
+      "year": 1960,
+      "ym": "1960-11"
+    },
+    {
+      "co2_ppm": 316.19,
+      "gistemp_c": 0.19,
+      "month": 12,
+      "nino34_anom_c": -0.14,
+      "year": 1960,
+      "ym": "1960-12"
+    },
+    {
+      "co2_ppm": 316.89,
+      "gistemp_c": 0.07,
+      "month": 1,
+      "nino34_anom_c": 0.04,
+      "year": 1961,
+      "ym": "1961-01"
+    },
+    {
+      "co2_ppm": 317.7,
+      "gistemp_c": 0.19,
+      "month": 2,
+      "nino34_anom_c": 0.12,
+      "year": 1961,
+      "ym": "1961-02"
+    },
+    {
+      "co2_ppm": 318.54,
+      "gistemp_c": 0.09,
+      "month": 3,
+      "nino34_anom_c": -0.06,
+      "year": 1961,
+      "ym": "1961-03"
+    },
+    {
+      "co2_ppm": 319.48,
+      "gistemp_c": 0.13,
+      "month": 4,
+      "nino34_anom_c": -0.01,
+      "year": 1961,
+      "ym": "1961-04"
+    },
+    {
+      "co2_ppm": 320.58,
+      "gistemp_c": 0.12,
+      "month": 5,
+      "nino34_anom_c": 0.23,
+      "year": 1961,
+      "ym": "1961-05"
+    },
+    {
+      "co2_ppm": 319.77,
+      "gistemp_c": 0.11,
+      "month": 6,
+      "nino34_anom_c": 0.46,
+      "year": 1961,
+      "ym": "1961-06"
+    },
+    {
+      "co2_ppm": 318.56,
+      "gistemp_c": 0.01,
+      "month": 7,
+      "nino34_anom_c": -0.03,
+      "year": 1961,
+      "ym": "1961-07"
+    },
+    {
+      "co2_ppm": 316.79,
+      "gistemp_c": 0.01,
+      "month": 8,
+      "nino34_anom_c": -0.17,
+      "year": 1961,
+      "ym": "1961-08"
+    },
+    {
+      "co2_ppm": 314.99,
+      "gistemp_c": 0.08,
+      "month": 9,
+      "nino34_anom_c": -0.38,
+      "year": 1961,
+      "ym": "1961-09"
+    },
+    {
+      "co2_ppm": 315.31,
+      "gistemp_c": 0.0,
+      "month": 10,
+      "nino34_anom_c": -0.39,
+      "year": 1961,
+      "ym": "1961-10"
+    },
+    {
+      "co2_ppm": 316.1,
+      "gistemp_c": 0.03,
+      "month": 11,
+      "nino34_anom_c": 0.13,
+      "year": 1961,
+      "ym": "1961-11"
+    },
+    {
+      "co2_ppm": 317.01,
+      "gistemp_c": -0.16,
+      "month": 12,
+      "nino34_anom_c": -0.05,
+      "year": 1961,
+      "ym": "1961-12"
+    },
+    {
+      "co2_ppm": 317.94,
+      "gistemp_c": 0.05,
+      "month": 1,
+      "nino34_anom_c": -0.23,
+      "year": 1962,
+      "ym": "1962-01"
+    },
+    {
+      "co2_ppm": 318.55,
+      "gistemp_c": 0.15,
+      "month": 2,
+      "nino34_anom_c": -0.17,
+      "year": 1962,
+      "ym": "1962-02"
+    },
+    {
+      "co2_ppm": 319.68,
+      "gistemp_c": 0.1,
+      "month": 3,
+      "nino34_anom_c": -0.08,
+      "year": 1962,
+      "ym": "1962-03"
+    },
+    {
+      "co2_ppm": 320.57,
+      "gistemp_c": 0.05,
+      "month": 4,
+      "nino34_anom_c": -0.17,
+      "year": 1962,
+      "ym": "1962-04"
+    },
+    {
+      "co2_ppm": 321.02,
+      "gistemp_c": -0.06,
+      "month": 5,
+      "nino34_anom_c": -0.33,
+      "year": 1962,
+      "ym": "1962-05"
+    },
+    {
+      "co2_ppm": 320.62,
+      "gistemp_c": 0.03,
+      "month": 6,
+      "nino34_anom_c": -0.05,
+      "year": 1962,
+      "ym": "1962-06"
+    },
+    {
+      "co2_ppm": 319.61,
+      "gistemp_c": 0.02,
+      "month": 7,
+      "nino34_anom_c": -0.01,
+      "year": 1962,
+      "ym": "1962-07"
+    },
+    {
+      "co2_ppm": 317.4,
+      "gistemp_c": -0.01,
+      "month": 8,
+      "nino34_anom_c": 0.06,
+      "year": 1962,
+      "ym": "1962-08"
+    },
+    {
+      "co2_ppm": 316.24,
+      "gistemp_c": 0.0,
+      "month": 9,
+      "nino34_anom_c": -0.34,
+      "year": 1962,
+      "ym": "1962-09"
+    },
+    {
+      "co2_ppm": 315.42,
+      "gistemp_c": 0.01,
+      "month": 10,
+      "nino34_anom_c": -0.18,
+      "year": 1962,
+      "ym": "1962-10"
+    },
+    {
+      "co2_ppm": 316.69,
+      "gistemp_c": 0.06,
+      "month": 11,
+      "nino34_anom_c": -0.22,
+      "year": 1962,
+      "ym": "1962-11"
+    },
+    {
+      "co2_ppm": 317.7,
+      "gistemp_c": -0.03,
+      "month": 12,
+      "nino34_anom_c": -0.34,
+      "year": 1962,
+      "ym": "1962-12"
+    },
+    {
+      "co2_ppm": 318.74,
+      "gistemp_c": -0.03,
+      "month": 1,
+      "nino34_anom_c": -0.4,
+      "year": 1963,
+      "ym": "1963-01"
+    },
+    {
+      "co2_ppm": 319.07,
+      "gistemp_c": 0.18,
+      "month": 2,
+      "nino34_anom_c": -0.24,
+      "year": 1963,
+      "ym": "1963-02"
+    },
+    {
+      "co2_ppm": 319.86,
+      "gistemp_c": -0.14,
+      "month": 3,
+      "nino34_anom_c": 0.14,
+      "year": 1963,
+      "ym": "1963-03"
+    },
+    {
+      "co2_ppm": 321.38,
+      "gistemp_c": -0.07,
+      "month": 4,
+      "nino34_anom_c": 0.15,
+      "year": 1963,
+      "ym": "1963-04"
+    },
+    {
+      "co2_ppm": 322.24,
+      "gistemp_c": -0.06,
+      "month": 5,
+      "nino34_anom_c": 0.1,
+      "year": 1963,
+      "ym": "1963-05"
+    },
+    {
+      "co2_ppm": 321.49,
+      "gistemp_c": 0.05,
+      "month": 6,
+      "nino34_anom_c": 0.13,
+      "year": 1963,
+      "ym": "1963-06"
+    },
+    {
+      "co2_ppm": 319.74,
+      "gistemp_c": 0.06,
+      "month": 7,
+      "nino34_anom_c": 1.13,
+      "year": 1963,
+      "ym": "1963-07"
+    },
+    {
+      "co2_ppm": 317.77,
+      "gistemp_c": 0.22,
+      "month": 8,
+      "nino34_anom_c": 1.03,
+      "year": 1963,
+      "ym": "1963-08"
+    },
+    {
+      "co2_ppm": 316.21,
+      "gistemp_c": 0.17,
+      "month": 9,
+      "nino34_anom_c": 1.12,
+      "year": 1963,
+      "ym": "1963-09"
+    },
+    {
+      "co2_ppm": 315.99,
+      "gistemp_c": 0.14,
+      "month": 10,
+      "nino34_anom_c": 1.14,
+      "year": 1963,
+      "ym": "1963-10"
+    },
+    {
+      "co2_ppm": 317.07,
+      "gistemp_c": 0.15,
+      "month": 11,
+      "nino34_anom_c": 1.15,
+      "year": 1963,
+      "ym": "1963-11"
+    },
+    {
+      "co2_ppm": 318.35,
+      "gistemp_c": -0.03,
+      "month": 12,
+      "nino34_anom_c": 1.28,
+      "year": 1963,
+      "ym": "1963-12"
+    },
+    {
+      "co2_ppm": 319.57,
+      "gistemp_c": -0.09,
+      "month": 1,
+      "nino34_anom_c": 0.97,
+      "year": 1964,
+      "ym": "1964-01"
+    },
+    {
+      "co2_ppm": 320.04,
+      "gistemp_c": -0.1,
+      "month": 2,
+      "nino34_anom_c": 0.6,
+      "year": 1964,
+      "ym": "1964-02"
+    },
+    {
+      "co2_ppm": 320.75,
+      "gistemp_c": -0.21,
+      "month": 3,
+      "nino34_anom_c": 0.02,
+      "year": 1964,
+      "ym": "1964-03"
+    },
+    {
+      "co2_ppm": 321.84,
+      "gistemp_c": -0.32,
+      "month": 4,
+      "nino34_anom_c": -0.42,
+      "year": 1964,
+      "ym": "1964-04"
+    },
+    {
+      "co2_ppm": 322.25,
+      "gistemp_c": -0.25,
+      "month": 5,
+      "nino34_anom_c": -0.65,
+      "year": 1964,
+      "ym": "1964-05"
+    },
+    {
+      "co2_ppm": 321.89,
+      "gistemp_c": -0.04,
+      "month": 6,
+      "nino34_anom_c": -0.72,
+      "year": 1964,
+      "ym": "1964-06"
+    },
+    {
+      "co2_ppm": 320.44,
+      "gistemp_c": -0.04,
+      "month": 7,
+      "nino34_anom_c": -0.59,
+      "year": 1964,
+      "ym": "1964-07"
+    },
+    {
+      "co2_ppm": 318.69,
+      "gistemp_c": -0.22,
+      "month": 8,
+      "nino34_anom_c": -0.67,
+      "year": 1964,
+      "ym": "1964-08"
+    },
+    {
+      "co2_ppm": 316.71,
+      "gistemp_c": -0.3,
+      "month": 9,
+      "nino34_anom_c": -0.83,
+      "year": 1964,
+      "ym": "1964-09"
+    },
+    {
+      "co2_ppm": 316.87,
+      "gistemp_c": -0.31,
+      "month": 10,
+      "nino34_anom_c": -0.65,
+      "year": 1964,
+      "ym": "1964-10"
+    },
+    {
+      "co2_ppm": 317.68,
+      "gistemp_c": -0.21,
+      "month": 11,
+      "nino34_anom_c": -0.89,
+      "year": 1964,
+      "ym": "1964-11"
+    },
+    {
+      "co2_ppm": 318.71,
+      "gistemp_c": -0.3,
+      "month": 12,
+      "nino34_anom_c": -0.82,
+      "year": 1964,
+      "ym": "1964-12"
+    },
+    {
+      "co2_ppm": 319.44,
+      "gistemp_c": -0.08,
+      "month": 1,
+      "nino34_anom_c": -0.52,
+      "year": 1965,
+      "ym": "1965-01"
+    },
+    {
+      "co2_ppm": 320.44,
+      "gistemp_c": -0.17,
+      "month": 2,
+      "nino34_anom_c": -0.18,
+      "year": 1965,
+      "ym": "1965-02"
+    },
+    {
+      "co2_ppm": 320.89,
+      "gistemp_c": -0.13,
+      "month": 3,
+      "nino34_anom_c": -0.02,
+      "year": 1965,
+      "ym": "1965-03"
+    },
+    {
+      "co2_ppm": 322.14,
+      "gistemp_c": -0.19,
+      "month": 4,
+      "nino34_anom_c": 0.08,
+      "year": 1965,
+      "ym": "1965-04"
+    },
+    {
+      "co2_ppm": 322.17,
+      "gistemp_c": -0.12,
+      "month": 5,
+      "nino34_anom_c": 0.43,
+      "year": 1965,
+      "ym": "1965-05"
+    },
+    {
+      "co2_ppm": 321.87,
+      "gistemp_c": -0.08,
+      "month": 6,
+      "nino34_anom_c": 0.9,
+      "year": 1965,
+      "ym": "1965-06"
+    },
+    {
+      "co2_ppm": 321.21,
+      "gistemp_c": -0.13,
+      "month": 7,
+      "nino34_anom_c": 1.04,
+      "year": 1965,
+      "ym": "1965-07"
+    },
+    {
+      "co2_ppm": 318.87,
+      "gistemp_c": -0.04,
+      "month": 8,
+      "nino34_anom_c": 1.38,
+      "year": 1965,
+      "ym": "1965-08"
+    },
+    {
+      "co2_ppm": 317.82,
+      "gistemp_c": -0.15,
+      "month": 9,
+      "nino34_anom_c": 1.41,
+      "year": 1965,
+      "ym": "1965-09"
+    },
+    {
+      "co2_ppm": 317.3,
+      "gistemp_c": -0.05,
+      "month": 10,
+      "nino34_anom_c": 1.88,
+      "year": 1965,
+      "ym": "1965-10"
+    },
+    {
+      "co2_ppm": 318.87,
+      "gistemp_c": -0.06,
+      "month": 11,
+      "nino34_anom_c": 1.82,
+      "year": 1965,
+      "ym": "1965-11"
+    },
+    {
+      "co2_ppm": 319.42,
+      "gistemp_c": -0.08,
+      "month": 12,
+      "nino34_anom_c": 1.78,
+      "year": 1965,
+      "ym": "1965-12"
+    },
+    {
+      "co2_ppm": 320.62,
+      "gistemp_c": -0.19,
+      "month": 1,
+      "nino34_anom_c": 1.23,
+      "year": 1966,
+      "ym": "1966-01"
+    },
+    {
+      "co2_ppm": 321.6,
+      "gistemp_c": -0.04,
+      "month": 2,
+      "nino34_anom_c": 0.72,
+      "year": 1966,
+      "ym": "1966-02"
+    },
+    {
+      "co2_ppm": 322.39,
+      "gistemp_c": 0.03,
+      "month": 3,
+      "nino34_anom_c": 0.9,
+      "year": 1966,
+      "ym": "1966-03"
+    },
+    {
+      "co2_ppm": 323.7,
+      "gistemp_c": -0.13,
+      "month": 4,
+      "nino34_anom_c": 0.66,
+      "year": 1966,
+      "ym": "1966-04"
+    },
+    {
+      "co2_ppm": 324.08,
+      "gistemp_c": -0.12,
+      "month": 5,
+      "nino34_anom_c": -0.25,
+      "year": 1966,
+      "ym": "1966-05"
+    },
+    {
+      "co2_ppm": 323.75,
+      "gistemp_c": 0.01,
+      "month": 6,
+      "nino34_anom_c": 0.31,
+      "year": 1966,
+      "ym": "1966-06"
+    },
+    {
+      "co2_ppm": 322.37,
+      "gistemp_c": 0.08,
+      "month": 7,
+      "nino34_anom_c": 0.49,
+      "year": 1966,
+      "ym": "1966-07"
+    },
+    {
+      "co2_ppm": 320.36,
+      "gistemp_c": -0.09,
+      "month": 8,
+      "nino34_anom_c": -0.05,
+      "year": 1966,
+      "ym": "1966-08"
+    },
+    {
+      "co2_ppm": 318.64,
+      "gistemp_c": -0.03,
+      "month": 9,
+      "nino34_anom_c": -0.04,
+      "year": 1966,
+      "ym": "1966-09"
+    },
+    {
+      "co2_ppm": 318.1,
+      "gistemp_c": -0.17,
+      "month": 10,
+      "nino34_anom_c": -0.17,
+      "year": 1966,
+      "ym": "1966-10"
+    },
+    {
+      "co2_ppm": 319.78,
+      "gistemp_c": -0.01,
+      "month": 11,
+      "nino34_anom_c": -0.14,
+      "year": 1966,
+      "ym": "1966-11"
+    },
+    {
+      "co2_ppm": 321.02,
+      "gistemp_c": -0.02,
+      "month": 12,
+      "nino34_anom_c": -0.36,
+      "year": 1966,
+      "ym": "1966-12"
+    },
+    {
+      "co2_ppm": 322.33,
+      "gistemp_c": -0.07,
+      "month": 1,
+      "nino34_anom_c": -0.53,
+      "year": 1967,
+      "ym": "1967-01"
+    },
+    {
+      "co2_ppm": 322.5,
+      "gistemp_c": -0.21,
+      "month": 2,
+      "nino34_anom_c": -0.48,
+      "year": 1967,
+      "ym": "1967-02"
+    },
+    {
+      "co2_ppm": 323.03,
+      "gistemp_c": 0.05,
+      "month": 3,
+      "nino34_anom_c": -0.41,
+      "year": 1967,
+      "ym": "1967-03"
+    },
+    {
+      "co2_ppm": 324.41,
+      "gistemp_c": -0.05,
+      "month": 4,
+      "nino34_anom_c": -0.6,
+      "year": 1967,
+      "ym": "1967-04"
+    },
+    {
+      "co2_ppm": 325.0,
+      "gistemp_c": 0.12,
+      "month": 5,
+      "nino34_anom_c": -0.07,
+      "year": 1967,
+      "ym": "1967-05"
+    },
+    {
+      "co2_ppm": 324.09,
+      "gistemp_c": -0.08,
+      "month": 6,
+      "nino34_anom_c": 0.23,
+      "year": 1967,
+      "ym": "1967-06"
+    },
+    {
+      "co2_ppm": 322.54,
+      "gistemp_c": 0.02,
+      "month": 7,
+      "nino34_anom_c": -0.01,
+      "year": 1967,
+      "ym": "1967-07"
+    },
+    {
+      "co2_ppm": 320.92,
+      "gistemp_c": 0.01,
+      "month": 8,
+      "nino34_anom_c": -0.25,
+      "year": 1967,
+      "ym": "1967-08"
+    },
+    {
+      "co2_ppm": 319.25,
+      "gistemp_c": -0.06,
+      "month": 9,
+      "nino34_anom_c": -0.51,
+      "year": 1967,
+      "ym": "1967-09"
+    },
+    {
+      "co2_ppm": 319.39,
+      "gistemp_c": 0.09,
+      "month": 10,
+      "nino34_anom_c": -0.43,
+      "year": 1967,
+      "ym": "1967-10"
+    },
+    {
+      "co2_ppm": 320.73,
+      "gistemp_c": -0.05,
+      "month": 11,
+      "nino34_anom_c": -0.25,
+      "year": 1967,
+      "ym": "1967-11"
+    },
+    {
+      "co2_ppm": 321.96,
+      "gistemp_c": -0.05,
+      "month": 12,
+      "nino34_anom_c": -0.39,
+      "year": 1967,
+      "ym": "1967-12"
+    },
+    {
+      "co2_ppm": 322.57,
+      "gistemp_c": -0.26,
+      "month": 1,
+      "nino34_anom_c": -0.61,
+      "year": 1968,
+      "ym": "1968-01"
+    },
+    {
+      "co2_ppm": 323.15,
+      "gistemp_c": -0.14,
+      "month": 2,
+      "nino34_anom_c": -0.84,
+      "year": 1968,
+      "ym": "1968-02"
+    },
+    {
+      "co2_ppm": 323.89,
+      "gistemp_c": 0.2,
+      "month": 3,
+      "nino34_anom_c": -0.72,
+      "year": 1968,
+      "ym": "1968-03"
+    },
+    {
+      "co2_ppm": 325.02,
+      "gistemp_c": -0.06,
+      "month": 4,
+      "nino34_anom_c": -0.3,
+      "year": 1968,
+      "ym": "1968-04"
+    },
+    {
+      "co2_ppm": 325.57,
+      "gistemp_c": -0.14,
+      "month": 5,
+      "nino34_anom_c": -0.39,
+      "year": 1968,
+      "ym": "1968-05"
+    },
+    {
+      "co2_ppm": 325.36,
+      "gistemp_c": -0.09,
+      "month": 6,
+      "nino34_anom_c": 0.41,
+      "year": 1968,
+      "ym": "1968-06"
+    },
+    {
+      "co2_ppm": 324.14,
+      "gistemp_c": -0.13,
+      "month": 7,
+      "nino34_anom_c": 0.51,
+      "year": 1968,
+      "ym": "1968-07"
+    },
+    {
+      "co2_ppm": 322.11,
+      "gistemp_c": -0.09,
+      "month": 8,
+      "nino34_anom_c": 0.4,
+      "year": 1968,
+      "ym": "1968-08"
+    },
+    {
+      "co2_ppm": 320.33,
+      "gistemp_c": -0.19,
+      "month": 9,
+      "nino34_anom_c": 0.23,
+      "year": 1968,
+      "ym": "1968-09"
+    },
+    {
+      "co2_ppm": 320.25,
+      "gistemp_c": 0.09,
+      "month": 10,
+      "nino34_anom_c": 0.41,
+      "year": 1968,
+      "ym": "1968-10"
+    },
+    {
+      "co2_ppm": 321.32,
+      "gistemp_c": -0.05,
+      "month": 11,
+      "nino34_anom_c": 0.88,
+      "year": 1968,
+      "ym": "1968-11"
+    },
+    {
+      "co2_ppm": 322.89,
+      "gistemp_c": -0.14,
+      "month": 12,
+      "nino34_anom_c": 0.72,
+      "year": 1968,
+      "ym": "1968-12"
+    },
+    {
+      "co2_ppm": 324.0,
+      "gistemp_c": -0.11,
+      "month": 1,
+      "nino34_anom_c": 1.2,
+      "year": 1969,
+      "ym": "1969-01"
+    },
+    {
+      "co2_ppm": 324.41,
+      "gistemp_c": -0.18,
+      "month": 2,
+      "nino34_anom_c": 1.04,
+      "year": 1969,
+      "ym": "1969-02"
+    },
+    {
+      "co2_ppm": 325.63,
+      "gistemp_c": 0.01,
+      "month": 3,
+      "nino34_anom_c": 0.71,
+      "year": 1969,
+      "ym": "1969-03"
+    },
+    {
+      "co2_ppm": 326.66,
+      "gistemp_c": 0.17,
+      "month": 4,
+      "nino34_anom_c": 0.57,
+      "year": 1969,
+      "ym": "1969-04"
+    },
+    {
+      "co2_ppm": 327.38,
+      "gistemp_c": 0.18,
+      "month": 5,
+      "nino34_anom_c": 0.79,
+      "year": 1969,
+      "ym": "1969-05"
+    },
+    {
+      "co2_ppm": 326.71,
+      "gistemp_c": 0.03,
+      "month": 6,
+      "nino34_anom_c": 0.5,
+      "year": 1969,
+      "ym": "1969-06"
+    },
+    {
+      "co2_ppm": 325.88,
+      "gistemp_c": -0.04,
+      "month": 7,
+      "nino34_anom_c": 0.15,
+      "year": 1969,
+      "ym": "1969-07"
+    },
+    {
+      "co2_ppm": 323.66,
+      "gistemp_c": 0.04,
+      "month": 8,
+      "nino34_anom_c": 0.45,
+      "year": 1969,
+      "ym": "1969-08"
+    },
+    {
+      "co2_ppm": 322.38,
+      "gistemp_c": 0.08,
+      "month": 9,
+      "nino34_anom_c": 0.62,
+      "year": 1969,
+      "ym": "1969-09"
+    },
+    {
+      "co2_ppm": 321.78,
+      "gistemp_c": 0.09,
+      "month": 10,
+      "nino34_anom_c": 0.77,
+      "year": 1969,
+      "ym": "1969-10"
+    },
+    {
+      "co2_ppm": 322.85,
+      "gistemp_c": 0.12,
+      "month": 11,
+      "nino34_anom_c": 0.76,
+      "year": 1969,
+      "ym": "1969-11"
+    },
+    {
+      "co2_ppm": 324.11,
+      "gistemp_c": 0.24,
+      "month": 12,
+      "nino34_anom_c": 0.93,
+      "year": 1969,
+      "ym": "1969-12"
+    },
+    {
+      "co2_ppm": 325.06,
+      "gistemp_c": 0.08,
+      "month": 1,
+      "nino34_anom_c": 0.45,
+      "year": 1970,
+      "ym": "1970-01"
+    },
+    {
+      "co2_ppm": 325.99,
+      "gistemp_c": 0.22,
+      "month": 2,
+      "nino34_anom_c": 0.02,
+      "year": 1970,
+      "ym": "1970-02"
+    },
+    {
+      "co2_ppm": 326.93,
+      "gistemp_c": 0.06,
+      "month": 3,
+      "nino34_anom_c": 0.25,
+      "year": 1970,
+      "ym": "1970-03"
+    },
+    {
+      "co2_ppm": 328.13,
+      "gistemp_c": 0.05,
+      "month": 4,
+      "nino34_anom_c": 0.45,
+      "year": 1970,
+      "ym": "1970-04"
+    },
+    {
+      "co2_ppm": 328.08,
+      "gistemp_c": -0.03,
+      "month": 5,
+      "nino34_anom_c": 0.16,
+      "year": 1970,
+      "ym": "1970-05"
+    },
+    {
+      "co2_ppm": 327.67,
+      "gistemp_c": -0.02,
+      "month": 6,
+      "nino34_anom_c": -0.25,
+      "year": 1970,
+      "ym": "1970-06"
+    },
+    {
+      "co2_ppm": 326.34,
+      "gistemp_c": 0.02,
+      "month": 7,
+      "nino34_anom_c": -0.67,
+      "year": 1970,
+      "ym": "1970-07"
+    },
+    {
+      "co2_ppm": 324.68,
+      "gistemp_c": -0.1,
+      "month": 8,
+      "nino34_anom_c": -0.72,
+      "year": 1970,
+      "ym": "1970-08"
+    },
+    {
+      "co2_ppm": 323.1,
+      "gistemp_c": 0.13,
+      "month": 9,
+      "nino34_anom_c": -0.75,
+      "year": 1970,
+      "ym": "1970-09"
+    },
+    {
+      "co2_ppm": 323.06,
+      "gistemp_c": 0.03,
+      "month": 10,
+      "nino34_anom_c": -0.59,
+      "year": 1970,
+      "ym": "1970-10"
+    },
+    {
+      "co2_ppm": 324.01,
+      "gistemp_c": 0.02,
+      "month": 11,
+      "nino34_anom_c": -0.82,
+      "year": 1970,
+      "ym": "1970-11"
+    },
+    {
+      "co2_ppm": 325.13,
+      "gistemp_c": -0.12,
+      "month": 12,
+      "nino34_anom_c": -0.92,
+      "year": 1970,
+      "ym": "1970-12"
+    },
+    {
+      "co2_ppm": 326.17,
+      "gistemp_c": -0.02,
+      "month": 1,
+      "nino34_anom_c": -1.55,
+      "year": 1971,
+      "ym": "1971-01"
+    },
+    {
+      "co2_ppm": 326.69,
+      "gistemp_c": -0.15,
+      "month": 2,
+      "nino34_anom_c": -1.39,
+      "year": 1971,
+      "ym": "1971-02"
+    },
+    {
+      "co2_ppm": 327.18,
+      "gistemp_c": -0.18,
+      "month": 3,
+      "nino34_anom_c": -1.13,
+      "year": 1971,
+      "ym": "1971-03"
+    },
+    {
+      "co2_ppm": 327.78,
+      "gistemp_c": -0.07,
+      "month": 4,
+      "nino34_anom_c": -0.72,
+      "year": 1971,
+      "ym": "1971-04"
+    },
+    {
+      "co2_ppm": 328.93,
+      "gistemp_c": -0.05,
+      "month": 5,
+      "nino34_anom_c": -0.57,
+      "year": 1971,
+      "ym": "1971-05"
+    },
+    {
+      "co2_ppm": 328.57,
+      "gistemp_c": -0.16,
+      "month": 6,
+      "nino34_anom_c": -0.87,
+      "year": 1971,
+      "ym": "1971-06"
+    },
+    {
+      "co2_ppm": 327.36,
+      "gistemp_c": -0.08,
+      "month": 7,
+      "nino34_anom_c": -0.62,
+      "year": 1971,
+      "ym": "1971-07"
+    },
+    {
+      "co2_ppm": 325.43,
+      "gistemp_c": -0.01,
+      "month": 8,
+      "nino34_anom_c": -0.53,
+      "year": 1971,
+      "ym": "1971-08"
+    },
+    {
+      "co2_ppm": 323.36,
+      "gistemp_c": -0.05,
+      "month": 9,
+      "nino34_anom_c": -0.65,
+      "year": 1971,
+      "ym": "1971-09"
+    },
+    {
+      "co2_ppm": 323.56,
+      "gistemp_c": -0.04,
+      "month": 10,
+      "nino34_anom_c": -0.85,
+      "year": 1971,
+      "ym": "1971-10"
+    },
+    {
+      "co2_ppm": 324.8,
+      "gistemp_c": -0.07,
+      "month": 11,
+      "nino34_anom_c": -0.81,
+      "year": 1971,
+      "ym": "1971-11"
+    },
+    {
+      "co2_ppm": 326.01,
+      "gistemp_c": -0.08,
+      "month": 12,
+      "nino34_anom_c": -0.91,
+      "year": 1971,
+      "ym": "1971-12"
+    },
+    {
+      "co2_ppm": 326.77,
+      "gistemp_c": -0.23,
+      "month": 1,
+      "nino34_anom_c": -0.59,
+      "year": 1972,
+      "ym": "1972-01"
+    },
+    {
+      "co2_ppm": 327.63,
+      "gistemp_c": -0.18,
+      "month": 2,
+      "nino34_anom_c": -0.18,
+      "year": 1972,
+      "ym": "1972-02"
+    },
+    {
+      "co2_ppm": 327.75,
+      "gistemp_c": 0.02,
+      "month": 3,
+      "nino34_anom_c": -0.03,
+      "year": 1972,
+      "ym": "1972-03"
+    },
+    {
+      "co2_ppm": 329.72,
+      "gistemp_c": 0.0,
+      "month": 4,
+      "nino34_anom_c": 0.35,
+      "year": 1972,
+      "ym": "1972-04"
+    },
+    {
+      "co2_ppm": 330.07,
+      "gistemp_c": -0.03,
+      "month": 5,
+      "nino34_anom_c": 0.45,
+      "year": 1972,
+      "ym": "1972-05"
+    },
+    {
+      "co2_ppm": 329.09,
+      "gistemp_c": 0.04,
+      "month": 6,
+      "nino34_anom_c": 0.64,
+      "year": 1972,
+      "ym": "1972-06"
+    },
+    {
+      "co2_ppm": 328.04,
+      "gistemp_c": 0.01,
+      "month": 7,
+      "nino34_anom_c": 1.02,
+      "year": 1972,
+      "ym": "1972-07"
+    },
+    {
+      "co2_ppm": 326.32,
+      "gistemp_c": 0.16,
+      "month": 8,
+      "nino34_anom_c": 1.35,
+      "year": 1972,
+      "ym": "1972-08"
+    },
+    {
+      "co2_ppm": 324.84,
+      "gistemp_c": 0.02,
+      "month": 9,
+      "nino34_anom_c": 1.42,
+      "year": 1972,
+      "ym": "1972-09"
+    },
+    {
+      "co2_ppm": 325.2,
+      "gistemp_c": 0.08,
+      "month": 10,
+      "nino34_anom_c": 1.73,
+      "year": 1972,
+      "ym": "1972-10"
+    },
+    {
+      "co2_ppm": 326.5,
+      "gistemp_c": 0.02,
+      "month": 11,
+      "nino34_anom_c": 1.93,
+      "year": 1972,
+      "ym": "1972-11"
+    },
+    {
+      "co2_ppm": 327.55,
+      "gistemp_c": 0.18,
+      "month": 12,
+      "nino34_anom_c": 1.89,
+      "year": 1972,
+      "ym": "1972-12"
+    },
+    {
+      "co2_ppm": 328.55,
+      "gistemp_c": 0.29,
+      "month": 1,
+      "nino34_anom_c": 1.52,
+      "year": 1973,
+      "ym": "1973-01"
+    },
+    {
+      "co2_ppm": 329.57,
+      "gistemp_c": 0.32,
+      "month": 2,
+      "nino34_anom_c": 1.25,
+      "year": 1973,
+      "ym": "1973-02"
+    },
+    {
+      "co2_ppm": 330.3,
+      "gistemp_c": 0.29,
+      "month": 3,
+      "nino34_anom_c": 0.62,
+      "year": 1973,
+      "ym": "1973-03"
+    },
+    {
+      "co2_ppm": 331.5,
+      "gistemp_c": 0.27,
+      "month": 4,
+      "nino34_anom_c": -0.19,
+      "year": 1973,
+      "ym": "1973-04"
+    },
+    {
+      "co2_ppm": 332.48,
+      "gistemp_c": 0.23,
+      "month": 5,
+      "nino34_anom_c": -0.51,
+      "year": 1973,
+      "ym": "1973-05"
+    },
+    {
+      "co2_ppm": 332.07,
+      "gistemp_c": 0.19,
+      "month": 6,
+      "nino34_anom_c": -0.83,
+      "year": 1973,
+      "ym": "1973-06"
+    },
+    {
+      "co2_ppm": 330.87,
+      "gistemp_c": 0.13,
+      "month": 7,
+      "nino34_anom_c": -1.04,
+      "year": 1973,
+      "ym": "1973-07"
+    },
+    {
+      "co2_ppm": 329.31,
+      "gistemp_c": 0.05,
+      "month": 8,
+      "nino34_anom_c": -1.09,
+      "year": 1973,
+      "ym": "1973-08"
+    },
+    {
+      "co2_ppm": 327.52,
+      "gistemp_c": 0.09,
+      "month": 9,
+      "nino34_anom_c": -1.19,
+      "year": 1973,
+      "ym": "1973-09"
+    },
+    {
+      "co2_ppm": 327.19,
+      "gistemp_c": 0.1,
+      "month": 10,
+      "nino34_anom_c": -1.48,
+      "year": 1973,
+      "ym": "1973-10"
+    },
+    {
+      "co2_ppm": 328.17,
+      "gistemp_c": 0.04,
+      "month": 11,
+      "nino34_anom_c": -2.05,
+      "year": 1973,
+      "ym": "1973-11"
+    },
+    {
+      "co2_ppm": 328.65,
+      "gistemp_c": -0.07,
+      "month": 12,
+      "nino34_anom_c": -2.12,
+      "year": 1973,
+      "ym": "1973-12"
+    },
+    {
+      "co2_ppm": 329.36,
+      "gistemp_c": -0.1,
+      "month": 1,
+      "nino34_anom_c": -1.93,
+      "year": 1974,
+      "ym": "1974-01"
+    },
+    {
+      "co2_ppm": 330.71,
+      "gistemp_c": -0.27,
+      "month": 2,
+      "nino34_anom_c": -1.56,
+      "year": 1974,
+      "ym": "1974-02"
+    },
+    {
+      "co2_ppm": 331.49,
+      "gistemp_c": -0.05,
+      "month": 3,
+      "nino34_anom_c": -1.27,
+      "year": 1974,
+      "ym": "1974-03"
+    },
+    {
+      "co2_ppm": 332.65,
+      "gistemp_c": -0.11,
+      "month": 4,
+      "nino34_anom_c": -0.86,
+      "year": 1974,
+      "ym": "1974-04"
+    },
+    {
+      "co2_ppm": 333.19,
+      "gistemp_c": -0.04,
+      "month": 5,
+      "nino34_anom_c": -0.82,
+      "year": 1974,
+      "ym": "1974-05"
+    },
+    {
+      "co2_ppm": 332.2,
+      "gistemp_c": -0.05,
+      "month": 6,
+      "nino34_anom_c": -0.43,
+      "year": 1974,
+      "ym": "1974-06"
+    },
+    {
+      "co2_ppm": 331.07,
+      "gistemp_c": -0.03,
+      "month": 7,
+      "nino34_anom_c": -0.65,
+      "year": 1974,
+      "ym": "1974-07"
+    },
+    {
+      "co2_ppm": 329.15,
+      "gistemp_c": 0.1,
+      "month": 8,
+      "nino34_anom_c": -0.29,
+      "year": 1974,
+      "ym": "1974-08"
+    },
+    {
+      "co2_ppm": 327.33,
+      "gistemp_c": -0.08,
+      "month": 9,
+      "nino34_anom_c": -0.24,
+      "year": 1974,
+      "ym": "1974-09"
+    },
+    {
+      "co2_ppm": 327.27,
+      "gistemp_c": -0.06,
+      "month": 10,
+      "nino34_anom_c": -0.85,
+      "year": 1974,
+      "ym": "1974-10"
+    },
+    {
+      "co2_ppm": 328.31,
+      "gistemp_c": -0.08,
+      "month": 11,
+      "nino34_anom_c": -0.96,
+      "year": 1974,
+      "ym": "1974-11"
+    },
+    {
+      "co2_ppm": 329.58,
+      "gistemp_c": -0.08,
+      "month": 12,
+      "nino34_anom_c": -0.82,
+      "year": 1974,
+      "ym": "1974-12"
+    },
+    {
+      "co2_ppm": 330.73,
+      "gistemp_c": 0.1,
+      "month": 1,
+      "nino34_anom_c": -0.35,
+      "year": 1975,
+      "ym": "1975-01"
+    },
+    {
+      "co2_ppm": 331.46,
+      "gistemp_c": 0.08,
+      "month": 2,
+      "nino34_anom_c": -0.51,
+      "year": 1975,
+      "ym": "1975-02"
+    },
+    {
+      "co2_ppm": 331.94,
+      "gistemp_c": 0.12,
+      "month": 3,
+      "nino34_anom_c": -0.77,
+      "year": 1975,
+      "ym": "1975-03"
+    },
+    {
+      "co2_ppm": 333.11,
+      "gistemp_c": 0.04,
+      "month": 4,
+      "nino34_anom_c": -0.54,
+      "year": 1975,
+      "ym": "1975-04"
+    },
+    {
+      "co2_ppm": 333.95,
+      "gistemp_c": 0.16,
+      "month": 5,
+      "nino34_anom_c": -0.65,
+      "year": 1975,
+      "ym": "1975-05"
+    },
+    {
+      "co2_ppm": 333.42,
+      "gistemp_c": -0.01,
+      "month": 6,
+      "nino34_anom_c": -1.18,
+      "year": 1975,
+      "ym": "1975-06"
+    },
+    {
+      "co2_ppm": 331.97,
+      "gistemp_c": 0.0,
+      "month": 7,
+      "nino34_anom_c": -0.9,
+      "year": 1975,
+      "ym": "1975-07"
+    },
+    {
+      "co2_ppm": 329.95,
+      "gistemp_c": -0.17,
+      "month": 8,
+      "nino34_anom_c": -1.14,
+      "year": 1975,
+      "ym": "1975-08"
+    },
+    {
+      "co2_ppm": 328.49,
+      "gistemp_c": -0.02,
+      "month": 9,
+      "nino34_anom_c": -1.29,
+      "year": 1975,
+      "ym": "1975-09"
+    },
+    {
+      "co2_ppm": 328.36,
+      "gistemp_c": -0.11,
+      "month": 10,
+      "nino34_anom_c": -1.43,
+      "year": 1975,
+      "ym": "1975-10"
+    },
+    {
+      "co2_ppm": 329.38,
+      "gistemp_c": -0.17,
+      "month": 11,
+      "nino34_anom_c": -1.22,
+      "year": 1975,
+      "ym": "1975-11"
+    },
+    {
+      "co2_ppm": 330.77,
+      "gistemp_c": -0.17,
+      "month": 12,
+      "nino34_anom_c": -1.76,
+      "year": 1975,
+      "ym": "1975-12"
+    },
+    {
+      "co2_ppm": 331.56,
+      "gistemp_c": -0.03,
+      "month": 1,
+      "nino34_anom_c": -1.76,
+      "year": 1976,
+      "ym": "1976-01"
+    },
+    {
+      "co2_ppm": 332.74,
+      "gistemp_c": -0.06,
+      "month": 2,
+      "nino34_anom_c": -0.94,
+      "year": 1976,
+      "ym": "1976-02"
+    },
+    {
+      "co2_ppm": 333.36,
+      "gistemp_c": -0.21,
+      "month": 3,
+      "nino34_anom_c": -0.64,
+      "year": 1976,
+      "ym": "1976-03"
+    },
+    {
+      "co2_ppm": 334.74,
+      "gistemp_c": -0.07,
+      "month": 4,
+      "nino34_anom_c": -0.37,
+      "year": 1976,
+      "ym": "1976-04"
+    },
+    {
+      "co2_ppm": 334.72,
+      "gistemp_c": -0.2,
+      "month": 5,
+      "nino34_anom_c": -0.33,
+      "year": 1976,
+      "ym": "1976-05"
+    },
+    {
+      "co2_ppm": 333.97,
+      "gistemp_c": -0.12,
+      "month": 6,
+      "nino34_anom_c": 0.03,
+      "year": 1976,
+      "ym": "1976-06"
+    },
+    {
+      "co2_ppm": 333.08,
+      "gistemp_c": -0.1,
+      "month": 7,
+      "nino34_anom_c": 0.3,
+      "year": 1976,
+      "ym": "1976-07"
+    },
+    {
+      "co2_ppm": 330.68,
+      "gistemp_c": -0.12,
+      "month": 8,
+      "nino34_anom_c": 0.37,
+      "year": 1976,
+      "ym": "1976-08"
+    },
+    {
+      "co2_ppm": 328.96,
+      "gistemp_c": -0.06,
+      "month": 9,
+      "nino34_anom_c": 0.56,
+      "year": 1976,
+      "ym": "1976-09"
+    },
+    {
+      "co2_ppm": 328.73,
+      "gistemp_c": -0.24,
+      "month": 10,
+      "nino34_anom_c": 0.9,
+      "year": 1976,
+      "ym": "1976-10"
+    },
+    {
+      "co2_ppm": 330.16,
+      "gistemp_c": -0.06,
+      "month": 11,
+      "nino34_anom_c": 0.92,
+      "year": 1976,
+      "ym": "1976-11"
+    },
+    {
+      "co2_ppm": 331.62,
+      "gistemp_c": 0.11,
+      "month": 12,
+      "nino34_anom_c": 0.64,
+      "year": 1976,
+      "ym": "1976-12"
+    },
+    {
+      "co2_ppm": 332.68,
+      "gistemp_c": 0.19,
+      "month": 1,
+      "nino34_anom_c": 0.99,
+      "year": 1977,
+      "ym": "1977-01"
+    },
+    {
+      "co2_ppm": 333.17,
+      "gistemp_c": 0.23,
+      "month": 2,
+      "nino34_anom_c": 0.52,
+      "year": 1977,
+      "ym": "1977-02"
+    },
+    {
+      "co2_ppm": 334.96,
+      "gistemp_c": 0.25,
+      "month": 3,
+      "nino34_anom_c": 0.49,
+      "year": 1977,
+      "ym": "1977-03"
+    },
+    {
+      "co2_ppm": 336.14,
+      "gistemp_c": 0.26,
+      "month": 4,
+      "nino34_anom_c": -0.01,
+      "year": 1977,
+      "ym": "1977-04"
+    },
+    {
+      "co2_ppm": 336.93,
+      "gistemp_c": 0.33,
+      "month": 5,
+      "nino34_anom_c": 0.31,
+      "year": 1977,
+      "ym": "1977-05"
+    },
+    {
+      "co2_ppm": 336.17,
+      "gistemp_c": 0.27,
+      "month": 6,
+      "nino34_anom_c": 0.5,
+      "year": 1977,
+      "ym": "1977-06"
+    },
+    {
+      "co2_ppm": 334.89,
+      "gistemp_c": 0.2,
+      "month": 7,
+      "nino34_anom_c": 0.58,
+      "year": 1977,
+      "ym": "1977-07"
+    },
+    {
+      "co2_ppm": 332.56,
+      "gistemp_c": 0.18,
+      "month": 8,
+      "nino34_anom_c": 0.11,
+      "year": 1977,
+      "ym": "1977-08"
+    },
+    {
+      "co2_ppm": 331.29,
+      "gistemp_c": 0.02,
+      "month": 9,
+      "nino34_anom_c": 0.37,
+      "year": 1977,
+      "ym": "1977-09"
+    },
+    {
+      "co2_ppm": 331.28,
+      "gistemp_c": 0.03,
+      "month": 10,
+      "nino34_anom_c": 0.88,
+      "year": 1977,
+      "ym": "1977-10"
+    },
+    {
+      "co2_ppm": 332.46,
+      "gistemp_c": 0.16,
+      "month": 11,
+      "nino34_anom_c": 0.82,
+      "year": 1977,
+      "ym": "1977-11"
+    },
+    {
+      "co2_ppm": 333.6,
+      "gistemp_c": 0.03,
+      "month": 12,
+      "nino34_anom_c": 0.85,
+      "year": 1977,
+      "ym": "1977-12"
+    },
+    {
+      "co2_ppm": 334.94,
+      "gistemp_c": 0.06,
+      "month": 1,
+      "nino34_anom_c": 0.8,
+      "year": 1978,
+      "ym": "1978-01"
+    },
+    {
+      "co2_ppm": 335.26,
+      "gistemp_c": 0.1,
+      "month": 2,
+      "nino34_anom_c": 0.48,
+      "year": 1978,
+      "ym": "1978-02"
+    },
+    {
+      "co2_ppm": 336.66,
+      "gistemp_c": 0.19,
+      "month": 3,
+      "nino34_anom_c": 0.29,
+      "year": 1978,
+      "ym": "1978-03"
+    },
+    {
+      "co2_ppm": 337.69,
+      "gistemp_c": 0.17,
+      "month": 4,
+      "nino34_anom_c": -0.26,
+      "year": 1978,
+      "ym": "1978-04"
+    },
+    {
+      "co2_ppm": 338.02,
+      "gistemp_c": 0.09,
+      "month": 5,
+      "nino34_anom_c": -0.21,
+      "year": 1978,
+      "ym": "1978-05"
+    },
+    {
+      "co2_ppm": 338.01,
+      "gistemp_c": -0.01,
+      "month": 6,
+      "nino34_anom_c": -0.35,
+      "year": 1978,
+      "ym": "1978-06"
+    },
+    {
+      "co2_ppm": 336.5,
+      "gistemp_c": 0.04,
+      "month": 7,
+      "nino34_anom_c": -0.15,
+      "year": 1978,
+      "ym": "1978-07"
+    },
+    {
+      "co2_ppm": 334.42,
+      "gistemp_c": -0.14,
+      "month": 8,
+      "nino34_anom_c": -0.59,
+      "year": 1978,
+      "ym": "1978-08"
+    },
+    {
+      "co2_ppm": 332.36,
+      "gistemp_c": 0.06,
+      "month": 9,
+      "nino34_anom_c": -0.36,
+      "year": 1978,
+      "ym": "1978-09"
+    },
+    {
+      "co2_ppm": 332.45,
+      "gistemp_c": 0.03,
+      "month": 10,
+      "nino34_anom_c": -0.37,
+      "year": 1978,
+      "ym": "1978-10"
+    },
+    {
+      "co2_ppm": 333.76,
+      "gistemp_c": 0.13,
+      "month": 11,
+      "nino34_anom_c": -0.08,
+      "year": 1978,
+      "ym": "1978-11"
+    },
+    {
+      "co2_ppm": 334.91,
+      "gistemp_c": 0.08,
+      "month": 12,
+      "nino34_anom_c": 0.25,
+      "year": 1978,
+      "ym": "1978-12"
+    },
+    {
+      "co2_ppm": 336.14,
+      "gistemp_c": 0.08,
+      "month": 1,
+      "nino34_anom_c": 0.16,
+      "year": 1979,
+      "ym": "1979-01"
+    },
+    {
+      "co2_ppm": 336.69,
+      "gistemp_c": -0.1,
+      "month": 2,
+      "nino34_anom_c": 0.18,
+      "year": 1979,
+      "ym": "1979-02"
+    },
+    {
+      "co2_ppm": 338.27,
+      "gistemp_c": 0.19,
+      "month": 3,
+      "nino34_anom_c": 0.31,
+      "year": 1979,
+      "ym": "1979-03"
+    },
+    {
+      "co2_ppm": 338.82,
+      "gistemp_c": 0.15,
+      "month": 4,
+      "nino34_anom_c": 0.4,
+      "year": 1979,
+      "ym": "1979-04"
+    },
+    {
+      "co2_ppm": 339.24,
+      "gistemp_c": 0.04,
+      "month": 5,
+      "nino34_anom_c": 0.27,
+      "year": 1979,
+      "ym": "1979-05"
+    },
+    {
+      "co2_ppm": 339.26,
+      "gistemp_c": 0.14,
+      "month": 6,
+      "nino34_anom_c": 0.21,
+      "year": 1979,
+      "ym": "1979-06"
+    },
+    {
+      "co2_ppm": 337.54,
+      "gistemp_c": 0.04,
+      "month": 7,
+      "nino34_anom_c": -0.05,
+      "year": 1979,
+      "ym": "1979-07"
+    },
+    {
+      "co2_ppm": 335.72,
+      "gistemp_c": 0.17,
+      "month": 8,
+      "nino34_anom_c": 0.12,
+      "year": 1979,
+      "ym": "1979-08"
+    },
+    {
+      "co2_ppm": 333.97,
+      "gistemp_c": 0.25,
+      "month": 9,
+      "nino34_anom_c": 0.6,
+      "year": 1979,
+      "ym": "1979-09"
+    },
+    {
+      "co2_ppm": 334.24,
+      "gistemp_c": 0.26,
+      "month": 10,
+      "nino34_anom_c": 0.3,
+      "year": 1979,
+      "ym": "1979-10"
+    },
+    {
+      "co2_ppm": 335.32,
+      "gistemp_c": 0.28,
+      "month": 11,
+      "nino34_anom_c": 0.53,
+      "year": 1979,
+      "ym": "1979-11"
+    },
+    {
+      "co2_ppm": 336.81,
+      "gistemp_c": 0.47,
+      "month": 12,
+      "nino34_anom_c": 0.68,
+      "year": 1979,
+      "ym": "1979-12"
+    },
+    {
+      "co2_ppm": 337.9,
+      "gistemp_c": 0.3,
+      "month": 1,
+      "nino34_anom_c": 0.72,
+      "year": 1980,
+      "ym": "1980-01"
+    },
+    {
+      "co2_ppm": 338.34,
+      "gistemp_c": 0.39,
+      "month": 2,
+      "nino34_anom_c": 0.46,
+      "year": 1980,
+      "ym": "1980-02"
+    },
+    {
+      "co2_ppm": 340.07,
+      "gistemp_c": 0.29,
+      "month": 3,
+      "nino34_anom_c": 0.25,
+      "year": 1980,
+      "ym": "1980-03"
+    },
+    {
+      "co2_ppm": 340.93,
+      "gistemp_c": 0.3,
+      "month": 4,
+      "nino34_anom_c": 0.35,
+      "year": 1980,
+      "ym": "1980-04"
+    },
+    {
+      "co2_ppm": 341.45,
+      "gistemp_c": 0.35,
+      "month": 5,
+      "nino34_anom_c": 0.44,
+      "year": 1980,
+      "ym": "1980-05"
+    },
+    {
+      "co2_ppm": 341.36,
+      "gistemp_c": 0.2,
+      "month": 6,
+      "nino34_anom_c": 0.58,
+      "year": 1980,
+      "ym": "1980-06"
+    },
+    {
+      "co2_ppm": 339.45,
+      "gistemp_c": 0.22,
+      "month": 7,
+      "nino34_anom_c": 0.18,
+      "year": 1980,
+      "ym": "1980-07"
+    },
+    {
+      "co2_ppm": 337.67,
+      "gistemp_c": 0.18,
+      "month": 8,
+      "nino34_anom_c": -0.21,
+      "year": 1980,
+      "ym": "1980-08"
+    },
+    {
+      "co2_ppm": 336.25,
+      "gistemp_c": 0.21,
+      "month": 9,
+      "nino34_anom_c": -0.16,
+      "year": 1980,
+      "ym": "1980-09"
+    },
+    {
+      "co2_ppm": 336.14,
+      "gistemp_c": 0.13,
+      "month": 10,
+      "nino34_anom_c": -0.14,
+      "year": 1980,
+      "ym": "1980-10"
+    },
+    {
+      "co2_ppm": 337.3,
+      "gistemp_c": 0.3,
+      "month": 11,
+      "nino34_anom_c": 0.11,
+      "year": 1980,
+      "ym": "1980-11"
+    },
+    {
+      "co2_ppm": 338.29,
+      "gistemp_c": 0.21,
+      "month": 12,
+      "nino34_anom_c": 0.28,
+      "year": 1980,
+      "ym": "1980-12"
+    },
+    {
+      "co2_ppm": 339.29,
+      "gistemp_c": 0.53,
+      "month": 1,
+      "nino34_anom_c": -0.53,
+      "year": 1981,
+      "ym": "1981-01"
+    },
+    {
+      "co2_ppm": 340.55,
+      "gistemp_c": 0.42,
+      "month": 2,
+      "nino34_anom_c": -0.54,
+      "year": 1981,
+      "ym": "1981-02"
+    },
+    {
+      "co2_ppm": 341.63,
+      "gistemp_c": 0.48,
+      "month": 3,
+      "nino34_anom_c": -0.16,
+      "year": 1981,
+      "ym": "1981-03"
+    },
+    {
+      "co2_ppm": 342.6,
+      "gistemp_c": 0.32,
+      "month": 4,
+      "nino34_anom_c": -0.49,
+      "year": 1981,
+      "ym": "1981-04"
+    },
+    {
+      "co2_ppm": 343.04,
+      "gistemp_c": 0.24,
+      "month": 5,
+      "nino34_anom_c": -0.13,
+      "year": 1981,
+      "ym": "1981-05"
+    },
+    {
+      "co2_ppm": 342.54,
+      "gistemp_c": 0.29,
+      "month": 6,
+      "nino34_anom_c": -0.21,
+      "year": 1981,
+      "ym": "1981-06"
+    },
+    {
+      "co2_ppm": 340.82,
+      "gistemp_c": 0.32,
+      "month": 7,
+      "nino34_anom_c": -0.46,
+      "year": 1981,
+      "ym": "1981-07"
+    },
+    {
+      "co2_ppm": 338.48,
+      "gistemp_c": 0.35,
+      "month": 8,
+      "nino34_anom_c": -0.16,
+      "year": 1981,
+      "ym": "1981-08"
+    },
+    {
+      "co2_ppm": 336.95,
+      "gistemp_c": 0.15,
+      "month": 9,
+      "nino34_anom_c": -0.05,
+      "year": 1981,
+      "ym": "1981-09"
+    },
+    {
+      "co2_ppm": 337.05,
+      "gistemp_c": 0.12,
+      "month": 10,
+      "nino34_anom_c": -0.01,
+      "year": 1981,
+      "ym": "1981-10"
+    },
+    {
+      "co2_ppm": 338.58,
+      "gistemp_c": 0.23,
+      "month": 11,
+      "nino34_anom_c": -0.4,
+      "year": 1981,
+      "ym": "1981-11"
+    },
+    {
+      "co2_ppm": 339.9,
+      "gistemp_c": 0.41,
+      "month": 12,
+      "nino34_anom_c": -0.14,
+      "year": 1981,
+      "ym": "1981-12"
+    },
+    {
+      "co2_ppm": 340.93,
+      "gistemp_c": 0.05,
+      "month": 1,
+      "nino34_anom_c": 0.15,
+      "year": 1982,
+      "ym": "1982-01"
+    },
+    {
+      "co2_ppm": 341.76,
+      "gistemp_c": 0.15,
+      "month": 2,
+      "nino34_anom_c": -0.14,
+      "year": 1982,
+      "ym": "1982-02"
+    },
+    {
+      "co2_ppm": 342.77,
+      "gistemp_c": 0.03,
+      "month": 3,
+      "nino34_anom_c": 0.06,
+      "year": 1982,
+      "ym": "1982-03"
+    },
+    {
+      "co2_ppm": 343.96,
+      "gistemp_c": 0.15,
+      "month": 4,
+      "nino34_anom_c": 0.31,
+      "year": 1982,
+      "ym": "1982-04"
+    },
+    {
+      "co2_ppm": 344.77,
+      "gistemp_c": 0.18,
+      "month": 5,
+      "nino34_anom_c": 0.68,
+      "year": 1982,
+      "ym": "1982-05"
+    },
+    {
+      "co2_ppm": 343.88,
+      "gistemp_c": 0.06,
+      "month": 6,
+      "nino34_anom_c": 0.98,
+      "year": 1982,
+      "ym": "1982-06"
+    },
+    {
+      "co2_ppm": 342.42,
+      "gistemp_c": 0.14,
+      "month": 7,
+      "nino34_anom_c": 0.55,
+      "year": 1982,
+      "ym": "1982-07"
+    },
+    {
+      "co2_ppm": 340.24,
+      "gistemp_c": 0.03,
+      "month": 8,
+      "nino34_anom_c": 0.82,
+      "year": 1982,
+      "ym": "1982-08"
+    },
+    {
+      "co2_ppm": 338.37,
+      "gistemp_c": 0.14,
+      "month": 9,
+      "nino34_anom_c": 1.6,
+      "year": 1982,
+      "ym": "1982-09"
+    },
+    {
+      "co2_ppm": 338.41,
+      "gistemp_c": 0.13,
+      "month": 10,
+      "nino34_anom_c": 1.96,
+      "year": 1982,
+      "ym": "1982-10"
+    },
+    {
+      "co2_ppm": 339.44,
+      "gistemp_c": 0.18,
+      "month": 11,
+      "nino34_anom_c": 1.93,
+      "year": 1982,
+      "ym": "1982-11"
+    },
+    {
+      "co2_ppm": 340.78,
+      "gistemp_c": 0.43,
+      "month": 12,
+      "nino34_anom_c": 2.22,
+      "year": 1982,
+      "ym": "1982-12"
+    },
+    {
+      "co2_ppm": 341.57,
+      "gistemp_c": 0.53,
+      "month": 1,
+      "nino34_anom_c": 2.23,
+      "year": 1983,
+      "ym": "1983-01"
+    },
+    {
+      "co2_ppm": 342.78,
+      "gistemp_c": 0.43,
+      "month": 2,
+      "nino34_anom_c": 1.99,
+      "year": 1983,
+      "ym": "1983-02"
+    },
+    {
+      "co2_ppm": 343.37,
+      "gistemp_c": 0.42,
+      "month": 3,
+      "nino34_anom_c": 1.53,
+      "year": 1983,
+      "ym": "1983-03"
+    },
+    {
+      "co2_ppm": 345.4,
+      "gistemp_c": 0.28,
+      "month": 4,
+      "nino34_anom_c": 1.07,
+      "year": 1983,
+      "ym": "1983-04"
+    },
+    {
+      "co2_ppm": 346.14,
+      "gistemp_c": 0.34,
+      "month": 5,
+      "nino34_anom_c": 1.1,
+      "year": 1983,
+      "ym": "1983-05"
+    },
+    {
+      "co2_ppm": 345.76,
+      "gistemp_c": 0.23,
+      "month": 6,
+      "nino34_anom_c": 0.68,
+      "year": 1983,
+      "ym": "1983-06"
+    },
+    {
+      "co2_ppm": 344.32,
+      "gistemp_c": 0.18,
+      "month": 7,
+      "nino34_anom_c": 0.08,
+      "year": 1983,
+      "ym": "1983-07"
+    },
+    {
+      "co2_ppm": 342.51,
+      "gistemp_c": 0.36,
+      "month": 8,
+      "nino34_anom_c": -0.0,
+      "year": 1983,
+      "ym": "1983-08"
+    },
+    {
+      "co2_ppm": 340.46,
+      "gistemp_c": 0.37,
+      "month": 9,
+      "nino34_anom_c": -0.25,
+      "year": 1983,
+      "ym": "1983-09"
+    },
+    {
+      "co2_ppm": 340.53,
+      "gistemp_c": 0.17,
+      "month": 10,
+      "nino34_anom_c": -1.03,
+      "year": 1983,
+      "ym": "1983-10"
+    },
+    {
+      "co2_ppm": 341.79,
+      "gistemp_c": 0.3,
+      "month": 11,
+      "nino34_anom_c": -0.99,
+      "year": 1983,
+      "ym": "1983-11"
+    },
+    {
+      "co2_ppm": 343.2,
+      "gistemp_c": 0.17,
+      "month": 12,
+      "nino34_anom_c": -0.86,
+      "year": 1983,
+      "ym": "1983-12"
+    },
+    {
+      "co2_ppm": 344.21,
+      "gistemp_c": 0.31,
+      "month": 1,
+      "nino34_anom_c": -0.81,
+      "year": 1984,
+      "ym": "1984-01"
+    },
+    {
+      "co2_ppm": 344.92,
+      "gistemp_c": 0.14,
+      "month": 2,
+      "nino34_anom_c": -0.22,
+      "year": 1984,
+      "ym": "1984-02"
+    },
+    {
+      "co2_ppm": 345.68,
+      "gistemp_c": 0.26,
+      "month": 3,
+      "nino34_anom_c": -0.5,
+      "year": 1984,
+      "ym": "1984-03"
+    },
+    {
+      "co2_ppm": 347.37,
+      "gistemp_c": 0.06,
+      "month": 4,
+      "nino34_anom_c": -0.41,
+      "year": 1984,
+      "ym": "1984-04"
+    },
+    {
+      "co2_ppm": 347.78,
+      "gistemp_c": 0.33,
+      "month": 5,
+      "nino34_anom_c": -0.49,
+      "year": 1984,
+      "ym": "1984-05"
+    },
+    {
+      "co2_ppm": 347.16,
+      "gistemp_c": 0.02,
+      "month": 6,
+      "nino34_anom_c": -0.72,
+      "year": 1984,
+      "ym": "1984-06"
+    },
+    {
+      "co2_ppm": 345.79,
+      "gistemp_c": 0.19,
+      "month": 7,
+      "nino34_anom_c": -0.34,
+      "year": 1984,
+      "ym": "1984-07"
+    },
+    {
+      "co2_ppm": 343.74,
+      "gistemp_c": 0.19,
+      "month": 8,
+      "nino34_anom_c": -0.09,
+      "year": 1984,
+      "ym": "1984-08"
+    },
+    {
+      "co2_ppm": 341.59,
+      "gistemp_c": 0.21,
+      "month": 9,
+      "nino34_anom_c": -0.23,
+      "year": 1984,
+      "ym": "1984-09"
+    },
+    {
+      "co2_ppm": 341.86,
+      "gistemp_c": 0.13,
+      "month": 10,
+      "nino34_anom_c": -0.62,
+      "year": 1984,
+      "ym": "1984-10"
+    },
+    {
+      "co2_ppm": 343.31,
+      "gistemp_c": 0.06,
+      "month": 11,
+      "nino34_anom_c": -0.98,
+      "year": 1984,
+      "ym": "1984-11"
+    },
+    {
+      "co2_ppm": 345.0,
+      "gistemp_c": -0.04,
+      "month": 12,
+      "nino34_anom_c": -1.24,
+      "year": 1984,
+      "ym": "1984-12"
+    },
+    {
+      "co2_ppm": 345.48,
+      "gistemp_c": 0.22,
+      "month": 1,
+      "nino34_anom_c": -0.93,
+      "year": 1985,
+      "ym": "1985-01"
+    },
+    {
+      "co2_ppm": 346.41,
+      "gistemp_c": -0.04,
+      "month": 2,
+      "nino34_anom_c": -0.86,
+      "year": 1985,
+      "ym": "1985-02"
+    },
+    {
+      "co2_ppm": 347.91,
+      "gistemp_c": 0.17,
+      "month": 3,
+      "nino34_anom_c": -0.78,
+      "year": 1985,
+      "ym": "1985-03"
+    },
+    {
+      "co2_ppm": 348.66,
+      "gistemp_c": 0.12,
+      "month": 4,
+      "nino34_anom_c": -0.89,
+      "year": 1985,
+      "ym": "1985-04"
+    },
+    {
+      "co2_ppm": 349.28,
+      "gistemp_c": 0.14,
+      "month": 5,
+      "nino34_anom_c": -0.72,
+      "year": 1985,
+      "ym": "1985-05"
+    },
+    {
+      "co2_ppm": 348.65,
+      "gistemp_c": 0.15,
+      "month": 6,
+      "nino34_anom_c": -0.73,
+      "year": 1985,
+      "ym": "1985-06"
+    },
+    {
+      "co2_ppm": 346.9,
+      "gistemp_c": 0.04,
+      "month": 7,
+      "nino34_anom_c": -0.35,
+      "year": 1985,
+      "ym": "1985-07"
+    },
+    {
+      "co2_ppm": 345.26,
+      "gistemp_c": 0.17,
+      "month": 8,
+      "nino34_anom_c": -0.23,
+      "year": 1985,
+      "ym": "1985-08"
+    },
+    {
+      "co2_ppm": 343.47,
+      "gistemp_c": 0.13,
+      "month": 9,
+      "nino34_anom_c": -0.38,
+      "year": 1985,
+      "ym": "1985-09"
+    },
+    {
+      "co2_ppm": 343.34,
+      "gistemp_c": 0.12,
+      "month": 10,
+      "nino34_anom_c": -0.28,
+      "year": 1985,
+      "ym": "1985-10"
+    },
+    {
+      "co2_ppm": 344.73,
+      "gistemp_c": 0.05,
+      "month": 11,
+      "nino34_anom_c": -0.23,
+      "year": 1985,
+      "ym": "1985-11"
+    },
+    {
+      "co2_ppm": 346.12,
+      "gistemp_c": 0.14,
+      "month": 12,
+      "nino34_anom_c": -0.3,
+      "year": 1985,
+      "ym": "1985-12"
+    },
+    {
+      "co2_ppm": 346.78,
+      "gistemp_c": 0.26,
+      "month": 1,
+      "nino34_anom_c": -0.53,
+      "year": 1986,
+      "ym": "1986-01"
+    },
+    {
+      "co2_ppm": 347.48,
+      "gistemp_c": 0.37,
+      "month": 2,
+      "nino34_anom_c": -0.37,
+      "year": 1986,
+      "ym": "1986-02"
+    },
+    {
+      "co2_ppm": 348.25,
+      "gistemp_c": 0.3,
+      "month": 3,
+      "nino34_anom_c": -0.23,
+      "year": 1986,
+      "ym": "1986-03"
+    },
+    {
+      "co2_ppm": 349.86,
+      "gistemp_c": 0.22,
+      "month": 4,
+      "nino34_anom_c": -0.13,
+      "year": 1986,
+      "ym": "1986-04"
+    },
+    {
+      "co2_ppm": 350.52,
+      "gistemp_c": 0.21,
+      "month": 5,
+      "nino34_anom_c": -0.14,
+      "year": 1986,
+      "ym": "1986-05"
+    },
+    {
+      "co2_ppm": 349.98,
+      "gistemp_c": 0.12,
+      "month": 6,
+      "nino34_anom_c": 0.02,
+      "year": 1986,
+      "ym": "1986-06"
+    },
+    {
+      "co2_ppm": 348.25,
+      "gistemp_c": 0.11,
+      "month": 7,
+      "nino34_anom_c": 0.21,
+      "year": 1986,
+      "ym": "1986-07"
+    },
+    {
+      "co2_ppm": 346.17,
+      "gistemp_c": 0.15,
+      "month": 8,
+      "nino34_anom_c": 0.52,
+      "year": 1986,
+      "ym": "1986-08"
+    },
+    {
+      "co2_ppm": 345.48,
+      "gistemp_c": 0.03,
+      "month": 9,
+      "nino34_anom_c": 0.65,
+      "year": 1986,
+      "ym": "1986-09"
+    },
+    {
+      "co2_ppm": 344.82,
+      "gistemp_c": 0.15,
+      "month": 10,
+      "nino34_anom_c": 0.75,
+      "year": 1986,
+      "ym": "1986-10"
+    },
+    {
+      "co2_ppm": 346.22,
+      "gistemp_c": 0.1,
+      "month": 11,
+      "nino34_anom_c": 1.2,
+      "year": 1986,
+      "ym": "1986-11"
+    },
+    {
+      "co2_ppm": 347.48,
+      "gistemp_c": 0.13,
+      "month": 12,
+      "nino34_anom_c": 1.24,
+      "year": 1986,
+      "ym": "1986-12"
+    },
+    {
+      "co2_ppm": 348.73,
+      "gistemp_c": 0.32,
+      "month": 1,
+      "nino34_anom_c": 1.19,
+      "year": 1987,
+      "ym": "1987-01"
+    },
+    {
+      "co2_ppm": 348.92,
+      "gistemp_c": 0.43,
+      "month": 2,
+      "nino34_anom_c": 1.12,
+      "year": 1987,
+      "ym": "1987-02"
+    },
+    {
+      "co2_ppm": 349.81,
+      "gistemp_c": 0.18,
+      "month": 3,
+      "nino34_anom_c": 1.09,
+      "year": 1987,
+      "ym": "1987-03"
+    },
+    {
+      "co2_ppm": 351.4,
+      "gistemp_c": 0.24,
+      "month": 4,
+      "nino34_anom_c": 0.86,
+      "year": 1987,
+      "ym": "1987-04"
+    },
+    {
+      "co2_ppm": 352.15,
+      "gistemp_c": 0.25,
+      "month": 5,
+      "nino34_anom_c": 0.89,
+      "year": 1987,
+      "ym": "1987-05"
+    },
+    {
+      "co2_ppm": 351.58,
+      "gistemp_c": 0.35,
+      "month": 6,
+      "nino34_anom_c": 1.11,
+      "year": 1987,
+      "ym": "1987-06"
+    },
+    {
+      "co2_ppm": 350.21,
+      "gistemp_c": 0.4,
+      "month": 7,
+      "nino34_anom_c": 1.34,
+      "year": 1987,
+      "ym": "1987-07"
+    },
+    {
+      "co2_ppm": 348.2,
+      "gistemp_c": 0.24,
+      "month": 8,
+      "nino34_anom_c": 1.47,
+      "year": 1987,
+      "ym": "1987-08"
+    },
+    {
+      "co2_ppm": 346.66,
+      "gistemp_c": 0.35,
+      "month": 9,
+      "nino34_anom_c": 1.59,
+      "year": 1987,
+      "ym": "1987-09"
+    },
+    {
+      "co2_ppm": 346.72,
+      "gistemp_c": 0.33,
+      "month": 10,
+      "nino34_anom_c": 1.43,
+      "year": 1987,
+      "ym": "1987-10"
+    },
+    {
+      "co2_ppm": 348.08,
+      "gistemp_c": 0.29,
+      "month": 11,
+      "nino34_anom_c": 1.23,
+      "year": 1987,
+      "ym": "1987-11"
+    },
+    {
+      "co2_ppm": 349.28,
+      "gistemp_c": 0.46,
+      "month": 12,
+      "nino34_anom_c": 0.97,
+      "year": 1987,
+      "ym": "1987-12"
+    },
+    {
+      "co2_ppm": 350.51,
+      "gistemp_c": 0.57,
+      "month": 1,
+      "nino34_anom_c": 0.82,
+      "year": 1988,
+      "ym": "1988-01"
+    },
+    {
+      "co2_ppm": 351.7,
+      "gistemp_c": 0.44,
+      "month": 2,
+      "nino34_anom_c": 0.11,
+      "year": 1988,
+      "ym": "1988-02"
+    },
+    {
+      "co2_ppm": 352.5,
+      "gistemp_c": 0.51,
+      "month": 3,
+      "nino34_anom_c": 0.18,
+      "year": 1988,
+      "ym": "1988-03"
+    },
+    {
+      "co2_ppm": 353.67,
+      "gistemp_c": 0.42,
+      "month": 4,
+      "nino34_anom_c": -0.36,
+      "year": 1988,
+      "ym": "1988-04"
+    },
+    {
+      "co2_ppm": 354.35,
+      "gistemp_c": 0.44,
+      "month": 5,
+      "nino34_anom_c": -1.15,
+      "year": 1988,
+      "ym": "1988-05"
+    },
+    {
+      "co2_ppm": 353.88,
+      "gistemp_c": 0.4,
+      "month": 6,
+      "nino34_anom_c": -1.44,
+      "year": 1988,
+      "ym": "1988-06"
+    },
+    {
+      "co2_ppm": 352.8,
+      "gistemp_c": 0.33,
+      "month": 7,
+      "nino34_anom_c": -1.3,
+      "year": 1988,
+      "ym": "1988-07"
+    },
+    {
+      "co2_ppm": 350.49,
+      "gistemp_c": 0.39,
+      "month": 8,
+      "nino34_anom_c": -1.13,
+      "year": 1988,
+      "ym": "1988-08"
+    },
+    {
+      "co2_ppm": 348.97,
+      "gistemp_c": 0.37,
+      "month": 9,
+      "nino34_anom_c": -0.98,
+      "year": 1988,
+      "ym": "1988-09"
+    },
+    {
+      "co2_ppm": 349.37,
+      "gistemp_c": 0.37,
+      "month": 10,
+      "nino34_anom_c": -1.68,
+      "year": 1988,
+      "ym": "1988-10"
+    },
+    {
+      "co2_ppm": 350.42,
+      "gistemp_c": 0.12,
+      "month": 11,
+      "nino34_anom_c": -1.97,
+      "year": 1988,
+      "ym": "1988-11"
+    },
+    {
+      "co2_ppm": 351.62,
+      "gistemp_c": 0.29,
+      "month": 12,
+      "nino34_anom_c": -1.78,
+      "year": 1988,
+      "ym": "1988-12"
+    },
+    {
+      "co2_ppm": 353.07,
+      "gistemp_c": 0.12,
+      "month": 1,
+      "nino34_anom_c": -1.8,
+      "year": 1989,
+      "ym": "1989-01"
+    },
+    {
+      "co2_ppm": 353.43,
+      "gistemp_c": 0.3,
+      "month": 2,
+      "nino34_anom_c": -1.32,
+      "year": 1989,
+      "ym": "1989-02"
+    },
+    {
+      "co2_ppm": 354.08,
+      "gistemp_c": 0.36,
+      "month": 3,
+      "nino34_anom_c": -1.01,
+      "year": 1989,
+      "ym": "1989-03"
+    },
+    {
+      "co2_ppm": 355.72,
+      "gistemp_c": 0.29,
+      "month": 4,
+      "nino34_anom_c": -0.92,
+      "year": 1989,
+      "ym": "1989-04"
+    },
+    {
+      "co2_ppm": 355.95,
+      "gistemp_c": 0.18,
+      "month": 5,
+      "nino34_anom_c": -0.6,
+      "year": 1989,
+      "ym": "1989-05"
+    },
+    {
+      "co2_ppm": 355.44,
+      "gistemp_c": 0.15,
+      "month": 6,
+      "nino34_anom_c": -0.28,
+      "year": 1989,
+      "ym": "1989-06"
+    },
+    {
+      "co2_ppm": 354.05,
+      "gistemp_c": 0.35,
+      "month": 7,
+      "nino34_anom_c": -0.3,
+      "year": 1989,
+      "ym": "1989-07"
+    },
+    {
+      "co2_ppm": 351.84,
+      "gistemp_c": 0.33,
+      "month": 8,
+      "nino34_anom_c": -0.52,
+      "year": 1989,
+      "ym": "1989-08"
+    },
+    {
+      "co2_ppm": 350.09,
+      "gistemp_c": 0.34,
+      "month": 9,
+      "nino34_anom_c": -0.24,
+      "year": 1989,
+      "ym": "1989-09"
+    },
+    {
+      "co2_ppm": 350.33,
+      "gistemp_c": 0.29,
+      "month": 10,
+      "nino34_anom_c": -0.21,
+      "year": 1989,
+      "ym": "1989-10"
+    },
+    {
+      "co2_ppm": 351.55,
+      "gistemp_c": 0.2,
+      "month": 11,
+      "nino34_anom_c": -0.28,
+      "year": 1989,
+      "ym": "1989-11"
+    },
+    {
+      "co2_ppm": 352.91,
+      "gistemp_c": 0.37,
+      "month": 12,
+      "nino34_anom_c": 0.15,
+      "year": 1989,
+      "ym": "1989-12"
+    },
+    {
+      "co2_ppm": 353.86,
+      "gistemp_c": 0.41,
+      "month": 1,
+      "nino34_anom_c": 0.02,
+      "year": 1990,
+      "ym": "1990-01"
+    },
+    {
+      "co2_ppm": 355.1,
+      "gistemp_c": 0.44,
+      "month": 2,
+      "nino34_anom_c": 0.39,
+      "year": 1990,
+      "ym": "1990-02"
+    },
+    {
+      "co2_ppm": 355.75,
+      "gistemp_c": 0.8,
+      "month": 3,
+      "nino34_anom_c": 0.16,
+      "year": 1990,
+      "ym": "1990-03"
+    },
+    {
+      "co2_ppm": 356.38,
+      "gistemp_c": 0.56,
+      "month": 4,
+      "nino34_anom_c": 0.38,
+      "year": 1990,
+      "ym": "1990-04"
+    },
+    {
+      "co2_ppm": 357.38,
+      "gistemp_c": 0.46,
+      "month": 5,
+      "nino34_anom_c": 0.3,
+      "year": 1990,
+      "ym": "1990-05"
+    },
+    {
+      "co2_ppm": 356.39,
+      "gistemp_c": 0.37,
+      "month": 6,
+      "nino34_anom_c": 0.09,
+      "year": 1990,
+      "ym": "1990-06"
+    },
+    {
+      "co2_ppm": 354.89,
+      "gistemp_c": 0.46,
+      "month": 7,
+      "nino34_anom_c": 0.38,
+      "year": 1990,
+      "ym": "1990-07"
+    },
+    {
+      "co2_ppm": 353.06,
+      "gistemp_c": 0.34,
+      "month": 8,
+      "nino34_anom_c": 0.32,
+      "year": 1990,
+      "ym": "1990-08"
+    },
+    {
+      "co2_ppm": 351.38,
+      "gistemp_c": 0.23,
+      "month": 9,
+      "nino34_anom_c": 0.26,
+      "year": 1990,
+      "ym": "1990-09"
+    },
+    {
+      "co2_ppm": 351.69,
+      "gistemp_c": 0.44,
+      "month": 10,
+      "nino34_anom_c": 0.36,
+      "year": 1990,
+      "ym": "1990-10"
+    },
+    {
+      "co2_ppm": 353.14,
+      "gistemp_c": 0.46,
+      "month": 11,
+      "nino34_anom_c": 0.21,
+      "year": 1990,
+      "ym": "1990-11"
+    },
+    {
+      "co2_ppm": 354.41,
+      "gistemp_c": 0.4,
+      "month": 12,
+      "nino34_anom_c": 0.37,
+      "year": 1990,
+      "ym": "1990-12"
+    },
+    {
+      "co2_ppm": 354.93,
+      "gistemp_c": 0.43,
+      "month": 1,
+      "nino34_anom_c": 0.46,
+      "year": 1991,
+      "ym": "1991-01"
+    },
+    {
+      "co2_ppm": 355.82,
+      "gistemp_c": 0.5,
+      "month": 2,
+      "nino34_anom_c": 0.24,
+      "year": 1991,
+      "ym": "1991-02"
+    },
+    {
+      "co2_ppm": 357.33,
+      "gistemp_c": 0.35,
+      "month": 3,
+      "nino34_anom_c": 0.1,
+      "year": 1991,
+      "ym": "1991-03"
+    },
+    {
+      "co2_ppm": 358.77,
+      "gistemp_c": 0.51,
+      "month": 4,
+      "nino34_anom_c": 0.36,
+      "year": 1991,
+      "ym": "1991-04"
+    },
+    {
+      "co2_ppm": 359.23,
+      "gistemp_c": 0.34,
+      "month": 5,
+      "nino34_anom_c": 0.43,
+      "year": 1991,
+      "ym": "1991-05"
+    },
+    {
+      "co2_ppm": 358.23,
+      "gistemp_c": 0.53,
+      "month": 6,
+      "nino34_anom_c": 0.69,
+      "year": 1991,
+      "ym": "1991-06"
+    },
+    {
+      "co2_ppm": 356.3,
+      "gistemp_c": 0.47,
+      "month": 7,
+      "nino34_anom_c": 0.8,
+      "year": 1991,
+      "ym": "1991-07"
+    },
+    {
+      "co2_ppm": 353.97,
+      "gistemp_c": 0.39,
+      "month": 8,
+      "nino34_anom_c": 0.83,
+      "year": 1991,
+      "ym": "1991-08"
+    },
+    {
+      "co2_ppm": 352.34,
+      "gistemp_c": 0.44,
+      "month": 9,
+      "nino34_anom_c": 0.41,
+      "year": 1991,
+      "ym": "1991-09"
+    },
+    {
+      "co2_ppm": 352.43,
+      "gistemp_c": 0.29,
+      "month": 10,
+      "nino34_anom_c": 0.92,
+      "year": 1991,
+      "ym": "1991-10"
+    },
+    {
+      "co2_ppm": 353.89,
+      "gistemp_c": 0.3,
+      "month": 11,
+      "nino34_anom_c": 1.17,
+      "year": 1991,
+      "ym": "1991-11"
+    },
+    {
+      "co2_ppm": 355.21,
+      "gistemp_c": 0.32,
+      "month": 12,
+      "nino34_anom_c": 1.46,
+      "year": 1991,
+      "ym": "1991-12"
+    },
+    {
+      "co2_ppm": 356.34,
+      "gistemp_c": 0.47,
+      "month": 1,
+      "nino34_anom_c": 1.68,
+      "year": 1992,
+      "ym": "1992-01"
+    },
+    {
+      "co2_ppm": 357.21,
+      "gistemp_c": 0.4,
+      "month": 2,
+      "nino34_anom_c": 1.49,
+      "year": 1992,
+      "ym": "1992-02"
+    },
+    {
+      "co2_ppm": 357.97,
+      "gistemp_c": 0.48,
+      "month": 3,
+      "nino34_anom_c": 1.34,
+      "year": 1992,
+      "ym": "1992-03"
+    },
+    {
+      "co2_ppm": 359.22,
+      "gistemp_c": 0.27,
+      "month": 4,
+      "nino34_anom_c": 1.4,
+      "year": 1992,
+      "ym": "1992-04"
+    },
+    {
+      "co2_ppm": 359.71,
+      "gistemp_c": 0.31,
+      "month": 5,
+      "nino34_anom_c": 1.17,
+      "year": 1992,
+      "ym": "1992-05"
+    },
+    {
+      "co2_ppm": 359.44,
+      "gistemp_c": 0.26,
+      "month": 6,
+      "nino34_anom_c": 0.68,
+      "year": 1992,
+      "ym": "1992-06"
+    },
+    {
+      "co2_ppm": 357.15,
+      "gistemp_c": 0.09,
+      "month": 7,
+      "nino34_anom_c": 0.34,
+      "year": 1992,
+      "ym": "1992-07"
+    },
+    {
+      "co2_ppm": 354.99,
+      "gistemp_c": 0.08,
+      "month": 8,
+      "nino34_anom_c": 0.04,
+      "year": 1992,
+      "ym": "1992-08"
+    },
+    {
+      "co2_ppm": 353.01,
+      "gistemp_c": -0.01,
+      "month": 9,
+      "nino34_anom_c": -0.13,
+      "year": 1992,
+      "ym": "1992-09"
+    },
+    {
+      "co2_ppm": 353.4,
+      "gistemp_c": 0.07,
+      "month": 10,
+      "nino34_anom_c": -0.36,
+      "year": 1992,
+      "ym": "1992-10"
+    },
+    {
+      "co2_ppm": 354.42,
+      "gistemp_c": 0.03,
+      "month": 11,
+      "nino34_anom_c": -0.17,
+      "year": 1992,
+      "ym": "1992-11"
+    },
+    {
+      "co2_ppm": 355.68,
+      "gistemp_c": 0.22,
+      "month": 12,
+      "nino34_anom_c": -0.18,
+      "year": 1992,
+      "ym": "1992-12"
+    },
+    {
+      "co2_ppm": 357.1,
+      "gistemp_c": 0.34,
+      "month": 1,
+      "nino34_anom_c": 0.22,
+      "year": 1993,
+      "ym": "1993-01"
+    },
+    {
+      "co2_ppm": 357.42,
+      "gistemp_c": 0.37,
+      "month": 2,
+      "nino34_anom_c": 0.36,
+      "year": 1993,
+      "ym": "1993-02"
+    },
+    {
+      "co2_ppm": 358.59,
+      "gistemp_c": 0.36,
+      "month": 3,
+      "nino34_anom_c": 0.36,
+      "year": 1993,
+      "ym": "1993-03"
+    },
+    {
+      "co2_ppm": 359.39,
+      "gistemp_c": 0.28,
+      "month": 4,
+      "nino34_anom_c": 0.79,
+      "year": 1993,
+      "ym": "1993-04"
+    },
+    {
+      "co2_ppm": 360.3,
+      "gistemp_c": 0.28,
+      "month": 5,
+      "nino34_anom_c": 1.07,
+      "year": 1993,
+      "ym": "1993-05"
+    },
+    {
+      "co2_ppm": 359.64,
+      "gistemp_c": 0.23,
+      "month": 6,
+      "nino34_anom_c": 0.43,
+      "year": 1993,
+      "ym": "1993-06"
+    },
+    {
+      "co2_ppm": 357.45,
+      "gistemp_c": 0.25,
+      "month": 7,
+      "nino34_anom_c": 0.21,
+      "year": 1993,
+      "ym": "1993-07"
+    },
+    {
+      "co2_ppm": 355.76,
+      "gistemp_c": 0.1,
+      "month": 8,
+      "nino34_anom_c": 0.21,
+      "year": 1993,
+      "ym": "1993-08"
+    },
+    {
+      "co2_ppm": 354.14,
+      "gistemp_c": 0.11,
+      "month": 9,
+      "nino34_anom_c": 0.25,
+      "year": 1993,
+      "ym": "1993-09"
+    },
+    {
+      "co2_ppm": 354.22,
+      "gistemp_c": 0.23,
+      "month": 10,
+      "nino34_anom_c": 0.17,
+      "year": 1993,
+      "ym": "1993-10"
+    },
+    {
+      "co2_ppm": 355.53,
+      "gistemp_c": 0.03,
+      "month": 11,
+      "nino34_anom_c": 0.21,
+      "year": 1993,
+      "ym": "1993-11"
+    },
+    {
+      "co2_ppm": 357.03,
+      "gistemp_c": 0.18,
+      "month": 12,
+      "nino34_anom_c": 0.22,
+      "year": 1993,
+      "ym": "1993-12"
+    },
+    {
+      "co2_ppm": 358.36,
+      "gistemp_c": 0.26,
+      "month": 1,
+      "nino34_anom_c": 0.15,
+      "year": 1994,
+      "ym": "1994-01"
+    },
+    {
+      "co2_ppm": 359.04,
+      "gistemp_c": 0.02,
+      "month": 2,
+      "nino34_anom_c": -0.16,
+      "year": 1994,
+      "ym": "1994-02"
+    },
+    {
+      "co2_ppm": 360.11,
+      "gistemp_c": 0.29,
+      "month": 3,
+      "nino34_anom_c": 0.02,
+      "year": 1994,
+      "ym": "1994-03"
+    },
+    {
+      "co2_ppm": 361.36,
+      "gistemp_c": 0.41,
+      "month": 4,
+      "nino34_anom_c": 0.27,
+      "year": 1994,
+      "ym": "1994-04"
+    },
+    {
+      "co2_ppm": 361.78,
+      "gistemp_c": 0.28,
+      "month": 5,
+      "nino34_anom_c": 0.23,
+      "year": 1994,
+      "ym": "1994-05"
+    },
+    {
+      "co2_ppm": 360.94,
+      "gistemp_c": 0.43,
+      "month": 6,
+      "nino34_anom_c": 0.27,
+      "year": 1994,
+      "ym": "1994-06"
+    },
+    {
+      "co2_ppm": 359.51,
+      "gistemp_c": 0.3,
+      "month": 7,
+      "nino34_anom_c": 0.2,
+      "year": 1994,
+      "ym": "1994-07"
+    },
+    {
+      "co2_ppm": 357.59,
+      "gistemp_c": 0.21,
+      "month": 8,
+      "nino34_anom_c": 0.44,
+      "year": 1994,
+      "ym": "1994-08"
+    },
+    {
+      "co2_ppm": 355.86,
+      "gistemp_c": 0.31,
+      "month": 9,
+      "nino34_anom_c": 0.26,
+      "year": 1994,
+      "ym": "1994-09"
+    },
+    {
+      "co2_ppm": 356.21,
+      "gistemp_c": 0.42,
+      "month": 10,
+      "nino34_anom_c": 0.72,
+      "year": 1994,
+      "ym": "1994-10"
+    },
+    {
+      "co2_ppm": 357.65,
+      "gistemp_c": 0.44,
+      "month": 11,
+      "nino34_anom_c": 1.01,
+      "year": 1994,
+      "ym": "1994-11"
+    },
+    {
+      "co2_ppm": 359.1,
+      "gistemp_c": 0.39,
+      "month": 12,
+      "nino34_anom_c": 1.08,
+      "year": 1994,
+      "ym": "1994-12"
+    },
+    {
+      "co2_ppm": 360.04,
+      "gistemp_c": 0.52,
+      "month": 1,
+      "nino34_anom_c": 0.84,
+      "year": 1995,
+      "ym": "1995-01"
+    },
+    {
+      "co2_ppm": 361.0,
+      "gistemp_c": 0.79,
+      "month": 2,
+      "nino34_anom_c": 0.75,
+      "year": 1995,
+      "ym": "1995-02"
+    },
+    {
+      "co2_ppm": 361.98,
+      "gistemp_c": 0.46,
+      "month": 3,
+      "nino34_anom_c": 0.39,
+      "year": 1995,
+      "ym": "1995-03"
+    },
+    {
+      "co2_ppm": 363.44,
+      "gistemp_c": 0.47,
+      "month": 4,
+      "nino34_anom_c": 0.25,
+      "year": 1995,
+      "ym": "1995-04"
+    },
+    {
+      "co2_ppm": 363.83,
+      "gistemp_c": 0.27,
+      "month": 5,
+      "nino34_anom_c": -0.05,
+      "year": 1995,
+      "ym": "1995-05"
+    },
+    {
+      "co2_ppm": 363.33,
+      "gistemp_c": 0.43,
+      "month": 6,
+      "nino34_anom_c": -0.11,
+      "year": 1995,
+      "ym": "1995-06"
+    },
+    {
+      "co2_ppm": 361.78,
+      "gistemp_c": 0.45,
+      "month": 7,
+      "nino34_anom_c": -0.16,
+      "year": 1995,
+      "ym": "1995-07"
+    },
+    {
+      "co2_ppm": 359.33,
+      "gistemp_c": 0.45,
+      "month": 8,
+      "nino34_anom_c": -0.62,
+      "year": 1995,
+      "ym": "1995-08"
+    },
+    {
+      "co2_ppm": 358.32,
+      "gistemp_c": 0.33,
+      "month": 9,
+      "nino34_anom_c": -0.85,
+      "year": 1995,
+      "ym": "1995-09"
+    },
+    {
+      "co2_ppm": 358.14,
+      "gistemp_c": 0.46,
+      "month": 10,
+      "nino34_anom_c": -0.93,
+      "year": 1995,
+      "ym": "1995-10"
+    },
+    {
+      "co2_ppm": 359.61,
+      "gistemp_c": 0.45,
+      "month": 11,
+      "nino34_anom_c": -1.1,
+      "year": 1995,
+      "ym": "1995-11"
+    },
+    {
+      "co2_ppm": 360.82,
+      "gistemp_c": 0.26,
+      "month": 12,
+      "nino34_anom_c": -1.09,
+      "year": 1995,
+      "ym": "1995-12"
+    },
+    {
+      "co2_ppm": 362.2,
+      "gistemp_c": 0.24,
+      "month": 1,
+      "nino34_anom_c": -0.82,
+      "year": 1996,
+      "ym": "1996-01"
+    },
+    {
+      "co2_ppm": 363.36,
+      "gistemp_c": 0.46,
+      "month": 2,
+      "nino34_anom_c": -0.73,
+      "year": 1996,
+      "ym": "1996-02"
+    },
+    {
+      "co2_ppm": 364.28,
+      "gistemp_c": 0.33,
+      "month": 3,
+      "nino34_anom_c": -0.55,
+      "year": 1996,
+      "ym": "1996-03"
+    },
+    {
+      "co2_ppm": 364.69,
+      "gistemp_c": 0.33,
+      "month": 4,
+      "nino34_anom_c": -0.27,
+      "year": 1996,
+      "ym": "1996-04"
+    },
+    {
+      "co2_ppm": 365.25,
+      "gistemp_c": 0.27,
+      "month": 5,
+      "nino34_anom_c": -0.23,
+      "year": 1996,
+      "ym": "1996-05"
+    },
+    {
+      "co2_ppm": 365.06,
+      "gistemp_c": 0.26,
+      "month": 6,
+      "nino34_anom_c": -0.23,
+      "year": 1996,
+      "ym": "1996-06"
+    },
+    {
+      "co2_ppm": 363.69,
+      "gistemp_c": 0.36,
+      "month": 7,
+      "nino34_anom_c": -0.24,
+      "year": 1996,
+      "ym": "1996-07"
+    },
+    {
+      "co2_ppm": 361.55,
+      "gistemp_c": 0.49,
+      "month": 8,
+      "nino34_anom_c": -0.17,
+      "year": 1996,
+      "ym": "1996-08"
+    },
+    {
+      "co2_ppm": 359.69,
+      "gistemp_c": 0.26,
+      "month": 9,
+      "nino34_anom_c": -0.38,
+      "year": 1996,
+      "ym": "1996-09"
+    },
+    {
+      "co2_ppm": 359.72,
+      "gistemp_c": 0.22,
+      "month": 10,
+      "nino34_anom_c": -0.33,
+      "year": 1996,
+      "ym": "1996-10"
+    },
+    {
+      "co2_ppm": 361.04,
+      "gistemp_c": 0.42,
+      "month": 11,
+      "nino34_anom_c": -0.27,
+      "year": 1996,
+      "ym": "1996-11"
+    },
+    {
+      "co2_ppm": 362.39,
+      "gistemp_c": 0.37,
+      "month": 12,
+      "nino34_anom_c": -0.55,
+      "year": 1996,
+      "ym": "1996-12"
+    },
+    {
+      "co2_ppm": 363.24,
+      "gistemp_c": 0.32,
+      "month": 1,
+      "nino34_anom_c": -0.42,
+      "year": 1997,
+      "ym": "1997-01"
+    },
+    {
+      "co2_ppm": 364.21,
+      "gistemp_c": 0.41,
+      "month": 2,
+      "nino34_anom_c": -0.24,
+      "year": 1997,
+      "ym": "1997-02"
+    },
+    {
+      "co2_ppm": 364.65,
+      "gistemp_c": 0.52,
+      "month": 3,
+      "nino34_anom_c": -0.11,
+      "year": 1997,
+      "ym": "1997-03"
+    },
+    {
+      "co2_ppm": 366.49,
+      "gistemp_c": 0.34,
+      "month": 4,
+      "nino34_anom_c": 0.26,
+      "year": 1997,
+      "ym": "1997-04"
+    },
+    {
+      "co2_ppm": 366.77,
+      "gistemp_c": 0.34,
+      "month": 5,
+      "nino34_anom_c": 0.75,
+      "year": 1997,
+      "ym": "1997-05"
+    },
+    {
+      "co2_ppm": 365.73,
+      "gistemp_c": 0.55,
+      "month": 6,
+      "nino34_anom_c": 1.13,
+      "year": 1997,
+      "ym": "1997-06"
+    },
+    {
+      "co2_ppm": 364.46,
+      "gistemp_c": 0.34,
+      "month": 7,
+      "nino34_anom_c": 1.52,
+      "year": 1997,
+      "ym": "1997-07"
+    },
+    {
+      "co2_ppm": 362.4,
+      "gistemp_c": 0.41,
+      "month": 8,
+      "nino34_anom_c": 1.8,
+      "year": 1997,
+      "ym": "1997-08"
+    },
+    {
+      "co2_ppm": 360.44,
+      "gistemp_c": 0.52,
+      "month": 9,
+      "nino34_anom_c": 2.06,
+      "year": 1997,
+      "ym": "1997-09"
+    },
+    {
+      "co2_ppm": 360.97,
+      "gistemp_c": 0.61,
+      "month": 10,
+      "nino34_anom_c": 2.26,
+      "year": 1997,
+      "ym": "1997-10"
+    },
+    {
+      "co2_ppm": 362.65,
+      "gistemp_c": 0.64,
+      "month": 11,
+      "nino34_anom_c": 2.42,
+      "year": 1997,
+      "ym": "1997-11"
+    },
+    {
+      "co2_ppm": 364.51,
+      "gistemp_c": 0.59,
+      "month": 12,
+      "nino34_anom_c": 2.36,
+      "year": 1997,
+      "ym": "1997-12"
+    },
+    {
+      "co2_ppm": 365.39,
+      "gistemp_c": 0.58,
+      "month": 1,
+      "nino34_anom_c": 2.33,
+      "year": 1998,
+      "ym": "1998-01"
+    },
+    {
+      "co2_ppm": 366.1,
+      "gistemp_c": 0.88,
+      "month": 2,
+      "nino34_anom_c": 1.98,
+      "year": 1998,
+      "ym": "1998-02"
+    },
+    {
+      "co2_ppm": 367.36,
+      "gistemp_c": 0.63,
+      "month": 3,
+      "nino34_anom_c": 1.43,
+      "year": 1998,
+      "ym": "1998-03"
+    },
+    {
+      "co2_ppm": 368.79,
+      "gistemp_c": 0.63,
+      "month": 4,
+      "nino34_anom_c": 0.79,
+      "year": 1998,
+      "ym": "1998-04"
+    },
+    {
+      "co2_ppm": 369.56,
+      "gistemp_c": 0.68,
+      "month": 5,
+      "nino34_anom_c": 0.88,
+      "year": 1998,
+      "ym": "1998-05"
+    },
+    {
+      "co2_ppm": 369.13,
+      "gistemp_c": 0.77,
+      "month": 6,
+      "nino34_anom_c": -0.45,
+      "year": 1998,
+      "ym": "1998-06"
+    },
+    {
+      "co2_ppm": 367.98,
+      "gistemp_c": 0.66,
+      "month": 7,
+      "nino34_anom_c": -0.65,
+      "year": 1998,
+      "ym": "1998-07"
+    },
+    {
+      "co2_ppm": 366.1,
+      "gistemp_c": 0.65,
+      "month": 8,
+      "nino34_anom_c": -0.79,
+      "year": 1998,
+      "ym": "1998-08"
+    },
+    {
+      "co2_ppm": 364.16,
+      "gistemp_c": 0.42,
+      "month": 9,
+      "nino34_anom_c": -1.04,
+      "year": 1998,
+      "ym": "1998-09"
+    },
+    {
+      "co2_ppm": 364.54,
+      "gistemp_c": 0.42,
+      "month": 10,
+      "nino34_anom_c": -1.21,
+      "year": 1998,
+      "ym": "1998-10"
+    },
+    {
+      "co2_ppm": 365.67,
+      "gistemp_c": 0.43,
+      "month": 11,
+      "nino34_anom_c": -1.1,
+      "year": 1998,
+      "ym": "1998-11"
+    },
+    {
+      "co2_ppm": 367.3,
+      "gistemp_c": 0.55,
+      "month": 12,
+      "nino34_anom_c": -1.59,
+      "year": 1998,
+      "ym": "1998-12"
+    },
+    {
+      "co2_ppm": 368.35,
+      "gistemp_c": 0.48,
+      "month": 1,
+      "nino34_anom_c": -1.7,
+      "year": 1999,
+      "ym": "1999-01"
+    },
+    {
+      "co2_ppm": 369.28,
+      "gistemp_c": 0.64,
+      "month": 2,
+      "nino34_anom_c": -1.22,
+      "year": 1999,
+      "ym": "1999-02"
+    },
+    {
+      "co2_ppm": 369.84,
+      "gistemp_c": 0.33,
+      "month": 3,
+      "nino34_anom_c": -0.82,
+      "year": 1999,
+      "ym": "1999-03"
+    },
+    {
+      "co2_ppm": 371.15,
+      "gistemp_c": 0.32,
+      "month": 4,
+      "nino34_anom_c": -0.72,
+      "year": 1999,
+      "ym": "1999-04"
+    },
+    {
+      "co2_ppm": 371.12,
+      "gistemp_c": 0.26,
+      "month": 5,
+      "nino34_anom_c": -0.85,
+      "year": 1999,
+      "ym": "1999-05"
+    },
+    {
+      "co2_ppm": 370.46,
+      "gistemp_c": 0.36,
+      "month": 6,
+      "nino34_anom_c": -0.79,
+      "year": 1999,
+      "ym": "1999-06"
+    },
+    {
+      "co2_ppm": 369.61,
+      "gistemp_c": 0.39,
+      "month": 7,
+      "nino34_anom_c": -0.86,
+      "year": 1999,
+      "ym": "1999-07"
+    },
+    {
+      "co2_ppm": 367.06,
+      "gistemp_c": 0.31,
+      "month": 8,
+      "nino34_anom_c": -1.04,
+      "year": 1999,
+      "ym": "1999-08"
+    },
+    {
+      "co2_ppm": 364.95,
+      "gistemp_c": 0.39,
+      "month": 9,
+      "nino34_anom_c": -0.92,
+      "year": 1999,
+      "ym": "1999-09"
+    },
+    {
+      "co2_ppm": 365.52,
+      "gistemp_c": 0.34,
+      "month": 10,
+      "nino34_anom_c": -1.02,
+      "year": 1999,
+      "ym": "1999-10"
+    },
+    {
+      "co2_ppm": 366.88,
+      "gistemp_c": 0.37,
+      "month": 11,
+      "nino34_anom_c": -1.44,
+      "year": 1999,
+      "ym": "1999-11"
+    },
+    {
+      "co2_ppm": 368.26,
+      "gistemp_c": 0.41,
+      "month": 12,
+      "nino34_anom_c": -1.57,
+      "year": 1999,
+      "ym": "1999-12"
+    },
+    {
+      "co2_ppm": 369.45,
+      "gistemp_c": 0.25,
+      "month": 1,
+      "nino34_anom_c": -1.55,
+      "year": 2000,
+      "ym": "2000-01"
+    },
+    {
+      "co2_ppm": 369.71,
+      "gistemp_c": 0.56,
+      "month": 2,
+      "nino34_anom_c": -1.26,
+      "year": 2000,
+      "ym": "2000-02"
+    },
+    {
+      "co2_ppm": 370.75,
+      "gistemp_c": 0.55,
+      "month": 3,
+      "nino34_anom_c": -0.97,
+      "year": 2000,
+      "ym": "2000-03"
+    },
+    {
+      "co2_ppm": 371.98,
+      "gistemp_c": 0.56,
+      "month": 4,
+      "nino34_anom_c": -0.69,
+      "year": 2000,
+      "ym": "2000-04"
+    },
+    {
+      "co2_ppm": 371.75,
+      "gistemp_c": 0.36,
+      "month": 5,
+      "nino34_anom_c": -0.75,
+      "year": 2000,
+      "ym": "2000-05"
+    },
+    {
+      "co2_ppm": 371.87,
+      "gistemp_c": 0.4,
+      "month": 6,
+      "nino34_anom_c": -0.56,
+      "year": 2000,
+      "ym": "2000-06"
+    },
+    {
+      "co2_ppm": 370.02,
+      "gistemp_c": 0.39,
+      "month": 7,
+      "nino34_anom_c": -0.53,
+      "year": 2000,
+      "ym": "2000-07"
+    },
+    {
+      "co2_ppm": 368.27,
+      "gistemp_c": 0.42,
+      "month": 8,
+      "nino34_anom_c": -0.32,
+      "year": 2000,
+      "ym": "2000-08"
+    },
+    {
+      "co2_ppm": 367.15,
+      "gistemp_c": 0.39,
+      "month": 9,
+      "nino34_anom_c": -0.32,
+      "year": 2000,
+      "ym": "2000-09"
+    },
+    {
+      "co2_ppm": 367.18,
+      "gistemp_c": 0.27,
+      "month": 10,
+      "nino34_anom_c": -0.59,
+      "year": 2000,
+      "ym": "2000-10"
+    },
+    {
+      "co2_ppm": 368.53,
+      "gistemp_c": 0.31,
+      "month": 11,
+      "nino34_anom_c": -0.69,
+      "year": 2000,
+      "ym": "2000-11"
+    },
+    {
+      "co2_ppm": 369.83,
+      "gistemp_c": 0.28,
+      "month": 12,
+      "nino34_anom_c": -0.98,
+      "year": 2000,
+      "ym": "2000-12"
+    },
+    {
+      "co2_ppm": 370.76,
+      "gistemp_c": 0.45,
+      "month": 1,
+      "nino34_anom_c": -0.66,
+      "year": 2001,
+      "ym": "2001-01"
+    },
+    {
+      "co2_ppm": 371.69,
+      "gistemp_c": 0.44,
+      "month": 2,
+      "nino34_anom_c": -0.63,
+      "year": 2001,
+      "ym": "2001-02"
+    },
+    {
+      "co2_ppm": 372.63,
+      "gistemp_c": 0.56,
+      "month": 3,
+      "nino34_anom_c": -0.32,
+      "year": 2001,
+      "ym": "2001-03"
+    },
+    {
+      "co2_ppm": 373.55,
+      "gistemp_c": 0.5,
+      "month": 4,
+      "nino34_anom_c": -0.34,
+      "year": 2001,
+      "ym": "2001-04"
+    },
+    {
+      "co2_ppm": 374.03,
+      "gistemp_c": 0.58,
+      "month": 5,
+      "nino34_anom_c": -0.19,
+      "year": 2001,
+      "ym": "2001-05"
+    },
+    {
+      "co2_ppm": 373.4,
+      "gistemp_c": 0.53,
+      "month": 6,
+      "nino34_anom_c": -0.03,
+      "year": 2001,
+      "ym": "2001-06"
+    },
+    {
+      "co2_ppm": 371.68,
+      "gistemp_c": 0.59,
+      "month": 7,
+      "nino34_anom_c": -0.0,
+      "year": 2001,
+      "ym": "2001-07"
+    },
+    {
+      "co2_ppm": 369.78,
+      "gistemp_c": 0.48,
+      "month": 8,
+      "nino34_anom_c": -0.1,
+      "year": 2001,
+      "ym": "2001-08"
+    },
+    {
+      "co2_ppm": 368.34,
+      "gistemp_c": 0.52,
+      "month": 9,
+      "nino34_anom_c": -0.29,
+      "year": 2001,
+      "ym": "2001-09"
+    },
+    {
+      "co2_ppm": 368.61,
+      "gistemp_c": 0.5,
+      "month": 10,
+      "nino34_anom_c": -0.07,
+      "year": 2001,
+      "ym": "2001-10"
+    },
+    {
+      "co2_ppm": 369.94,
+      "gistemp_c": 0.72,
+      "month": 11,
+      "nino34_anom_c": -0.41,
+      "year": 2001,
+      "ym": "2001-11"
+    },
+    {
+      "co2_ppm": 371.42,
+      "gistemp_c": 0.56,
+      "month": 12,
+      "nino34_anom_c": -0.49,
+      "year": 2001,
+      "ym": "2001-12"
+    },
+    {
+      "co2_ppm": 372.7,
+      "gistemp_c": 0.77,
+      "month": 1,
+      "nino34_anom_c": -0.05,
+      "year": 2002,
+      "ym": "2002-01"
+    },
+    {
+      "co2_ppm": 373.37,
+      "gistemp_c": 0.79,
+      "month": 2,
+      "nino34_anom_c": 0.11,
+      "year": 2002,
+      "ym": "2002-02"
+    },
+    {
+      "co2_ppm": 374.29,
+      "gistemp_c": 0.89,
+      "month": 3,
+      "nino34_anom_c": 0.16,
+      "year": 2002,
+      "ym": "2002-03"
+    },
+    {
+      "co2_ppm": 375.19,
+      "gistemp_c": 0.58,
+      "month": 4,
+      "nino34_anom_c": 0.08,
+      "year": 2002,
+      "ym": "2002-04"
+    },
+    {
+      "co2_ppm": 375.93,
+      "gistemp_c": 0.64,
+      "month": 5,
+      "nino34_anom_c": 0.23,
+      "year": 2002,
+      "ym": "2002-05"
+    },
+    {
+      "co2_ppm": 375.69,
+      "gistemp_c": 0.53,
+      "month": 6,
+      "nino34_anom_c": 0.6,
+      "year": 2002,
+      "ym": "2002-06"
+    },
+    {
+      "co2_ppm": 374.16,
+      "gistemp_c": 0.62,
+      "month": 7,
+      "nino34_anom_c": 0.54,
+      "year": 2002,
+      "ym": "2002-07"
+    },
+    {
+      "co2_ppm": 372.03,
+      "gistemp_c": 0.53,
+      "month": 8,
+      "nino34_anom_c": 0.59,
+      "year": 2002,
+      "ym": "2002-08"
+    },
+    {
+      "co2_ppm": 370.92,
+      "gistemp_c": 0.65,
+      "month": 9,
+      "nino34_anom_c": 0.79,
+      "year": 2002,
+      "ym": "2002-09"
+    },
+    {
+      "co2_ppm": 370.73,
+      "gistemp_c": 0.54,
+      "month": 10,
+      "nino34_anom_c": 0.97,
+      "year": 2002,
+      "ym": "2002-10"
+    },
+    {
+      "co2_ppm": 372.43,
+      "gistemp_c": 0.59,
+      "month": 11,
+      "nino34_anom_c": 1.24,
+      "year": 2002,
+      "ym": "2002-11"
+    },
+    {
+      "co2_ppm": 373.98,
+      "gistemp_c": 0.45,
+      "month": 12,
+      "nino34_anom_c": 1.37,
+      "year": 2002,
+      "ym": "2002-12"
+    },
+    {
+      "co2_ppm": 375.07,
+      "gistemp_c": 0.75,
+      "month": 1,
+      "nino34_anom_c": 0.64,
+      "year": 2003,
+      "ym": "2003-01"
+    },
+    {
+      "co2_ppm": 375.82,
+      "gistemp_c": 0.58,
+      "month": 2,
+      "nino34_anom_c": 0.69,
+      "year": 2003,
+      "ym": "2003-02"
+    },
+    {
+      "co2_ppm": 376.64,
+      "gistemp_c": 0.6,
+      "month": 3,
+      "nino34_anom_c": 0.46,
+      "year": 2003,
+      "ym": "2003-03"
+    },
+    {
+      "co2_ppm": 377.92,
+      "gistemp_c": 0.55,
+      "month": 4,
+      "nino34_anom_c": 0.01,
+      "year": 2003,
+      "ym": "2003-04"
+    },
+    {
+      "co2_ppm": 378.78,
+      "gistemp_c": 0.61,
+      "month": 5,
+      "nino34_anom_c": -0.48,
+      "year": 2003,
+      "ym": "2003-05"
+    },
+    {
+      "co2_ppm": 378.46,
+      "gistemp_c": 0.48,
+      "month": 6,
+      "nino34_anom_c": -0.05,
+      "year": 2003,
+      "ym": "2003-06"
+    },
+    {
+      "co2_ppm": 376.88,
+      "gistemp_c": 0.58,
+      "month": 7,
+      "nino34_anom_c": 0.13,
+      "year": 2003,
+      "ym": "2003-07"
+    },
+    {
+      "co2_ppm": 374.57,
+      "gistemp_c": 0.63,
+      "month": 8,
+      "nino34_anom_c": 0.21,
+      "year": 2003,
+      "ym": "2003-08"
+    },
+    {
+      "co2_ppm": 373.34,
+      "gistemp_c": 0.62,
+      "month": 9,
+      "nino34_anom_c": 0.08,
+      "year": 2003,
+      "ym": "2003-09"
+    },
+    {
+      "co2_ppm": 373.31,
+      "gistemp_c": 0.72,
+      "month": 10,
+      "nino34_anom_c": 0.4,
+      "year": 2003,
+      "ym": "2003-10"
+    },
+    {
+      "co2_ppm": 374.84,
+      "gistemp_c": 0.53,
+      "month": 11,
+      "nino34_anom_c": 0.21,
+      "year": 2003,
+      "ym": "2003-11"
+    },
+    {
+      "co2_ppm": 376.17,
+      "gistemp_c": 0.75,
+      "month": 12,
+      "nino34_anom_c": 0.28,
+      "year": 2003,
+      "ym": "2003-12"
+    },
+    {
+      "co2_ppm": 377.17,
+      "gistemp_c": 0.58,
+      "month": 1,
+      "nino34_anom_c": 0.41,
+      "year": 2004,
+      "ym": "2004-01"
+    },
+    {
+      "co2_ppm": 378.05,
+      "gistemp_c": 0.73,
+      "month": 2,
+      "nino34_anom_c": 0.34,
+      "year": 2004,
+      "ym": "2004-02"
+    },
+    {
+      "co2_ppm": 379.06,
+      "gistemp_c": 0.63,
+      "month": 3,
+      "nino34_anom_c": 0.07,
+      "year": 2004,
+      "ym": "2004-03"
+    },
+    {
+      "co2_ppm": 380.54,
+      "gistemp_c": 0.61,
+      "month": 4,
+      "nino34_anom_c": 0.16,
+      "year": 2004,
+      "ym": "2004-04"
+    },
+    {
+      "co2_ppm": 380.8,
+      "gistemp_c": 0.37,
+      "month": 5,
+      "nino34_anom_c": 0.08,
+      "year": 2004,
+      "ym": "2004-05"
+    },
+    {
+      "co2_ppm": 379.86,
+      "gistemp_c": 0.45,
+      "month": 6,
+      "nino34_anom_c": 0.13,
+      "year": 2004,
+      "ym": "2004-06"
+    },
+    {
+      "co2_ppm": 377.65,
+      "gistemp_c": 0.26,
+      "month": 7,
+      "nino34_anom_c": 0.47,
+      "year": 2004,
+      "ym": "2004-07"
+    },
+    {
+      "co2_ppm": 376.17,
+      "gistemp_c": 0.44,
+      "month": 8,
+      "nino34_anom_c": 0.58,
+      "year": 2004,
+      "ym": "2004-08"
+    },
+    {
+      "co2_ppm": 374.43,
+      "gistemp_c": 0.5,
+      "month": 9,
+      "nino34_anom_c": 0.59,
+      "year": 2004,
+      "ym": "2004-09"
+    },
+    {
+      "co2_ppm": 374.63,
+      "gistemp_c": 0.61,
+      "month": 10,
+      "nino34_anom_c": 0.58,
+      "year": 2004,
+      "ym": "2004-10"
+    },
+    {
+      "co2_ppm": 376.33,
+      "gistemp_c": 0.73,
+      "month": 11,
+      "nino34_anom_c": 0.66,
+      "year": 2004,
+      "ym": "2004-11"
+    },
+    {
+      "co2_ppm": 377.68,
+      "gistemp_c": 0.51,
+      "month": 12,
+      "nino34_anom_c": 0.7,
+      "year": 2004,
+      "ym": "2004-12"
+    },
+    {
+      "co2_ppm": 378.63,
+      "gistemp_c": 0.75,
+      "month": 1,
+      "nino34_anom_c": 0.77,
+      "year": 2005,
+      "ym": "2005-01"
+    },
+    {
+      "co2_ppm": 379.91,
+      "gistemp_c": 0.6,
+      "month": 2,
+      "nino34_anom_c": 0.4,
+      "year": 2005,
+      "ym": "2005-02"
+    },
+    {
+      "co2_ppm": 380.95,
+      "gistemp_c": 0.75,
+      "month": 3,
+      "nino34_anom_c": 0.5,
+      "year": 2005,
+      "ym": "2005-03"
+    },
+    {
+      "co2_ppm": 382.48,
+      "gistemp_c": 0.67,
+      "month": 4,
+      "nino34_anom_c": 0.3,
+      "year": 2005,
+      "ym": "2005-04"
+    },
+    {
+      "co2_ppm": 382.64,
+      "gistemp_c": 0.63,
+      "month": 5,
+      "nino34_anom_c": 0.32,
+      "year": 2005,
+      "ym": "2005-05"
+    },
+    {
+      "co2_ppm": 382.4,
+      "gistemp_c": 0.65,
+      "month": 6,
+      "nino34_anom_c": 0.2,
+      "year": 2005,
+      "ym": "2005-06"
+    },
+    {
+      "co2_ppm": 380.93,
+      "gistemp_c": 0.62,
+      "month": 7,
+      "nino34_anom_c": -0.22,
+      "year": 2005,
+      "ym": "2005-07"
+    },
+    {
+      "co2_ppm": 378.93,
+      "gistemp_c": 0.6,
+      "month": 8,
+      "nino34_anom_c": -0.09,
+      "year": 2005,
+      "ym": "2005-08"
+    },
+    {
+      "co2_ppm": 376.89,
+      "gistemp_c": 0.72,
+      "month": 9,
+      "nino34_anom_c": -0.1,
+      "year": 2005,
+      "ym": "2005-09"
+    },
+    {
+      "co2_ppm": 377.2,
+      "gistemp_c": 0.76,
+      "month": 10,
+      "nino34_anom_c": -0.12,
+      "year": 2005,
+      "ym": "2005-10"
+    },
+    {
+      "co2_ppm": 378.54,
+      "gistemp_c": 0.75,
+      "month": 11,
+      "nino34_anom_c": -0.58,
+      "year": 2005,
+      "ym": "2005-11"
+    },
+    {
+      "co2_ppm": 380.3,
+      "gistemp_c": 0.68,
+      "month": 12,
+      "nino34_anom_c": -0.99,
+      "year": 2005,
+      "ym": "2005-12"
+    },
+    {
+      "co2_ppm": 381.58,
+      "gistemp_c": 0.56,
+      "month": 1,
+      "nino34_anom_c": -0.87,
+      "year": 2006,
+      "ym": "2006-01"
+    },
+    {
+      "co2_ppm": 382.4,
+      "gistemp_c": 0.74,
+      "month": 2,
+      "nino34_anom_c": -0.71,
+      "year": 2006,
+      "ym": "2006-02"
+    },
+    {
+      "co2_ppm": 382.86,
+      "gistemp_c": 0.64,
+      "month": 3,
+      "nino34_anom_c": -0.8,
+      "year": 2006,
+      "ym": "2006-03"
+    },
+    {
+      "co2_ppm": 384.8,
+      "gistemp_c": 0.47,
+      "month": 4,
+      "nino34_anom_c": -0.37,
+      "year": 2006,
+      "ym": "2006-04"
+    },
+    {
+      "co2_ppm": 385.22,
+      "gistemp_c": 0.48,
+      "month": 5,
+      "nino34_anom_c": -0.16,
+      "year": 2006,
+      "ym": "2006-05"
+    },
+    {
+      "co2_ppm": 384.24,
+      "gistemp_c": 0.67,
+      "month": 6,
+      "nino34_anom_c": -0.02,
+      "year": 2006,
+      "ym": "2006-06"
+    },
+    {
+      "co2_ppm": 382.65,
+      "gistemp_c": 0.54,
+      "month": 7,
+      "nino34_anom_c": 0.03,
+      "year": 2006,
+      "ym": "2006-07"
+    },
+    {
+      "co2_ppm": 380.6,
+      "gistemp_c": 0.72,
+      "month": 8,
+      "nino34_anom_c": 0.37,
+      "year": 2006,
+      "ym": "2006-08"
+    },
+    {
+      "co2_ppm": 379.04,
+      "gistemp_c": 0.66,
+      "month": 9,
+      "nino34_anom_c": 0.6,
+      "year": 2006,
+      "ym": "2006-09"
+    },
+    {
+      "co2_ppm": 379.33,
+      "gistemp_c": 0.71,
+      "month": 10,
+      "nino34_anom_c": 0.66,
+      "year": 2006,
+      "ym": "2006-10"
+    },
+    {
+      "co2_ppm": 380.35,
+      "gistemp_c": 0.74,
+      "month": 11,
+      "nino34_anom_c": 0.89,
+      "year": 2006,
+      "ym": "2006-11"
+    },
+    {
+      "co2_ppm": 382.02,
+      "gistemp_c": 0.8,
+      "month": 12,
+      "nino34_anom_c": 1.12,
+      "year": 2006,
+      "ym": "2006-12"
+    },
+    {
+      "co2_ppm": 383.1,
+      "gistemp_c": 1.02,
+      "month": 1,
+      "nino34_anom_c": 0.65,
+      "year": 2007,
+      "ym": "2007-01"
+    },
+    {
+      "co2_ppm": 384.12,
+      "gistemp_c": 0.71,
+      "month": 2,
+      "nino34_anom_c": 0.11,
+      "year": 2007,
+      "ym": "2007-02"
+    },
+    {
+      "co2_ppm": 384.81,
+      "gistemp_c": 0.72,
+      "month": 3,
+      "nino34_anom_c": -0.17,
+      "year": 2007,
+      "ym": "2007-03"
+    },
+    {
+      "co2_ppm": 386.73,
+      "gistemp_c": 0.77,
+      "month": 4,
+      "nino34_anom_c": -0.27,
+      "year": 2007,
+      "ym": "2007-04"
+    },
+    {
+      "co2_ppm": 386.78,
+      "gistemp_c": 0.69,
+      "month": 5,
+      "nino34_anom_c": -0.5,
+      "year": 2007,
+      "ym": "2007-05"
+    },
+    {
+      "co2_ppm": 386.33,
+      "gistemp_c": 0.61,
+      "month": 6,
+      "nino34_anom_c": -0.24,
+      "year": 2007,
+      "ym": "2007-06"
+    },
+    {
+      "co2_ppm": 384.73,
+      "gistemp_c": 0.6,
+      "month": 7,
+      "nino34_anom_c": -0.49,
+      "year": 2007,
+      "ym": "2007-07"
+    },
+    {
+      "co2_ppm": 382.24,
+      "gistemp_c": 0.6,
+      "month": 8,
+      "nino34_anom_c": -0.72,
+      "year": 2007,
+      "ym": "2007-08"
+    },
+    {
+      "co2_ppm": 381.2,
+      "gistemp_c": 0.61,
+      "month": 9,
+      "nino34_anom_c": -1.08,
+      "year": 2007,
+      "ym": "2007-09"
+    },
+    {
+      "co2_ppm": 381.37,
+      "gistemp_c": 0.59,
+      "month": 10,
+      "nino34_anom_c": -1.34,
+      "year": 2007,
+      "ym": "2007-10"
+    },
+    {
+      "co2_ppm": 382.7,
+      "gistemp_c": 0.59,
+      "month": 11,
+      "nino34_anom_c": -1.7,
+      "year": 2007,
+      "ym": "2007-11"
+    },
+    {
+      "co2_ppm": 384.19,
+      "gistemp_c": 0.5,
+      "month": 12,
+      "nino34_anom_c": -1.66,
+      "year": 2007,
+      "ym": "2007-12"
+    },
+    {
+      "co2_ppm": 385.78,
+      "gistemp_c": 0.3,
+      "month": 1,
+      "nino34_anom_c": -1.79,
+      "year": 2008,
+      "ym": "2008-01"
+    },
+    {
+      "co2_ppm": 386.06,
+      "gistemp_c": 0.38,
+      "month": 2,
+      "nino34_anom_c": -1.8,
+      "year": 2008,
+      "ym": "2008-02"
+    },
+    {
+      "co2_ppm": 386.28,
+      "gistemp_c": 0.75,
+      "month": 3,
+      "nino34_anom_c": -1.24,
+      "year": 2008,
+      "ym": "2008-03"
+    },
+    {
+      "co2_ppm": 387.33,
+      "gistemp_c": 0.54,
+      "month": 4,
+      "nino34_anom_c": -1.05,
+      "year": 2008,
+      "ym": "2008-04"
+    },
+    {
+      "co2_ppm": 388.78,
+      "gistemp_c": 0.5,
+      "month": 5,
+      "nino34_anom_c": -0.83,
+      "year": 2008,
+      "ym": "2008-05"
+    },
+    {
+      "co2_ppm": 387.99,
+      "gistemp_c": 0.5,
+      "month": 6,
+      "nino34_anom_c": -0.64,
+      "year": 2008,
+      "ym": "2008-06"
+    },
+    {
+      "co2_ppm": 386.61,
+      "gistemp_c": 0.6,
+      "month": 7,
+      "nino34_anom_c": -0.18,
+      "year": 2008,
+      "ym": "2008-07"
+    },
+    {
+      "co2_ppm": 384.32,
+      "gistemp_c": 0.45,
+      "month": 8,
+      "nino34_anom_c": -0.16,
+      "year": 2008,
+      "ym": "2008-08"
+    },
+    {
+      "co2_ppm": 383.41,
+      "gistemp_c": 0.61,
+      "month": 9,
+      "nino34_anom_c": -0.25,
+      "year": 2008,
+      "ym": "2008-09"
+    },
+    {
+      "co2_ppm": 383.22,
+      "gistemp_c": 0.67,
+      "month": 10,
+      "nino34_anom_c": -0.31,
+      "year": 2008,
+      "ym": "2008-10"
+    },
+    {
+      "co2_ppm": 384.41,
+      "gistemp_c": 0.7,
+      "month": 11,
+      "nino34_anom_c": -0.49,
+      "year": 2008,
+      "ym": "2008-11"
+    },
+    {
+      "co2_ppm": 385.79,
+      "gistemp_c": 0.54,
+      "month": 12,
+      "nino34_anom_c": -0.89,
+      "year": 2008,
+      "ym": "2008-12"
+    },
+    {
+      "co2_ppm": 387.17,
+      "gistemp_c": 0.65,
+      "month": 1,
+      "nino34_anom_c": -0.98,
+      "year": 2009,
+      "ym": "2009-01"
+    },
+    {
+      "co2_ppm": 387.7,
+      "gistemp_c": 0.54,
+      "month": 2,
+      "nino34_anom_c": -0.78,
+      "year": 2009,
+      "ym": "2009-02"
+    },
+    {
+      "co2_ppm": 389.04,
+      "gistemp_c": 0.54,
+      "month": 3,
+      "nino34_anom_c": -0.74,
+      "year": 2009,
+      "ym": "2009-03"
+    },
+    {
+      "co2_ppm": 389.76,
+      "gistemp_c": 0.61,
+      "month": 4,
+      "nino34_anom_c": -0.37,
+      "year": 2009,
+      "ym": "2009-04"
+    },
+    {
+      "co2_ppm": 390.36,
+      "gistemp_c": 0.66,
+      "month": 5,
+      "nino34_anom_c": 0.07,
+      "year": 2009,
+      "ym": "2009-05"
+    },
+    {
+      "co2_ppm": 389.7,
+      "gistemp_c": 0.64,
+      "month": 6,
+      "nino34_anom_c": 0.41,
+      "year": 2009,
+      "ym": "2009-06"
+    },
+    {
+      "co2_ppm": 388.24,
+      "gistemp_c": 0.74,
+      "month": 7,
+      "nino34_anom_c": 0.56,
+      "year": 2009,
+      "ym": "2009-07"
+    },
+    {
+      "co2_ppm": 386.29,
+      "gistemp_c": 0.69,
+      "month": 8,
+      "nino34_anom_c": 0.53,
+      "year": 2009,
+      "ym": "2009-08"
+    },
+    {
+      "co2_ppm": 384.95,
+      "gistemp_c": 0.72,
+      "month": 9,
+      "nino34_anom_c": 0.6,
+      "year": 2009,
+      "ym": "2009-09"
+    },
+    {
+      "co2_ppm": 384.64,
+      "gistemp_c": 0.65,
+      "month": 10,
+      "nino34_anom_c": 0.85,
+      "year": 2009,
+      "ym": "2009-10"
+    },
+    {
+      "co2_ppm": 386.23,
+      "gistemp_c": 0.8,
+      "month": 11,
+      "nino34_anom_c": 1.34,
+      "year": 2009,
+      "ym": "2009-11"
+    },
+    {
+      "co2_ppm": 387.63,
+      "gistemp_c": 0.68,
+      "month": 12,
+      "nino34_anom_c": 1.74,
+      "year": 2009,
+      "ym": "2009-12"
+    },
+    {
+      "co2_ppm": 388.91,
+      "gistemp_c": 0.75,
+      "month": 1,
+      "nino34_anom_c": 1.42,
+      "year": 2010,
+      "ym": "2010-01"
+    },
+    {
+      "co2_ppm": 390.41,
+      "gistemp_c": 0.84,
+      "month": 2,
+      "nino34_anom_c": 1.27,
+      "year": 2010,
+      "ym": "2010-02"
+    },
+    {
+      "co2_ppm": 391.37,
+      "gistemp_c": 0.93,
+      "month": 3,
+      "nino34_anom_c": 0.95,
+      "year": 2010,
+      "ym": "2010-03"
+    },
+    {
+      "co2_ppm": 392.67,
+      "gistemp_c": 0.85,
+      "month": 4,
+      "nino34_anom_c": 0.43,
+      "year": 2010,
+      "ym": "2010-04"
+    },
+    {
+      "co2_ppm": 393.21,
+      "gistemp_c": 0.76,
+      "month": 5,
+      "nino34_anom_c": -0.24,
+      "year": 2010,
+      "ym": "2010-05"
+    },
+    {
+      "co2_ppm": 392.38,
+      "gistemp_c": 0.68,
+      "month": 6,
+      "nino34_anom_c": -0.66,
+      "year": 2010,
+      "ym": "2010-06"
+    },
+    {
+      "co2_ppm": 390.41,
+      "gistemp_c": 0.63,
+      "month": 7,
+      "nino34_anom_c": -1.06,
+      "year": 2010,
+      "ym": "2010-07"
+    },
+    {
+      "co2_ppm": 388.54,
+      "gistemp_c": 0.66,
+      "month": 8,
+      "nino34_anom_c": -1.22,
+      "year": 2010,
+      "ym": "2010-08"
+    },
+    {
+      "co2_ppm": 387.03,
+      "gistemp_c": 0.63,
+      "month": 9,
+      "nino34_anom_c": -1.44,
+      "year": 2010,
+      "ym": "2010-09"
+    },
+    {
+      "co2_ppm": 387.43,
+      "gistemp_c": 0.71,
+      "month": 10,
+      "nino34_anom_c": -1.63,
+      "year": 2010,
+      "ym": "2010-10"
+    },
+    {
+      "co2_ppm": 388.87,
+      "gistemp_c": 0.82,
+      "month": 11,
+      "nino34_anom_c": -1.55,
+      "year": 2010,
+      "ym": "2010-11"
+    },
+    {
+      "co2_ppm": 389.99,
+      "gistemp_c": 0.46,
+      "month": 12,
+      "nino34_anom_c": -1.53,
+      "year": 2010,
+      "ym": "2010-12"
+    },
+    {
+      "co2_ppm": 391.5,
+      "gistemp_c": 0.53,
+      "month": 1,
+      "nino34_anom_c": -1.33,
+      "year": 2011,
+      "ym": "2011-01"
+    },
+    {
+      "co2_ppm": 392.05,
+      "gistemp_c": 0.48,
+      "month": 2,
+      "nino34_anom_c": -1.0,
+      "year": 2011,
+      "ym": "2011-02"
+    },
+    {
+      "co2_ppm": 392.8,
+      "gistemp_c": 0.66,
+      "month": 3,
+      "nino34_anom_c": -0.83,
+      "year": 2011,
+      "ym": "2011-03"
+    },
+    {
+      "co2_ppm": 393.44,
+      "gistemp_c": 0.64,
+      "month": 4,
+      "nino34_anom_c": -0.71,
+      "year": 2011,
+      "ym": "2011-04"
+    },
+    {
+      "co2_ppm": 394.41,
+      "gistemp_c": 0.53,
+      "month": 5,
+      "nino34_anom_c": -0.5,
+      "year": 2011,
+      "ym": "2011-05"
+    },
+    {
+      "co2_ppm": 393.95,
+      "gistemp_c": 0.62,
+      "month": 6,
+      "nino34_anom_c": -0.28,
+      "year": 2011,
+      "ym": "2011-06"
+    },
+    {
+      "co2_ppm": 392.72,
+      "gistemp_c": 0.71,
+      "month": 7,
+      "nino34_anom_c": -0.22,
+      "year": 2011,
+      "ym": "2011-07"
+    },
+    {
+      "co2_ppm": 390.33,
+      "gistemp_c": 0.74,
+      "month": 8,
+      "nino34_anom_c": -0.6,
+      "year": 2011,
+      "ym": "2011-08"
+    },
+    {
+      "co2_ppm": 389.28,
+      "gistemp_c": 0.56,
+      "month": 9,
+      "nino34_anom_c": -0.68,
+      "year": 2011,
+      "ym": "2011-09"
+    },
+    {
+      "co2_ppm": 389.19,
+      "gistemp_c": 0.65,
+      "month": 10,
+      "nino34_anom_c": -1.01,
+      "year": 2011,
+      "ym": "2011-10"
+    },
+    {
+      "co2_ppm": 390.48,
+      "gistemp_c": 0.6,
+      "month": 11,
+      "nino34_anom_c": -1.12,
+      "year": 2011,
+      "ym": "2011-11"
+    },
+    {
+      "co2_ppm": 392.06,
+      "gistemp_c": 0.61,
+      "month": 12,
+      "nino34_anom_c": -0.91,
+      "year": 2011,
+      "ym": "2011-12"
+    },
+    {
+      "co2_ppm": 393.31,
+      "gistemp_c": 0.48,
+      "month": 1,
+      "nino34_anom_c": -0.7,
+      "year": 2012,
+      "ym": "2012-01"
+    },
+    {
+      "co2_ppm": 394.04,
+      "gistemp_c": 0.49,
+      "month": 2,
+      "nino34_anom_c": -0.49,
+      "year": 2012,
+      "ym": "2012-02"
+    },
+    {
+      "co2_ppm": 394.59,
+      "gistemp_c": 0.57,
+      "month": 3,
+      "nino34_anom_c": -0.46,
+      "year": 2012,
+      "ym": "2012-03"
+    },
+    {
+      "co2_ppm": 396.38,
+      "gistemp_c": 0.73,
+      "month": 4,
+      "nino34_anom_c": -0.36,
+      "year": 2012,
+      "ym": "2012-04"
+    },
+    {
+      "co2_ppm": 396.93,
+      "gistemp_c": 0.79,
+      "month": 5,
+      "nino34_anom_c": -0.21,
+      "year": 2012,
+      "ym": "2012-05"
+    },
+    {
+      "co2_ppm": 395.91,
+      "gistemp_c": 0.65,
+      "month": 6,
+      "nino34_anom_c": 0.05,
+      "year": 2012,
+      "ym": "2012-06"
+    },
+    {
+      "co2_ppm": 394.56,
+      "gistemp_c": 0.59,
+      "month": 7,
+      "nino34_anom_c": 0.26,
+      "year": 2012,
+      "ym": "2012-07"
+    },
+    {
+      "co2_ppm": 392.59,
+      "gistemp_c": 0.66,
+      "month": 8,
+      "nino34_anom_c": 0.54,
+      "year": 2012,
+      "ym": "2012-08"
+    },
+    {
+      "co2_ppm": 391.32,
+      "gistemp_c": 0.72,
+      "month": 9,
+      "nino34_anom_c": 0.38,
+      "year": 2012,
+      "ym": "2012-09"
+    },
+    {
+      "co2_ppm": 391.27,
+      "gistemp_c": 0.8,
+      "month": 10,
+      "nino34_anom_c": 0.2,
+      "year": 2012,
+      "ym": "2012-10"
+    },
+    {
+      "co2_ppm": 393.2,
+      "gistemp_c": 0.78,
+      "month": 11,
+      "nino34_anom_c": 0.28,
+      "year": 2012,
+      "ym": "2012-11"
+    },
+    {
+      "co2_ppm": 394.57,
+      "gistemp_c": 0.52,
+      "month": 12,
+      "nino34_anom_c": -0.06,
+      "year": 2012,
+      "ym": "2012-12"
+    },
+    {
+      "co2_ppm": 395.78,
+      "gistemp_c": 0.71,
+      "month": 1,
+      "nino34_anom_c": -0.28,
+      "year": 2013,
+      "ym": "2013-01"
+    },
+    {
+      "co2_ppm": 397.03,
+      "gistemp_c": 0.62,
+      "month": 2,
+      "nino34_anom_c": -0.38,
+      "year": 2013,
+      "ym": "2013-02"
+    },
+    {
+      "co2_ppm": 397.66,
+      "gistemp_c": 0.67,
+      "month": 3,
+      "nino34_anom_c": -0.16,
+      "year": 2013,
+      "ym": "2013-03"
+    },
+    {
+      "co2_ppm": 398.64,
+      "gistemp_c": 0.53,
+      "month": 4,
+      "nino34_anom_c": -0.13,
+      "year": 2013,
+      "ym": "2013-04"
+    },
+    {
+      "co2_ppm": 400.02,
+      "gistemp_c": 0.6,
+      "month": 5,
+      "nino34_anom_c": -0.3,
+      "year": 2013,
+      "ym": "2013-05"
+    },
+    {
+      "co2_ppm": 398.81,
+      "gistemp_c": 0.7,
+      "month": 6,
+      "nino34_anom_c": -0.47,
+      "year": 2013,
+      "ym": "2013-06"
+    },
+    {
+      "co2_ppm": 397.51,
+      "gistemp_c": 0.6,
+      "month": 7,
+      "nino34_anom_c": -0.36,
+      "year": 2013,
+      "ym": "2013-07"
+    },
+    {
+      "co2_ppm": 395.39,
+      "gistemp_c": 0.71,
+      "month": 8,
+      "nino34_anom_c": -0.51,
+      "year": 2013,
+      "ym": "2013-08"
+    },
+    {
+      "co2_ppm": 393.72,
+      "gistemp_c": 0.76,
+      "month": 9,
+      "nino34_anom_c": -0.15,
+      "year": 2013,
+      "ym": "2013-09"
+    },
+    {
+      "co2_ppm": 393.9,
+      "gistemp_c": 0.7,
+      "month": 10,
+      "nino34_anom_c": -0.27,
+      "year": 2013,
+      "ym": "2013-10"
+    },
+    {
+      "co2_ppm": 395.36,
+      "gistemp_c": 0.84,
+      "month": 11,
+      "nino34_anom_c": 0.03,
+      "year": 2013,
+      "ym": "2013-11"
+    },
+    {
+      "co2_ppm": 397.03,
+      "gistemp_c": 0.7,
+      "month": 12,
+      "nino34_anom_c": -0.11,
+      "year": 2013,
+      "ym": "2013-12"
+    },
+    {
+      "co2_ppm": 398.04,
+      "gistemp_c": 0.77,
+      "month": 1,
+      "nino34_anom_c": -0.24,
+      "year": 2014,
+      "ym": "2014-01"
+    },
+    {
+      "co2_ppm": 398.27,
+      "gistemp_c": 0.55,
+      "month": 2,
+      "nino34_anom_c": -0.35,
+      "year": 2014,
+      "ym": "2014-02"
+    },
+    {
+      "co2_ppm": 399.91,
+      "gistemp_c": 0.78,
+      "month": 3,
+      "nino34_anom_c": -0.02,
+      "year": 2014,
+      "ym": "2014-03"
+    },
+    {
+      "co2_ppm": 401.51,
+      "gistemp_c": 0.81,
+      "month": 4,
+      "nino34_anom_c": 0.33,
+      "year": 2014,
+      "ym": "2014-04"
+    },
+    {
+      "co2_ppm": 401.96,
+      "gistemp_c": 0.87,
+      "month": 5,
+      "nino34_anom_c": 0.46,
+      "year": 2014,
+      "ym": "2014-05"
+    },
+    {
+      "co2_ppm": 401.43,
+      "gistemp_c": 0.67,
+      "month": 6,
+      "nino34_anom_c": 0.27,
+      "year": 2014,
+      "ym": "2014-06"
+    },
+    {
+      "co2_ppm": 399.27,
+      "gistemp_c": 0.59,
+      "month": 7,
+      "nino34_anom_c": -0.07,
+      "year": 2014,
+      "ym": "2014-07"
+    },
+    {
+      "co2_ppm": 397.18,
+      "gistemp_c": 0.83,
+      "month": 8,
+      "nino34_anom_c": 0.01,
+      "year": 2014,
+      "ym": "2014-08"
+    },
+    {
+      "co2_ppm": 395.54,
+      "gistemp_c": 0.87,
+      "month": 9,
+      "nino34_anom_c": 0.3,
+      "year": 2014,
+      "ym": "2014-09"
+    },
+    {
+      "co2_ppm": 396.17,
+      "gistemp_c": 0.8,
+      "month": 10,
+      "nino34_anom_c": 0.43,
+      "year": 2014,
+      "ym": "2014-10"
+    },
+    {
+      "co2_ppm": 397.4,
+      "gistemp_c": 0.68,
+      "month": 11,
+      "nino34_anom_c": 0.82,
+      "year": 2014,
+      "ym": "2014-11"
+    },
+    {
+      "co2_ppm": 399.08,
+      "gistemp_c": 0.79,
+      "month": 12,
+      "nino34_anom_c": 0.87,
+      "year": 2014,
+      "ym": "2014-12"
+    },
+    {
+      "co2_ppm": 400.18,
+      "gistemp_c": 0.87,
+      "month": 1,
+      "nino34_anom_c": 0.72,
+      "year": 2015,
+      "ym": "2015-01"
+    },
+    {
+      "co2_ppm": 400.55,
+      "gistemp_c": 0.91,
+      "month": 2,
+      "nino34_anom_c": 0.63,
+      "year": 2015,
+      "ym": "2015-02"
+    },
+    {
+      "co2_ppm": 401.74,
+      "gistemp_c": 0.96,
+      "month": 3,
+      "nino34_anom_c": 0.62,
+      "year": 2015,
+      "ym": "2015-03"
+    },
+    {
+      "co2_ppm": 403.35,
+      "gistemp_c": 0.75,
+      "month": 4,
+      "nino34_anom_c": 0.94,
+      "year": 2015,
+      "ym": "2015-04"
+    },
+    {
+      "co2_ppm": 404.15,
+      "gistemp_c": 0.8,
+      "month": 5,
+      "nino34_anom_c": 1.02,
+      "year": 2015,
+      "ym": "2015-05"
+    },
+    {
+      "co2_ppm": 402.97,
+      "gistemp_c": 0.81,
+      "month": 6,
+      "nino34_anom_c": 1.17,
+      "year": 2015,
+      "ym": "2015-06"
+    },
+    {
+      "co2_ppm": 401.46,
+      "gistemp_c": 0.74,
+      "month": 7,
+      "nino34_anom_c": 1.4,
+      "year": 2015,
+      "ym": "2015-07"
+    },
+    {
+      "co2_ppm": 399.11,
+      "gistemp_c": 0.8,
+      "month": 8,
+      "nino34_anom_c": 1.76,
+      "year": 2015,
+      "ym": "2015-08"
+    },
+    {
+      "co2_ppm": 397.82,
+      "gistemp_c": 0.83,
+      "month": 9,
+      "nino34_anom_c": 2.06,
+      "year": 2015,
+      "ym": "2015-09"
+    },
+    {
+      "co2_ppm": 398.49,
+      "gistemp_c": 1.08,
+      "month": 10,
+      "nino34_anom_c": 2.26,
+      "year": 2015,
+      "ym": "2015-10"
+    },
+    {
+      "co2_ppm": 400.27,
+      "gistemp_c": 1.06,
+      "month": 11,
+      "nino34_anom_c": 2.54,
+      "year": 2015,
+      "ym": "2015-11"
+    },
+    {
+      "co2_ppm": 402.06,
+      "gistemp_c": 1.17,
+      "month": 12,
+      "nino34_anom_c": 2.58,
+      "year": 2015,
+      "ym": "2015-12"
+    },
+    {
+      "co2_ppm": 402.73,
+      "gistemp_c": 1.18,
+      "month": 1,
+      "nino34_anom_c": 2.67,
+      "year": 2016,
+      "ym": "2016-01"
+    },
+    {
+      "co2_ppm": 404.25,
+      "gistemp_c": 1.36,
+      "month": 2,
+      "nino34_anom_c": 2.27,
+      "year": 2016,
+      "ym": "2016-02"
+    },
+    {
+      "co2_ppm": 405.06,
+      "gistemp_c": 1.35,
+      "month": 3,
+      "nino34_anom_c": 1.71,
+      "year": 2016,
+      "ym": "2016-03"
+    },
+    {
+      "co2_ppm": 407.6,
+      "gistemp_c": 1.09,
+      "month": 4,
+      "nino34_anom_c": 1.1,
+      "year": 2016,
+      "ym": "2016-04"
+    },
+    {
+      "co2_ppm": 407.9,
+      "gistemp_c": 0.96,
+      "month": 5,
+      "nino34_anom_c": 0.52,
+      "year": 2016,
+      "ym": "2016-05"
+    },
+    {
+      "co2_ppm": 406.99,
+      "gistemp_c": 0.81,
+      "month": 6,
+      "nino34_anom_c": 0.11,
+      "year": 2016,
+      "ym": "2016-06"
+    },
+    {
+      "co2_ppm": 404.59,
+      "gistemp_c": 0.84,
+      "month": 7,
+      "nino34_anom_c": -0.34,
+      "year": 2016,
+      "ym": "2016-07"
+    },
+    {
+      "co2_ppm": 402.45,
+      "gistemp_c": 1.02,
+      "month": 8,
+      "nino34_anom_c": -0.33,
+      "year": 2016,
+      "ym": "2016-08"
+    },
+    {
+      "co2_ppm": 401.23,
+      "gistemp_c": 0.9,
+      "month": 9,
+      "nino34_anom_c": -0.33,
+      "year": 2016,
+      "ym": "2016-09"
+    },
+    {
+      "co2_ppm": 401.79,
+      "gistemp_c": 0.87,
+      "month": 10,
+      "nino34_anom_c": -0.59,
+      "year": 2016,
+      "ym": "2016-10"
+    },
+    {
+      "co2_ppm": 403.72,
+      "gistemp_c": 0.92,
+      "month": 11,
+      "nino34_anom_c": -0.6,
+      "year": 2016,
+      "ym": "2016-11"
+    },
+    {
+      "co2_ppm": 404.64,
+      "gistemp_c": 0.86,
+      "month": 12,
+      "nino34_anom_c": -0.27,
+      "year": 2016,
+      "ym": "2016-12"
+    },
+    {
+      "co2_ppm": 406.36,
+      "gistemp_c": 1.02,
+      "month": 1,
+      "nino34_anom_c": -0.23,
+      "year": 2017,
+      "ym": "2017-01"
+    },
+    {
+      "co2_ppm": 406.66,
+      "gistemp_c": 1.13,
+      "month": 2,
+      "nino34_anom_c": 0.29,
+      "year": 2017,
+      "ym": "2017-02"
+    },
+    {
+      "co2_ppm": 407.54,
+      "gistemp_c": 1.15,
+      "month": 3,
+      "nino34_anom_c": 0.21,
+      "year": 2017,
+      "ym": "2017-03"
+    },
+    {
+      "co2_ppm": 409.22,
+      "gistemp_c": 0.94,
+      "month": 4,
+      "nino34_anom_c": 0.34,
+      "year": 2017,
+      "ym": "2017-04"
+    },
+    {
+      "co2_ppm": 409.89,
+      "gistemp_c": 0.91,
+      "month": 5,
+      "nino34_anom_c": 0.43,
+      "year": 2017,
+      "ym": "2017-05"
+    },
+    {
+      "co2_ppm": 409.08,
+      "gistemp_c": 0.71,
+      "month": 6,
+      "nino34_anom_c": 0.31,
+      "year": 2017,
+      "ym": "2017-06"
+    },
+    {
+      "co2_ppm": 407.33,
+      "gistemp_c": 0.82,
+      "month": 7,
+      "nino34_anom_c": 0.22,
+      "year": 2017,
+      "ym": "2017-07"
+    },
+    {
+      "co2_ppm": 405.32,
+      "gistemp_c": 0.87,
+      "month": 8,
+      "nino34_anom_c": -0.09,
+      "year": 2017,
+      "ym": "2017-08"
+    },
+    {
+      "co2_ppm": 403.57,
+      "gistemp_c": 0.75,
+      "month": 9,
+      "nino34_anom_c": -0.31,
+      "year": 2017,
+      "ym": "2017-09"
+    },
+    {
+      "co2_ppm": 403.82,
+      "gistemp_c": 0.88,
+      "month": 10,
+      "nino34_anom_c": -0.26,
+      "year": 2017,
+      "ym": "2017-10"
+    },
+    {
+      "co2_ppm": 405.31,
+      "gistemp_c": 0.87,
+      "month": 11,
+      "nino34_anom_c": -0.72,
+      "year": 2017,
+      "ym": "2017-11"
+    },
+    {
+      "co2_ppm": 407.0,
+      "gistemp_c": 0.93,
+      "month": 12,
+      "nino34_anom_c": -0.82,
+      "year": 2017,
+      "ym": "2017-12"
+    },
+    {
+      "co2_ppm": 408.15,
+      "gistemp_c": 0.82,
+      "month": 1,
+      "nino34_anom_c": -0.71,
+      "year": 2018,
+      "ym": "2018-01"
+    },
+    {
+      "co2_ppm": 408.52,
+      "gistemp_c": 0.85,
+      "month": 2,
+      "nino34_anom_c": -0.58,
+      "year": 2018,
+      "ym": "2018-02"
+    },
+    {
+      "co2_ppm": 409.59,
+      "gistemp_c": 0.88,
+      "month": 3,
+      "nino34_anom_c": -0.7,
+      "year": 2018,
+      "ym": "2018-03"
+    },
+    {
+      "co2_ppm": 410.45,
+      "gistemp_c": 0.89,
+      "month": 4,
+      "nino34_anom_c": -0.34,
+      "year": 2018,
+      "ym": "2018-04"
+    },
+    {
+      "co2_ppm": 411.44,
+      "gistemp_c": 0.82,
+      "month": 5,
+      "nino34_anom_c": -0.01,
+      "year": 2018,
+      "ym": "2018-05"
+    },
+    {
+      "co2_ppm": 410.99,
+      "gistemp_c": 0.77,
+      "month": 6,
+      "nino34_anom_c": 0.15,
+      "year": 2018,
+      "ym": "2018-06"
+    },
+    {
+      "co2_ppm": 408.9,
+      "gistemp_c": 0.84,
+      "month": 7,
+      "nino34_anom_c": 0.28,
+      "year": 2018,
+      "ym": "2018-07"
+    },
+    {
+      "co2_ppm": 407.16,
+      "gistemp_c": 0.78,
+      "month": 8,
+      "nino34_anom_c": 0.19,
+      "year": 2018,
+      "ym": "2018-08"
+    },
+    {
+      "co2_ppm": 405.71,
+      "gistemp_c": 0.8,
+      "month": 9,
+      "nino34_anom_c": 0.43,
+      "year": 2018,
+      "ym": "2018-09"
+    },
+    {
+      "co2_ppm": 406.19,
+      "gistemp_c": 1.02,
+      "month": 10,
+      "nino34_anom_c": 0.95,
+      "year": 2018,
+      "ym": "2018-10"
+    },
+    {
+      "co2_ppm": 408.21,
+      "gistemp_c": 0.83,
+      "month": 11,
+      "nino34_anom_c": 1.08,
+      "year": 2018,
+      "ym": "2018-11"
+    },
+    {
+      "co2_ppm": 409.27,
+      "gistemp_c": 0.92,
+      "month": 12,
+      "nino34_anom_c": 1.12,
+      "year": 2018,
+      "ym": "2018-12"
+    },
+    {
+      "co2_ppm": 411.03,
+      "gistemp_c": 0.93,
+      "month": 1,
+      "nino34_anom_c": 0.97,
+      "year": 2019,
+      "ym": "2019-01"
+    },
+    {
+      "co2_ppm": 411.96,
+      "gistemp_c": 0.95,
+      "month": 2,
+      "nino34_anom_c": 0.9,
+      "year": 2019,
+      "ym": "2019-02"
+    },
+    {
+      "co2_ppm": 412.18,
+      "gistemp_c": 1.17,
+      "month": 3,
+      "nino34_anom_c": 0.96,
+      "year": 2019,
+      "ym": "2019-03"
+    },
+    {
+      "co2_ppm": 413.54,
+      "gistemp_c": 1.01,
+      "month": 4,
+      "nino34_anom_c": 0.76,
+      "year": 2019,
+      "ym": "2019-04"
+    },
+    {
+      "co2_ppm": 414.86,
+      "gistemp_c": 0.86,
+      "month": 5,
+      "nino34_anom_c": 0.76,
+      "year": 2019,
+      "ym": "2019-05"
+    },
+    {
+      "co2_ppm": 414.15,
+      "gistemp_c": 0.9,
+      "month": 6,
+      "nino34_anom_c": 0.62,
+      "year": 2019,
+      "ym": "2019-06"
+    },
+    {
+      "co2_ppm": 411.96,
+      "gistemp_c": 0.94,
+      "month": 7,
+      "nino34_anom_c": 0.4,
+      "year": 2019,
+      "ym": "2019-07"
+    },
+    {
+      "co2_ppm": 410.17,
+      "gistemp_c": 0.95,
+      "month": 8,
+      "nino34_anom_c": 0.15,
+      "year": 2019,
+      "ym": "2019-08"
+    },
+    {
+      "co2_ppm": 408.76,
+      "gistemp_c": 0.93,
+      "month": 9,
+      "nino34_anom_c": 0.08,
+      "year": 2019,
+      "ym": "2019-09"
+    },
+    {
+      "co2_ppm": 408.74,
+      "gistemp_c": 1.0,
+      "month": 10,
+      "nino34_anom_c": 0.72,
+      "year": 2019,
+      "ym": "2019-10"
+    },
+    {
+      "co2_ppm": 410.47,
+      "gistemp_c": 0.99,
+      "month": 11,
+      "nino34_anom_c": 0.73,
+      "year": 2019,
+      "ym": "2019-11"
+    },
+    {
+      "co2_ppm": 411.97,
+      "gistemp_c": 1.12,
+      "month": 12,
+      "nino34_anom_c": 0.71,
+      "year": 2019,
+      "ym": "2019-12"
+    },
+    {
+      "co2_ppm": 413.59,
+      "gistemp_c": 1.18,
+      "month": 1,
+      "nino34_anom_c": 0.83,
+      "year": 2020,
+      "ym": "2020-01"
+    },
+    {
+      "co2_ppm": 414.32,
+      "gistemp_c": 1.24,
+      "month": 2,
+      "nino34_anom_c": 0.6,
+      "year": 2020,
+      "ym": "2020-02"
+    },
+    {
+      "co2_ppm": 414.72,
+      "gistemp_c": 1.18,
+      "month": 3,
+      "nino34_anom_c": 0.57,
+      "year": 2020,
+      "ym": "2020-03"
+    },
+    {
+      "co2_ppm": 416.42,
+      "gistemp_c": 1.12,
+      "month": 4,
+      "nino34_anom_c": 0.54,
+      "year": 2020,
+      "ym": "2020-04"
+    },
+    {
+      "co2_ppm": 417.28,
+      "gistemp_c": 0.99,
+      "month": 5,
+      "nino34_anom_c": -0.1,
+      "year": 2020,
+      "ym": "2020-05"
+    },
+    {
+      "co2_ppm": 416.58,
+      "gistemp_c": 0.91,
+      "month": 6,
+      "nino34_anom_c": -0.32,
+      "year": 2020,
+      "ym": "2020-06"
+    },
+    {
+      "co2_ppm": 414.58,
+      "gistemp_c": 0.89,
+      "month": 7,
+      "nino34_anom_c": -0.09,
+      "year": 2020,
+      "ym": "2020-07"
+    },
+    {
+      "co2_ppm": 412.75,
+      "gistemp_c": 0.86,
+      "month": 8,
+      "nino34_anom_c": -0.45,
+      "year": 2020,
+      "ym": "2020-08"
+    },
+    {
+      "co2_ppm": 411.5,
+      "gistemp_c": 0.96,
+      "month": 9,
+      "nino34_anom_c": -0.75,
+      "year": 2020,
+      "ym": "2020-09"
+    },
+    {
+      "co2_ppm": 411.49,
+      "gistemp_c": 0.87,
+      "month": 10,
+      "nino34_anom_c": -1.11,
+      "year": 2020,
+      "ym": "2020-10"
+    },
+    {
+      "co2_ppm": 413.1,
+      "gistemp_c": 1.09,
+      "month": 11,
+      "nino34_anom_c": -1.13,
+      "year": 2020,
+      "ym": "2020-11"
+    },
+    {
+      "co2_ppm": 414.23,
+      "gistemp_c": 0.8,
+      "month": 12,
+      "nino34_anom_c": -1.07,
+      "year": 2020,
+      "ym": "2020-12"
+    },
+    {
+      "co2_ppm": 415.49,
+      "gistemp_c": 0.81,
+      "month": 1,
+      "nino34_anom_c": -0.96,
+      "year": 2021,
+      "ym": "2021-01"
+    },
+    {
+      "co2_ppm": 416.72,
+      "gistemp_c": 0.64,
+      "month": 2,
+      "nino34_anom_c": -0.94,
+      "year": 2021,
+      "ym": "2021-02"
+    },
+    {
+      "co2_ppm": 417.61,
+      "gistemp_c": 0.89,
+      "month": 3,
+      "nino34_anom_c": -0.66,
+      "year": 2021,
+      "ym": "2021-03"
+    },
+    {
+      "co2_ppm": 419.01,
+      "gistemp_c": 0.76,
+      "month": 4,
+      "nino34_anom_c": -0.62,
+      "year": 2021,
+      "ym": "2021-04"
+    },
+    {
+      "co2_ppm": 419.09,
+      "gistemp_c": 0.79,
+      "month": 5,
+      "nino34_anom_c": -0.4,
+      "year": 2021,
+      "ym": "2021-05"
+    },
+    {
+      "co2_ppm": 418.93,
+      "gistemp_c": 0.85,
+      "month": 6,
+      "nino34_anom_c": -0.17,
+      "year": 2021,
+      "ym": "2021-06"
+    },
+    {
+      "co2_ppm": 416.9,
+      "gistemp_c": 0.92,
+      "month": 7,
+      "nino34_anom_c": -0.36,
+      "year": 2021,
+      "ym": "2021-07"
+    },
+    {
+      "co2_ppm": 414.42,
+      "gistemp_c": 0.81,
+      "month": 8,
+      "nino34_anom_c": -0.49,
+      "year": 2021,
+      "ym": "2021-08"
+    },
+    {
+      "co2_ppm": 413.26,
+      "gistemp_c": 0.92,
+      "month": 9,
+      "nino34_anom_c": -0.53,
+      "year": 2021,
+      "ym": "2021-09"
+    },
+    {
+      "co2_ppm": 413.9,
+      "gistemp_c": 0.98,
+      "month": 10,
+      "nino34_anom_c": -0.87,
+      "year": 2021,
+      "ym": "2021-10"
+    },
+    {
+      "co2_ppm": 414.97,
+      "gistemp_c": 0.93,
+      "month": 11,
+      "nino34_anom_c": -0.88,
+      "year": 2021,
+      "ym": "2021-11"
+    },
+    {
+      "co2_ppm": 416.67,
+      "gistemp_c": 0.88,
+      "month": 12,
+      "nino34_anom_c": -0.96,
+      "year": 2021,
+      "ym": "2021-12"
+    },
+    {
+      "co2_ppm": 418.13,
+      "gistemp_c": 0.91,
+      "month": 1,
+      "nino34_anom_c": -0.64,
+      "year": 2022,
+      "ym": "2022-01"
+    },
+    {
+      "co2_ppm": 419.24,
+      "gistemp_c": 0.89,
+      "month": 2,
+      "nino34_anom_c": -0.66,
+      "year": 2022,
+      "ym": "2022-02"
+    },
+    {
+      "co2_ppm": 418.76,
+      "gistemp_c": 1.04,
+      "month": 3,
+      "nino34_anom_c": -0.73,
+      "year": 2022,
+      "ym": "2022-03"
+    },
+    {
+      "co2_ppm": 420.19,
+      "gistemp_c": 0.83,
+      "month": 4,
+      "nino34_anom_c": -0.9,
+      "year": 2022,
+      "ym": "2022-04"
+    },
+    {
+      "co2_ppm": 420.97,
+      "gistemp_c": 0.84,
+      "month": 5,
+      "nino34_anom_c": -0.93,
+      "year": 2022,
+      "ym": "2022-05"
+    },
+    {
+      "co2_ppm": 420.94,
+      "gistemp_c": 0.92,
+      "month": 6,
+      "nino34_anom_c": -0.66,
+      "year": 2022,
+      "ym": "2022-06"
+    },
+    {
+      "co2_ppm": 418.85,
+      "gistemp_c": 0.94,
+      "month": 7,
+      "nino34_anom_c": -0.59,
+      "year": 2022,
+      "ym": "2022-07"
+    },
+    {
+      "co2_ppm": 417.15,
+      "gistemp_c": 0.94,
+      "month": 8,
+      "nino34_anom_c": -0.82,
+      "year": 2022,
+      "ym": "2022-08"
+    },
+    {
+      "co2_ppm": 415.91,
+      "gistemp_c": 0.88,
+      "month": 9,
+      "nino34_anom_c": -0.91,
+      "year": 2022,
+      "ym": "2022-09"
+    },
+    {
+      "co2_ppm": 415.74,
+      "gistemp_c": 0.97,
+      "month": 10,
+      "nino34_anom_c": -0.87,
+      "year": 2022,
+      "ym": "2022-10"
+    },
+    {
+      "co2_ppm": 417.47,
+      "gistemp_c": 0.73,
+      "month": 11,
+      "nino34_anom_c": -0.89,
+      "year": 2022,
+      "ym": "2022-11"
+    },
+    {
+      "co2_ppm": 418.99,
+      "gistemp_c": 0.8,
+      "month": 12,
+      "nino34_anom_c": -0.68,
+      "year": 2022,
+      "ym": "2022-12"
+    },
+    {
+      "co2_ppm": 419.48,
+      "gistemp_c": 0.87,
+      "month": 1,
+      "nino34_anom_c": -0.53,
+      "year": 2023,
+      "ym": "2023-01"
+    },
+    {
+      "co2_ppm": 420.31,
+      "gistemp_c": 0.96,
+      "month": 2,
+      "nino34_anom_c": -0.42,
+      "year": 2023,
+      "ym": "2023-02"
+    },
+    {
+      "co2_ppm": 420.99,
+      "gistemp_c": 1.23,
+      "month": 3,
+      "nino34_anom_c": -0.02,
+      "year": 2023,
+      "ym": "2023-03"
+    },
+    {
+      "co2_ppm": 423.35,
+      "gistemp_c": 0.99,
+      "month": 4,
+      "nino34_anom_c": 0.12,
+      "year": 2023,
+      "ym": "2023-04"
+    },
+    {
+      "co2_ppm": 424.0,
+      "gistemp_c": 0.94,
+      "month": 5,
+      "nino34_anom_c": 0.48,
+      "year": 2023,
+      "ym": "2023-05"
+    },
+    {
+      "co2_ppm": 423.68,
+      "gistemp_c": 1.08,
+      "month": 6,
+      "nino34_anom_c": 0.79,
+      "year": 2023,
+      "ym": "2023-06"
+    },
+    {
+      "co2_ppm": 421.83,
+      "gistemp_c": 1.19,
+      "month": 7,
+      "nino34_anom_c": 0.95,
+      "year": 2023,
+      "ym": "2023-07"
+    },
+    {
+      "co2_ppm": 419.68,
+      "gistemp_c": 1.19,
+      "month": 8,
+      "nino34_anom_c": 1.28,
+      "year": 2023,
+      "ym": "2023-08"
+    },
+    {
+      "co2_ppm": 418.5,
+      "gistemp_c": 1.48,
+      "month": 9,
+      "nino34_anom_c": 1.55,
+      "year": 2023,
+      "ym": "2023-09"
+    },
+    {
+      "co2_ppm": 418.82,
+      "gistemp_c": 1.34,
+      "month": 10,
+      "nino34_anom_c": 1.68,
+      "year": 2023,
+      "ym": "2023-10"
+    },
+    {
+      "co2_ppm": 420.46,
+      "gistemp_c": 1.4,
+      "month": 11,
+      "nino34_anom_c": 2.01,
+      "year": 2023,
+      "ym": "2023-11"
+    },
+    {
+      "co2_ppm": 421.86,
+      "gistemp_c": 1.35,
+      "month": 12,
+      "nino34_anom_c": 2.02,
+      "year": 2023,
+      "ym": "2023-12"
+    },
+    {
+      "co2_ppm": 422.8,
+      "gistemp_c": 1.25,
+      "month": 1,
+      "nino34_anom_c": 1.94,
+      "year": 2024,
+      "ym": "2024-01"
+    },
+    {
+      "co2_ppm": 424.55,
+      "gistemp_c": 1.43,
+      "month": 2,
+      "nino34_anom_c": 1.56,
+      "year": 2024,
+      "ym": "2024-02"
+    },
+    {
+      "co2_ppm": 425.38,
+      "gistemp_c": 1.39,
+      "month": 3,
+      "nino34_anom_c": 1.09,
+      "year": 2024,
+      "ym": "2024-03"
+    },
+    {
+      "co2_ppm": 426.51,
+      "gistemp_c": 1.32,
+      "month": 4,
+      "nino34_anom_c": 0.89,
+      "year": 2024,
+      "ym": "2024-04"
+    },
+    {
+      "co2_ppm": 426.9,
+      "gistemp_c": 1.16,
+      "month": 5,
+      "nino34_anom_c": 0.34,
+      "year": 2024,
+      "ym": "2024-05"
+    },
+    {
+      "co2_ppm": 426.91,
+      "gistemp_c": 1.23,
+      "month": 6,
+      "nino34_anom_c": 0.08,
+      "year": 2024,
+      "ym": "2024-06"
+    },
+    {
+      "co2_ppm": 425.55,
+      "gistemp_c": 1.2,
+      "month": 7,
+      "nino34_anom_c": 0.13,
+      "year": 2024,
+      "ym": "2024-07"
+    },
+    {
+      "co2_ppm": 422.99,
+      "gistemp_c": 1.3,
+      "month": 8,
+      "nino34_anom_c": -0.0,
+      "year": 2024,
+      "ym": "2024-08"
+    },
+    {
+      "co2_ppm": 422.03,
+      "gistemp_c": 1.21,
+      "month": 9,
+      "nino34_anom_c": -0.22,
+      "year": 2024,
+      "ym": "2024-09"
+    },
+    {
+      "co2_ppm": 422.38,
+      "gistemp_c": 1.34,
+      "month": 10,
+      "nino34_anom_c": -0.13,
+      "year": 2024,
+      "ym": "2024-10"
+    },
+    {
+      "co2_ppm": 423.85,
+      "gistemp_c": 1.29,
+      "month": 11,
+      "nino34_anom_c": -0.21,
+      "year": 2024,
+      "ym": "2024-11"
+    },
+    {
+      "co2_ppm": 425.4,
+      "gistemp_c": 1.26,
+      "month": 12,
+      "nino34_anom_c": -0.53,
+      "year": 2024,
+      "ym": "2024-12"
+    },
+    {
+      "co2_ppm": 426.65,
+      "gistemp_c": 1.37,
+      "month": 1,
+      "nino34_anom_c": -0.53,
+      "year": 2025,
+      "ym": "2025-01"
+    },
+    {
+      "co2_ppm": 427.09,
+      "gistemp_c": 1.25,
+      "month": 2,
+      "nino34_anom_c": -0.3,
+      "year": 2025,
+      "ym": "2025-02"
+    },
+    {
+      "co2_ppm": 428.15,
+      "gistemp_c": 1.36,
+      "month": 3,
+      "nino34_anom_c": 0.18,
+      "year": 2025,
+      "ym": "2025-03"
+    },
+    {
+      "co2_ppm": 429.64,
+      "gistemp_c": 1.24,
+      "month": 4,
+      "nino34_anom_c": -0.1,
+      "year": 2025,
+      "ym": "2025-04"
+    },
+    {
+      "co2_ppm": 430.51,
+      "gistemp_c": 1.07,
+      "month": 5,
+      "nino34_anom_c": -0.01,
+      "year": 2025,
+      "ym": "2025-05"
+    },
+    {
+      "co2_ppm": 429.61,
+      "gistemp_c": 1.06,
+      "month": 6,
+      "nino34_anom_c": 0.01,
+      "year": 2025,
+      "ym": "2025-06"
+    },
+    {
+      "co2_ppm": 427.87,
+      "gistemp_c": 1.02,
+      "month": 7,
+      "nino34_anom_c": -0.04,
+      "year": 2025,
+      "ym": "2025-07"
+    },
+    {
+      "co2_ppm": 425.48,
+      "gistemp_c": 1.17,
+      "month": 8,
+      "nino34_anom_c": -0.3,
+      "year": 2025,
+      "ym": "2025-08"
+    },
+    {
+      "co2_ppm": 424.37,
+      "gistemp_c": 1.24,
+      "month": 9,
+      "nino34_anom_c": -0.44,
+      "year": 2025,
+      "ym": "2025-09"
+    },
+    {
+      "co2_ppm": 424.87,
+      "gistemp_c": 1.19,
+      "month": 10,
+      "nino34_anom_c": -0.55,
+      "year": 2025,
+      "ym": "2025-10"
+    },
+    {
+      "co2_ppm": 426.46,
+      "gistemp_c": 1.21,
+      "month": 11,
+      "nino34_anom_c": -0.72,
+      "year": 2025,
+      "ym": "2025-11"
+    },
+    {
+      "co2_ppm": 427.49,
+      "gistemp_c": 1.05,
+      "month": 12,
+      "nino34_anom_c": -0.54,
+      "year": 2025,
+      "ym": "2025-12"
+    }
+  ]
+}

@@ -1,0 +1,5271 @@
+[
+  {
+    "id": "ph_volta_do_mar",
+    "catalogue_index": 1,
+    "group": "ocean_circulation",
+    "name": "Volta do mar (volta do largo)",
+    "definition": "Portuguese Age of Discovery sailing loop swinging west into the open Atlantic gyre to catch following westerlies home instead of beating against coastal trades.",
+    "tool": "sail_it_yourself",
+    "where": "North and South Atlantic subtropical gyres; Pacific analogue Manila–Acapulco route (~38°N)",
+    "when": "Late 15th century Atlantic voyages; Urdaneta Pacific return route found in 1565",
+    "why_india_cares": "Explains how Vasco da Gama and Cabral reached the Cape of Good Hope and India by turning the South Atlantic wind wheel rather than hugging Africa.",
+    "linked_lesson_ids": [
+      "lesson_indian_ocean_ports",
+      "lesson_hormuz"
+    ],
+    "linked_concept_ids": [
+      "ocean-gyre",
+      "trade-winds",
+      "westerlies"
+    ],
+    "show_me_preset": {
+      "tool": "sail_it_yourself",
+      "camera": {
+        "lat": 18,
+        "lon": -24,
+        "distance": 3.2
+      },
+      "time": {
+        "stop": "history",
+        "year": 1497,
+        "month": 7
+      },
+      "layers": [
+        "wind_belts",
+        "ocean_currents",
+        "historical_chokepoints"
+      ],
+      "highlight": [
+        "feat_canary_current",
+        "feat_gulf_stream"
+      ],
+      "tool_params": {
+        "voyage_id": "home_from_mina",
+        "start_month": 7,
+        "loop_demo": true
+      }
+    },
+    "source_ids": [
+      "src_ph_wiki_volta_do_mar",
+      "src_brit_caravel",
+      "src_brit_gama",
+      "src_ncep_winds_ltm"
+    ],
+    "source_quality": "secondary_flagged",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives; historical maritime wind-belt synthesis.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "NCEP/NCAR Reanalysis 1 Monthly Surface Winds (1991–2020 LTM)",
+      "bundled": true,
+      "licence_status": "public_domain",
+      "licence_note": "U.S. Government Public Domain winds bundled in Sail It Yourself; ERA5 10 m winds remain unbundled CC BY reference."
+    }
+  },
+  {
+    "id": "ph_subtropical_gyres",
+    "catalogue_index": 2,
+    "group": "ocean_circulation",
+    "name": "Subtropical gyres (5 major)",
+    "definition": "Large rotating ocean current systems in the North & South Pacific, North & South Atlantic, and Indian Ocean basins (~15–45° N/S).",
+    "tool": "living_flow",
+    "where": "Five subtropical ocean basins (~15°–45° N/S)",
+    "when": "Permanent planetary ocean circulation",
+    "why_india_cares": "Underpins the Indian Ocean subtropical gyre, warm western-boundary currents vs cold eastern-boundary currents, and oceanic debris convergence.",
+    "linked_lesson_ids": [
+      "lesson_indian_ocean_ports"
+    ],
+    "linked_concept_ids": [
+      "ocean-gyre",
+      "warm-current",
+      "cold-current",
+      "coriolis"
+    ],
+    "show_me_preset": {
+      "tool": "living_flow",
+      "camera": {
+        "lat": 15,
+        "lon": 75,
+        "distance": 3.4
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 7
+      },
+      "layers": [
+        "ocean_currents",
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_agulhas_current",
+        "feat_west_australian_current",
+        "feat_gulf_stream",
+        "feat_kuroshio_current"
+      ],
+      "tool_params": {
+        "mode": "ocean_currents",
+        "show_five_gyres": true
+      }
+    },
+    "source_ids": [
+      "src_ph_noaa_gyre",
+      "src_ph_copernicus_marine_phy"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2021,
+        "paper": "Prelims GS1",
+        "note": "Related: trade winds warming western tropical oceans vs westerlies warming eastern temperate zones (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "Copernicus Marine GLOBAL_MULTIYEAR_PHY (manifest reference)",
+      "bundled": false,
+      "licence_status": "cc_by",
+      "licence_note": "Free with attribution until 30 Jun 2028; not bundled raw. Paired with bundled NCEP/NCAR wind forcing.",
+      "fallback_dataset": "NCEP/NCAR Reanalysis 1 surface wind curl proxy (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_thermohaline_conveyor",
+    "catalogue_index": 3,
+    "group": "ocean_circulation",
+    "name": "Thermohaline circulation / global conveyor belt",
+    "definition": "Density-driven deep overturning circulation (~1,000-year loop) powered by cold, salty polar water sinking in the North Atlantic and around Antarctica.",
+    "tool": "living_flow",
+    "where": "North Atlantic & Southern Ocean sinking zones; deep branches through Indian and Pacific basins",
+    "when": "Continuous (~1,000-year turnover cycle)",
+    "why_india_cares": "Redistributes heat and carbon across basins, linking the deep Indian Ocean branch to Atlantic overturning.",
+    "linked_lesson_ids": [
+      "lesson_sundarbans_slr"
+    ],
+    "linked_concept_ids": [
+      "ocean-gyre",
+      "warm-current",
+      "cold-current"
+    ],
+    "show_me_preset": {
+      "tool": "living_flow",
+      "camera": {
+        "lat": -15,
+        "lon": 60,
+        "distance": 3.6
+      },
+      "time": {
+        "stop": "modern",
+        "month": 1
+      },
+      "layers": [
+        "ocean_currents"
+      ],
+      "highlight": [
+        "feat_amoc",
+        "feat_acc_current",
+        "feat_agulhas_current"
+      ],
+      "tool_params": {
+        "mode": "deep_conveyor_schematic",
+        "show_density_sinks": true
+      }
+    },
+    "source_ids": [
+      "src_ph_noaa_conveyor",
+      "src_ph_copernicus_marine_phy"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2012,
+        "paper": "Prelims GS1",
+        "note": "Related: factors influencing ocean currents including density of ocean water (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "Schematic Conveyor Polyline + Copernicus Marine Reanalysis Reference",
+      "bundled": false,
+      "licence_status": "cc_by",
+      "licence_note": "Schematic path cited from NOAA NOS; Copernicus Marine reanalysis requires attribution and is not bundled raw.",
+      "fallback_dataset": "NOAA NOS schematic conveyor overlay (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_amoc_weakening",
+    "catalogue_index": 4,
+    "group": "ocean_circulation",
+    "name": "AMOC and the weakening debate",
+    "definition": "Atlantic Meridional Overturning Circulation measured at 26.5°N (18–19 Sv in 2004–08 vs 15–17 Sv in 2011–20); IPCC AR6 projects very likely decline this century.",
+    "tool": "tipping_board",
+    "where": "Atlantic Ocean (RAPID monitoring array at 26.5°N)",
+    "when": "Continuous; monitored since 2004; projected decline through 2100",
+    "why_india_cares": "IPCC warns an AMOC collapse could weaken the African and Asian monsoons and shift the tropical rain belt southward.",
+    "linked_lesson_ids": [
+      "lesson_sundarbans_slr",
+      "lesson_farakka"
+    ],
+    "linked_concept_ids": [
+      "warm-current",
+      "itcz",
+      "monsoon"
+    ],
+    "show_me_preset": {
+      "tool": "tipping_board",
+      "camera": {
+        "lat": 26.5,
+        "lon": -45,
+        "distance": 3.1
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2024
+      },
+      "layers": [
+        "ocean_currents"
+      ],
+      "highlight": [
+        "feat_amoc",
+        "feat_gulf_stream"
+      ],
+      "tool_params": {
+        "tipping_element": "amoc",
+        "show_contested_attribution": true
+      }
+    },
+    "source_ids": [
+      "src_ph_carbonbrief_amoc",
+      "src_ph_copernicus_marine_phy",
+      "src_noaa_amoc_ocean",
+      "src_ph_rapid_amoc_excluded"
+    ],
+    "source_quality": "secondary_flagged",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives; Drishti 2022 item was a practice question, not a PYQ.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "RAPID-MOCHA 26.5°N Array (EXCLUDED) / CMEMS AMOC 26°N Reanalysis",
+      "bundled": false,
+      "licence_status": "restricted_excluded",
+      "licence_note": "RAPID-MOCHA states All rights reserved and is strictly excluded from bundling. Use Copernicus Marine doi:10.48670/moi-00232 (CC BY attribution) or NOAA AMOC schematic.",
+      "fallback_dataset": "CMEMS AMOC 26°N reanalysis manifest (CC BY attribution) / NOAA AMOC educational schematic (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_gulf_stream",
+    "catalogue_index": 5,
+    "group": "ocean_circulation",
+    "name": "Gulf Stream",
+    "definition": "Intense warm western-boundary current of the North Atlantic flowing northeast from Florida (~6.4 km/h average, peaking ~9 km/h) as the upper limb of the AMOC.",
+    "tool": "living_flow",
+    "where": "Western North Atlantic (Florida to North Carolina and across North Atlantic)",
+    "when": "Permanent",
+    "why_india_cares": "Classic exam archetype of a warm western-boundary current sustaining North Atlantic fisheries where it meets the cold Labrador Current.",
+    "linked_lesson_ids": [
+      "lesson_indian_ocean_ports"
+    ],
+    "linked_concept_ids": [
+      "warm-current",
+      "ocean-gyre",
+      "exception-western-europe-mildness"
+    ],
+    "show_me_preset": {
+      "tool": "living_flow",
+      "camera": {
+        "lat": 36,
+        "lon": -65,
+        "distance": 2.7
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 1
+      },
+      "layers": [
+        "ocean_currents",
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_gulf_stream",
+        "feat_labrador_current"
+      ],
+      "tool_params": {
+        "mode": "ocean_currents",
+        "focus_current": "gulf_stream"
+      }
+    },
+    "source_ids": [
+      "src_ph_noaa_gulf_stream",
+      "src_ph_copernicus_marine_phy"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2013,
+        "paper": "Prelims GS1",
+        "note": "Related: important fishing grounds where warm and cold currents meet (coaching-compiled; Gulf Stream not named in stem).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "NOAA OISST v2.1 / NASA OSCAR Currents (unbundled)",
+      "bundled": false,
+      "licence_status": "cited_fact_only",
+      "licence_note": "OISST v2.1 states no explicit licence on NCEI page; not bundled raw.",
+      "fallback_dataset": "NCEP/NCAR Reanalysis 1 North Atlantic wind stress & NOAA ERSST v5 (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_coastal_upwelling",
+    "catalogue_index": 6,
+    "group": "ocean_circulation",
+    "name": "Coastal upwelling (eastern-boundary systems)",
+    "definition": "Ekman wind-driven offshore surface transport lifts cold, nutrient-rich deep water to the sunlit zone, creating major marine fishing grounds.",
+    "tool": "living_flow",
+    "where": "Western coasts of Africa, South America, and California",
+    "when": "Year-round off Peru/NW–SW Africa; seasonal off California",
+    "why_india_cares": "Explains global marine fishery belts and parallels seasonal SW-monsoon upwelling along India’s Kerala–Malabar coast.",
+    "linked_lesson_ids": [
+      "lesson_odisha_cyclones"
+    ],
+    "linked_concept_ids": [
+      "cold-current",
+      "exception-atacama",
+      "exception-namib"
+    ],
+    "show_me_preset": {
+      "tool": "living_flow",
+      "camera": {
+        "lat": -15,
+        "lon": -75,
+        "distance": 2.9
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 8
+      },
+      "layers": [
+        "ocean_currents",
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_humboldt_current",
+        "feat_benguela_current",
+        "feat_california_current",
+        "feat_canary_current"
+      ],
+      "tool_params": {
+        "mode": "upwelling_ekman",
+        "show_chlorophyll_zones": true
+      }
+    },
+    "source_ids": [
+      "src_ph_noaa_upwelling",
+      "src_ph_copernicus_marine_phy"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2022,
+        "paper": "Mains GS1",
+        "note": "Forces influencing ocean currents and role in world fishing industry (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "NOAA OISST v2.1 + NASA MODIS/VIIRS GIBS (unbundled)",
+      "bundled": false,
+      "licence_status": "cited_fact_only",
+      "licence_note": "OISST/GIBS layer licences not uniformly verified for raw bundle; excluded from repo bundle.",
+      "fallback_dataset": "NCEP/NCAR surface winds alongshore upwelling proxy (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_peru_humboldt_upwelling",
+    "catalogue_index": 7,
+    "group": "ocean_circulation",
+    "name": "Peru (Humboldt) upwelling and its El Niño suppression",
+    "definition": "Cold nutrient upwelling off Peru/Ecuador (~5–20°S) collapses during El Niño when weaker trade winds deepen the eastern Pacific thermocline.",
+    "tool": "phase_dial",
+    "where": "Eastern tropical Pacific off Peru and Ecuador (~5–20°S, 70–85°W approx.)",
+    "when": "Persistent; suppressed during El Niño events",
+    "why_india_cares": "Links Pacific trade-wind/thermocline physics directly to both South American fisheries collapse and Indian monsoon failure.",
+    "linked_lesson_ids": [
+      "lesson_punjab_rice_trap",
+      "lesson_cauvery"
+    ],
+    "linked_concept_ids": [
+      "cold-current",
+      "el-nino",
+      "exception-atacama"
+    ],
+    "show_me_preset": {
+      "tool": "phase_dial",
+      "camera": {
+        "lat": -12,
+        "lon": -80,
+        "distance": 2.8
+      },
+      "time": {
+        "stop": "this_month",
+        "enso": "el_nino",
+        "month": 12
+      },
+      "layers": [
+        "ocean_currents",
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_humboldt_current",
+        "feat_walker_circulation"
+      ],
+      "tool_params": {
+        "dial": "enso",
+        "enso_phase": "el_nino"
+      }
+    },
+    "source_ids": [
+      "src_noaa_pmel_elnino",
+      "src_ph_copernicus_marine_phy"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2022,
+        "paper": "Mains GS1",
+        "note": "Related to Mains 2022 ocean currents & fishing industry question (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "NOAA CPC ONI + Copernicus Marine BGC (unbundled)",
+      "bundled": false,
+      "licence_status": "cc_by",
+      "licence_note": "Copernicus Marine requires attribution; OISST not bundled.",
+      "fallback_dataset": "NOAA CPC ONI series in modern_series.json (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_somali_current",
+    "catalogue_index": 8,
+    "group": "ocean_circulation",
+    "name": "Somali Current upwelling and Great Whirl",
+    "definition": "Only major western-boundary upwelling system: flows NE Jun–Sep cooling Somali–Oman waters >=5°C with the 400–600 km Great Whirl eddy, then reverses south in winter.",
+    "tool": "living_flow",
+    "where": "Somalia–Oman coast; Great Whirl eddy ~5–10°N, 52–57°E",
+    "when": "Northeastward Jun–Sep; reverses southward Dec–Jan",
+    "why_india_cares": "Integral to SW monsoon Arabian Sea dynamics, driving intense western Arabian Sea productivity and cross-equatorial cooling.",
+    "linked_lesson_ids": [
+      "lesson_hormuz",
+      "lesson_indian_ocean_ports"
+    ],
+    "linked_concept_ids": [
+      "ocean-gyre",
+      "monsoon",
+      "coriolis",
+      "exception-horn-of-africa"
+    ],
+    "show_me_preset": {
+      "tool": "living_flow",
+      "camera": {
+        "lat": 8,
+        "lon": 54,
+        "distance": 2.4
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 7
+      },
+      "layers": [
+        "ocean_currents",
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_somali_current",
+        "feat_sw_monsoon"
+      ],
+      "tool_params": {
+        "mode": "ocean_currents",
+        "month_reversal_demo": true
+      }
+    },
+    "source_ids": [
+      "src_ph_wiki_somali_current",
+      "src_schott_somali_current",
+      "src_ph_copernicus_marine_phy"
+    ],
+    "source_quality": "secondary_flagged",
+    "pyq_refs": [
+      {
+        "note": "Unverified 1997 Prelims snippet could not be confirmed from reliable archive.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "Copernicus Marine GLOBAL_ANALYSISFORECAST_PHY (manifest reference)",
+      "bundled": false,
+      "licence_status": "cc_by",
+      "licence_note": "Copernicus Marine requires attribution and SLA compliance; not bundled raw.",
+      "fallback_dataset": "NCEP/NCAR surface winds forcing Somali jet/current (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_nio_monsoon_reversal",
+    "catalogue_index": 9,
+    "group": "ocean_circulation",
+    "name": "North Indian Ocean monsoon current reversal",
+    "definition": "Semi-annual surface current reversal: Summer Monsoon Current flows east into the Bay of Bengal (May–Sep) and Winter Monsoon Current flows west past Sri Lanka (Nov–Feb).",
+    "tool": "living_flow",
+    "where": "Arabian Sea (10–15°N), south of Sri Lanka (~8°N), and Bay of Bengal",
+    "when": "Seasonal; reverses twice yearly (May–Sep east vs Nov–Feb west)",
+    "why_india_cares": "Signature feature of the North Indian Ocean—the only major ocean basin whose primary current gyre reverses with the monsoon.",
+    "linked_lesson_ids": [
+      "lesson_indian_ocean_ports",
+      "lesson_odisha_cyclones"
+    ],
+    "linked_concept_ids": [
+      "ocean-gyre",
+      "monsoon",
+      "coriolis"
+    ],
+    "show_me_preset": {
+      "tool": "living_flow",
+      "camera": {
+        "lat": 9,
+        "lon": 77,
+        "distance": 2.6
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 7
+      },
+      "layers": [
+        "ocean_currents",
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_somali_current",
+        "feat_sw_monsoon",
+        "feat_ne_monsoon"
+      ],
+      "tool_params": {
+        "mode": "ocean_currents",
+        "animate_months": true
+      }
+    },
+    "source_ids": [
+      "src_ph_shankar_monsoon_currents_2002",
+      "src_ph_copernicus_marine_phy"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Unverified 1997 Prelims reference flagged for human review.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "Copernicus Marine Monthly Currents / NASA OSCAR (unbundled)",
+      "bundled": false,
+      "licence_status": "cc_by",
+      "licence_note": "Copernicus Marine CC BY attribution manifest; INCOIS licence not verified.",
+      "fallback_dataset": "NCEP/NCAR 1991–2020 monthly surface wind fields (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_benguela_nino",
+    "catalogue_index": 10,
+    "group": "ocean_circulation",
+    "name": "Benguela upwelling and Benguela Niño",
+    "definition": "Cold Benguela eastern-boundary upwelling off Angola–Namibia periodically interrupted by extreme >2°C coastal warm events (Benguela Niños) via local winds and equatorial Kelvin/coastal waves.",
+    "tool": "living_flow",
+    "where": "Southern Angola (10–15°S), Angola–Benguela front (15–19°S), northern Namibia (19–24°S)",
+    "when": "Permanent upwelling; episodic Benguela Niños (e.g. Oct 2019–Jan 2020)",
+    "why_india_cares": "Atlantic analogue of El Niño useful for comparative ocean–atmosphere teaching alongside ENSO and IOD.",
+    "linked_lesson_ids": [
+      "lesson_indian_ocean_ports"
+    ],
+    "linked_concept_ids": [
+      "cold-current",
+      "exception-namib",
+      "el-nino"
+    ],
+    "show_me_preset": {
+      "tool": "living_flow",
+      "camera": {
+        "lat": -18,
+        "lon": 11,
+        "distance": 2.7
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2019,
+        "month": 11
+      },
+      "layers": [
+        "ocean_currents"
+      ],
+      "highlight": [
+        "feat_benguela_current"
+      ],
+      "tool_params": {
+        "mode": "ocean_currents",
+        "show_coastal_band": true
+      }
+    },
+    "source_ids": [
+      "src_ph_benguela_nino_2021"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "NOAA OISST Anomalies (unbundled)",
+      "bundled": false,
+      "licence_status": "cited_fact_only",
+      "licence_note": "OISST v2.1 page states no explicit licence; excluded from raw bundle.",
+      "fallback_dataset": "NOAA ERSST v5 coastal anomaly proxy (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_agulhas_leakage",
+    "catalogue_index": 11,
+    "group": "ocean_circulation",
+    "name": "Agulhas leakage",
+    "definition": "Warm, salty Indian Ocean rings (~21.3 ± 4.7 Sv) leaking around South Africa (~34°S) into the Atlantic, influencing AMOC via salt transport and Rossby waves.",
+    "tool": "living_flow",
+    "where": "Off southern Africa (~34°S)",
+    "when": "Continuous with interannual Agulhas rings; projected to increase as westerlies shift poleward",
+    "why_india_cares": "Serves as the Indian Ocean’s warm salty exit valve into the Atlantic overturning conveyor.",
+    "linked_lesson_ids": [
+      "lesson_indian_ocean_ports"
+    ],
+    "linked_concept_ids": [
+      "warm-current",
+      "ocean-gyre"
+    ],
+    "show_me_preset": {
+      "tool": "living_flow",
+      "camera": {
+        "lat": -34,
+        "lon": 22,
+        "distance": 2.6
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 6
+      },
+      "layers": [
+        "ocean_currents"
+      ],
+      "highlight": [
+        "feat_agulhas_current",
+        "feat_amoc"
+      ],
+      "tool_params": {
+        "mode": "ocean_currents",
+        "show_retroflection_rings": true
+      }
+    },
+    "source_ids": [
+      "src_ph_agulhas_os_2025",
+      "src_ph_copernicus_marine_phy"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "Copernicus Marine Reanalysis Currents (manifest)",
+      "bundled": false,
+      "licence_status": "cc_by",
+      "licence_note": "Attribution required; NOAA GDP drifter licence not verified.",
+      "fallback_dataset": "NCEP/NCAR South Indian/South Atlantic wind stress (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_indonesian_throughflow",
+    "catalogue_index": 12,
+    "group": "ocean_circulation",
+    "name": "Indonesian Throughflow (ITF)",
+    "definition": "Warm, fresh Pacific-to-Indian Ocean transport primarily via the Makassar Strait (~9.1–9.9 Sv), exiting through Lombok, Ombai, and Timor passages.",
+    "tool": "living_flow",
+    "where": "Indonesian Archipelago: Makassar Strait to Lombok, Ombai, and Timor Passage",
+    "when": "Continuous with seasonal Kelvin-wave modulation",
+    "why_india_cares": "Main low-latitude inflow of Pacific heat and freshwater into the Indian Ocean, feeding the South Equatorial Current and Agulhas outflow.",
+    "linked_lesson_ids": [
+      "lesson_indian_ocean_ports"
+    ],
+    "linked_concept_ids": [
+      "warm-current",
+      "el-nino",
+      "mode-iod"
+    ],
+    "show_me_preset": {
+      "tool": "living_flow",
+      "camera": {
+        "lat": -4,
+        "lon": 118,
+        "distance": 2.5
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 8
+      },
+      "layers": [
+        "ocean_currents",
+        "historical_chokepoints"
+      ],
+      "highlight": [
+        "hist_lombok_strait",
+        "hist_sunda_strait",
+        "feat_enso_warm_pool"
+      ],
+      "tool_params": {
+        "mode": "ocean_currents",
+        "focus_strait": "makassar_lombok"
+      }
+    },
+    "source_ids": [
+      "src_ph_itf_os_2023",
+      "src_ph_copernicus_marine_phy"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "Copernicus Marine Reanalyses (manifest reference)",
+      "bundled": false,
+      "licence_status": "cc_by",
+      "licence_note": "Copernicus Marine CC BY attribution manifest; INSTANT/MITF mooring licence unverified.",
+      "fallback_dataset": "NCEP/NCAR tropical Pacific-Indian wind climatology (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_acc_west_wind_drift",
+    "catalogue_index": 13,
+    "group": "ocean_circulation",
+    "name": "Antarctic Circumpolar Current (West Wind Drift)",
+    "definition": "Earth’s largest ocean current (~173.3 Sv through Drake Passage), driven unimpeded around Antarctica by the Southern Ocean westerlies.",
+    "tool": "living_flow",
+    "where": "Southern Ocean, measured across ~800 km Drake Passage",
+    "when": "Permanent",
+    "why_india_cares": "Connects the Indian, Atlantic, and Pacific basins and governs global ocean heat and carbon uptake.",
+    "linked_lesson_ids": [
+      "lesson_indian_ocean_ports"
+    ],
+    "linked_concept_ids": [
+      "westerlies",
+      "cold-current",
+      "ocean-gyre"
+    ],
+    "show_me_preset": {
+      "tool": "living_flow",
+      "camera": {
+        "lat": -56,
+        "lon": -65,
+        "distance": 3.1
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 7
+      },
+      "layers": [
+        "ocean_currents",
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_acc_current",
+        "hist_drake_passage"
+      ],
+      "tool_params": {
+        "mode": "ocean_currents",
+        "southern_ocean_ring": true
+      }
+    },
+    "source_ids": [
+      "src_ph_acc_eos_2016",
+      "src_ph_copernicus_marine_phy"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "Copernicus Marine Currents / OSCAR (manifest reference)",
+      "bundled": false,
+      "licence_status": "cc_by",
+      "licence_note": "Copernicus Marine CC BY attribution manifest.",
+      "fallback_dataset": "NCEP/NCAR Roaring Forties/Fifties westerlies (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_equatorial_counter_current",
+    "catalogue_index": 14,
+    "group": "ocean_circulation",
+    "name": "Equatorial counter-current",
+    "definition": "Eastward-flowing surface return current wedged between the westward North and South Equatorial Currents due to trade-wind sea-surface slope convergence.",
+    "tool": "living_flow",
+    "where": "Near-equatorial Pacific, Atlantic, and seasonal Indian Ocean",
+    "when": "Permanent in Pacific/Atlantic; seasonal in Indian Ocean",
+    "why_india_cares": "Recurring UPSC Prelims concept explaining why equatorial sea-level pile-up drives a narrow eastward return flow.",
+    "linked_lesson_ids": [
+      "lesson_indian_ocean_ports"
+    ],
+    "linked_concept_ids": [
+      "trade-winds",
+      "ocean-gyre",
+      "coriolis"
+    ],
+    "show_me_preset": {
+      "tool": "living_flow",
+      "camera": {
+        "lat": 4,
+        "lon": 75,
+        "distance": 3.2
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 1
+      },
+      "layers": [
+        "ocean_currents",
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_walker_circulation",
+        "feat_ne_monsoon"
+      ],
+      "tool_params": {
+        "mode": "ocean_currents",
+        "show_equatorial_belt": true
+      }
+    },
+    "source_ids": [
+      "src_ph_eq_counter_current_unverified",
+      "src_ph_copernicus_marine_phy"
+    ],
+    "source_quality": "needs_primary_source",
+    "pyq_refs": [
+      {
+        "year": 2015,
+        "paper": "Prelims GS1",
+        "note": "What explains the eastward flow of the equatorial counter-current? (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "Copernicus Marine / OSCAR (manifest reference)",
+      "bundled": false,
+      "licence_status": "cc_by",
+      "licence_note": "Copernicus Marine CC BY attribution manifest; primary NCERT PDF chapter requires TLS-verified fetch.",
+      "fallback_dataset": "NCEP/NCAR equatorial trade-wind convergence field (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_ocean_mean_temperature",
+    "catalogue_index": 15,
+    "group": "ocean_circulation",
+    "name": "Ocean Mean Temperature (OMT)",
+    "definition": "Average upper-ocean temperature down to the 26°C isotherm (~129 m depth in Jan–Mar in SW Indian Ocean), proposed as a steadier monsoon predictor than surface SST.",
+    "tool": "heat_and_pulse",
+    "where": "South-western Indian Ocean (Jan–Mar 26°C isotherm depth ~129 m)",
+    "when": "January–March precursor window for summer monsoon outlook",
+    "why_india_cares": "Indian-developed subsurface ocean heat predictor directly tested in UPSC Prelims 2020.",
+    "linked_lesson_ids": [
+      "lesson_cauvery",
+      "lesson_punjab_rice_trap"
+    ],
+    "linked_concept_ids": [
+      "monsoon",
+      "mode-iod"
+    ],
+    "show_me_preset": {
+      "tool": "heat_and_pulse",
+      "camera": {
+        "lat": -8,
+        "lon": 62,
+        "distance": 2.8
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 2
+      },
+      "layers": [
+        "ocean_currents"
+      ],
+      "highlight": [
+        "feat_sw_monsoon"
+      ],
+      "tool_params": {
+        "metric": "subsurface_26c_isotherm",
+        "needs_primary_iitmincois": true
+      }
+    },
+    "source_ids": [
+      "src_ph_omt_unverified",
+      "src_imd_enso_faq"
+    ],
+    "source_quality": "needs_primary_source",
+    "pyq_refs": [
+      {
+        "year": 2020,
+        "paper": "Prelims GS1",
+        "note": "Ocean Mean Temperature (OMT) measured up to 26°C isotherm at ~129 m in SW Indian Ocean (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "Copernicus Marine / GODAS Subsurface Temperature (unbundled)",
+      "bundled": false,
+      "licence_status": "cited_fact_only",
+      "licence_note": "Needs primary IITM/INCOIS source; GODAS/Copernicus raw grids not bundled.",
+      "fallback_dataset": "NOAA ERSST v5 SW Indian Ocean surface proxy (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_enso",
+    "catalogue_index": 16,
+    "group": "climate_oscillations",
+    "name": "ENSO (El Niño–Southern Oscillation)",
+    "definition": "Coupled ocean–atmosphere tropical Pacific oscillation cycling irregularly every 2–7 years across El Niño, Neutral, and La Niña states.",
+    "tool": "phase_dial",
+    "where": "Equatorial Pacific (Niño-3.4 box: 5°N–5°S, 170°W–120°W)",
+    "when": "Every 2–7 years; usually begins boreal spring and peaks Nov–Feb",
+    "why_india_cares": "IMD identifies ENSO as a primary driver of interannual variation in India’s SW and NE monsoons, drought/flood odds, and heat extremes.",
+    "linked_lesson_ids": [
+      "lesson_cauvery",
+      "lesson_punjab_rice_trap"
+    ],
+    "linked_concept_ids": [
+      "el-nino",
+      "trade-winds",
+      "monsoon"
+    ],
+    "show_me_preset": {
+      "tool": "phase_dial",
+      "camera": {
+        "lat": 0,
+        "lon": -145,
+        "distance": 3.4
+      },
+      "time": {
+        "stop": "modern",
+        "enso": "el_nino",
+        "month": 12
+      },
+      "layers": [
+        "ocean_currents",
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_walker_circulation",
+        "feat_enso_warm_pool"
+      ],
+      "tool_params": {
+        "dial": "enso",
+        "box": "nino34"
+      }
+    },
+    "source_ids": [
+      "src_imd_enso_faq",
+      "src_ph_noaa_cpc_ensofaq",
+      "src_noaa_pmel_elnino"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2011,
+        "paper": "Prelims GS1",
+        "note": "La Niña vs El Niño comparison (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      },
+      {
+        "year": 2014,
+        "paper": "Mains GS1 Q16",
+        "note": "Unusual climatic happenings & El Niño effect (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "NOAA CPC ONI / Niño-3.4 Series (1950–2025)",
+      "bundled": true,
+      "licence_status": "public_domain",
+      "licence_note": "U.S. Government Public Domain series bundled in modern_series.json."
+    }
+  },
+  {
+    "id": "ph_el_nino",
+    "catalogue_index": 17,
+    "group": "climate_oscillations",
+    "name": "El Niño",
+    "definition": "Warm ENSO phase (Niño-3.4 3-month SST anomaly >= +0.5 °C) in which weaker trade winds shift warm water and Walker convection eastward across the Pacific.",
+    "tool": "phase_dial",
+    "where": "Central and eastern equatorial Pacific (Niño-3.4: 5°N–5°S, 170°W–120°W)",
+    "when": "Lasts ~9–18 months (IMD)",
+    "why_india_cares": "Generally suppresses the Indian summer monsoon—linked to droughts in 1982, 1987, 2002 (−20.9%), 2009 (−18.3%), and 2015 (−12.7%)—though not deterministically.",
+    "linked_lesson_ids": [
+      "lesson_punjab_rice_trap",
+      "lesson_cauvery"
+    ],
+    "linked_concept_ids": [
+      "el-nino",
+      "monsoon"
+    ],
+    "show_me_preset": {
+      "tool": "phase_dial",
+      "camera": {
+        "lat": 0,
+        "lon": -135,
+        "distance": 3.3
+      },
+      "time": {
+        "stop": "modern",
+        "enso": "el_nino",
+        "month": 12
+      },
+      "layers": [
+        "ocean_currents",
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_walker_circulation",
+        "feat_humboldt_current"
+      ],
+      "tool_params": {
+        "dial": "enso",
+        "enso_phase": "el_nino"
+      }
+    },
+    "source_ids": [
+      "src_imd_enso_faq",
+      "src_noaa_pmel_elnino",
+      "src_cpc_enso_dec2026"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2014,
+        "paper": "Mains GS1",
+        "note": "El Niño effect on unusual climatic happenings (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "NOAA CPC ONI (1950–2025)",
+      "bundled": true,
+      "licence_status": "public_domain",
+      "licence_note": "U.S. Government Public Domain series bundled in modern_series.json."
+    }
+  },
+  {
+    "id": "ph_la_nina",
+    "catalogue_index": 18,
+    "group": "climate_oscillations",
+    "name": "La Niña",
+    "definition": "Cool ENSO phase (ONI <= −0.5 °C) when strengthened Pacific trade winds pile warm water deeper off Asia and enhance eastern Pacific upwelling.",
+    "tool": "phase_dial",
+    "where": "Equatorial Pacific (Niño-3.4)",
+    "when": "Typically persists 1–3 years",
+    "why_india_cares": "Generally strengthens the Indian summer monsoon with above-normal rainfall and heightened flood risk.",
+    "linked_lesson_ids": [
+      "lesson_farakka",
+      "lesson_odisha_cyclones"
+    ],
+    "linked_concept_ids": [
+      "el-nino",
+      "monsoon",
+      "trade-winds"
+    ],
+    "show_me_preset": {
+      "tool": "phase_dial",
+      "camera": {
+        "lat": 0,
+        "lon": 140,
+        "distance": 3.3
+      },
+      "time": {
+        "stop": "modern",
+        "enso": "la_nina",
+        "month": 8
+      },
+      "layers": [
+        "ocean_currents",
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_enso_warm_pool",
+        "feat_walker_circulation"
+      ],
+      "tool_params": {
+        "dial": "enso",
+        "enso_phase": "la_nina"
+      }
+    },
+    "source_ids": [
+      "src_imd_enso_faq",
+      "src_noaa_nos_ninonina",
+      "src_climategov_monsoon_2014"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2011,
+        "paper": "Prelims GS1",
+        "note": "How is La Niña different from El Niño? (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "NOAA CPC ONI (1950–2025)",
+      "bundled": true,
+      "licence_status": "public_domain",
+      "licence_note": "U.S. Government Public Domain series bundled in modern_series.json."
+    }
+  },
+  {
+    "id": "ph_triple_dip_la_nina",
+    "catalogue_index": 19,
+    "group": "climate_oscillations",
+    "name": "Triple-dip La Niña 2020–23",
+    "definition": "First triple-dip La Niña of the 21st century—three consecutive boreal winters of La Niña conditions from September 2020 until early March 2023.",
+    "tool": "phase_dial",
+    "where": "Equatorial Pacific (Niño-3.4)",
+    "when": "Sep 2020 – Mar 2023 (WMO update 1 Mar 2023)",
+    "why_india_cares": "Coincided with consecutive normal-to-above-normal Indian monsoons and temporarily damped global warming prior to the 2023–24 temperature surge.",
+    "linked_lesson_ids": [
+      "lesson_sundarbans_slr"
+    ],
+    "linked_concept_ids": [
+      "el-nino",
+      "monsoon"
+    ],
+    "show_me_preset": {
+      "tool": "phase_dial",
+      "camera": {
+        "lat": 0,
+        "lon": -150,
+        "distance": 3.4
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2022,
+        "month": 11,
+        "enso": "la_nina"
+      },
+      "layers": [
+        "ocean_currents"
+      ],
+      "highlight": [
+        "feat_enso_warm_pool"
+      ],
+      "tool_params": {
+        "dial": "enso",
+        "enso_phase": "la_nina",
+        "event_window": "2020-2023"
+      }
+    },
+    "source_ids": [
+      "src_wmo_pr_mar2023",
+      "src_ph_noaa_cpc_ensofaq"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "NOAA CPC ONI 2020–2023 Series",
+      "bundled": true,
+      "licence_status": "public_domain",
+      "licence_note": "U.S. Public Domain ONI bundled in modern_series.json."
+    }
+  },
+  {
+    "id": "ph_oni_roni",
+    "catalogue_index": 20,
+    "group": "climate_oscillations",
+    "name": "ONI re-baselining and RONI (Relative Oceanic Niño Index)",
+    "definition": "RONI subtracts the tropical-mean SST anomaly (20°S–20°N) from Niño-3.4 and rescales it so background ocean warming does not artificially inflate El Niño thresholds.",
+    "tool": "phase_dial",
+    "where": "Niño-3.4 minus tropical band 20°S–20°N",
+    "when": "Operational Feb 2026 (NWS PNS 26-05); centred 30-yr ONI base updated every 5 years",
+    "why_india_cares": "Adopted in IMD’s 2026 ENSO FAQ for classifying weak, moderate, strong, and very strong ENSO phases accurately under climate change.",
+    "linked_lesson_ids": [
+      "lesson_sundarbans_slr",
+      "lesson_punjab_rice_trap"
+    ],
+    "linked_concept_ids": [
+      "el-nino"
+    ],
+    "show_me_preset": {
+      "tool": "phase_dial",
+      "camera": {
+        "lat": 0,
+        "lon": -145,
+        "distance": 3.5
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2026,
+        "month": 2
+      },
+      "layers": [
+        "ocean_currents"
+      ],
+      "highlight": [
+        "feat_walker_circulation"
+      ],
+      "tool_params": {
+        "dial": "enso",
+        "index_mode": "roni"
+      }
+    },
+    "source_ids": [
+      "src_nws_roni_2026",
+      "src_ph_noaa_cpc_ensofaq",
+      "src_imd_enso_faq"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Current-affairs methodology index; not yet confirmed in PYQs.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "NOAA CPC Detrended Niño-3.4 / RONI",
+      "bundled": true,
+      "licence_status": "public_domain",
+      "licence_note": "U.S. Public Domain series bundled in modern_series.json."
+    }
+  },
+  {
+    "id": "ph_el_nino_modoki",
+    "catalogue_index": 21,
+    "group": "climate_oscillations",
+    "name": "El Niño Modoki (central-Pacific El Niño)",
+    "definition": "Coupled central-Pacific warm SST anomaly flanked by cooler eastern and western Pacific anomalies, creating a two-cell Walker circulation shift.",
+    "tool": "phase_dial",
+    "where": "Central Pacific (165°E–140°W, 10°S–10°N) flanked by 110°W–70°W and 125°E–145°E",
+    "when": "Interannual (multi-year events)",
+    "why_india_cares": "JAMSTEC research demonstrates Modoki teleconnections induce anomalous subsidence over India, suppressing summer monsoon rainfall differently from canonical El Niño.",
+    "linked_lesson_ids": [
+      "lesson_punjab_rice_trap"
+    ],
+    "linked_concept_ids": [
+      "el-nino",
+      "monsoon"
+    ],
+    "show_me_preset": {
+      "tool": "phase_dial",
+      "camera": {
+        "lat": 0,
+        "lon": -175,
+        "distance": 3.3
+      },
+      "time": {
+        "stop": "modern",
+        "month": 9
+      },
+      "layers": [
+        "ocean_currents",
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_walker_circulation",
+        "feat_enso_warm_pool"
+      ],
+      "tool_params": {
+        "dial": "modoki",
+        "modoki_phase": "el_nino_modoki"
+      }
+    },
+    "source_ids": [
+      "src_ph_jamstec_modoki",
+      "src_imd_enso_faq"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "NOAA ERSST v5 EMI Boxes (unbundled)",
+      "bundled": false,
+      "licence_status": "public_domain",
+      "licence_note": "Computable from U.S. Public Domain ERSST v5; JAMSTEC EMI file not bundled.",
+      "fallback_dataset": "NOAA CPC ONI in modern_series.json (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_iod",
+    "catalogue_index": 22,
+    "group": "climate_oscillations",
+    "name": "Indian Ocean Dipole (IOD)",
+    "definition": "SST seesaw between the western (50–70°E, 10°S–10°N) and eastern (90–110°E, 10°S–0°) tropical Indian Ocean; positive IOD brings warmer west / cooler Java–Sumatra waters.",
+    "tool": "phase_dial",
+    "where": "Tropical Indian Ocean west vs east poles",
+    "when": "Starts May–Jun, peaks Aug–Oct, decays by late southern spring",
+    "why_india_cares": "A positive IOD favours above-normal Indian monsoon rain and can substantially offset El Niño’s drying (e.g. 1997, 2019).",
+    "linked_lesson_ids": [
+      "lesson_cauvery",
+      "lesson_farakka"
+    ],
+    "linked_concept_ids": [
+      "mode-iod",
+      "monsoon"
+    ],
+    "show_me_preset": {
+      "tool": "phase_dial",
+      "camera": {
+        "lat": -4,
+        "lon": 78,
+        "distance": 2.9
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 9
+      },
+      "layers": [
+        "ocean_currents",
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_sw_monsoon"
+      ],
+      "tool_params": {
+        "dial": "iod",
+        "iod_phase": "positive"
+      }
+    },
+    "source_ids": [
+      "src_imd_enso_faq",
+      "src_ph_jamstec_iod",
+      "src_climategov_iod_2020",
+      "src_bom_iod"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2017,
+        "paper": "Prelims GS1",
+        "note": "IOD can influence El Niño’s impact on the monsoon (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "BoM Weekly IOD (EXCLUDED) / NOAA PSL DMI (HadISST1.1)",
+      "bundled": false,
+      "licence_status": "restricted_excluded",
+      "licence_note": "BoM IOD page carries © Commonwealth of Australia and is excluded from bundling. Use NOAA PSL DMI / ERSST v5 (U.S. Public Domain) or cite only.",
+      "fallback_dataset": "NOAA ERSST v5 Indian Ocean west–east SST gradient (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_equinoo",
+    "catalogue_index": 23,
+    "group": "climate_oscillations",
+    "name": "EQUINOO (Equatorial Indian Ocean Oscillation)",
+    "definition": "Atmospheric east–west convective and surface zonal-wind oscillation over the equatorial Indian Ocean (EQWIN 60–90°E), the atmospheric partner to the IOD.",
+    "tool": "phase_dial",
+    "where": "Equatorial Indian Ocean (60°E–90°E, 2.5°S–2.5°N)",
+    "when": "Summer monsoon season (intraseasonal to seasonal)",
+    "why_india_cares": "Indian IISc/INCOIS research (Francis & Gadgil 2013) shows extremes of Indian summer monsoon rainfall correlate strongly with ENSO + EQUINOO.",
+    "linked_lesson_ids": [
+      "lesson_cauvery"
+    ],
+    "linked_concept_ids": [
+      "mode-iod",
+      "monsoon"
+    ],
+    "show_me_preset": {
+      "tool": "phase_dial",
+      "camera": {
+        "lat": 0,
+        "lon": 75,
+        "distance": 2.7
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 7
+      },
+      "layers": [
+        "wind_belts",
+        "ocean_currents"
+      ],
+      "highlight": [
+        "feat_sw_monsoon"
+      ],
+      "tool_params": {
+        "dial": "iod",
+        "show_eqwin_wind": true
+      }
+    },
+    "source_ids": [
+      "src_ph_francis_gadgil_2013",
+      "src_imd_enso_faq"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "NOAA Interpolated OLR + ERA5 10 m Wind (unbundled)",
+      "bundled": false,
+      "licence_status": "public_domain",
+      "licence_note": "NOAA OLR is U.S. Public Domain (not bundled raw); ERA5 CC BY attribution manifest.",
+      "fallback_dataset": "NCEP/NCAR equatorial Indian Ocean zonal wind climatology (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_mjo",
+    "catalogue_index": 24,
+    "group": "climate_oscillations",
+    "name": "Madden–Julian Oscillation (MJO)",
+    "definition": "Eastward-moving tropical convective and wind pulse circling the globe in 30–60 days across RMM Phases 1–8, alternating enhanced and suppressed rain bands.",
+    "tool": "phase_dial",
+    "where": "Global tropics; strongest convection over Indian Ocean and Maritime Continent (Phases 1–8)",
+    "when": "Intraseasonal, 30–60 day period",
+    "why_india_cares": "Phases 2–3 trigger active monsoon spells and Bay of Bengal cyclogenesis; Phases 5–7 promote monsoon breaks (IMD FAQ).",
+    "linked_lesson_ids": [
+      "lesson_odisha_cyclones",
+      "lesson_cauvery"
+    ],
+    "linked_concept_ids": [
+      "mode-mjo",
+      "monsoon",
+      "itcz"
+    ],
+    "show_me_preset": {
+      "tool": "phase_dial",
+      "camera": {
+        "lat": 0,
+        "lon": 85,
+        "distance": 3.1
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 7
+      },
+      "layers": [
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_itcz",
+        "feat_sw_monsoon"
+      ],
+      "tool_params": {
+        "dial": "mjo",
+        "mjo_phase": 2
+      }
+    },
+    "source_ids": [
+      "src_ph_noaa_mjo",
+      "src_imd_enso_faq"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives (Drishti 2020 item did not test MJO directly).",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "NOAA CPC MJO / OLR Anomalies (unbundled)",
+      "bundled": false,
+      "licence_status": "public_domain",
+      "licence_note": "BoM RMM is © Commonwealth of Australia (excluded); use NOAA CPC OLR / MJO phase index (U.S. Public Domain).",
+      "fallback_dataset": "MJO_PHASES 1–8 curated phase metadata in oscillations.ts"
+    }
+  },
+  {
+    "id": "ph_bsiso",
+    "catalogue_index": 25,
+    "group": "climate_oscillations",
+    "name": "Boreal Summer Intraseasonal Oscillation (BSISO)",
+    "definition": "Summer tropical intraseasonal mode (~30–60 day period) featuring pronounced northward propagation of rainbands from the equatorial Indian Ocean across South Asia.",
+    "tool": "phase_dial",
+    "where": "Equatorial Indian Ocean northward to Indian subcontinent (~17.5°N+ Arabian Sea/Bay)",
+    "when": "June–September (~40-day cycle; reaches land 10–20 days after equatorial IO minimum)",
+    "why_india_cares": "Drives India’s monsoon active and break cycles—directly governing mid-season kharif dry spells and flood pulses.",
+    "linked_lesson_ids": [
+      "lesson_cauvery",
+      "lesson_punjab_rice_trap"
+    ],
+    "linked_concept_ids": [
+      "mode-mjo",
+      "monsoon"
+    ],
+    "show_me_preset": {
+      "tool": "phase_dial",
+      "camera": {
+        "lat": 12,
+        "lon": 78,
+        "distance": 2.6
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 7
+      },
+      "layers": [
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_sw_monsoon",
+        "feat_itcz"
+      ],
+      "tool_params": {
+        "dial": "mjo",
+        "northward_bsiso": true
+      }
+    },
+    "source_ids": [
+      "src_ph_bsiso_2023",
+      "src_ph_noaa_mjo"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "NOAA OLR / GPM IMERG Hovmöller (unbundled)",
+      "bundled": false,
+      "licence_status": "cited_fact_only",
+      "licence_note": "IMERG/BSISO grids not bundled; schematic northward phase progression only.",
+      "fallback_dataset": "MJO_PHASES 1–4 Indian Ocean progression in oscillations.ts"
+    }
+  },
+  {
+    "id": "ph_pdo",
+    "catalogue_index": 26,
+    "group": "climate_oscillations",
+    "name": "Pacific Decadal Oscillation (PDO)",
+    "definition": "Long-lived El Niño-like North Pacific SST pattern: positive phase cools the interior North Pacific while warming the North American Pacific coast.",
+    "tool": "phase_dial",
+    "where": "North Pacific with tropical Pacific links",
+    "when": "Decadal multi-year phases",
+    "why_india_cares": "Modulates background Pacific decadal state within which ENSO teleconnections to the Indian monsoon operate (India link actively studied).",
+    "linked_lesson_ids": [
+      "lesson_punjab_rice_trap"
+    ],
+    "linked_concept_ids": [
+      "mode-pdo",
+      "el-nino"
+    ],
+    "show_me_preset": {
+      "tool": "phase_dial",
+      "camera": {
+        "lat": 38,
+        "lon": -160,
+        "distance": 3.4
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2020
+      },
+      "layers": [
+        "ocean_currents"
+      ],
+      "highlight": [
+        "feat_kuroshio_current",
+        "feat_california_current"
+      ],
+      "tool_params": {
+        "dial": "pdo",
+        "phase": "negative"
+      }
+    },
+    "source_ids": [
+      "src_ph_noaa_pdo"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "NOAA NCEI PDO Index (from ERSST)",
+      "bundled": false,
+      "licence_status": "public_domain",
+      "licence_note": "U.S. Government Public Domain index (manifest only, not bundled raw).",
+      "fallback_dataset": "NOAA CPC ONI decadal envelope in modern_series.json (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_nao",
+    "catalogue_index": 27,
+    "group": "climate_oscillations",
+    "name": "North Atlantic Oscillation (NAO)",
+    "definition": "Sea-level pressure seesaw between the subtropical Azores High and the subpolar Icelandic Low steering Atlantic winter storms and jet streams.",
+    "tool": "phase_dial",
+    "where": "North Atlantic (Azores High vs Icelandic Low)",
+    "when": "Strongest winter seasonal-to-interannual variability",
+    "why_india_cares": "IMD lists North Atlantic variability among external controls on Indian monsoon rainfall and winter Eurasian wave trains.",
+    "linked_lesson_ids": [
+      "lesson_delhi_air"
+    ],
+    "linked_concept_ids": [
+      "mode-nao",
+      "westerlies",
+      "temperate-cyclones"
+    ],
+    "show_me_preset": {
+      "tool": "phase_dial",
+      "camera": {
+        "lat": 48,
+        "lon": -30,
+        "distance": 3
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 1
+      },
+      "layers": [
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_gulf_stream"
+      ],
+      "tool_params": {
+        "dial": "nao",
+        "phase": "positive"
+      }
+    },
+    "source_ids": [
+      "src_ph_noaa_nao",
+      "src_imd_enso_faq"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "NOAA CPC/NCEI NAO Index (500 hPa REOF)",
+      "bundled": false,
+      "licence_status": "public_domain",
+      "licence_note": "U.S. Public Domain index; ERA5 MSLP reference CC BY.",
+      "fallback_dataset": "NCEP/NCAR North Atlantic 250 hPa winter jet (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_ao",
+    "catalogue_index": 28,
+    "group": "climate_oscillations",
+    "name": "Arctic Oscillation (AO; Northern Annular Mode)",
+    "definition": "Hemispheric annular mode (~55°N westerly ring): positive AO locks Arctic cold air polarward, while negative AO lets cold air spill into mid-latitudes.",
+    "tool": "phase_dial",
+    "where": "Northern Hemisphere 20°N–90°N (core westerly ring ~55°N)",
+    "when": "Daily to seasonal variability",
+    "why_india_cares": "IMD lists Arctic variability among monsoon influences; negative AO phases often modulate Eurasian troughs feeding NW India Western Disturbances and cold waves.",
+    "linked_lesson_ids": [
+      "lesson_delhi_air"
+    ],
+    "linked_concept_ids": [
+      "polar-front",
+      "jet-stream",
+      "mode-nao"
+    ],
+    "show_me_preset": {
+      "tool": "phase_dial",
+      "camera": {
+        "lat": 62,
+        "lon": 40,
+        "distance": 3.3
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 1
+      },
+      "layers": [
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_arctic_lomonosov_ridge"
+      ],
+      "tool_params": {
+        "dial": "ao",
+        "phase": "negative"
+      }
+    },
+    "source_ids": [
+      "src_ph_noaa_ao",
+      "src_imd_enso_faq"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "NOAA CPC/NCEI AO Index (1000 hPa)",
+      "bundled": false,
+      "licence_status": "public_domain",
+      "licence_note": "U.S. Government Public Domain index.",
+      "fallback_dataset": "NCEP/NCAR 250 hPa Northern Hemisphere jet climatology (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_sam",
+    "catalogue_index": 29,
+    "group": "climate_oscillations",
+    "name": "Southern Annular Mode (SAM; Antarctic Oscillation)",
+    "definition": "North–south shift of the Southern Hemisphere westerly wind belt around Antarctica: positive SAM contracts westerlies poleward, negative expands them equatorward.",
+    "tool": "phase_dial",
+    "where": "Southern Ocean westerly belt (~50°S–60°S)",
+    "when": "10–14 day events separated by weeks to months; positive Dec–May trend",
+    "why_india_cares": "Shapes Southern Ocean westerlies, Agulhas leakage, and Mascarene-sector Southern Hemisphere pressure gradients.",
+    "linked_lesson_ids": [
+      "lesson_indian_ocean_ports"
+    ],
+    "linked_concept_ids": [
+      "westerlies"
+    ],
+    "show_me_preset": {
+      "tool": "phase_dial",
+      "camera": {
+        "lat": -55,
+        "lon": 40,
+        "distance": 3.3
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 1
+      },
+      "layers": [
+        "wind_belts",
+        "ocean_currents"
+      ],
+      "highlight": [
+        "feat_acc_current"
+      ],
+      "tool_params": {
+        "dial": "sam",
+        "sam_phase": "positive"
+      }
+    },
+    "source_ids": [
+      "src_ph_noaa_cpc_aao",
+      "src_ph_bom_sam_excluded"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "BoM SAM (EXCLUDED) / NOAA CPC AAO Index",
+      "bundled": false,
+      "licence_status": "restricted_excluded",
+      "licence_note": "Australian BoM SAM is © Commonwealth of Australia and strictly excluded from bundling. Use NOAA CPC AAO index (U.S. Public Domain).",
+      "fallback_dataset": "NOAA CPC AAO Index (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_qbo",
+    "catalogue_index": 30,
+    "group": "climate_oscillations",
+    "name": "Quasi-Biennial Oscillation (QBO)",
+    "definition": "Downward-propagating equatorial lower-stratospheric zonal wind oscillation (100–10 hPa) alternating between easterly and westerly roughly every 28 months.",
+    "tool": "phase_dial",
+    "where": "Equator (5°S–5°N, 100–10 hPa; Singapore station 48698)",
+    "when": "~28-month average period",
+    "why_india_cares": "Modulates tropical tropopause stability, winter MJO strength, and stratospheric polar vortex disturbances.",
+    "linked_lesson_ids": [
+      "lesson_delhi_air"
+    ],
+    "linked_concept_ids": [
+      "jet-stream",
+      "mode-mjo"
+    ],
+    "show_me_preset": {
+      "tool": "phase_dial",
+      "camera": {
+        "lat": 1.35,
+        "lon": 103.8,
+        "distance": 3.2
+      },
+      "time": {
+        "stop": "modern",
+        "month": 1
+      },
+      "layers": [
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_itcz"
+      ],
+      "tool_params": {
+        "dial": "qbo",
+        "qbo_phase": "easterly"
+      }
+    },
+    "source_ids": [
+      "src_ph_nasa_gsfc_qbo"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "NASA GSFC QBO / MERRA-2 Equatorial Zonal Wind",
+      "bundled": false,
+      "licence_status": "cc0",
+      "licence_note": "NASA GSFC CC0 / PD metadata (manifest only).",
+      "fallback_dataset": "QBO_INFO schematic states in oscillations.ts"
+    }
+  },
+  {
+    "id": "ph_amo",
+    "catalogue_index": 31,
+    "group": "climate_oscillations",
+    "name": "Atlantic Multidecadal Oscillation (AMO)",
+    "definition": "Multidecadal area-weighted detrended SST oscillation across the North Atlantic (0–70°N), tracked since 1856 with a 121-month smoother.",
+    "tool": "phase_dial",
+    "where": "North Atlantic (0–70°N)",
+    "when": "Multidecadal (~60–80 yr fluctuations; monthly series from 1856)",
+    "why_india_cares": "Contributes to multidecadal shifts in Northern Hemisphere monsoon belts; NOAA PSL warns legacy Kaplan AMO is stale—use ERSST instead.",
+    "linked_lesson_ids": [
+      "lesson_sundarbans_slr"
+    ],
+    "linked_concept_ids": [
+      "mode-amo",
+      "warm-current"
+    ],
+    "show_me_preset": {
+      "tool": "phase_dial",
+      "camera": {
+        "lat": 35,
+        "lon": -40,
+        "distance": 3.2
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2020
+      },
+      "layers": [
+        "ocean_currents"
+      ],
+      "highlight": [
+        "feat_amoc",
+        "feat_gulf_stream"
+      ],
+      "tool_params": {
+        "dial": "amo",
+        "stale_kaplan_warning": true
+      }
+    },
+    "source_ids": [
+      "src_ph_noaa_psl_amo"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "NOAA PSL AMO (STALE — use ERSST v5)",
+      "bundled": false,
+      "licence_status": "public_domain",
+      "licence_note": "NOAA PSL notes Kaplan SST AMO stopped updating; reference U.S. Public Domain ERSST v5 instead.",
+      "fallback_dataset": "NOAA ERSST v5 North Atlantic basin average (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_stwj",
+    "catalogue_index": 32,
+    "group": "atmosphere",
+    "name": "Subtropical westerly jet (STWJ)",
+    "definition": "Narrow band of strong west-to-east upper-tropospheric wind (~9 km / 200–250 hPa) near ~30° latitude, sitting south of the Himalaya over North India in winter.",
+    "tool": "air_curtain",
+    "where": "~30°N/S; winter core south of Himalaya over Indo-Gangetic Plain",
+    "when": "Strongest in winter; withdraws north of Tibetan Plateau before monsoon onset",
+    "why_india_cares": "Steers winter Western Disturbances into NW India; its sudden northward jump clears the path for the Tropical Easterly Jet and monsoon burst.",
+    "linked_lesson_ids": [
+      "lesson_delhi_air",
+      "lesson_punjab_rice_trap"
+    ],
+    "linked_concept_ids": [
+      "jet-stream",
+      "temperate-cyclones",
+      "monsoon"
+    ],
+    "show_me_preset": {
+      "tool": "air_curtain",
+      "camera": {
+        "lat": 28.5,
+        "lon": 78,
+        "distance": 2.6
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 1
+      },
+      "layers": [
+        "wind_belts",
+        "orographic"
+      ],
+      "highlight": [
+        "feat_himalayas_barrier",
+        "feat_tibetan_plateau"
+      ],
+      "tool_params": {
+        "pressure_hpa": 250,
+        "transect_lon": 78,
+        "jet_mode": "stwj"
+      }
+    },
+    "source_ids": [
+      "src_ph_noaa_jetstream",
+      "src_ncert_physical_ch12",
+      "src_ph_era5_copernicus"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2020,
+        "paper": "Prelims GS1",
+        "note": "Generic jet-stream statement (\"Jet streams occur in Northern Hemisphere only\" = false; coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "NCEP/NCAR 250 hPa Jet Climatology + ERA5 CC BY Manifest",
+      "bundled": true,
+      "licence_status": "public_domain",
+      "licence_note": "250 hPa NCEP/NCAR climatology bundled in ocean_wind_climatology.json (U.S. Public Domain); ERA5 CC BY attribution manifest."
+    }
+  },
+  {
+    "id": "ph_polar_front_jet",
+    "catalogue_index": 33,
+    "group": "atmosphere",
+    "name": "Polar front jet",
+    "definition": "Fast upper-level westerly jet along the sharp thermal boundary between polar and mid-latitude air (~50–60° N/S), strongest in winter.",
+    "tool": "air_curtain",
+    "where": "~50–60°N and 50–60°S (shifts poleward in summer)",
+    "when": "Year-round, strongest in winter",
+    "why_india_cares": "Completes the global two-jet framework tested in UPSC Prelims 2020 (both hemispheres have polar and subtropical jets).",
+    "linked_lesson_ids": [
+      "lesson_delhi_air"
+    ],
+    "linked_concept_ids": [
+      "jet-stream",
+      "polar-front",
+      "westerlies"
+    ],
+    "show_me_preset": {
+      "tool": "air_curtain",
+      "camera": {
+        "lat": 52,
+        "lon": -20,
+        "distance": 3.1
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 1
+      },
+      "layers": [
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_gulf_stream"
+      ],
+      "tool_params": {
+        "pressure_hpa": 250,
+        "transect_lon": -20,
+        "jet_mode": "polar_front"
+      }
+    },
+    "source_ids": [
+      "src_ph_noaa_jetstream",
+      "src_ph_era5_copernicus"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2020,
+        "paper": "Prelims GS1",
+        "note": "Generic jet-stream item covering both hemispheres (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "NCEP/NCAR 250 hPa Jet Climatology",
+      "bundled": true,
+      "licence_status": "public_domain",
+      "licence_note": "Bundled in ocean_wind_climatology.json (U.S. Public Domain)."
+    }
+  },
+  {
+    "id": "ph_tropical_easterly_jet",
+    "catalogue_index": 34,
+    "group": "atmosphere",
+    "name": "Tropical easterly jet (TEJ)",
+    "definition": "Upper-tropospheric (100–150 hPa) east-to-west jet stream along ~15°N over Peninsular India during summer, driven by monsoon latent heating.",
+    "tool": "air_curtain",
+    "where": "Along ~15°N over India and Indian Ocean at 100–150 hPa",
+    "when": "Summer monsoon (sets in after STWJ withdraws north of India)",
+    "why_india_cares": "NCERT links the onset of the Tropical Easterly Jet directly with the dynamic burst of the Indian summer monsoon.",
+    "linked_lesson_ids": [
+      "lesson_cauvery",
+      "lesson_odisha_cyclones"
+    ],
+    "linked_concept_ids": [
+      "jet-stream",
+      "monsoon"
+    ],
+    "show_me_preset": {
+      "tool": "air_curtain",
+      "camera": {
+        "lat": 15,
+        "lon": 78,
+        "distance": 2.6
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 7
+      },
+      "layers": [
+        "wind_belts",
+        "orographic"
+      ],
+      "highlight": [
+        "feat_sw_monsoon",
+        "feat_tibetan_plateau"
+      ],
+      "tool_params": {
+        "pressure_hpa": 150,
+        "transect_lon": 78,
+        "jet_mode": "tej"
+      }
+    },
+    "source_ids": [
+      "src_ncert_physical_ch12",
+      "src_ph_tej_rao_2013",
+      "src_ph_era5_copernicus"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "ERA5 100–150 hPa Winds (CC BY Manifest)",
+      "bundled": false,
+      "licence_status": "cc_by",
+      "licence_note": "ERA5 CC BY 4.0 manifest reference; NCEP 250 hPa bundled as upper-level proxy.",
+      "fallback_dataset": "NCEP/NCAR 250 hPa summer wind field in ocean_wind_climatology.json (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_somali_findlater_jet",
+    "catalogue_index": 35,
+    "group": "atmosphere",
+    "name": "Somali (Findlater) jet / low-level jet",
+    "definition": "Cross-equatorial low-level atmospheric jet (850–925 hPa) pinned against the East African highlands near ~10°N off Somalia that turns eastward into India’s SW monsoon.",
+    "tool": "living_flow",
+    "where": "East African highlands to ~10°N off Somalia across Arabian Sea to India",
+    "when": "Cross-equatorial flow starts Apr, focuses May, speeds up abruptly in June",
+    "why_india_cares": "Primary low-level moisture conveyor of the Indian summer monsoon—corresponds to SE trades crossing the equator between 40°E and 60°E (NCERT).",
+    "linked_lesson_ids": [
+      "lesson_cauvery",
+      "lesson_punjab_rice_trap"
+    ],
+    "linked_concept_ids": [
+      "monsoon",
+      "coriolis",
+      "jet-stream"
+    ],
+    "show_me_preset": {
+      "tool": "living_flow",
+      "camera": {
+        "lat": 10,
+        "lon": 58,
+        "distance": 2.5
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 6
+      },
+      "layers": [
+        "wind_belts",
+        "ocean_currents"
+      ],
+      "highlight": [
+        "feat_sw_monsoon",
+        "feat_somali_current"
+      ],
+      "tool_params": {
+        "mode": "low_level_wind",
+        "level_hpa": 850
+      }
+    },
+    "source_ids": [
+      "src_ph_boos_emanuel_2009",
+      "src_ncert_physical_ch12",
+      "src_ncep_winds_ltm"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "NCEP/NCAR Reanalysis 1 Surface Winds + ERA5 850–925 hPa Manifest",
+      "bundled": true,
+      "licence_status": "public_domain",
+      "licence_note": "Low-level surface winds bundled from U.S. Public Domain NCEP/NCAR; ERA5 850–925 hPa is CC BY manifest."
+    }
+  },
+  {
+    "id": "ph_western_disturbances",
+    "catalogue_index": 36,
+    "group": "atmosphere",
+    "name": "Western Disturbances (WDs)",
+    "definition": "Extratropical troughs/cyclones originating over the Mediterranean that travel eastward along the subtropical westerly jet to bring winter rain and Himalayan snow to NW India.",
+    "tool": "living_flow",
+    "where": "Mediterranean → West Asia → Iran/Afghanistan/Pakistan → NW India (25–40°N, 30–80°E approx.)",
+    "when": "Cold-weather winter season (Dec–Mar)",
+    "why_india_cares": "Meagre winter rain is vital for rabi wheat crops across Punjab, Haryana, Delhi, and UP, while Himalayan snow feeds summer river meltwater.",
+    "linked_lesson_ids": [
+      "lesson_punjab_rice_trap",
+      "lesson_delhi_air"
+    ],
+    "linked_concept_ids": [
+      "temperate-cyclones",
+      "jet-stream",
+      "westerlies"
+    ],
+    "show_me_preset": {
+      "tool": "living_flow",
+      "camera": {
+        "lat": 32,
+        "lon": 65,
+        "distance": 2.8
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 1
+      },
+      "layers": [
+        "wind_belts",
+        "orographic"
+      ],
+      "highlight": [
+        "feat_himalayas_barrier",
+        "feat_river_indus"
+      ],
+      "tool_params": {
+        "mode": "storm_track_250hpa",
+        "corridor": "med_to_nw_india"
+      }
+    },
+    "source_ids": [
+      "src_ncert_physical_ch12",
+      "src_ph_imd_sop",
+      "src_ph_era5_copernicus"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2015,
+        "paper": "Prelims GS1",
+        "note": "Moist air masses bringing winter rain to NW India are part of westerlies (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "NCEP/NCAR 250 hPa Winter Jet + ERA5 200–500 hPa Manifest",
+      "bundled": true,
+      "licence_status": "public_domain",
+      "licence_note": "NCEP 250 hPa steering jet bundled in ocean_wind_climatology.json (U.S. Public Domain); IMD gridded rain unbundled."
+    }
+  },
+  {
+    "id": "ph_itcz_monsoon_trough",
+    "catalogue_index": 37,
+    "group": "atmosphere",
+    "name": "ITCZ / monsoon trough",
+    "definition": "Low-pressure belt where trade winds converge and rise; in July it shifts to ~20–25°N over the Gangetic plain (Thar to Chota Nagpur) as the monsoon trough.",
+    "tool": "air_curtain",
+    "where": "July ~20–25°N over Indo-Gangetic Plain (Thar–Patna–Chota Nagpur); shifts south in winter",
+    "when": "Migrates north in boreal summer, south in boreal winter",
+    "why_india_cares": "Pulls Southern Hemisphere trade winds across the equator to become India’s SW monsoon; oscillations along this trough govern wet and dry spells.",
+    "linked_lesson_ids": [
+      "lesson_farakka",
+      "lesson_delhi_air"
+    ],
+    "linked_concept_ids": [
+      "itcz",
+      "hadley-cell",
+      "monsoon"
+    ],
+    "show_me_preset": {
+      "tool": "air_curtain",
+      "camera": {
+        "lat": 24,
+        "lon": 80,
+        "distance": 2.6
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 7
+      },
+      "layers": [
+        "wind_belts",
+        "rivers_basins"
+      ],
+      "highlight": [
+        "feat_itcz",
+        "feat_sw_monsoon"
+      ],
+      "tool_params": {
+        "mode": "itcz_meridional_shift",
+        "month": 7
+      }
+    },
+    "source_ids": [
+      "src_ncert_physical_ch12",
+      "src_ph_era5_copernicus"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed as a standalone named PYQ.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "ERA5 MSLP + 850 hPa Winds (CC BY Manifest) / NCEP Surface Winds",
+      "bundled": true,
+      "licence_status": "public_domain",
+      "licence_note": "NCEP/NCAR monthly surface convergence bundled (U.S. Public Domain); ERA5/GIBS IMERG unbundled."
+    }
+  },
+  {
+    "id": "ph_monsoon_onset_kerala",
+    "catalogue_index": 38,
+    "group": "atmosphere",
+    "name": "Monsoon onset over Kerala (IMD criteria)",
+    "definition": "Operational IMD declaration after 10 May when >=60% of 14 Minicoy–Mangalore stations record >=2.5 mm rain for 2 days alongside 600 hPa westerlies and OLR <200 W/m².",
+    "tool": "living_flow",
+    "where": "14 IMD stations from Minicoy to Mangalore; wind box 0–10°N, 55–80°E; OLR 5–10°N, 70–75°E",
+    "when": "Normal ~1 June (never before 10 May); covers all India ~15 July",
+    "why_india_cares": "Official start of India’s June–September agricultural and hydrological year.",
+    "linked_lesson_ids": [
+      "lesson_cauvery",
+      "lesson_punjab_rice_trap"
+    ],
+    "linked_concept_ids": [
+      "monsoon",
+      "orographic-rain"
+    ],
+    "show_me_preset": {
+      "tool": "living_flow",
+      "camera": {
+        "lat": 9.5,
+        "lon": 75.5,
+        "distance": 2.2
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 6
+      },
+      "layers": [
+        "wind_belts",
+        "orographic"
+      ],
+      "highlight": [
+        "feat_sw_monsoon",
+        "feat_western_ghats_barrier"
+      ],
+      "tool_params": {
+        "mode": "onset_kerala_stations",
+        "month": 6
+      }
+    },
+    "source_ids": [
+      "src_ph_imd_monsoon_onset",
+      "src_ncert_physical_ch12"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "IMD Gridded Rainfall / INSAT OLR (unbundled) + NCEP June Winds",
+      "bundled": false,
+      "licence_status": "india_ndsap",
+      "licence_note": "IMD/INSAT operational datasets not bundled raw; station list and thresholds cited from IMD.",
+      "fallback_dataset": "NASA POWER June precipitation & NCEP winds for Kochi/Thiruvananthapuram (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_monsoon_break_active",
+    "catalogue_index": 39,
+    "group": "atmosphere",
+    "name": "Monsoon break (and active spells)",
+    "definition": "Mid-season dry spell lasting a week or more during June–September when storms disappear along the northern monsoon trough and west-coast winds run coast-parallel.",
+    "tool": "phase_dial",
+    "where": "Indo-Gangetic monsoon trough and Konkan–Malabar coast",
+    "when": "June–September intraseasonal active/break alternation",
+    "why_india_cares": "Prolonged breaks stress kharif sowing and deplete reservoirs, whereas active phases expand the Asian monsoon anticyclone.",
+    "linked_lesson_ids": [
+      "lesson_punjab_rice_trap",
+      "lesson_cauvery"
+    ],
+    "linked_concept_ids": [
+      "monsoon",
+      "mode-mjo",
+      "itcz"
+    ],
+    "show_me_preset": {
+      "tool": "phase_dial",
+      "camera": {
+        "lat": 23,
+        "lon": 79,
+        "distance": 2.5
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 8
+      },
+      "layers": [
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_itcz",
+        "feat_sw_monsoon"
+      ],
+      "tool_params": {
+        "dial": "mjo",
+        "mjo_phase": 5,
+        "show_break_spell": true
+      }
+    },
+    "source_ids": [
+      "src_ncert_physical_ch12",
+      "src_ph_basha_tibetan_high_2020"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "IMD Gridded Daily Rainfall (unbundled)",
+      "bundled": false,
+      "licence_status": "cited_fact_only",
+      "licence_note": "IMD daily gridded rainfall licence not checked; not bundled raw.",
+      "fallback_dataset": "MJO/BSISO active-break phase model in oscillations.ts"
+    }
+  },
+  {
+    "id": "ph_mascarene_high",
+    "catalogue_index": 40,
+    "group": "atmosphere",
+    "name": "Mascarene High",
+    "definition": "Semi-permanent subtropical high-pressure cell over the southern Indian Ocean driving the cross-equatorial pressure gradient into India’s summer monsoon trough.",
+    "tool": "air_curtain",
+    "where": "Southern subtropical Indian Ocean (near Mascarene Islands)",
+    "when": "Boreal summer monsoon (June–September)",
+    "why_india_cares": "The Mascarene High-to-monsoon-trough pressure gradient plus Coriolis deflection powers the SW monsoon inflow; a weak Mascarene High accompanied the 2015 drought.",
+    "linked_lesson_ids": [
+      "lesson_cauvery",
+      "lesson_punjab_rice_trap"
+    ],
+    "linked_concept_ids": [
+      "subtropical-high",
+      "monsoon",
+      "coriolis"
+    ],
+    "show_me_preset": {
+      "tool": "air_curtain",
+      "camera": {
+        "lat": -22,
+        "lon": 60,
+        "distance": 2.9
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 7
+      },
+      "layers": [
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_sw_monsoon",
+        "feat_hadley_cell"
+      ],
+      "tool_params": {
+        "mode": "pressure_gradient_slice",
+        "southern_high": true
+      }
+    },
+    "source_ids": [
+      "src_ph_krishnan_mascarene",
+      "src_ph_era5_copernicus"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "ERA5 Mean Sea-Level Pressure (CC BY Manifest)",
+      "bundled": false,
+      "licence_status": "cc_by",
+      "licence_note": "ERA5 CC BY 4.0 manifest reference; not bundled raw.",
+      "fallback_dataset": "NCEP/NCAR July Southern Indian Ocean trade-wind outflow (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_tibetan_high",
+    "catalogue_index": 41,
+    "group": "atmosphere",
+    "name": "Tibetan High (Asian summer monsoon anticyclone)",
+    "definition": "Massive upper-tropospheric 100 hPa anticyclone (16.75–16.9 km) spanning East Asia to the Middle East in July–August with cores over the Himalaya and Iran.",
+    "tool": "air_curtain",
+    "where": "100 hPa over South/East Asia and Middle East (Himalayan SW flank & Iran cores)",
+    "when": "Strongest Jul–Aug; weaker Jun and Sep",
+    "why_india_cares": "Expands in active monsoon and La Niña summers, anchoring the Tropical Easterly Jet along its southern rim.",
+    "linked_lesson_ids": [
+      "lesson_farakka",
+      "lesson_delhi_air"
+    ],
+    "linked_concept_ids": [
+      "jet-stream",
+      "monsoon",
+      "altitude"
+    ],
+    "show_me_preset": {
+      "tool": "air_curtain",
+      "camera": {
+        "lat": 32,
+        "lon": 84,
+        "distance": 2.7
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 7
+      },
+      "layers": [
+        "wind_belts",
+        "orographic"
+      ],
+      "highlight": [
+        "feat_tibetan_plateau",
+        "feat_himalayas_barrier"
+      ],
+      "tool_params": {
+        "pressure_hpa": 100,
+        "anticyclone_height_km": 16.8
+      }
+    },
+    "source_ids": [
+      "src_ph_basha_tibetan_high_2020",
+      "src_ph_era5_copernicus"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "ERA5 100 hPa Geopotential (CC BY Manifest)",
+      "bundled": false,
+      "licence_status": "cc_by",
+      "licence_note": "ERA5 CC BY 4.0 manifest reference; not bundled raw.",
+      "fallback_dataset": "NCEP/NCAR 250 hPa July Tibetan ridge climatology (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_polar_vortex",
+    "catalogue_index": 42,
+    "group": "atmosphere",
+    "name": "Polar vortex",
+    "definition": "Broad zone of upper-level low pressure and frigid air circling both poles counter-clockwise in the Northern Hemisphere, occasionally lobing southward in winter.",
+    "tool": "air_curtain",
+    "where": "Both polar upper troposphere/stratosphere",
+    "when": "All year (stronger in winter, weaker in summer)",
+    "why_india_cares": "Explains stratospheric–tropospheric coupling and extreme winter cold-air outbreaks across Eurasia and North America.",
+    "linked_lesson_ids": [
+      "lesson_delhi_air"
+    ],
+    "linked_concept_ids": [
+      "polar-front",
+      "polar-easterlies",
+      "jet-stream"
+    ],
+    "show_me_preset": {
+      "tool": "air_curtain",
+      "camera": {
+        "lat": 72,
+        "lon": 60,
+        "distance": 3.3
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 1
+      },
+      "layers": [
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_arctic_lomonosov_ridge"
+      ],
+      "tool_params": {
+        "pressure_hpa": 50,
+        "polar_cap": "north"
+      }
+    },
+    "source_ids": [
+      "src_ph_nws_polar_vortex",
+      "src_ph_era5_copernicus"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "ERA5 10–50 hPa Winds/Temperature (CC BY Manifest)",
+      "bundled": false,
+      "licence_status": "cc_by",
+      "licence_note": "ERA5 CC BY 4.0 manifest reference.",
+      "fallback_dataset": "NCEP/NCAR 250 hPa polar front jet proxy (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_ssw",
+    "catalogue_index": 43,
+    "group": "atmosphere",
+    "name": "Sudden stratospheric warming (SSW)",
+    "definition": "Rapid winter stratospheric warming (~50 °C in days at 10–50 km altitude) that weakens or reverses polar vortex winds, shifting surface weather weeks later.",
+    "tool": "air_curtain",
+    "where": "10–50 km altitude over the winter pole",
+    "when": "Winter (irregular events such as 2009–10, 2013, 2018)",
+    "why_india_cares": "Can disturb the North Atlantic/Eurasian jet waveguide weeks later, influencing downstream mid-latitude troughs.",
+    "linked_lesson_ids": [
+      "lesson_delhi_air"
+    ],
+    "linked_concept_ids": [
+      "polar-front",
+      "jet-stream"
+    ],
+    "show_me_preset": {
+      "tool": "air_curtain",
+      "camera": {
+        "lat": 75,
+        "lon": 20,
+        "distance": 3.3
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2018,
+        "month": 2
+      },
+      "layers": [
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_arctic_lomonosov_ridge"
+      ],
+      "tool_params": {
+        "pressure_hpa": 10,
+        "ssw_split": true
+      }
+    },
+    "source_ids": [
+      "src_ph_metoffice_ssw",
+      "src_ph_era5_copernicus"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "ERA5 10 hPa Temperature & Zonal Wind at 60°N (CC BY Manifest)",
+      "bundled": false,
+      "licence_status": "cc_by",
+      "licence_note": "ERA5 CC BY 4.0 manifest reference.",
+      "fallback_dataset": "NCEP/NCAR 250 hPa winter split proxy (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_atmospheric_rivers",
+    "catalogue_index": 44,
+    "group": "atmosphere",
+    "name": "Atmospheric rivers",
+    "definition": "Long, narrow atmospheric plumes carrying most extratropical water-vapour flux (average flux comparable to the Mississippi’s mouth discharge), e.g. Pineapple Express.",
+    "tool": "living_flow",
+    "where": "Extratropics (e.g. Hawaii to US West Coast Pineapple Express)",
+    "when": "Event-based",
+    "why_india_cares": "Analogous moisture corridors increasingly studied in relation to extreme Himalayan and Western Ghats monsoon deluge events.",
+    "linked_lesson_ids": [
+      "lesson_odisha_cyclones"
+    ],
+    "linked_concept_ids": [
+      "westerlies",
+      "orographic-rain"
+    ],
+    "show_me_preset": {
+      "tool": "living_flow",
+      "camera": {
+        "lat": 36,
+        "lon": -135,
+        "distance": 2.9
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 1
+      },
+      "layers": [
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_cascades_barrier"
+      ],
+      "tool_params": {
+        "mode": "ivt_plume",
+        "example": "pineapple_express"
+      }
+    },
+    "source_ids": [
+      "src_ph_noaa_atmospheric_rivers",
+      "src_ph_era5_copernicus"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "ERA5 Integrated Vapour Transport (CC BY Manifest)",
+      "bundled": false,
+      "licence_status": "cc_by",
+      "licence_note": "ERA5 CC BY 4.0 manifest reference; not bundled raw.",
+      "fallback_dataset": "NCEP/NCAR North Pacific winter wind corridor (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_heat_dome",
+    "catalogue_index": 45,
+    "group": "atmosphere",
+    "name": "Heat dome",
+    "definition": "Persistent upper-level high-pressure ridge (>=1 week) that forces air downward, warms it adiabatically, and traps an exceptionally hot surface air mass beneath.",
+    "tool": "heat_and_pulse",
+    "where": "Large continental or subtropical regions under persistent upper ridges",
+    "when": "Event-based (ridge anchored >=1 week)",
+    "why_india_cares": "Mechanism relevant to severe pre-monsoon North Indian plains heat domes and compound urban heat stress.",
+    "linked_lesson_ids": [
+      "lesson_delhi_air",
+      "lesson_punjab_rice_trap"
+    ],
+    "linked_concept_ids": [
+      "subsidence",
+      "adiabatic",
+      "subtropical-high"
+    ],
+    "show_me_preset": {
+      "tool": "heat_and_pulse",
+      "camera": {
+        "lat": 28,
+        "lon": 76,
+        "distance": 2.4
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 5
+      },
+      "layers": [
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_tibetan_plateau"
+      ],
+      "tool_params": {
+        "mode": "surface_heat_ridge",
+        "month": 5
+      }
+    },
+    "source_ids": [
+      "src_ph_uwssec_heat_dome",
+      "src_ph_era5_copernicus"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "ERA5 500 hPa Geopotential + 2 m Temperature (CC BY Manifest)",
+      "bundled": false,
+      "licence_status": "cc_by",
+      "licence_note": "ERA5 CC BY 4.0 manifest reference.",
+      "fallback_dataset": "NASA POWER May Tmax climatology across India stations (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_bomb_cyclone",
+    "catalogue_index": 46,
+    "group": "atmosphere",
+    "name": "Bomb cyclone (bombogenesis)",
+    "definition": "Mid-latitude extratropical cyclone whose central pressure plunges rapidly—at least 24 hPa in 24 h at 60° latitude (~17.8 hPa at New York’s latitude).",
+    "tool": "event_replay",
+    "where": "Mid-latitude storm tracks (e.g. western North Atlantic)",
+    "when": "Event-based (typically cool-season baroclinic storms)",
+    "why_india_cares": "Comparative benchmark for rapid pressure deepening vs tropical cyclone rapid intensification in the Arabian Sea and Bay of Bengal.",
+    "linked_lesson_ids": [
+      "lesson_odisha_cyclones"
+    ],
+    "linked_concept_ids": [
+      "temperate-cyclones",
+      "polar-front"
+    ],
+    "show_me_preset": {
+      "tool": "event_replay",
+      "camera": {
+        "lat": 42,
+        "lon": -62,
+        "distance": 2.6
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2014,
+        "month": 1
+      },
+      "layers": [
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_gulf_stream"
+      ],
+      "tool_params": {
+        "event_type": "bombogenesis",
+        "pressure_drop_hpa_24h": 24
+      }
+    },
+    "source_ids": [
+      "src_ph_noaa_bombogenesis",
+      "src_ph_era5_copernicus"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "ERA5 Mean Sea-Level Pressure (CC BY Manifest)",
+      "bundled": false,
+      "licence_status": "cc_by",
+      "licence_note": "ERA5 CC BY 4.0 manifest reference.",
+      "fallback_dataset": "NCEP/NCAR winter North Atlantic storm-track winds (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_derecho",
+    "catalogue_index": 47,
+    "group": "atmosphere",
+    "name": "Derecho",
+    "definition": "Widespread, long-lived straight-line convective windstorm with a damage swath >400 km (250 mi) and wind gusts >=93 km/h (58 mph) along most of its track.",
+    "tool": "event_replay",
+    "where": "Mid-latitude continental convective corridors",
+    "when": "Event-based",
+    "why_india_cares": "Useful contrast with eastern India’s intense squall-line Kalbaisakhi / Nor’wester thunderstorms.",
+    "linked_lesson_ids": [
+      "lesson_odisha_cyclones"
+    ],
+    "linked_concept_ids": [
+      "convectional-rain"
+    ],
+    "show_me_preset": {
+      "tool": "event_replay",
+      "camera": {
+        "lat": 41,
+        "lon": -90,
+        "distance": 2.5
+      },
+      "time": {
+        "stop": "modern",
+        "month": 6
+      },
+      "layers": [
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_appalachians_barrier"
+      ],
+      "tool_params": {
+        "event_type": "derecho",
+        "swath_km_min": 400
+      }
+    },
+    "source_ids": [
+      "src_ph_noaa_spc_derecho"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "GPM IMERG / Radar Mosaics (unbundled)",
+      "bundled": false,
+      "licence_status": "cited_fact_only",
+      "licence_note": "Radar/IMERG raw mosaics not bundled; criteria cited from NOAA SPC mirror.",
+      "fallback_dataset": "NOAA SPC convective criteria summary (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_cloudburst",
+    "catalogue_index": 48,
+    "group": "atmosphere",
+    "name": "Cloudburst",
+    "definition": "IMD operational threshold: intense localised rainfall exceeding 100 mm (10 cm) in one hour over a small ~20–30 km² orographic pocket.",
+    "tool": "event_replay",
+    "where": "Southern rim of Himalaya (Uttarakhand, HP, Ladakh, NE hills at 1,000–2,500 m) & windward Western Ghats",
+    "when": "Monsoon season (e.g. Leh, 6 August 2010; 30 Himalayan rim events 1970–2016)",
+    "why_india_cares": "Triggers sudden flash floods, debris flows, and valley washouts across Himalayan states; directly asked in UPSC Mains 2024 GS1.",
+    "linked_lesson_ids": [
+      "lesson_odisha_cyclones"
+    ],
+    "linked_concept_ids": [
+      "orographic-rain",
+      "convectional-rain",
+      "exception-ladakh"
+    ],
+    "show_me_preset": {
+      "tool": "event_replay",
+      "camera": {
+        "lat": 34.15,
+        "lon": 77.58,
+        "distance": 2.1
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2010,
+        "month": 8
+      },
+      "layers": [
+        "orographic",
+        "rivers_basins"
+      ],
+      "highlight": [
+        "feat_himalayas_barrier",
+        "feat_western_ghats_barrier"
+      ],
+      "tool_params": {
+        "event_id": "leh_cloudburst_2010_08_06",
+        "threshold_mm_hr": 100
+      }
+    },
+    "source_ids": [
+      "src_ph_imd_sop"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2024,
+        "paper": "Mains GS1",
+        "note": "What is the phenomenon of Cloudbursts? Explain. (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "GPM IMERG Half-Hourly / IMD AWS (unbundled)",
+      "bundled": false,
+      "licence_status": "cited_fact_only",
+      "licence_note": "GPM IMERG/IMD AWS raw grids not bundled.",
+      "fallback_dataset": "NASA POWER Leh & Dehradun climatology in climate_stations.json (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_mcs",
+    "catalogue_index": 49,
+    "group": "atmosphere",
+    "name": "Mesoscale convective system (MCS)",
+    "definition": "Organised complex of thunderstorms larger than individual storm cells, persisting several hours or more—frequently forming during monsoon break/revival phases.",
+    "tool": "event_replay",
+    "where": "Global tropics & mid-latitudes (including monsoon trough & Bay of Bengal)",
+    "when": "Event-based (active/break monsoon transitions)",
+    "why_india_cares": "Drives extreme short-duration monsoon flood episodes flagged in IMD’s Weather Forecasting SOP.",
+    "linked_lesson_ids": [
+      "lesson_odisha_cyclones",
+      "lesson_farakka"
+    ],
+    "linked_concept_ids": [
+      "convectional-rain",
+      "itcz",
+      "monsoon"
+    ],
+    "show_me_preset": {
+      "tool": "event_replay",
+      "camera": {
+        "lat": 21,
+        "lon": 84,
+        "distance": 2.5
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 7
+      },
+      "layers": [
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_itcz"
+      ],
+      "tool_params": {
+        "event_type": "mcs_monsoon_revival"
+      }
+    },
+    "source_ids": [
+      "src_ph_nws_glossary_storms",
+      "src_ph_imd_sop"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "NASA GIBS IR / IMERG Layers (unbundled)",
+      "bundled": false,
+      "licence_status": "cited_fact_only",
+      "licence_note": "GIBS third-party/IMERG raster layers not bundled raw.",
+      "fallback_dataset": "NASA POWER monsoon-month station precipitation (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_rapid_intensification",
+    "catalogue_index": 50,
+    "group": "atmosphere",
+    "name": "Rapid intensification (RI) of tropical cyclones",
+    "definition": "Tropical cyclone maximum sustained surface winds jump by at least 30 knots (~55 km/h) within 24 hours; Arabian Sea RI cyclones roughly doubled since 2013.",
+    "tool": "event_replay",
+    "where": "Arabian Sea (spreading SW and N) and Bay of Bengal",
+    "when": "Pre-monsoon (Apr–May) and post-monsoon (Oct–Nov); doubling observed post-2013",
+    "why_india_cares": "Warming SSTs and higher 850 hPa vorticity are spawning more extremely severe Arabian Sea cyclones, compressing coastal evacuation windows.",
+    "linked_lesson_ids": [
+      "lesson_odisha_cyclones",
+      "lesson_sundarbans_slr"
+    ],
+    "linked_concept_ids": [
+      "tropical-cyclone",
+      "coriolis"
+    ],
+    "show_me_preset": {
+      "tool": "event_replay",
+      "camera": {
+        "lat": 16,
+        "lon": 68,
+        "distance": 2.4
+      },
+      "time": {
+        "stop": "modern",
+        "month": 5
+      },
+      "layers": [
+        "ocean_currents",
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_sw_monsoon"
+      ],
+      "tool_params": {
+        "event_type": "rapid_intensification",
+        "threshold_kt_24h": 30
+      }
+    },
+    "source_ids": [
+      "src_ph_nhc_rapid_intensification",
+      "src_imd_odisha_1999_phailin"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "IBTrACS Best Tracks / NOAA OISST (unbundled)",
+      "bundled": false,
+      "licence_status": "cited_fact_only",
+      "licence_note": "IBTrACS and OISST licences unchecked; not bundled raw.",
+      "fallback_dataset": "Curated Odisha 1999 / Phailin 2013 cyclone waypoints in odishaCyclones.ts"
+    }
+  },
+  {
+    "id": "ph_fujiwhara_effect",
+    "catalogue_index": 51,
+    "group": "atmosphere",
+    "name": "Fujiwhara effect",
+    "definition": "Binary cyclonic interaction when two nearby tropical cyclones (~300–750 nautical miles apart) orbit cyclonically around a common midpoint, altering track and intensity.",
+    "tool": "event_replay",
+    "where": "Any tropical cyclone basin with twin vortices within ~300–750 nm",
+    "when": "Event-based",
+    "why_india_cares": "Directly shapes cyclone track predictability and intensity forecasting; flagged in coaching Mains GS1 compilations.",
+    "linked_lesson_ids": [
+      "lesson_odisha_cyclones"
+    ],
+    "linked_concept_ids": [
+      "tropical-cyclone",
+      "coriolis"
+    ],
+    "show_me_preset": {
+      "tool": "event_replay",
+      "camera": {
+        "lat": 15,
+        "lon": 88,
+        "distance": 2.5
+      },
+      "time": {
+        "stop": "modern",
+        "month": 10
+      },
+      "layers": [
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_sw_monsoon"
+      ],
+      "tool_params": {
+        "event_type": "fujiwhara_binary_vortex",
+        "separation_nm_max": 750
+      }
+    },
+    "source_ids": [
+      "src_ph_nws_glossary_storms",
+      "src_ph_nhc_rapid_intensification"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2026,
+        "paper": "Mains GS1",
+        "note": "Fujiwhara effect & impact on tropical cyclone movement/intensity (coaching-compiled; verify against official UPSC paper).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "IBTrACS Best Tracks (unbundled)",
+      "bundled": false,
+      "licence_status": "cited_fact_only",
+      "licence_note": "IBTrACS licence unchecked; not bundled raw.",
+      "fallback_dataset": "Analytical twin-vortex interaction parameters"
+    }
+  },
+  {
+    "id": "ph_loo",
+    "catalogue_index": 52,
+    "group": "atmosphere",
+    "name": "Loo",
+    "definition": "Scorching, dry, gusty afternoon-to-midnight westerly winds blowing across the northern Indian plains during peak pre-monsoon summer (May).",
+    "tool": "heat_and_pulse",
+    "where": "Indo-Gangetic Plain from Punjab to Bihar (strongest Delhi to Patna)",
+    "when": "Hot-weather season (May, afternoons often into midnight)",
+    "why_india_cares": "Major pre-monsoon heatstroke hazard across northern India; compared with Chinook and Föhn in UPSC Mains coaching compilations.",
+    "linked_lesson_ids": [
+      "lesson_delhi_air",
+      "lesson_punjab_rice_trap"
+    ],
+    "linked_concept_ids": [
+      "adiabatic",
+      "continentality"
+    ],
+    "show_me_preset": {
+      "tool": "heat_and_pulse",
+      "camera": {
+        "lat": 27,
+        "lon": 80,
+        "distance": 2.3
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 5
+      },
+      "layers": [
+        "wind_belts",
+        "rivers_basins"
+      ],
+      "highlight": [
+        "feat_river_ganga"
+      ],
+      "tool_params": {
+        "mode": "heat_wind_belt",
+        "month": 5
+      }
+    },
+    "source_ids": [
+      "src_ncert_physical_ch12",
+      "src_ph_era5_copernicus"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2026,
+        "paper": "Mains GS1",
+        "note": "Compare Loo, Chinook and Foehn winds (coaching-compiled; verify against official UPSC paper).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "NASA POWER May Tmax Climatology + ERA5 CC BY Manifest",
+      "bundled": true,
+      "licence_status": "public_domain",
+      "licence_note": "May Tmax across Delhi/Lucknow/Patna/Varanasi bundled in climate_stations.json (NASA POWER PD/CC0); ERA5 CC BY manifest."
+    }
+  },
+  {
+    "id": "ph_norwesters_kalbaisakhi",
+    "catalogue_index": 53,
+    "group": "atmosphere",
+    "name": "Nor'westers / Kalbaisakhi (Bardoisila in Assam)",
+    "definition": "Violent pre-monsoon evening convective thunderstorms (“calamity of Baisakh”) sweeping Bengal and Assam with squalls and hail.",
+    "tool": "event_replay",
+    "where": "West Bengal and Assam (eastern Indo-Gangetic & Brahmaputra plains)",
+    "when": "Pre-monsoon hot-weather season (Apr–May)",
+    "why_india_cares": "Despite wind damage, pre-monsoon showers are vital for Assam tea, West Bengal jute, and aus paddy.",
+    "linked_lesson_ids": [
+      "lesson_farakka",
+      "lesson_jamshedpur_steel"
+    ],
+    "linked_concept_ids": [
+      "convectional-rain",
+      "monsoon"
+    ],
+    "show_me_preset": {
+      "tool": "event_replay",
+      "camera": {
+        "lat": 24.5,
+        "lon": 89,
+        "distance": 2.3
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 4
+      },
+      "layers": [
+        "wind_belts",
+        "rivers_basins"
+      ],
+      "highlight": [
+        "feat_river_ganga",
+        "feat_river_brahmaputra"
+      ],
+      "tool_params": {
+        "event_type": "kalbaisakhi_squall",
+        "month": 4
+      }
+    },
+    "source_ids": [
+      "src_ncert_physical_ch12"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed for UPSC CSE (UPPSC 2024 match-list only).",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "NASA POWER Pre-Monsoon Precipitation (Kolkata/Guwahati)",
+      "bundled": true,
+      "licence_status": "public_domain",
+      "licence_note": "Station Apr–May precip bundled in climate_stations.json (NASA POWER PD/CC0); GPM IMERG unbundled."
+    }
+  },
+  {
+    "id": "ph_mango_showers",
+    "catalogue_index": 54,
+    "group": "atmosphere",
+    "name": "Mango showers",
+    "definition": "Pre-monsoon convective showers along Kerala and coastal Karnataka toward the end of summer that hasten mango ripening.",
+    "tool": "living_flow",
+    "where": "Kerala and coastal Karnataka",
+    "when": "Late hot-weather season (Apr–May)",
+    "why_india_cares": "Classic NCERT regional pre-monsoon shower supporting Malabar–Konkan mango orchards before monsoon onset.",
+    "linked_lesson_ids": [
+      "lesson_cauvery"
+    ],
+    "linked_concept_ids": [
+      "convectional-rain",
+      "monsoon"
+    ],
+    "show_me_preset": {
+      "tool": "living_flow",
+      "camera": {
+        "lat": 11.5,
+        "lon": 75.5,
+        "distance": 2.2
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 4
+      },
+      "layers": [
+        "wind_belts",
+        "orographic"
+      ],
+      "highlight": [
+        "feat_western_ghats_barrier"
+      ],
+      "tool_params": {
+        "mode": "pre_monsoon_showers",
+        "month": 4
+      }
+    },
+    "source_ids": [
+      "src_ncert_physical_ch12"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC CSE PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "NASA POWER Kochi/Thiruvananthapuram Apr–May Precip",
+      "bundled": true,
+      "licence_status": "public_domain",
+      "licence_note": "Station pre-monsoon precip bundled in climate_stations.json (NASA POWER PD/CC0); IMD gridded rain unbundled."
+    }
+  },
+  {
+    "id": "ph_blossom_showers",
+    "catalogue_index": 55,
+    "group": "atmosphere",
+    "name": "Blossom showers",
+    "definition": "Pre-monsoon showers in Kerala and adjoining Western Ghats hill districts that trigger coffee-flower blossoming.",
+    "tool": "living_flow",
+    "where": "Kerala and nearby Western Ghats coffee tracts",
+    "when": "Hot-weather pre-monsoon season (Mar–Apr)",
+    "why_india_cares": "Essential trigger for Arabica and Robusta coffee flowering in Kodagu, Wayanad, and Chikmagalur.",
+    "linked_lesson_ids": [
+      "lesson_cauvery"
+    ],
+    "linked_concept_ids": [
+      "convectional-rain",
+      "orographic-rain"
+    ],
+    "show_me_preset": {
+      "tool": "living_flow",
+      "camera": {
+        "lat": 11.7,
+        "lon": 76,
+        "distance": 2.1
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 3
+      },
+      "layers": [
+        "orographic",
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_western_ghats_barrier"
+      ],
+      "tool_params": {
+        "mode": "pre_monsoon_showers",
+        "month": 3
+      }
+    },
+    "source_ids": [
+      "src_ncert_physical_ch12"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC CSE PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "NASA POWER Kochi/Bengaluru Mar–Apr Precip",
+      "bundled": true,
+      "licence_status": "public_domain",
+      "licence_note": "Station pre-monsoon precip bundled in climate_stations.json (NASA POWER PD/CC0)."
+    }
+  },
+  {
+    "id": "ph_heat_wave_imd",
+    "catalogue_index": 56,
+    "group": "atmosphere",
+    "name": "Heat wave (IMD criteria)",
+    "definition": "Declared at >=2 stations in a met sub-division for 2 consecutive days when Tmax >=40 °C (plains) or >=30 °C (hills) with +4.5 to +6.4 °C departure (or actual Tmax >=45 °C).",
+    "tool": "heat_and_pulse",
+    "where": "India station network (plains, coastal >=37 °C w/ +4.5 °C, and hills >=30 °C)",
+    "when": "Hot-weather season (Mar–Jun)",
+    "why_india_cares": "Triggers official IMD warnings and municipal/state Heat Action Plans (SOP ch. 7.6.2).",
+    "linked_lesson_ids": [
+      "lesson_punjab_rice_trap",
+      "lesson_delhi_air"
+    ],
+    "linked_concept_ids": [
+      "continentality",
+      "subsidence"
+    ],
+    "show_me_preset": {
+      "tool": "heat_and_pulse",
+      "camera": {
+        "lat": 24,
+        "lon": 76,
+        "distance": 2.5
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 5
+      },
+      "layers": [
+        "relief_bathymetry"
+      ],
+      "highlight": [
+        "feat_taklamakan_gobi_rainshadow"
+      ],
+      "tool_params": {
+        "mode": "heat_wave_thresholds",
+        "plains_c": 40,
+        "severe_c": 45
+      }
+    },
+    "source_ids": [
+      "src_ph_imd_sop",
+      "src_imd_heatwaves_plains_2024"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed with verified UPSC year.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "NASA POWER Monthly Tmax Climatology + ERA5 CC BY Manifest",
+      "bundled": true,
+      "licence_status": "public_domain",
+      "licence_note": "Station Tmax extremes bundled in climate_stations.json (NASA POWER PD/CC0); IMD gridded Tmax unbundled."
+    }
+  },
+  {
+    "id": "ph_cold_wave_imd",
+    "catalogue_index": 57,
+    "group": "atmosphere",
+    "name": "Cold wave (IMD criteria)",
+    "definition": "Declared when Tmin <=10 °C (plains) or <=0 °C (hills) with −4.5 to −6.4 °C departure from normal, or actual plains Tmin <=4 °C (severe <=2 °C).",
+    "tool": "heat_and_pulse",
+    "where": "NW and central India",
+    "when": "Cold-weather season (Dec–Jan coldest)",
+    "why_india_cares": "Follows passing Western Disturbances as cold continental air settles over NW India, causing frost damage and dense fog.",
+    "linked_lesson_ids": [
+      "lesson_delhi_air",
+      "lesson_punjab_rice_trap"
+    ],
+    "linked_concept_ids": [
+      "temperate-cyclones",
+      "continentality",
+      "lapse-rate"
+    ],
+    "show_me_preset": {
+      "tool": "heat_and_pulse",
+      "camera": {
+        "lat": 29,
+        "lon": 75,
+        "distance": 2.4
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 1
+      },
+      "layers": [
+        "wind_belts",
+        "orographic"
+      ],
+      "highlight": [
+        "feat_himalayas_barrier"
+      ],
+      "tool_params": {
+        "mode": "cold_wave_thresholds",
+        "plains_c": 10,
+        "actual_c": 4
+      }
+    },
+    "source_ids": [
+      "src_ph_imd_sop",
+      "src_ncert_physical_ch12"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "NASA POWER Monthly Tmin Climatology",
+      "bundled": true,
+      "licence_status": "public_domain",
+      "licence_note": "Station Tmin climatology bundled in climate_stations.json (NASA POWER PD/CC0); IMD gridded Tmin unbundled."
+    }
+  },
+  {
+    "id": "ph_temperature_inversion",
+    "catalogue_index": 58,
+    "group": "atmosphere",
+    "name": "Temperature inversion",
+    "definition": "Reversal of the normal tropospheric lapse rate in which air temperature increases with altitude, creating a stable lid that traps surface smoke and fog.",
+    "tool": "air_curtain",
+    "where": "Global valleys & plains; NW India / Indo-Gangetic Plain winter fog & smog",
+    "when": "Clear calm winter nights and post-monsoon Oct–Jan",
+    "why_india_cares": "Directly explains why Delhi–NCR AQI spikes in Nov–Jan even after paddy stubble fires stop; asked in UPSC Mains 2013 GS1.",
+    "linked_lesson_ids": [
+      "lesson_delhi_air"
+    ],
+    "linked_concept_ids": [
+      "lapse-rate",
+      "subsidence"
+    ],
+    "show_me_preset": {
+      "tool": "air_curtain",
+      "camera": {
+        "lat": 28.61,
+        "lon": 77.21,
+        "distance": 2.1
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 11
+      },
+      "layers": [
+        "wind_belts",
+        "orographic"
+      ],
+      "highlight": [
+        "feat_himalayas_barrier"
+      ],
+      "tool_params": {
+        "mode": "vertical_inversion_lid",
+        "mixing_height_m": 1200
+      }
+    },
+    "source_ids": [
+      "src_ph_nws_glossary_storms",
+      "src_liu_2022_jgr",
+      "src_ojha_2020_scirep"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2013,
+        "paper": "Mains GS1",
+        "note": "What do you understand by phenomenon of Temperature inversion in meteorology? (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "ERA5 Temperature Profiles (CC BY Manifest)",
+      "bundled": false,
+      "licence_status": "cc_by",
+      "licence_note": "ERA5 CC BY 4.0 manifest reference; Delhi AQI monthly series curated in delhiAir.ts.",
+      "fallback_dataset": "Delhi CAQM monthly AQI & mixing-height curve in delhiAir.ts"
+    }
+  },
+  {
+    "id": "ph_tornado_twister",
+    "catalogue_index": 59,
+    "group": "atmosphere",
+    "name": "Tornado / twister",
+    "definition": "Violently rotating column of air extending from a cumulonimbus cloud down to the ground, driven by intense vertical wind shear and convective instability.",
+    "tool": "event_replay",
+    "where": "Mid-latitude supercell corridors (e.g. Gulf of Mexico / US Plains; rare eastern India Nor’wester events)",
+    "when": "Event-based (spring/pre-monsoon convective seasons)",
+    "why_india_cares": "Tested in UPSC Mains geography comparing Gulf of Mexico supercell conditions with severe eastern Indian squalls.",
+    "linked_lesson_ids": [
+      "lesson_odisha_cyclones"
+    ],
+    "linked_concept_ids": [
+      "convectional-rain"
+    ],
+    "show_me_preset": {
+      "tool": "event_replay",
+      "camera": {
+        "lat": 35,
+        "lon": -97,
+        "distance": 2.6
+      },
+      "time": {
+        "stop": "modern",
+        "month": 5
+      },
+      "layers": [
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_appalachians_barrier"
+      ],
+      "tool_params": {
+        "event_type": "supercell_tornado_shear"
+      }
+    },
+    "source_ids": [
+      "src_ph_nws_glossary_storms"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2024,
+        "paper": "Mains GS1",
+        "note": "What is a twister? Why majority observed around Gulf of Mexico? (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "NOAA SPC Storm Reports (unbundled)",
+      "bundled": false,
+      "licence_status": "public_domain",
+      "licence_note": "NOAA SPC reports not bundled raw.",
+      "fallback_dataset": "NWS Tornado definition & shear checklist (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_nio_cyclone_naming",
+    "catalogue_index": 60,
+    "group": "atmosphere",
+    "name": "North Indian Ocean cyclone naming",
+    "definition": "Sequential non-reused list of 169 cyclone names (13 each from 13 WMO/ESCAP Panel members, max 8 letters) issued May 2020 and administered by IMD RSMC New Delhi.",
+    "tool": "event_replay",
+    "where": "Bay of Bengal and Arabian Sea (RSMC New Delhi)",
+    "when": "List adopted Apr 2020, issued 1 May 2020",
+    "why_india_cares": "Explains international disaster-communication protocol for cyclones hitting India’s coasts; asked in UPSC Mains 2013 (Cyclone Phailin).",
+    "linked_lesson_ids": [
+      "lesson_odisha_cyclones"
+    ],
+    "linked_concept_ids": [
+      "tropical-cyclone"
+    ],
+    "show_me_preset": {
+      "tool": "event_replay",
+      "camera": {
+        "lat": 17,
+        "lon": 86,
+        "distance": 2.5
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2020,
+        "month": 5
+      },
+      "layers": [
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_sw_monsoon"
+      ],
+      "tool_params": {
+        "event_id": "wmo_nio_names_2020_05_01",
+        "panel_members": 13
+      }
+    },
+    "source_ids": [
+      "src_ph_wmo_nio_cyclone_names",
+      "src_imd_odisha_1999_phailin"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2013,
+        "paper": "Mains GS1",
+        "note": "Cyclone Phailin & how tropical cyclones are named across the world (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "IBTrACS (unbundled) / WMO 169-Name Panel Protocol",
+      "bundled": false,
+      "licence_status": "cited_fact_only",
+      "licence_note": "IBTrACS licence unchecked; not bundled raw.",
+      "fallback_dataset": "Odisha cyclone historical track metadata in odishaCyclones.ts"
+    }
+  },
+  {
+    "id": "ph_october_heat",
+    "catalogue_index": 61,
+    "group": "atmosphere",
+    "name": "October heat",
+    "definition": "Hot, humid, oppressive daytime weather over North India in the first half of October as monsoon clouds clear over still-waterlogged soils under high sun.",
+    "tool": "heat_and_pulse",
+    "where": "North India plains",
+    "when": "October (first half, monsoon retreat phase)",
+    "why_india_cares": "Classic NCERT seasonal transition marker before dry northwesterly autumn winds drop night temperatures.",
+    "linked_lesson_ids": [
+      "lesson_delhi_air",
+      "lesson_punjab_rice_trap"
+    ],
+    "linked_concept_ids": [
+      "monsoon",
+      "itcz"
+    ],
+    "show_me_preset": {
+      "tool": "heat_and_pulse",
+      "camera": {
+        "lat": 26.8,
+        "lon": 81,
+        "distance": 2.4
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 10
+      },
+      "layers": [
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_river_ganga"
+      ],
+      "tool_params": {
+        "mode": "october_heat_retreat",
+        "month": 10
+      }
+    },
+    "source_ids": [
+      "src_ncert_physical_ch12",
+      "src_ph_era5_copernicus"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "NASA POWER October Tmax/Humidity + ERA5 CC BY Manifest",
+      "bundled": true,
+      "licence_status": "public_domain",
+      "licence_note": "October station temperatures bundled in climate_stations.json (NASA POWER PD/CC0); ERA5 CC BY manifest."
+    }
+  },
+  {
+    "id": "ph_ne_monsoon_coromandel",
+    "catalogue_index": 62,
+    "group": "atmosphere",
+    "name": "Retreating / northeast monsoon rain (Coromandel)",
+    "definition": "Dry continental NE winds cross the warm Bay of Bengal in Oct–Nov, picking up moisture and cyclonic depressions to deliver the main rainy season of Tamil Nadu’s coast.",
+    "tool": "living_flow",
+    "where": "Tamil Nadu coast, southern AP, SE Karnataka, SE Kerala (Godavari–Krishna–Kaveri deltas)",
+    "when": "October–November (rainiest months on Coromandel coast)",
+    "why_india_cares": "Sustains Thanjavur Samba paddy and Chennai reservoirs while interior Karnataka lies in dry winter shadow—core asymmetry of the Kaveri dispute.",
+    "linked_lesson_ids": [
+      "lesson_cauvery",
+      "lesson_odisha_cyclones"
+    ],
+    "linked_concept_ids": [
+      "exception-tamil-nadu-winter-rain",
+      "monsoon",
+      "tropical-cyclone"
+    ],
+    "show_me_preset": {
+      "tool": "living_flow",
+      "camera": {
+        "lat": 12,
+        "lon": 80.5,
+        "distance": 2.2
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 11
+      },
+      "layers": [
+        "wind_belts",
+        "rivers_basins"
+      ],
+      "highlight": [
+        "feat_ne_monsoon"
+      ],
+      "tool_params": {
+        "mode": "ne_monsoon_bay_fetch",
+        "month": 11
+      }
+    },
+    "source_ids": [
+      "src_ncert_physical_ch12",
+      "src_cwdt_sc_2018"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed (2023 Mains asked about SW monsoon Purvaiya, distinct topic).",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "NASA POWER Chennai/Puducherry Oct–Dec Precip",
+      "bundled": true,
+      "licence_status": "public_domain",
+      "licence_note": "Station monthly rainfall bundled in climate_stations.json (NASA POWER PD/CC0); IMD/IBTrACS raw grids unbundled."
+    }
+  },
+  {
+    "id": "ph_glof_south_lhonak",
+    "catalogue_index": 63,
+    "group": "hazards_and_land",
+    "name": "Glacial lake outburst flood (GLOF): South Lhonak Lake, 2023",
+    "definition": "Sudden moraine-dam failure of South Lhonak Lake draining ~105 ha between 28 Sep and 4 Oct 2023 (ISRO RISAT-1A/Sentinel-1A) and sending a catastrophic flood down the Teesta.",
+    "tool": "event_replay",
+    "where": "South Lhonak Lake, North Sikkim, Upper Teesta basin (27.91°N, 88.20°E)",
+    "when": "28 Sep – 4 Oct 2023",
+    "why_india_cares": "Destroyed the Teesta-III Chungthang dam and reshaped Indian Himalayan GLOF early-warning policy.",
+    "linked_lesson_ids": [
+      "lesson_sundarbans_slr",
+      "lesson_farakka"
+    ],
+    "linked_concept_ids": [
+      "convergent",
+      "plate-IN"
+    ],
+    "show_me_preset": {
+      "tool": "event_replay",
+      "camera": {
+        "lat": 27.91,
+        "lon": 88.2,
+        "distance": 1.9
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2023,
+        "month": 10
+      },
+      "layers": [
+        "orographic",
+        "rivers_basins"
+      ],
+      "highlight": [
+        "feat_himalayas_barrier",
+        "feat_river_brahmaputra"
+      ],
+      "tool_params": {
+        "event_id": "south_lhonak_glof_2023_10_04",
+        "drained_ha": 105
+      }
+    },
+    "source_ids": [
+      "src_ph_isro_south_lhonak",
+      "src_icimod_hkh_glaciers_2023"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC CSE PYQ archives (practice questions and BPSC 2025 only).",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "Sentinel-1 SAR / NRSC Disaster PDFs (unbundled)",
+      "bundled": false,
+      "licence_status": "cited_fact_only",
+      "licence_note": "NRSC rapid maps carry no explicit open commercial licence; not bundled raw.",
+      "fallback_dataset": "ISRO lake-area and Teesta valley event waypoints"
+    }
+  },
+  {
+    "id": "ph_joshimath_subsidence",
+    "catalogue_index": 64,
+    "group": "hazards_and_land",
+    "name": "Land subsidence: Joshimath, 2022–23",
+    "definition": "Sinking of Joshimath on ancient landslide debris: slow ~8.9 cm subsidence (Apr–Nov 2022) followed by rapid ~5.4 cm collapse (27 Dec 2022 – 8 Jan 2023) in NRSC preliminary InSAR.",
+    "tool": "event_replay",
+    "where": "Joshimath, Chamoli district, Uttarakhand (30.55°N, 79.56°E)",
+    "when": "Apr–Nov 2022 (slow) and 27 Dec 2022 – 8 Jan 2023 (rapid)",
+    "why_india_cares": "Benchmark test case for Himalayan carrying capacity, hill-town drainage, and hydropower tunnelling along seismic thrusts.",
+    "linked_lesson_ids": [
+      "lesson_odisha_cyclones"
+    ],
+    "linked_concept_ids": [
+      "convergent",
+      "plate-IN"
+    ],
+    "show_me_preset": {
+      "tool": "event_replay",
+      "camera": {
+        "lat": 30.55,
+        "lon": 79.56,
+        "distance": 1.9
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2023,
+        "month": 1
+      },
+      "layers": [
+        "orographic",
+        "tectonics"
+      ],
+      "highlight": [
+        "feat_himalayas_barrier"
+      ],
+      "tool_params": {
+        "event_id": "joshimath_2022_12_27",
+        "rapid_cm": 5.4
+      }
+    },
+    "source_ids": [
+      "src_ph_nrsc_joshimath_2023",
+      "src_ndma_joshimath_2023"
+    ],
+    "source_quality": "secondary_flagged",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "Cartosat-2S / Sentinel-1 InSAR (restricted / unbundled)",
+      "bundled": false,
+      "licence_status": "cited_fact_only",
+      "licence_note": "Cartosat-2S is restricted; preliminary NRSC report cited via secondary media.",
+      "fallback_dataset": "Chamoli/Joshimath geological hazard waypoints"
+    }
+  },
+  {
+    "id": "ph_landslides_himalaya_wg",
+    "catalogue_index": 65,
+    "group": "hazards_and_land",
+    "name": "Landslides: Himalaya vs Western Ghats (Wayanad 30 Jul 2024)",
+    "definition": "Contrast between tectonic/snowmelt Himalayan slides and lateritic-regolith monsoon debris flows in the Western Ghats, exemplified by Wayanad (30 Jul 2024, 586 mm rain, 8 km run-out).",
+    "tool": "event_replay",
+    "where": "Himalaya vs Western Ghats (Wayanad: Punchirimattam–Mundakkai–Chooralmala, Kerala)",
+    "when": "Monsoon triggers (Wayanad debris flow 30 July 2024)",
+    "why_india_cares": "Directly tested in UPSC Mains 2021 GS1 Q4 comparing Himalayan vs Western Ghats landslide causality.",
+    "linked_lesson_ids": [
+      "lesson_odisha_cyclones",
+      "lesson_cauvery"
+    ],
+    "linked_concept_ids": [
+      "orographic-rain",
+      "convergent"
+    ],
+    "show_me_preset": {
+      "tool": "event_replay",
+      "camera": {
+        "lat": 11.46,
+        "lon": 76.13,
+        "distance": 1.9
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2024,
+        "month": 7
+      },
+      "layers": [
+        "orographic",
+        "tectonics"
+      ],
+      "highlight": [
+        "feat_western_ghats_barrier",
+        "feat_himalayas_barrier"
+      ],
+      "tool_params": {
+        "event_id": "wayanad_debris_flow_2024_07_30",
+        "rain_mm_48h": 586
+      }
+    },
+    "source_ids": [
+      "src_ph_nrsc_wayanad_2024",
+      "src_gsi_wayanad_2024"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2021,
+        "paper": "Mains GS1 Q4",
+        "note": "Differentiate causes of landslides in the Himalayan region and Western Ghats (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "NRSC Charter 1029 / Bhuvan NDEM (unbundled)",
+      "bundled": false,
+      "licence_status": "cited_fact_only",
+      "licence_note": "NRSC/Bhuvan rapid maps carry no open commercial licence; not bundled raw.",
+      "fallback_dataset": "NASA POWER Kochi/Western Ghats July extreme rainfall baseline (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_urban_heat_island",
+    "catalogue_index": 66,
+    "group": "hazards_and_land",
+    "name": "Urban heat island (UHI)",
+    "definition": "Elevated urban air and surface temperatures (~1–7°F warmer by day, ~2–5°F by night per US EPA) as concrete and asphalt retain heat and reduce evapotranspiration.",
+    "tool": "heat_and_pulse",
+    "where": "Metropolitan urban footprints worldwide (e.g. Delhi, Ahmedabad, Mumbai, Bengaluru)",
+    "when": "Year-round, strongest at night under calm clear skies",
+    "why_india_cares": "Magnifies summer heat-mortality risk in fast-urbanising Indian metros; tested in UPSC Mains 2013 GS1 Q22.",
+    "linked_lesson_ids": [
+      "lesson_delhi_air"
+    ],
+    "linked_concept_ids": [
+      "lapse-rate",
+      "continentality"
+    ],
+    "show_me_preset": {
+      "tool": "heat_and_pulse",
+      "camera": {
+        "lat": 28.61,
+        "lon": 77.21,
+        "distance": 1.9
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 5
+      },
+      "layers": [
+        "relief_bathymetry"
+      ],
+      "highlight": [
+        "feat_river_yamuna"
+      ],
+      "tool_params": {
+        "mode": "day_night_uhi",
+        "day_night": "night"
+      }
+    },
+    "source_ids": [
+      "src_ph_epa_heat_islands",
+      "src_ph_nrdc_ahmedabad_hap"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2013,
+        "paper": "Mains GS1 Q22",
+        "note": "Bring out the causes for the formation of heat islands in the urban habitat of the world (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "MODIS / Landsat LST (unbundled) + NASA POWER Urban Stations",
+      "bundled": true,
+      "licence_status": "public_domain",
+      "licence_note": "Station diurnal Tmin/Tmax baselines bundled in climate_stations.json (NASA POWER PD/CC0); MODIS LST unbundled."
+    }
+  },
+  {
+    "id": "ph_wet_bulb_35c",
+    "catalogue_index": 67,
+    "group": "hazards_and_land",
+    "name": "Wet-bulb temperature (35°C survivability limit)",
+    "definition": "Heat–humidity index above which sweat cannot evaporate fast enough to cool the human body (35 °C limit); already briefly breached along the Persian Gulf and rising in South Asia.",
+    "tool": "heat_and_pulse",
+    "where": "Persian Gulf coast (Dhahran, Doha, Ras Al Khaimah, Bandar Mahshahr) and South Asian coastal/plains",
+    "when": "1979–2017 extreme humid-heat combinations doubled (e.g. 31 Jul 2015 Bandar Mahshahr)",
+    "why_india_cares": "Raymond et al. (2020) specifically flags South Asia—especially the Indo-Gangetic Plain and coastal cities—as a global humid-heat hotspot.",
+    "linked_lesson_ids": [
+      "lesson_hormuz",
+      "lesson_delhi_air",
+      "lesson_sundarbans_slr"
+    ],
+    "linked_concept_ids": [
+      "monsoon",
+      "continentality"
+    ],
+    "show_me_preset": {
+      "tool": "heat_and_pulse",
+      "camera": {
+        "lat": 26,
+        "lon": 56,
+        "distance": 2.7
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2015,
+        "month": 7
+      },
+      "layers": [
+        "wind_belts"
+      ],
+      "highlight": [
+        "hist_hormuz_strait",
+        "feat_river_ganga"
+      ],
+      "tool_params": {
+        "mode": "wet_bulb_limit",
+        "limit_c": 35
+      }
+    },
+    "source_ids": [
+      "src_ph_columbia_wetbulb_2020",
+      "src_ph_era5_copernicus"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "Station Hourly Observations / ERA5 Wet-Bulb (unbundled)",
+      "bundled": false,
+      "licence_status": "cc_by",
+      "licence_note": "ERA5 wet-bulb requires CC BY attribution (not bundled raw).",
+      "fallback_dataset": "NASA POWER Bandar Abbas/Muscat/Kolkata summer Tmax climatology (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_marine_heatwaves",
+    "catalogue_index": 68,
+    "group": "hazards_and_land",
+    "name": "Marine heatwaves (MHW)",
+    "definition": "Persistent periods of anomalously warm ocean water exceeding the 90th-percentile threshold relative to a 1991–2020 seasonal climatology.",
+    "tool": "heat_and_pulse",
+    "where": "Global oceans (0.25° grid), including Arabian Sea and Bay of Bengal",
+    "when": "Episodic multi-day to multi-month events",
+    "why_india_cares": "Warm Indian Ocean marine heatwaves stress coral reefs, drive cyclone rapid intensification, and perturb monsoon moisture transport.",
+    "linked_lesson_ids": [
+      "lesson_odisha_cyclones",
+      "lesson_sundarbans_slr"
+    ],
+    "linked_concept_ids": [
+      "tropical-cyclone",
+      "mode-iod"
+    ],
+    "show_me_preset": {
+      "tool": "heat_and_pulse",
+      "camera": {
+        "lat": 10,
+        "lon": 74,
+        "distance": 2.8
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2024,
+        "month": 5
+      },
+      "layers": [
+        "ocean_currents"
+      ],
+      "highlight": [
+        "feat_sw_monsoon"
+      ],
+      "tool_params": {
+        "mode": "marine_heatwave",
+        "percentile_threshold": 90
+      }
+    },
+    "source_ids": [
+      "src_ph_noaa_psl_mhw"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Coaching site lists a 2025 marine heatwaves item without confirmed UPSC paper status.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "NOAA OISST v2.1 + PSL MHW NetCDFs (unbundled)",
+      "bundled": false,
+      "licence_status": "cited_fact_only",
+      "licence_note": "OISST v2.1 product page states no explicit licence; excluded from repo bundle.",
+      "fallback_dataset": "NOAA ERSST v5 SST anomaly baseline (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_coral_bleaching",
+    "catalogue_index": 69,
+    "group": "hazards_and_land",
+    "name": "Coral bleaching: 4th global bleaching event (2023–25)",
+    "definition": "Heat-stressed corals expel symbiotic zooxanthellae algae; NOAA Coral Reef Watch recorded bleaching-level stress across 84.4% of global reefs in 2023–2025.",
+    "tool": "heat_and_pulse",
+    "where": "Global tropical reefs including Gulf of Mannar, Gulf of Kachchh, Lakshadweep, Andaman & Nicobar",
+    "when": "1 Jan 2023 – 30 Sep 2025 (confirmed 15 Apr 2024)",
+    "why_india_cares": "Threatens all four major Indian coral reef regions and island coastal protection; asked in UPSC Prelims 2018 & Mains 2019.",
+    "linked_lesson_ids": [
+      "lesson_sundarbans_slr",
+      "lesson_indian_ocean_ports"
+    ],
+    "linked_concept_ids": [
+      "subsidence",
+      "el-nino"
+    ],
+    "show_me_preset": {
+      "tool": "heat_and_pulse",
+      "camera": {
+        "lat": 10.6,
+        "lon": 72.6,
+        "distance": 2.3
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2024,
+        "month": 4
+      },
+      "layers": [
+        "ocean_currents"
+      ],
+      "highlight": [
+        "feat_indian_ocean_ridge"
+      ],
+      "tool_params": {
+        "event_id": "coral_bleaching_4th_2024_04_15",
+        "reef_pct_affected": 84.4
+      }
+    },
+    "source_ids": [
+      "src_ph_noaa_crw_bleaching"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2018,
+        "paper": "Prelims GS1",
+        "note": "Coral reef distribution & bleaching statements (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      },
+      {
+        "year": 2019,
+        "paper": "Mains GS1",
+        "note": "Assess the impact of global warming on the coral life system with examples (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "NOAA CRW 5 km Bleaching Alert / DHW (unbundled)",
+      "bundled": false,
+      "licence_status": "cited_fact_only",
+      "licence_note": "CRW 5 km gridded product licence not independently verified; not bundled raw.",
+      "fallback_dataset": "NASA POWER Kavaratti/Port Blair SST-adjacent thermal stations (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_ocean_acidification",
+    "catalogue_index": 70,
+    "group": "hazards_and_land",
+    "name": "Ocean acidification",
+    "definition": "Absorption of ~30% of human CO2 emissions lowers seawater pH (~0.1 pH drop since pre-industrial, ~30% higher acidity), reducing carbonate ions for shells and reefs.",
+    "tool": "tipping_board",
+    "where": "Global surface oceans",
+    "when": "Ongoing since the Industrial Revolution (−0.1 pH units)",
+    "why_india_cares": "Compounds coral-bleaching stress in Lakshadweep, Gulf of Mannar, and Andaman reefs and threatens marine shellfisheries.",
+    "linked_lesson_ids": [
+      "lesson_sundarbans_slr"
+    ],
+    "linked_concept_ids": [
+      "tides-deltas"
+    ],
+    "show_me_preset": {
+      "tool": "tipping_board",
+      "camera": {
+        "lat": 8,
+        "lon": 74,
+        "distance": 3.1
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2024
+      },
+      "layers": [
+        "ocean_currents"
+      ],
+      "highlight": [
+        "feat_indian_ocean_ridge"
+      ],
+      "tool_params": {
+        "tipping_element": "ocean_acidification",
+        "ph_drop": 0.1
+      }
+    },
+    "source_ids": [
+      "src_ph_noaa_acidification",
+      "src_ph_gcb_2024_essd"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "GLODAP / SOCAT Surface pCO2 (unbundled)",
+      "bundled": false,
+      "licence_status": "cited_fact_only",
+      "licence_note": "GLODAP/SOCAT raw grids not bundled; paired with bundled Mauna Loa CO2 curve.",
+      "fallback_dataset": "NOAA GML Mauna Loa CO2 series in modern_series.json (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_dead_zones_hypoxia",
+    "catalogue_index": 71,
+    "group": "hazards_and_land",
+    "name": "Dead zones (hypoxia)",
+    "definition": "Low-oxygen marine zones formed when agricultural nutrient runoff fuels algal blooms whose bacterial decay strips dissolved oxygen from coastal bottom waters.",
+    "tool": "heat_and_pulse",
+    "where": "Coastal shelves globally (e.g. northern Gulf of Mexico; Arabian Sea/Bay of Bengal OMZ candidates)",
+    "when": "Measured annually each summer",
+    "why_india_cares": "Tested directly in UPSC Mains 2018 GS1 on marine ecosystem impacts of expanding dead zones; parallels Arabian Sea oxygen-minimum dynamics.",
+    "linked_lesson_ids": [
+      "lesson_punjab_rice_trap",
+      "lesson_sundarbans_slr"
+    ],
+    "linked_concept_ids": [
+      "cold-current",
+      "tides-deltas"
+    ],
+    "show_me_preset": {
+      "tool": "heat_and_pulse",
+      "camera": {
+        "lat": 28.5,
+        "lon": -90,
+        "distance": 2.4
+      },
+      "time": {
+        "stop": "modern",
+        "month": 7
+      },
+      "layers": [
+        "ocean_currents",
+        "rivers_basins"
+      ],
+      "highlight": [
+        "feat_river_ganga"
+      ],
+      "tool_params": {
+        "mode": "marine_hypoxia",
+        "example_basin": "northern_gulf"
+      }
+    },
+    "source_ids": [
+      "src_ph_noaa_deadzone"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2018,
+        "paper": "Mains GS1",
+        "note": "Consequences of the spreading of Dead Zones on the marine ecosystem (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "NOAA/NCCOS Hypoxia Maps & World Ocean Atlas O2 (unbundled)",
+      "bundled": false,
+      "licence_status": "public_domain",
+      "licence_note": "NOAA Ocean Service overview is U.S. Public Domain; gridded hypoxia cruises not bundled raw.",
+      "fallback_dataset": "Curated hypoxia hotspots metadata"
+    }
+  },
+  {
+    "id": "ph_permafrost_thaw",
+    "catalogue_index": 72,
+    "group": "hazards_and_land",
+    "name": "Permafrost thaw",
+    "definition": "Thawing of ground frozen <=0 °C for >=2 years (~25% of exposed Northern Hemisphere land), releasing stored CO2 and methane (up to 2.5x atmospheric carbon) and destabilising terrain.",
+    "tool": "tipping_board",
+    "where": "Poleward of ~60°N (Siberia, Alaska, Canada) and high alpine mountains (Tibetan Plateau)",
+    "when": "Ongoing multi-decadal thaw",
+    "why_india_cares": "Amplifies global warming feedback loops and destabilises high-altitude Himalayan/Tibetan headwater slopes.",
+    "linked_lesson_ids": [
+      "lesson_sundarbans_slr"
+    ],
+    "linked_concept_ids": [
+      "permafrost",
+      "altitude"
+    ],
+    "show_me_preset": {
+      "tool": "tipping_board",
+      "camera": {
+        "lat": 67,
+        "lon": 115,
+        "distance": 3.1
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2024
+      },
+      "layers": [
+        "relief_bathymetry"
+      ],
+      "highlight": [
+        "feat_tibetan_plateau"
+      ],
+      "tool_params": {
+        "tipping_element": "abrupt_permafrost_thaw"
+      }
+    },
+    "source_ids": [
+      "src_ph_nsidc_permafrost",
+      "src_ph_exeter_tipping_2022"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives (Drishti 2023 practice question only).",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "ESA CCI Permafrost / NSIDC Circum-Arctic Map (unbundled)",
+      "bundled": false,
+      "licence_status": "cited_fact_only",
+      "licence_note": "NSIDC/ESA CCI permafrost rasters not bundled raw.",
+      "fallback_dataset": "Cryosols soil & Tundra biome masks in soil.json / biomes.json"
+    }
+  },
+  {
+    "id": "ph_milankovitch_cycles",
+    "catalogue_index": 73,
+    "group": "space_and_planet",
+    "name": "Milankovitch cycles",
+    "definition": "Long-period Earth orbital variations—eccentricity (~100k yr), axial obliquity (~41k yr, 22.1–24.5°), and precession (~23k yr)—that pace glacial–interglacial ice ages.",
+    "tool": "orbit_sandbox",
+    "where": "Global planetary insolation by latitude",
+    "when": "~23k, ~41k, and ~100k year astronomical cycles",
+    "why_india_cares": "Explains Pleistocene monsoon shifts and the -120 m Last Glacial Maximum sea-level stand that exposed Palk Bridge and Sundaland.",
+    "linked_lesson_ids": [
+      "lesson_sundarbans_slr"
+    ],
+    "linked_concept_ids": [
+      "latitude",
+      "monsoon"
+    ],
+    "show_me_preset": {
+      "tool": "orbit_sandbox",
+      "camera": {
+        "lat": 20,
+        "lon": 65,
+        "distance": 3.6
+      },
+      "time": {
+        "stop": "ice_age",
+        "sea_level_m": -120
+      },
+      "layers": [
+        "relief_bathymetry"
+      ],
+      "highlight": [
+        "feat_himalayas_barrier"
+      ],
+      "tool_params": {
+        "eccentricity": 0.017,
+        "obliquity_deg": 23.44,
+        "precession_deg": 102
+      }
+    },
+    "source_ids": [
+      "src_ph_nasa_milankovitch",
+      "src_etopo_2022"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "NASA Milankovitch Parameters + ETOPO 2022 Ice Age Sea-Level",
+      "bundled": false,
+      "licence_status": "cc0",
+      "licence_note": "Analytical Berger/Laskar orbital parameter sliders + bundled ETOPO sea-level mask.",
+      "fallback_dataset": "ETOPO 2022 LGM bathymetry threshold in reasoningEngine.ts"
+    }
+  },
+  {
+    "id": "ph_solar_cycle_25",
+    "catalogue_index": 74,
+    "group": "space_and_planet",
+    "name": "Solar cycle 25 / solar maximum",
+    "definition": "The Sun’s ~11-year magnetic sunspot cycle; NASA/NOAA declared Solar Cycle 25 had reached its solar maximum phase on 15 October 2024.",
+    "tool": "orbit_sandbox",
+    "where": "Sun–Earth magnetospheric environment",
+    "when": "~11-year cycle; Solar Cycle 25 maximum declared 15 Oct 2024",
+    "why_india_cares": "Elevated solar flares and CMEs raise space-weather drag and radiation risks for ISRO satellites, NavIC navigation, and HF radio.",
+    "linked_lesson_ids": [
+      "lesson_indian_ocean_ports"
+    ],
+    "linked_concept_ids": [
+      "latitude"
+    ],
+    "show_me_preset": {
+      "tool": "orbit_sandbox",
+      "camera": {
+        "lat": 25,
+        "lon": 78,
+        "distance": 3.5
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2024,
+        "month": 10
+      },
+      "layers": [
+        "relief_bathymetry"
+      ],
+      "highlight": [],
+      "tool_params": {
+        "event_id": "solar_cycle_25_max_2024_10_15",
+        "cycle_years": 11
+      }
+    },
+    "source_ids": [
+      "src_ph_nasa_solar_cycle_25",
+      "src_ph_noaa_swpc_cme"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2022,
+        "paper": "Prelims GS1 Q40",
+        "note": "Related: solar storm impacts on GPS, satellites, power grids, and HF radio (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "NOAA SWPC Solar Cycle Sunspot JSON (unbundled)",
+      "bundled": false,
+      "licence_status": "public_domain",
+      "licence_note": "NOAA SWPC live JSON not bundled statically.",
+      "fallback_dataset": "Solar Cycle 25 milestone & Kp scale metadata"
+    }
+  },
+  {
+    "id": "ph_cme",
+    "catalogue_index": 75,
+    "group": "space_and_planet",
+    "name": "Coronal mass ejection (CME)",
+    "definition": "Massive eruption of solar plasma and magnetic field (<250 to ~3,000 km/s; fastest reach Earth in 15–18 hours), detected 15–60 min ahead by DSCOVR at L1.",
+    "tool": "event_replay",
+    "where": "Sun → L1 Lagrange point → Earth magnetosphere",
+    "when": "Episodic; most frequent near solar maximum",
+    "why_india_cares": "Southward-IMF CMEs drive G-scale geomagnetic storms disrupting satellite orbits, NavIC/GPS, power grids, and polar HF aviation.",
+    "linked_lesson_ids": [
+      "lesson_indian_ocean_ports"
+    ],
+    "linked_concept_ids": [
+      "latitude"
+    ],
+    "show_me_preset": {
+      "tool": "event_replay",
+      "camera": {
+        "lat": 60,
+        "lon": 78,
+        "distance": 3.4
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2024,
+        "month": 5
+      },
+      "layers": [
+        "relief_bathymetry"
+      ],
+      "highlight": [],
+      "tool_params": {
+        "event_type": "cme_l1_arrival",
+        "transit_hours_min": 15
+      }
+    },
+    "source_ids": [
+      "src_ph_noaa_swpc_cme",
+      "src_ph_nasa_gannon_2024"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2022,
+        "paper": "Prelims GS1 Q40",
+        "note": "Related: major solar storm/flare effects on Earth (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "NOAA SWPC DSCOVR L1 Solar Wind JSON (unbundled)",
+      "bundled": false,
+      "licence_status": "public_domain",
+      "licence_note": "U.S. Government Public Domain live feed (not bundled statically).",
+      "fallback_dataset": "May 2024 CME arrival timeline metadata"
+    }
+  },
+  {
+    "id": "ph_geomagnetic_storm",
+    "catalogue_index": 76,
+    "group": "space_and_planet",
+    "name": "Geomagnetic storm (NOAA G-scale / Kp) and solar flares",
+    "definition": "Magnetospheric disturbance rated G1 (Kp 5) to G5 (Kp 9); at G5, auroras reach ~40° geomagnetic latitude, transformers risk damage, and HF radio fails for days.",
+    "tool": "event_replay",
+    "where": "Global magnetosphere (strongest at high geomagnetic latitudes)",
+    "when": "Episodic solar-storm events",
+    "why_india_cares": "Tested explicitly in UPSC Prelims 2022 Q40 (GPS failure, grid damage, intense auroras, disturbed satellite orbits, polar shortwave radio blackout).",
+    "linked_lesson_ids": [
+      "lesson_indian_ocean_ports"
+    ],
+    "linked_concept_ids": [
+      "latitude"
+    ],
+    "show_me_preset": {
+      "tool": "event_replay",
+      "camera": {
+        "lat": 65,
+        "lon": 0,
+        "distance": 3.4
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2024,
+        "month": 5
+      },
+      "layers": [
+        "relief_bathymetry"
+      ],
+      "highlight": [],
+      "tool_params": {
+        "g_scale_max": 5,
+        "kp_max": 9
+      }
+    },
+    "source_ids": [
+      "src_ph_noaa_swpc_cme"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2022,
+        "paper": "Prelims GS1 Q40",
+        "note": "Effects of a major solar storm (solar flare) reaching Earth (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "NOAA SWPC Planetary Kp JSON / GFZ Potsdam (unbundled)",
+      "bundled": false,
+      "licence_status": "public_domain",
+      "licence_note": "SWPC G-scale thresholds U.S. Public Domain; live feeds not bundled.",
+      "fallback_dataset": "NOAA G1–G5 scale thresholds"
+    }
+  },
+  {
+    "id": "ph_gannon_superstorm_2024",
+    "catalogue_index": 77,
+    "group": "space_and_planet",
+    "name": "May 2024 \"Gannon\" superstorm and auroras",
+    "definition": "First G5 geomagnetic storm since 2003: AR 13663/13664 fired 8 X-class flares and >=7 Earth-directed CMEs (10–11 May 2024), pushing auroras down to ~26° magnetic latitude.",
+    "tool": "event_replay",
+    "where": "Global; auroras photographed down to ~26° magnetic latitude including Ladakh, northern India",
+    "when": "10–11 May 2024 (G5 peak 11 May 2024)",
+    "why_india_cares": "Rare low-latitude aurora observed from Hanle/Ladakh and a real-world stress test for Indian power and satellite operations.",
+    "linked_lesson_ids": [
+      "lesson_indian_ocean_ports"
+    ],
+    "linked_concept_ids": [
+      "exception-ladakh",
+      "altitude"
+    ],
+    "show_me_preset": {
+      "tool": "event_replay",
+      "camera": {
+        "lat": 32.8,
+        "lon": 78.9,
+        "distance": 2.6
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2024,
+        "month": 5
+      },
+      "layers": [
+        "orographic"
+      ],
+      "highlight": [
+        "feat_karakoram_pamir"
+      ],
+      "tool_params": {
+        "event_id": "gannon_superstorm_2024_05_11",
+        "g_scale": 5,
+        "mag_lat_min": 26
+      }
+    },
+    "source_ids": [
+      "src_ph_nasa_gannon_2024",
+      "src_ph_noaa_ovation"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Postdates 2022 Prelims solar storm question; high current-affairs relevance.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "NASA SDO / NOAA SWPC May 2024 Replay",
+      "bundled": false,
+      "licence_status": "cc0",
+      "licence_note": "NASA Heliophysics CC0 narrative; full SDO/OVATION grids not bundled.",
+      "fallback_dataset": "Hanle/Ladakh ~26° magnetic-latitude aurora marker"
+    }
+  },
+  {
+    "id": "ph_aurora_ovation",
+    "catalogue_index": 78,
+    "group": "space_and_planet",
+    "name": "Aurora (OVATION nowcast)",
+    "definition": "30–90 minute northern and southern auroral-oval forecast driven by L1 DSCOVR solar-wind speed and interplanetary magnetic field (falling back to Kp if L1 drops).",
+    "tool": "event_replay",
+    "where": "Northern and southern auroral ovals",
+    "when": "Real-time 30–90 minute nowcast",
+    "why_india_cares": "Explains why auroras stay confined to high geomagnetic latitudes except during rare G5 superstorms reaching Ladakh.",
+    "linked_lesson_ids": [
+      "lesson_indian_ocean_ports"
+    ],
+    "linked_concept_ids": [
+      "latitude"
+    ],
+    "show_me_preset": {
+      "tool": "event_replay",
+      "camera": {
+        "lat": 68,
+        "lon": 20,
+        "distance": 3.3
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 11
+      },
+      "layers": [
+        "relief_bathymetry"
+      ],
+      "highlight": [],
+      "tool_params": {
+        "model": "ovation_prime_2020",
+        "lead_minutes": 60
+      }
+    },
+    "source_ids": [
+      "src_ph_noaa_ovation",
+      "src_ph_noaa_swpc_cme"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2022,
+        "paper": "Prelims GS1 Q40",
+        "note": "Covered via \"intense auroras\" option in solar storm question (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "NOAA SWPC ovation_aurora_latest.json (unbundled)",
+      "bundled": false,
+      "licence_status": "public_domain",
+      "licence_note": "U.S. Government product page carries weather.gov disclaimer; live JSON not bundled statically.",
+      "fallback_dataset": "Auroral oval latitude band envelope (~60–75° geomagnetic)"
+    }
+  },
+  {
+    "id": "ph_chandler_wobble",
+    "catalogue_index": 79,
+    "group": "space_and_planet",
+    "name": "Chandler wobble / polar motion",
+    "definition": "Free ~433-day (~1.2-year) wobble of Earth’s spin axis (~6 m at North Pole), ~2/3 excited by ocean-bottom pressure variations and ~1/3 by atmospheric pressure.",
+    "tool": "orbit_sandbox",
+    "where": "Earth rotational pole (~6 m path amplitude)",
+    "when": "~433-day period (discovered 1891)",
+    "why_india_cares": "Connects ocean-atmosphere mass redistribution to precision geodesy and satellite/NavIC orbit determination.",
+    "linked_lesson_ids": [
+      "lesson_indian_ocean_ports"
+    ],
+    "linked_concept_ids": [
+      "latitude",
+      "coriolis"
+    ],
+    "show_me_preset": {
+      "tool": "orbit_sandbox",
+      "camera": {
+        "lat": 85,
+        "lon": 0,
+        "distance": 3.4
+      },
+      "time": {
+        "stop": "modern"
+      },
+      "layers": [
+        "relief_bathymetry"
+      ],
+      "highlight": [],
+      "tool_params": {
+        "period_days": 433,
+        "amplitude_m": 6
+      }
+    },
+    "source_ids": [
+      "src_ph_jpl_chandler_wobble"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "IERS EOP C04 Pole-Coordinate Series (unbundled)",
+      "bundled": false,
+      "licence_status": "cited_fact_only",
+      "licence_note": "IERS EOP C04 licence not checked; NASA JPL CC0 physical parameters cited.",
+      "fallback_dataset": "433-day harmonic polar motion curve"
+    }
+  },
+  {
+    "id": "ph_climate_tipping_points",
+    "catalogue_index": 80,
+    "group": "human_made_and_recent",
+    "name": "Climate tipping points",
+    "definition": "Critical thresholds beyond which Earth-system components shift self-sustainingly (Armstrong McKay et al. 2022 list 16; 5 already in danger zone near today’s warming).",
+    "tool": "tipping_board",
+    "where": "16 global tipping elements (Greenland, WAIS, permafrost, Labrador convection, coral reefs, etc.)",
+    "when": "5 in danger zone now; at 1.5 °C four shift from possible to likely",
+    "why_india_cares": "Low-latitude coral reefs and Himalayan mountain glaciers cross high-risk tipping thresholds near 1.5 °C warming.",
+    "linked_lesson_ids": [
+      "lesson_sundarbans_slr"
+    ],
+    "linked_concept_ids": [
+      "permafrost",
+      "el-nino"
+    ],
+    "show_me_preset": {
+      "tool": "tipping_board",
+      "camera": {
+        "lat": 20,
+        "lon": 50,
+        "distance": 3.6
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2024
+      },
+      "layers": [
+        "ocean_currents",
+        "orographic"
+      ],
+      "highlight": [
+        "feat_amoc",
+        "feat_himalayas_barrier"
+      ],
+      "tool_params": {
+        "tipping_element": "all_16",
+        "warming_c": 1.5
+      }
+    },
+    "source_ids": [
+      "src_ph_exeter_tipping_2022",
+      "src_ipcc_ar6_slr_srocc"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives (current-affairs notes & practice items only).",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "Armstrong McKay et al. (2022) Point Markers (cited)",
+      "bundled": false,
+      "licence_status": "cited_fact_only",
+      "licence_note": "Science paper summary via University of Exeter; GTP 2023 licence unchecked.",
+      "fallback_dataset": "NASA GISS GISTEMP global warming curve in modern_series.json (CC0/PD)"
+    }
+  },
+  {
+    "id": "ph_carbon_sinks",
+    "catalogue_index": 81,
+    "group": "human_made_and_recent",
+    "name": "Carbon sinks (ocean and land)",
+    "definition": "Natural reservoirs absorbing >55% of CO2 emissions (GCB 2024 2014–23 avg: ocean 2.9 ± 0.4 GtC/yr ~26%, land 3.2 ± 0.9 GtC/yr ~30%).",
+    "tool": "tipping_board",
+    "where": "Global ocean and terrestrial biosphere",
+    "when": "2014–2023 decadal averages; 2023 El Niño cut land sink to 2.3 GtC/yr",
+    "why_india_cares": "Underpins India’s NDC additional forest/tree carbon-sink pledge (2.5–3 billion tonnes CO2e) and global net-zero accounting.",
+    "linked_lesson_ids": [
+      "lesson_sundarbans_slr",
+      "lesson_punjab_rice_trap"
+    ],
+    "linked_concept_ids": [
+      "ocean-gyre"
+    ],
+    "show_me_preset": {
+      "tool": "tipping_board",
+      "camera": {
+        "lat": 10,
+        "lon": 80,
+        "distance": 3.5
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2024
+      },
+      "layers": [
+        "ocean_currents"
+      ],
+      "highlight": [
+        "feat_acc_current",
+        "feat_river_amazon"
+      ],
+      "tool_params": {
+        "tipping_element": "carbon_sinks",
+        "ocean_gtc_yr": 2.9,
+        "land_gtc_yr": 3.2
+      }
+    },
+    "source_ids": [
+      "src_ph_gcb_2024_essd",
+      "src_ph_wmo_c3s_2024_15c"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed as a named PYQ.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "Global Carbon Budget 2024 (ESSD CC BY 4.0) + NOAA GML CO2",
+      "bundled": true,
+      "licence_status": "public_domain",
+      "licence_note": "Atmospheric CO2 trend bundled in modern_series.json (NOAA GML U.S. Public Domain); GCB 2024 ESSD article CC BY 4.0."
+    }
+  },
+  {
+    "id": "ph_blue_carbon",
+    "catalogue_index": 82,
+    "group": "human_made_and_recent",
+    "name": "Blue carbon",
+    "definition": "Organic carbon captured by coastal marine ecosystems—mangroves, salt marshes, and seagrass meadows—and locked into anoxic intertidal sediments.",
+    "tool": "tipping_board",
+    "where": "Global coastal wetlands (India: Sundarbans, Bhitarkanika, Pichavaram, Gulf of Mannar)",
+    "when": "Continuous coastal sediment sequestration",
+    "why_india_cares": "Directly tested in UPSC Prelims 2021 GS1 (\"What is blue carbon?\"); underpins India’s MISHTI mangrove initiative and Sundarbans protection.",
+    "linked_lesson_ids": [
+      "lesson_sundarbans_slr",
+      "lesson_odisha_cyclones"
+    ],
+    "linked_concept_ids": [
+      "tides-deltas"
+    ],
+    "show_me_preset": {
+      "tool": "tipping_board",
+      "camera": {
+        "lat": 21.85,
+        "lon": 88.9,
+        "distance": 2
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2024
+      },
+      "layers": [
+        "rivers_basins"
+      ],
+      "highlight": [
+        "feat_river_meghna",
+        "feat_river_ganga"
+      ],
+      "tool_params": {
+        "tipping_element": "blue_carbon_mangroves"
+      }
+    },
+    "source_ids": [
+      "src_ph_noaa_blue_carbon",
+      "src_unesco_sundarbans"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2021,
+        "paper": "Prelims GS1",
+        "note": "What is blue carbon? Answer: carbon captured by oceans and coastal ecosystems (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "Global Mangrove Watch / Allen Coral Atlas (unbundled)",
+      "bundled": false,
+      "licence_status": "cited_fact_only",
+      "licence_note": "GMW/Allen Coral Atlas licences unchecked; not bundled raw. Mangrove biome mask in biomes.json (Biome 14).",
+      "fallback_dataset": "RESOLVE Biome 14 Mangroves in biomes.json (CC BY 4.0)"
+    }
+  },
+  {
+    "id": "ph_imd_onset_protocol",
+    "catalogue_index": 83,
+    "group": "human_made_and_recent",
+    "name": "IMD monsoon onset over Kerala criteria (operational benchmark)",
+    "definition": "Operational human-monitored forecast benchmark requiring >=60% of 14 designated stations >=2.5 mm over 2 days post-10 May plus 600/925 hPa westerlies and INSAT OLR <200 W/m².",
+    "tool": "living_flow",
+    "where": "14 Kerala/Lakshadweep/Mangalore stations + Arabian Sea 0–10°N, 55–80°E",
+    "when": "Normal ~1 June; all-India coverage ~15 July",
+    "why_india_cares": "Operational administrative trigger for agricultural advisories, reservoir scheduling, and disaster readiness nationwide.",
+    "linked_lesson_ids": [
+      "lesson_cauvery",
+      "lesson_punjab_rice_trap"
+    ],
+    "linked_concept_ids": [
+      "monsoon",
+      "orographic-rain"
+    ],
+    "show_me_preset": {
+      "tool": "living_flow",
+      "camera": {
+        "lat": 9.9,
+        "lon": 76.2,
+        "distance": 2.2
+      },
+      "time": {
+        "stop": "this_month",
+        "month": 6
+      },
+      "layers": [
+        "wind_belts",
+        "orographic"
+      ],
+      "highlight": [
+        "feat_sw_monsoon",
+        "feat_western_ghats_barrier"
+      ],
+      "tool_params": {
+        "mode": "imd_14_station_checklist",
+        "olr_wm2_max": 200
+      }
+    },
+    "source_ids": [
+      "src_ph_imd_monsoon_onset"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives (2006 adoption year unconfirmed on IMD page).",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "IMD 0.25° Rainfall & INSAT OLR (unbundled)",
+      "bundled": false,
+      "licence_status": "india_ndsap",
+      "licence_note": "Raw IMD/MOSDAC feeds require registration/licence review; not bundled raw.",
+      "fallback_dataset": "NASA POWER Kochi/Thiruvananthapuram/Kavaratti station climatology (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_heat_action_plan",
+    "catalogue_index": 84,
+    "group": "human_made_and_recent",
+    "name": "Heat Action Plan (Ahmedabad 2013 model)",
+    "definition": "South Asia’s first city heat-wave early-warning and preparedness framework, launched in Ahmedabad on 16 April 2013 after the deadly May 2010 heatwave (46.8 °C).",
+    "tool": "heat_and_pulse",
+    "where": "Ahmedabad, Gujarat (AMC) and replicated across Indian states/cities",
+    "when": "Launched 16 Apr 2013 (following May 2010 heatwave)",
+    "why_india_cares": "Template for municipal & NDMA heat governance linking IMD color-coded alerts to cool roofs, ward clinics, and outdoor work shifts.",
+    "linked_lesson_ids": [
+      "lesson_delhi_air",
+      "lesson_punjab_rice_trap"
+    ],
+    "linked_concept_ids": [
+      "continentality",
+      "exception-thar"
+    ],
+    "show_me_preset": {
+      "tool": "heat_and_pulse",
+      "camera": {
+        "lat": 23.02,
+        "lon": 72.57,
+        "distance": 2
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2013,
+        "month": 4
+      },
+      "layers": [
+        "relief_bathymetry"
+      ],
+      "highlight": [],
+      "tool_params": {
+        "event_id": "ahmedabad_hap_2013_04_16",
+        "peak_2010_c": 46.8
+      }
+    },
+    "source_ids": [
+      "src_ph_nrdc_ahmedabad_hap",
+      "src_ph_imd_sop"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed with verified UPSC year (heat-wave items appear undated on coaching lists).",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "NASA POWER Gandhinagar/Ahmedabad Station Climatology",
+      "bundled": true,
+      "licence_status": "public_domain",
+      "licence_note": "Gandhinagar May Tmax climatology bundled in climate_stations.json (NASA POWER PD/CC0); IMD bulletins unbundled."
+    }
+  },
+  {
+    "id": "ph_sea_level_rise",
+    "catalogue_index": 85,
+    "group": "human_made_and_recent",
+    "name": "Sea-level rise and coastal impacts",
+    "definition": "Global mean sea level rose 116.7 mm since 1993 via thermal expansion and ice melt, with the rate more than doubling from ~0.20 cm/yr (1993) to ~0.44 cm/yr.",
+    "tool": "tipping_board",
+    "where": "Global oceans; low-lying Indian deltas & coasts (Sundarbans, Gujarat, Odisha, Kerala, Tamil Nadu)",
+    "when": "1993–present satellite altimetry (+116.7 mm; ~0.44 cm/yr)",
+    "why_india_cares": "Tested in UPSC Mains 2017 GS3 Q17 on climate impacts across India’s Himalayan and coastal states.",
+    "linked_lesson_ids": [
+      "lesson_sundarbans_slr",
+      "lesson_odisha_cyclones"
+    ],
+    "linked_concept_ids": [
+      "tides-deltas"
+    ],
+    "show_me_preset": {
+      "tool": "tipping_board",
+      "camera": {
+        "lat": 21.8,
+        "lon": 88.9,
+        "distance": 2.1
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2024,
+        "sea_level_m": 1
+      },
+      "layers": [
+        "rivers_basins",
+        "relief_bathymetry"
+      ],
+      "highlight": [
+        "feat_river_meghna",
+        "feat_river_ganga"
+      ],
+      "tool_params": {
+        "tipping_element": "sea_level_rise",
+        "gmsl_mm_since_1993": 116.7
+      }
+    },
+    "source_ids": [
+      "src_ph_nasa_gmsl",
+      "src_ipcc_ar6_slr_srocc",
+      "src_nccr_shoreline_sundarbans"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "year": 2017,
+        "paper": "Mains GS3 Q17",
+        "note": "How Himalayan and coastal states of India will be affected by climate change (coaching-compiled).",
+        "verification_status": "coaching_compiled_unverified"
+      }
+    ],
+    "dataset": {
+      "name": "NASA GMSL v5 (CC0) + ETOPO 2022 Elevation Mask",
+      "bundled": false,
+      "licence_status": "cc0",
+      "licence_note": "NASA GMSL summary is CC0; raw altimetry grids unbundled. Paired with bundled ETOPO bathymetry/elevation slider.",
+      "fallback_dataset": "ETOPO 2022 sea-level threshold in reasoningEngine.ts (U.S. Public Domain)"
+    }
+  },
+  {
+    "id": "ph_15c_exceedance_2024",
+    "catalogue_index": 86,
+    "group": "human_made_and_recent",
+    "name": "1.5°C single-year exceedance (2024)",
+    "definition": "2024 became the first calendar year above 1.5 °C over 1850–1900 in WMO (1.55 ± 0.13 °C) and Copernicus ERA5 (1.60 °C) data, though long-term multi-year warming sits near ~1.3 °C.",
+    "tool": "tipping_board",
+    "where": "Global mean surface temperature",
+    "when": "Calendar year 2024",
+    "why_india_cares": "Clarifies the crucial Paris Agreement distinction between a single-year exceedance and crossing the multi-decade 1.5 °C climate target.",
+    "linked_lesson_ids": [
+      "lesson_sundarbans_slr",
+      "lesson_punjab_rice_trap"
+    ],
+    "linked_concept_ids": [
+      "el-nino"
+    ],
+    "show_me_preset": {
+      "tool": "tipping_board",
+      "camera": {
+        "lat": 22,
+        "lon": 78,
+        "distance": 3.6
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2024
+      },
+      "layers": [
+        "relief_bathymetry"
+      ],
+      "highlight": [],
+      "tool_params": {
+        "tipping_element": "paris_1_5c_threshold",
+        "wmo_2024_c": 1.55,
+        "c3s_2024_c": 1.6
+      }
+    },
+    "source_ids": [
+      "src_ph_wmo_c3s_2024_15c",
+      "src_ph_exeter_tipping_2022"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Current-affairs benchmark; not yet confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "NASA GISS GISTEMP Modern Series (1950–2025) + WMO/C3S 2024",
+      "bundled": true,
+      "licence_status": "cc0",
+      "licence_note": "NASA GISS GISTEMP annual anomaly bundled in modern_series.json (CC0/PD); ERA5 C3S CC BY manifest."
+    }
+  },
+  {
+    "id": "ph_arctic_amplification",
+    "catalogue_index": 87,
+    "group": "human_made_and_recent",
+    "name": "Arctic amplification",
+    "definition": "Accelerated warming of the Arctic—nearly four times the global average rate during 1979–2021 (3.7–4.1x, up to ~7x in the Barents Sea)—driven by ice–albedo and lapse-rate feedbacks.",
+    "tool": "tipping_board",
+    "where": "Arctic Circle (especially Barents–Kara seas)",
+    "when": "1979–2021 satellite era (~4x global mean)",
+    "why_india_cares": "Alters Eurasian snow/sea-ice gradients and fuels active research into mid-latitude jet-stream waviness and extreme weather.",
+    "linked_lesson_ids": [
+      "lesson_delhi_air",
+      "lesson_sundarbans_slr"
+    ],
+    "linked_concept_ids": [
+      "permafrost",
+      "polar-easterlies",
+      "polar-front"
+    ],
+    "show_me_preset": {
+      "tool": "tipping_board",
+      "camera": {
+        "lat": 76,
+        "lon": 45,
+        "distance": 3.2
+      },
+      "time": {
+        "stop": "modern",
+        "year": 2021
+      },
+      "layers": [
+        "relief_bathymetry",
+        "wind_belts"
+      ],
+      "highlight": [
+        "feat_arctic_lomonosov_ridge"
+      ],
+      "tool_params": {
+        "tipping_element": "arctic_sea_ice_albedo",
+        "amplification_factor": 4
+      }
+    },
+    "source_ids": [
+      "src_ph_rantanen_arctic_2022",
+      "src_ph_nsidc_permafrost"
+    ],
+    "source_quality": "primary_authoritative",
+    "pyq_refs": [
+      {
+        "note": "Not confirmed in UPSC PYQ archives.",
+        "verification_status": "unverified_needs_human_review"
+      }
+    ],
+    "dataset": {
+      "name": "ERA5 / Berkeley Earth Trend Maps (unbundled)",
+      "bundled": false,
+      "licence_status": "cc_by",
+      "licence_note": "ERA5 trend maps CC BY 4.0 manifest reference; not bundled raw.",
+      "fallback_dataset": "NASA GISS GISTEMP global warming baseline in modern_series.json (CC0/PD)"
+    }
+  }
+]

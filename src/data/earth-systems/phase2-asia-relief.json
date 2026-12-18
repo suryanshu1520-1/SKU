@@ -502,6 +502,326 @@
       "condition": "permanent"
     }
   ],
+  "typed_causal_edges": [
+    {
+      "id": "tce_p2_01_himalaya_taklamakan",
+      "source": "feat_himalayas_barrier",
+      "relation": "blocks_monsoon_to_create",
+      "target": "feat_taklamakan_gobi_rainshadow",
+      "condition": "permanent",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "necessary",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_ncert_india_physical",
+          "span": "Ch. 4 Climate: Himalayan wall blocks SW monsoon vapor from crossing into Central Asia",
+          "kind": "textbook"
+        }
+      ],
+      "summary": "The 6,000–8,848 m Himalayan barrier strips Indian Ocean moisture on its southern flanks, starving the Taklamakan and Gobi."
+    },
+    {
+      "id": "tce_p2_02_sw_monsoon_himalayas",
+      "source": "feat_sw_monsoon",
+      "relation": "orographic_deluge_on",
+      "target": "feat_himalayas_barrier",
+      "condition": "month in [6,7,8,9]",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "necessary",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_boos_kuang_2010",
+          "span": "Himalayan–Hindu Kush wall forces moist boundary-layer ascent and thermal insulation",
+          "kind": "primary"
+        },
+        {
+          "source_id": "src_imd_cyclone_atlas",
+          "span": "June–September orographic monsoon precipitation along Himalayan foothills",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Humid SW monsoon currents forced upward against the Himalayan foothills produce intense June–September orographic rain."
+    },
+    {
+      "id": "tce_p2_03_sw_monsoon_western_ghats",
+      "source": "feat_sw_monsoon",
+      "relation": "orographic_deluge_on",
+      "target": "feat_western_ghats_barrier",
+      "condition": "month in [6,7,8,9]",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "necessary",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_ncert_india_physical",
+          "span": "Ch. 4 Climate: Arabian Sea branch strikes the Western Ghats escarpment (2,500–4,000+ mm)",
+          "kind": "textbook"
+        }
+      ],
+      "summary": "The Arabian Sea SW monsoon branch ascends the steep Western Ghats scarp, dropping heavy windward rainfall along Konkan and Malabar."
+    },
+    {
+      "id": "tce_p2_04_western_ghats_deccan",
+      "source": "feat_western_ghats_barrier",
+      "relation": "casts_leeward_shadow",
+      "target": "feat_deccan_rainshadow",
+      "condition": "month in [6,7,8,9]",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "necessary",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_ncert_india_physical",
+          "span": "Ch. 4 Climate: leeward rain-shadow zone across interior Maharashtra and northern Karnataka",
+          "kind": "textbook"
+        }
+      ],
+      "summary": "Moisture-depleted monsoon air warms adiabatically as it descends east of the Western Ghats, creating the semi-arid Deccan rain shadow."
+    },
+    {
+      "id": "tce_p2_05_sw_monsoon_arakan",
+      "source": "feat_sw_monsoon",
+      "relation": "deflected_westward_by",
+      "target": "feat_arakan_yoma",
+      "condition": "month in [6,7,8,9]",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "necessary",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_ncert_india_physical",
+          "span": "Ch. 4 Climate: Arakan Hills deflect the Bay of Bengal branch northwestward into Bengal and the Ganga Plain",
+          "kind": "textbook"
+        }
+      ],
+      "summary": "The north–south Arakan Yoma arc deflects the Bay of Bengal SW monsoon westward into the Bengal and Ganga plains."
+    },
+    {
+      "id": "tce_p2_06_humboldt_andes",
+      "source": "feat_humboldt_current",
+      "relation": "chills_coastal_boundary_of",
+      "target": "feat_andes_barrier",
+      "condition": "permanent",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "contributing",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_noaa_pmel_elnino",
+          "span": "Cold Humboldt upwelling cools the South American Pacific coast west of the Andes",
+          "kind": "primary"
+        },
+        {
+          "source_id": "src_ncert_physical_ch12",
+          "span": "Cold coastal current stabilizing coastal air to create Atacama hyper-aridity",
+          "kind": "textbook"
+        }
+      ],
+      "summary": "Cold Humboldt Current upwelling chills the Pacific flank of the central Andes, reinforcing Atacama coastal hyper-aridity."
+    },
+    {
+      "id": "tce_p2_07_hindu_kush_khyber",
+      "source": "feat_hindu_kush",
+      "relation": "pierced_by_corridor",
+      "target": "hist_khyber_pass",
+      "condition": "permanent",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": -1499,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_unesco_silk_roads_passes",
+          "span": "1,070-m Khyber gorge piercing eastern Hindu Kush / Spin Ghar between Kabul and Peshawar",
+          "kind": "secondary"
+        }
+      ],
+      "summary": "Fluvial incision along the Spin Ghar fault zone carved the 1,070-m Khyber Pass through the eastern Hindu Kush wall."
+    },
+    {
+      "id": "tce_p2_08_karakoram_hindu_kush",
+      "source": "feat_karakoram_pamir",
+      "relation": "anchors_western_syntaxis_with",
+      "target": "feat_hindu_kush",
+      "condition": "permanent",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "necessary",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_usgs_tectonics_plate",
+          "span": "Northwestern Indian Plate indenter radiates Karakoram and Hindu Kush thrust belts from the Pamir Knot",
+          "kind": "primary"
+        }
+      ],
+      "summary": "The northwestern Pamir–Karakoram collision syntaxis structurally radiates and anchors the Hindu Kush orogen."
+    },
+    {
+      "id": "tce_p2_09_himalayas_nathu_la",
+      "source": "feat_himalayas_barrier",
+      "relation": "crossed_at_high_saddle",
+      "target": "hist_nathu_la",
+      "condition": "permanent",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": 650,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_unesco_silk_roads_passes",
+          "span": "4,310-m Nathu La saddle linking Sikkim Teesta basin with Chumbi Valley and Tibet",
+          "kind": "secondary"
+        }
+      ],
+      "summary": "The 4,310-m Nathu La saddle across the Dongkya Himalayas forms the shortest Sikkim–Chumbi trade pass onto the Tibetan Plateau."
+    },
+    {
+      "id": "tce_p2_10_alps_brenner",
+      "source": "feat_alps_barrier",
+      "relation": "crossed_at_low_saddle",
+      "target": "hist_brenner_pass",
+      "condition": "permanent",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": -195,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_unesco_silk_roads_passes",
+          "span": "1,370-m Brenner Pass glacial trough carrying Roman Via Claudia Augusta across the Eastern Alps",
+          "kind": "secondary"
+        }
+      ],
+      "summary": "Extensional unroofing and glacial scour created the low 1,370-m Brenner Pass across the Eastern Alps."
+    },
+    {
+      "id": "tce_p2_11_alps_gotthard",
+      "source": "feat_alps_barrier",
+      "relation": "crossed_at_central_axis",
+      "target": "hist_st_gotthard_pass",
+      "condition": "permanent",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": 1230,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_unesco_silk_roads_passes",
+          "span": "2,106-m St. Gotthard Pass and 1230 Schollenen crossing uniting Rhine and Po valleys",
+          "kind": "secondary"
+        }
+      ],
+      "summary": "The central crystalline Gotthard massif hosts the 2,106-m pass anchoring north–south trans-Alpine Swiss toll routes."
+    },
+    {
+      "id": "tce_p2_12_caucasus_darial",
+      "source": "feat_zagros_urals_interface",
+      "relation": "breached_by_gorge",
+      "target": "hist_darial_pass",
+      "condition": "permanent",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": 1,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_unesco_silk_roads_passes",
+          "span": "1,204-m Darial Gorge incised by the Terek River across the Greater Caucasus crest",
+          "kind": "secondary"
+        }
+      ],
+      "summary": "Antecedent Terek River incision through the rising Greater Caucasus carved the narrow 1,204-m Darial Gorge."
+    },
+    {
+      "id": "tce_p2_13_khyber_bolan",
+      "source": "hist_khyber_pass",
+      "relation": "paired_southern_flank_with",
+      "target": "hist_bolan_pass",
+      "condition": "permanent",
+      "kind": "enables",
+      "from_discipline": "history",
+      "to_discipline": "history",
+      "strength": "contributing",
+      "valid_from": -1499,
+      "confidence": "textbook",
+      "evidence": [
+        {
+          "source_id": "src_unesco_silk_roads_passes",
+          "span": "Dual northern (Khyber–Peshawar) and southern (Bolan–Quetta–Indus) frontier portals of South Asia",
+          "kind": "secondary"
+        }
+      ],
+      "summary": "Khyber and Bolan operated as twin northern and southern passes connecting the Iranian Plateau and Oxus steppe to the Indus Plain."
+    },
+    {
+      "id": "tce_p2_14_appalachians_cumberland",
+      "source": "feat_appalachians_barrier",
+      "relation": "pierced_by_wind_gap",
+      "target": "hist_cumberland_gap",
+      "condition": "permanent",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": 1775,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_unesco_silk_roads_passes",
+          "span": "488-m Cumberland wind gap across the Appalachian Cumberland Plateau Ridge",
+          "kind": "secondary"
+        }
+      ],
+      "summary": "Ancient stream capture carved the 488-m Cumberland Gap wind gap across the continuous Appalachian fold-thrust wall."
+    },
+    {
+      "id": "tce_p2_15_taurus_cilician_gates",
+      "source": "feat_zagros_urals_interface",
+      "relation": "incised_by_karst_gorge",
+      "target": "hist_cilician_gates",
+      "condition": "permanent",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": -400,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_unesco_silk_roads_passes",
+          "span": "1,050-m Cilician Gates karst gorge cutting the Taurus Mountains toward Cilicia and Syria",
+          "kind": "secondary"
+        }
+      ],
+      "summary": "Karst river incision through the Taurus sector of the collision belt created the 1,050-m Cilician Gates defile."
+    }
+  ],
   "historical_anchors": [
     {
       "id": "hist_khyber_pass",

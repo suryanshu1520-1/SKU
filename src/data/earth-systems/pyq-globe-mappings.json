@@ -1,0 +1,3758 @@
+{
+  "meta": {
+    "schema_version": 1,
+    "generated_by": "scripts/globe/audit_pyq_globe_tags.py",
+    "sources": [
+      "tark_pyq_handoff/data/official_keys_seriesA_2020_2024.csv",
+      "tark_pyq_handoff/data/cse2021_gs1_seriesA_questions.csv",
+      "tark_pyq_handoff/data/cse2024_gs1_seriesA_questions.csv",
+      "tark_pyq_handoff/data/cse2025_gs1_seriesA_questions.csv",
+      "src/data/earth-systems/phenomenaData.json",
+      "docs/globe/PHENOMENA_CATALOGUE.md",
+      "server-lib/exam/data/gs1ExamPool.ts",
+      "docs/globe/KNOWLEDGE_BASE_NOTES.md"
+    ],
+    "total_mappings": 147,
+    "counts_by_status": {
+      "unverified_needs_human_review": 25,
+      "official_verified": 28,
+      "coaching_compiled_unverified": 94
+    },
+    "official_key_rows_audited": 900,
+    "upsc_reachability": [
+      {
+        "url": "https://upsc.gov.in/",
+        "status": 200,
+        "detail": "OK"
+      },
+      {
+        "url": "https://upsc.gov.in/sites/default/files/QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf",
+        "status": 404,
+        "detail": "Not Found"
+      },
+      {
+        "url": "https://upsc.gov.in/sites/default/files/AnsKey-CivilServicesPExam-2024-GeneralStudies-I-210525.pdf",
+        "status": 404,
+        "detail": "Not Found"
+      },
+      {
+        "url": "https://upsc.gov.in/sites/default/files/QP-CSP-25-GENERAL-STUDIES-PAPER-I-26052025.pdf",
+        "status": 404,
+        "detail": "Not Found"
+      }
+    ],
+    "policy": "Zero verbatim coaching explanation prose; official_verified requires both T1 proofread text and official UPSC key."
+  },
+  "mappings": [
+    {
+      "canonical_id": "PH-2026-GS1-ph_fujiwhara_effect",
+      "year": 2026,
+      "paper": "GS1",
+      "topic_label": "Fujiwhara effect (Mains GS1)",
+      "place_refs": [
+        {
+          "name": "Any tropical cyclone basin with twin vortices within ~300–750 nm",
+          "lat": 15.0,
+          "lon": 88.0
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_fujiwhara_effect"
+      ],
+      "concept_ids": [
+        "tropical-cyclone",
+        "coriolis"
+      ],
+      "lesson_ids": [
+        "lesson_odisha_cyclones"
+      ],
+      "verification_status": "unverified_needs_human_review",
+      "evidence_note": "Contested/ambiguous coaching citation or post-2024 item lacking official UPSC PDF verification. Catalogue ref: Mains GS1 2026."
+    },
+    {
+      "canonical_id": "PH-2026-GS1-ph_loo",
+      "year": 2026,
+      "paper": "GS1",
+      "topic_label": "Loo (Mains GS1)",
+      "place_refs": [
+        {
+          "name": "Indo-Gangetic Plain from Punjab to Bihar",
+          "lat": 27.0,
+          "lon": 80.0
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_loo"
+      ],
+      "concept_ids": [
+        "adiabatic",
+        "continentality"
+      ],
+      "lesson_ids": [
+        "lesson_delhi_air",
+        "lesson_punjab_rice_trap"
+      ],
+      "verification_status": "unverified_needs_human_review",
+      "evidence_note": "Contested/ambiguous coaching citation or post-2024 item lacking official UPSC PDF verification. Catalogue ref: Mains GS1 2026."
+    },
+    {
+      "canonical_id": "CSE-2025-GS1-A-Q16",
+      "year": 2025,
+      "paper": "GS1",
+      "qnum": 16,
+      "topic_label": "Rajendra Chola I naval expedition against Srivijaya (Malay Peninsula / Malacca)",
+      "place_refs": [
+        {
+          "name": "Thanjavur (Chola Core)",
+          "lat": 10.78,
+          "lon": 79.13,
+          "iso3": "IND"
+        },
+        {
+          "name": "Strait of Malacca / Srivijaya",
+          "lat": 2.9,
+          "lon": 101.5,
+          "iso3": "MYS",
+          "feature_id": "hist_malacca_strait"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "cp_malacca"
+      ],
+      "lesson_ids": [
+        "lesson_indian_ocean_ports",
+        "lesson_ashoka_edicts"
+      ],
+      "verification_status": "unverified_needs_human_review",
+      "evidence_note": "no_official_key_2025: Text proofread from official UPSC T1 paper QP-CSP-25-GENERAL-STUDIES-PAPER-I-26052025.pdf (sha256:740c5046, 100/100 proofread); official UPSC answer key not yet published (rebuilt coaching keys excluded per HANDOFF.md)."
+    },
+    {
+      "canonical_id": "CSE-2025-GS1-A-Q17",
+      "year": 2025,
+      "paper": "GS1",
+      "qnum": 17,
+      "topic_label": "Ancient India mahajanapada/territorial rivers: Asmaka (Godavari) & regional rivers",
+      "place_refs": [
+        {
+          "name": "Godavari Basin (Asmaka)",
+          "lat": 18.8,
+          "lon": 77.3,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [],
+      "lesson_ids": [
+        "lesson_ashoka_edicts"
+      ],
+      "verification_status": "unverified_needs_human_review",
+      "evidence_note": "no_official_key_2025: Text proofread from official UPSC T1 paper QP-CSP-25-GENERAL-STUDIES-PAPER-I-26052025.pdf (sha256:740c5046, 100/100 proofread); official UPSC answer key not yet published (rebuilt coaching keys excluded per HANDOFF.md)."
+    },
+    {
+      "canonical_id": "CSE-2025-GS1-A-Q19",
+      "year": 2025,
+      "paper": "GS1",
+      "qnum": 19,
+      "topic_label": "Ashokan administration officers: Pradeshika, Rajuka and Yukta",
+      "place_refs": [
+        {
+          "name": "Pataliputra (Mauryan Capital)",
+          "lat": 25.61,
+          "lon": 85.14,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [],
+      "lesson_ids": [
+        "lesson_ashoka_edicts"
+      ],
+      "verification_status": "unverified_needs_human_review",
+      "evidence_note": "no_official_key_2025: Text proofread from official UPSC T1 paper QP-CSP-25-GENERAL-STUDIES-PAPER-I-26052025.pdf (sha256:740c5046, 100/100 proofread); official UPSC answer key not yet published (rebuilt coaching keys excluded per HANDOFF.md)."
+    },
+    {
+      "canonical_id": "CSE-2025-GS1-A-Q21",
+      "year": 2025,
+      "paper": "GS1",
+      "qnum": 21,
+      "topic_label": "European Union membership in Central/Balkan Europe (Austria, Bulgaria, Croatia)",
+      "place_refs": [
+        {
+          "name": "Central & Balkan Europe",
+          "lat": 45.8,
+          "lon": 16.0,
+          "iso3": "HRV"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "bloc-eu"
+      ],
+      "lesson_ids": [],
+      "verification_status": "unverified_needs_human_review",
+      "evidence_note": "no_official_key_2025: Text proofread from official UPSC T1 paper QP-CSP-25-GENERAL-STUDIES-PAPER-I-26052025.pdf (sha256:740c5046, 100/100 proofread); official UPSC answer key not yet published (rebuilt coaching keys excluded per HANDOFF.md)."
+    },
+    {
+      "canonical_id": "CSE-2025-GS1-A-Q22",
+      "year": 2025,
+      "paper": "GS1",
+      "qnum": 22,
+      "topic_label": "Andes Mountains traversal across South American countries",
+      "place_refs": [
+        {
+          "name": "Andes Cordillera",
+          "lat": -16.5,
+          "lon": -68.2,
+          "feature_id": "feat_andes_barrier"
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_peru_humboldt_upwelling"
+      ],
+      "concept_ids": [
+        "landform-2",
+        "exception-atacama",
+        "exception-patagonia"
+      ],
+      "lesson_ids": [],
+      "verification_status": "unverified_needs_human_review",
+      "evidence_note": "no_official_key_2025: Text proofread from official UPSC T1 paper QP-CSP-25-GENERAL-STUDIES-PAPER-I-26052025.pdf (sha256:740c5046, 100/100 proofread); official UPSC answer key not yet published (rebuilt coaching keys excluded per HANDOFF.md)."
+    },
+    {
+      "canonical_id": "CSE-2025-GS1-A-Q23",
+      "year": 2025,
+      "paper": "GS1",
+      "qnum": 23,
+      "topic_label": "Equatorial crossing check: Lake Tanganyika, Tonlé Sap & Patos Lagoon",
+      "place_refs": [
+        {
+          "name": "Lake Tanganyika",
+          "lat": -6.0,
+          "lon": 29.5,
+          "iso3": "TZA"
+        },
+        {
+          "name": "Tonlé Sap (Mekong Basin)",
+          "lat": 12.9,
+          "lon": 104.1,
+          "iso3": "KHM",
+          "feature_id": "feat_river_mekong"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "latitude"
+      ],
+      "lesson_ids": [],
+      "verification_status": "unverified_needs_human_review",
+      "evidence_note": "no_official_key_2025: Text proofread from official UPSC T1 paper QP-CSP-25-GENERAL-STUDIES-PAPER-I-26052025.pdf (sha256:740c5046, 100/100 proofread); official UPSC answer key not yet published (rebuilt coaching keys excluded per HANDOFF.md)."
+    },
+    {
+      "canonical_id": "CSE-2025-GS1-A-Q25",
+      "year": 2025,
+      "paper": "GS1",
+      "qnum": 25,
+      "topic_label": "Continental drift evidence: South America–Africa lithological & glacial matches",
+      "place_refs": [
+        {
+          "name": "South Atlantic Conjugate Margins",
+          "lat": -10.0,
+          "lon": -15.0
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "plate-tectonics",
+        "divergent"
+      ],
+      "lesson_ids": [],
+      "verification_status": "unverified_needs_human_review",
+      "evidence_note": "no_official_key_2025: Text proofread from official UPSC T1 paper QP-CSP-25-GENERAL-STUDIES-PAPER-I-26052025.pdf (sha256:740c5046, 100/100 proofread); official UPSC answer key not yet published (rebuilt coaching keys excluded per HANDOFF.md)."
+    },
+    {
+      "canonical_id": "CSE-2025-GS1-A-Q27",
+      "year": 2025,
+      "paper": "GS1",
+      "qnum": 27,
+      "topic_label": "January Northern Hemisphere isotherm deflection over oceans vs continents",
+      "place_refs": [
+        {
+          "name": "North Atlantic / Eurasia Thermal Contrast",
+          "lat": 55.0,
+          "lon": 30.0
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_gulf_stream"
+      ],
+      "concept_ids": [
+        "continentality",
+        "warm-current"
+      ],
+      "lesson_ids": [],
+      "verification_status": "unverified_needs_human_review",
+      "evidence_note": "no_official_key_2025: Text proofread from official UPSC T1 paper QP-CSP-25-GENERAL-STUDIES-PAPER-I-26052025.pdf (sha256:740c5046, 100/100 proofread); official UPSC answer key not yet published (rebuilt coaching keys excluded per HANDOFF.md)."
+    },
+    {
+      "canonical_id": "CSE-2025-GS1-A-Q29",
+      "year": 2025,
+      "paper": "GS1",
+      "qnum": 29,
+      "topic_label": "Greenhouse effect & global surface energy balance without atmosphere",
+      "place_refs": [],
+      "phenomenon_ids": [
+        "ph_carbon_sinks",
+        "ph_15c_exceedance_2024"
+      ],
+      "concept_ids": [
+        "latitude"
+      ],
+      "lesson_ids": [
+        "lesson_sundarbans_slr"
+      ],
+      "verification_status": "unverified_needs_human_review",
+      "evidence_note": "no_official_key_2025: Text proofread from official UPSC T1 paper QP-CSP-25-GENERAL-STUDIES-PAPER-I-26052025.pdf (sha256:740c5046, 100/100 proofread); official UPSC answer key not yet published (rebuilt coaching keys excluded per HANDOFF.md)."
+    },
+    {
+      "canonical_id": "CSE-2025-GS1-A-Q33",
+      "year": 2025,
+      "paper": "GS1",
+      "qnum": 33,
+      "topic_label": "Polar motion / shift in Earth's rotation axis & groundwater redistribution",
+      "place_refs": [],
+      "phenomenon_ids": [
+        "ph_chandler_wobble"
+      ],
+      "concept_ids": [],
+      "lesson_ids": [],
+      "verification_status": "unverified_needs_human_review",
+      "evidence_note": "no_official_key_2025: Text proofread from official UPSC T1 paper QP-CSP-25-GENERAL-STUDIES-PAPER-I-26052025.pdf (sha256:740c5046, 100/100 proofread); official UPSC answer key not yet published (rebuilt coaching keys excluded per HANDOFF.md)."
+    },
+    {
+      "canonical_id": "CSE-2025-GS1-A-Q38",
+      "year": 2025,
+      "paper": "GS1",
+      "qnum": 38,
+      "topic_label": "Per-capita vs aggregate CO2 emissions comparison (India vs global emitters)",
+      "place_refs": [
+        {
+          "name": "India",
+          "lat": 21.15,
+          "lon": 79.09,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_carbon_sinks",
+        "ph_15c_exceedance_2024"
+      ],
+      "concept_ids": [],
+      "lesson_ids": [
+        "lesson_sundarbans_slr"
+      ],
+      "verification_status": "unverified_needs_human_review",
+      "evidence_note": "no_official_key_2025: Text proofread from official UPSC T1 paper QP-CSP-25-GENERAL-STUDIES-PAPER-I-26052025.pdf (sha256:740c5046, 100/100 proofread); official UPSC answer key not yet published (rebuilt coaching keys excluded per HANDOFF.md)."
+    },
+    {
+      "canonical_id": "CSE-2025-GS1-A-Q40",
+      "year": 2025,
+      "paper": "GS1",
+      "qnum": 40,
+      "topic_label": "Planetary oxygen production: oceans (phytoplankton) vs terrestrial rainforests",
+      "place_refs": [],
+      "phenomenon_ids": [
+        "ph_ocean_acidification"
+      ],
+      "concept_ids": [
+        "biome-1"
+      ],
+      "lesson_ids": [],
+      "verification_status": "unverified_needs_human_review",
+      "evidence_note": "no_official_key_2025: Text proofread from official UPSC T1 paper QP-CSP-25-GENERAL-STUDIES-PAPER-I-26052025.pdf (sha256:740c5046, 100/100 proofread); official UPSC answer key not yet published (rebuilt coaching keys excluded per HANDOFF.md)."
+    },
+    {
+      "canonical_id": "CSE-2025-GS1-A-Q52",
+      "year": 2025,
+      "paper": "GS1",
+      "qnum": 52,
+      "topic_label": "Indian States geography & capital origins (Arunachal Pradesh / Itanagar)",
+      "place_refs": [
+        {
+          "name": "Itanagar (Arunachal Pradesh)",
+          "lat": 27.08,
+          "lon": 93.61,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [],
+      "lesson_ids": [
+        "lesson_states_reorganisation"
+      ],
+      "verification_status": "unverified_needs_human_review",
+      "evidence_note": "no_official_key_2025: Text proofread from official UPSC T1 paper QP-CSP-25-GENERAL-STUDIES-PAPER-I-26052025.pdf (sha256:740c5046, 100/100 proofread); official UPSC answer key not yet published (rebuilt coaching keys excluded per HANDOFF.md)."
+    },
+    {
+      "canonical_id": "CSE-2025-GS1-A-Q56",
+      "year": 2025,
+      "paper": "GS1",
+      "qnum": 56,
+      "topic_label": "Fifth Schedule Scheduled Areas constitutional governance framework",
+      "place_refs": [
+        {
+          "name": "Fifth Schedule Belt (Jharkhand–Odisha–Chhattisgarh)",
+          "lat": 22.8,
+          "lon": 85.2,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [],
+      "lesson_ids": [
+        "lesson_states_reorganisation",
+        "lesson_jamshedpur_steel"
+      ],
+      "verification_status": "unverified_needs_human_review",
+      "evidence_note": "no_official_key_2025: Text proofread from official UPSC T1 paper QP-CSP-25-GENERAL-STUDIES-PAPER-I-26052025.pdf (sha256:740c5046, 100/100 proofread); official UPSC answer key not yet published (rebuilt coaching keys excluded per HANDOFF.md)."
+    },
+    {
+      "canonical_id": "CSE-2025-GS1-A-Q62",
+      "year": 2025,
+      "paper": "GS1",
+      "qnum": 62,
+      "topic_label": "International North-South Transport Corridor (INSTC) multimodal transit",
+      "place_refs": [
+        {
+          "name": "Mumbai (JNPA / INSTC Origin)",
+          "lat": 18.95,
+          "lon": 72.95,
+          "iso3": "IND"
+        },
+        {
+          "name": "Chabahar / Bandar Abbas Corridor",
+          "lat": 25.29,
+          "lon": 60.64,
+          "iso3": "IRN"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "corr_instc"
+      ],
+      "lesson_ids": [
+        "lesson_hormuz",
+        "lesson_indian_ocean_ports"
+      ],
+      "verification_status": "unverified_needs_human_review",
+      "evidence_note": "no_official_key_2025: Text proofread from official UPSC T1 paper QP-CSP-25-GENERAL-STUDIES-PAPER-I-26052025.pdf (sha256:740c5046, 100/100 proofread); official UPSC answer key not yet published (rebuilt coaching keys excluded per HANDOFF.md)."
+    },
+    {
+      "canonical_id": "CSE-2025-GS1-A-Q64",
+      "year": 2025,
+      "paper": "GS1",
+      "qnum": 64,
+      "topic_label": "Wet-bulb temperature 35°C human survivability threshold & India heat-stress warning",
+      "place_refs": [
+        {
+          "name": "Indo-Gangetic & Coastal Heat Belt",
+          "lat": 25.5,
+          "lon": 82.0,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_wet_bulb_35c",
+        "ph_heat_wave_imd",
+        "ph_heat_action_plan"
+      ],
+      "concept_ids": [],
+      "lesson_ids": [
+        "lesson_sundarbans_slr"
+      ],
+      "verification_status": "unverified_needs_human_review",
+      "evidence_note": "no_official_key_2025: Text proofread from official UPSC T1 paper QP-CSP-25-GENERAL-STUDIES-PAPER-I-26052025.pdf (sha256:740c5046, 100/100 proofread); official UPSC answer key not yet published (rebuilt coaching keys excluded per HANDOFF.md)."
+    },
+    {
+      "canonical_id": "CSE-2025-GS1-A-Q77",
+      "year": 2025,
+      "paper": "GS1",
+      "qnum": 77,
+      "topic_label": "International Date Line crossing: Anadyr (Siberia) vs Nome (Alaska)",
+      "place_refs": [
+        {
+          "name": "Bering Strait / 180° Meridian",
+          "lat": 65.7,
+          "lon": -169.0,
+          "feature_id": "hist_bering_strait"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "latitude"
+      ],
+      "lesson_ids": [],
+      "verification_status": "unverified_needs_human_review",
+      "evidence_note": "no_official_key_2025: Text proofread from official UPSC T1 paper QP-CSP-25-GENERAL-STUDIES-PAPER-I-26052025.pdf (sha256:740c5046, 100/100 proofread); official UPSC answer key not yet published (rebuilt coaching keys excluded per HANDOFF.md)."
+    },
+    {
+      "canonical_id": "CSE-2025-GS1-A-Q79",
+      "year": 2025,
+      "paper": "GS1",
+      "qnum": 79,
+      "topic_label": "Global critical mineral endowments: Botswana diamond, Chile lithium, Indonesia nickel",
+      "place_refs": [
+        {
+          "name": "Atacama Lithium Triangle (Chile)",
+          "lat": -23.5,
+          "lon": -68.2,
+          "iso3": "CHL"
+        },
+        {
+          "name": "Sulawesi–Halmahera Nickel Belt (Indonesia)",
+          "lat": -2.5,
+          "lon": 121.5,
+          "iso3": "IDN"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "exception-atacama"
+      ],
+      "lesson_ids": [
+        "lesson_jamshedpur_steel"
+      ],
+      "verification_status": "unverified_needs_human_review",
+      "evidence_note": "no_official_key_2025: Text proofread from official UPSC T1 paper QP-CSP-25-GENERAL-STUDIES-PAPER-I-26052025.pdf (sha256:740c5046, 100/100 proofread); official UPSC answer key not yet published (rebuilt coaching keys excluded per HANDOFF.md)."
+    },
+    {
+      "canonical_id": "CSE-2025-GS1-A-Q80",
+      "year": 2025,
+      "paper": "GS1",
+      "qnum": 80,
+      "topic_label": "Mediterranean & Atlantic European regions: Mallorca, Normandy, Sardinia",
+      "place_refs": [
+        {
+          "name": "Western Mediterranean (Mallorca & Sardinia)",
+          "lat": 39.8,
+          "lon": 6.0
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "exception-mediterranean",
+        "bloc-eu"
+      ],
+      "lesson_ids": [],
+      "verification_status": "unverified_needs_human_review",
+      "evidence_note": "no_official_key_2025: Text proofread from official UPSC T1 paper QP-CSP-25-GENERAL-STUDIES-PAPER-I-26052025.pdf (sha256:740c5046, 100/100 proofread); official UPSC answer key not yet published (rebuilt coaching keys excluded per HANDOFF.md)."
+    },
+    {
+      "canonical_id": "CSE-2025-GS1-A-Q90",
+      "year": 2025,
+      "paper": "GS1",
+      "qnum": 90,
+      "topic_label": "European Union Nature Restoration Law (climate & biodiversity governance)",
+      "place_refs": [
+        {
+          "name": "European Union",
+          "lat": 50.85,
+          "lon": 4.35,
+          "iso3": "BEL"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "bloc-eu"
+      ],
+      "lesson_ids": [],
+      "verification_status": "unverified_needs_human_review",
+      "evidence_note": "no_official_key_2025: Text proofread from official UPSC T1 paper QP-CSP-25-GENERAL-STUDIES-PAPER-I-26052025.pdf (sha256:740c5046, 100/100 proofread); official UPSC answer key not yet published (rebuilt coaching keys excluded per HANDOFF.md)."
+    },
+    {
+      "canonical_id": "CSE-2025-GS1-A-Q92",
+      "year": 2025,
+      "paper": "GS1",
+      "qnum": 92,
+      "topic_label": "BIMSTEC Bay of Bengal regional grouping membership & charter",
+      "place_refs": [
+        {
+          "name": "Bay of Bengal (BIMSTEC)",
+          "lat": 16.0,
+          "lon": 88.0
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "bloc-bimstec"
+      ],
+      "lesson_ids": [
+        "lesson_indian_ocean_ports"
+      ],
+      "verification_status": "unverified_needs_human_review",
+      "evidence_note": "no_official_key_2025: Text proofread from official UPSC T1 paper QP-CSP-25-GENERAL-STUDIES-PAPER-I-26052025.pdf (sha256:740c5046, 100/100 proofread); official UPSC answer key not yet published (rebuilt coaching keys excluded per HANDOFF.md)."
+    },
+    {
+      "canonical_id": "CSE-2025-GS1-A-Q97",
+      "year": 2025,
+      "paper": "GS1",
+      "qnum": 97,
+      "topic_label": "BRICS 16th Kazan Summit & Indonesia accession",
+      "place_refs": [
+        {
+          "name": "Kazan (BRICS 16th Summit)",
+          "lat": 55.79,
+          "lon": 49.12,
+          "iso3": "RUS"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "bloc-brics"
+      ],
+      "lesson_ids": [],
+      "verification_status": "unverified_needs_human_review",
+      "evidence_note": "no_official_key_2025: Text proofread from official UPSC T1 paper QP-CSP-25-GENERAL-STUDIES-PAPER-I-26052025.pdf (sha256:740c5046, 100/100 proofread); official UPSC answer key not yet published (rebuilt coaching keys excluded per HANDOFF.md)."
+    },
+    {
+      "canonical_id": "CSE-2024-GS1-A-Q01",
+      "year": 2024,
+      "paper": "GS1",
+      "qnum": 1,
+      "topic_label": "Atmospheric heating by terrestrial long-wave radiation & CO2 absorption",
+      "place_refs": [],
+      "phenomenon_ids": [
+        "ph_carbon_sinks"
+      ],
+      "concept_ids": [
+        "latitude"
+      ],
+      "lesson_ids": [
+        "lesson_delhi_air"
+      ],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf (sha256:a7dd07c3, proofread 100/100) and official Series-A key AnsKey-CivilServicesPExam-2024-GeneralStudies-I-210525.pdf (sha256:920d4abd, key:D)."
+    },
+    {
+      "canonical_id": "CSE-2024-GS1-A-Q02",
+      "year": 2024,
+      "paper": "GS1",
+      "qnum": 2,
+      "topic_label": "Troposphere thickness gradient: equatorial convection vs poles",
+      "place_refs": [
+        {
+          "name": "Equatorial Convection Belt",
+          "lat": 0.0,
+          "lon": 78.0
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "convectional-rain",
+        "latitude"
+      ],
+      "lesson_ids": [],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf (sha256:a7dd07c3, proofread 100/100) and official Series-A key AnsKey-CivilServicesPExam-2024-GeneralStudies-I-210525.pdf (sha256:920d4abd, key:A)."
+    },
+    {
+      "canonical_id": "CSE-2024-GS1-A-Q03",
+      "year": 2024,
+      "paper": "GS1",
+      "qnum": 3,
+      "topic_label": "Volcanic eruption ejecta: pyroclastic debris, ash, nitrogen & sulphur compounds",
+      "place_refs": [
+        {
+          "name": "Barren Island Volcano (Andaman Arc)",
+          "lat": 12.28,
+          "lon": 93.86,
+          "iso3": "IND",
+          "feature_id": "feat_indian_ocean_ridge"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "haz_volcanoes",
+        "subduction",
+        "ring-of-fire"
+      ],
+      "lesson_ids": [
+        "lesson_indian_ocean_ports"
+      ],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf (sha256:a7dd07c3, proofread 100/100) and official Series-A key AnsKey-CivilServicesPExam-2024-GeneralStudies-I-210525.pdf (sha256:920d4abd, key:D)."
+    },
+    {
+      "canonical_id": "CSE-2024-GS1-A-Q04",
+      "year": 2024,
+      "paper": "GS1",
+      "qnum": 4,
+      "topic_label": "January Northern Hemisphere isotherms & Gulf Stream / North Atlantic Drift",
+      "place_refs": [
+        {
+          "name": "North Atlantic Drift / Gulf Stream",
+          "lat": 48.0,
+          "lon": -30.0,
+          "feature_id": "feat_gulf_stream"
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_gulf_stream"
+      ],
+      "concept_ids": [
+        "warm-current",
+        "exception-western-europe-mildness",
+        "continentality"
+      ],
+      "lesson_ids": [],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf (sha256:a7dd07c3, proofread 100/100) and official Series-A key AnsKey-CivilServicesPExam-2024-GeneralStudies-I-210525.pdf (sha256:920d4abd, key:A)."
+    },
+    {
+      "canonical_id": "CSE-2024-GS1-A-Q05",
+      "year": 2024,
+      "paper": "GS1",
+      "qnum": 5,
+      "topic_label": "Global cocoa belt geography: Côte d'Ivoire and Ghana",
+      "place_refs": [
+        {
+          "name": "Côte d'Ivoire Cocoa Belt",
+          "lat": 6.8,
+          "lon": -5.5,
+          "iso3": "CIV"
+        },
+        {
+          "name": "Ghana Cocoa Belt",
+          "lat": 6.7,
+          "lon": -1.6,
+          "iso3": "GHA"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "crop-cocoa",
+        "biome-1"
+      ],
+      "lesson_ids": [],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf (sha256:a7dd07c3, proofread 100/100) and official Series-A key AnsKey-CivilServicesPExam-2024-GeneralStudies-I-210525.pdf (sha256:920d4abd, key:C)."
+    },
+    {
+      "canonical_id": "CSE-2024-GS1-A-Q06",
+      "year": 2024,
+      "paper": "GS1",
+      "qnum": 6,
+      "topic_label": "Himalayan Ganga tributaries east of Prayagraj: Gomti, Ghaghara, Gandak, Kosi",
+      "place_refs": [
+        {
+          "name": "Ganga Basin (Prayagraj–Kosi)",
+          "lat": 25.6,
+          "lon": 85.1,
+          "iso3": "IND",
+          "feature_id": "feat_river_ganga"
+        },
+        {
+          "name": "Kosi River Confluence",
+          "lat": 25.42,
+          "lon": 87.22,
+          "iso3": "IND",
+          "feature_id": "feat_river_ganga"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "river-floodplain"
+      ],
+      "lesson_ids": [
+        "lesson_farakka"
+      ],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf (sha256:a7dd07c3, proofread 100/100) and official Series-A key AnsKey-CivilServicesPExam-2024-GeneralStudies-I-210525.pdf (sha256:920d4abd, key:B)."
+    },
+    {
+      "canonical_id": "CSE-2024-GS1-A-Q07",
+      "year": 2024,
+      "paper": "GS1",
+      "qnum": 7,
+      "topic_label": "Chemical weathering of rocks by rainwater carbonic and sulphuric acids",
+      "place_refs": [],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "soil-profile"
+      ],
+      "lesson_ids": [],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf (sha256:a7dd07c3, proofread 100/100) and official Series-A key AnsKey-CivilServicesPExam-2024-GeneralStudies-I-210525.pdf (sha256:920d4abd, key:A)."
+    },
+    {
+      "canonical_id": "CSE-2024-GS1-A-Q08",
+      "year": 2024,
+      "paper": "GS1",
+      "qnum": 8,
+      "topic_label": "North Sea littoral states (Germany & Norway vs Finland & Russia)",
+      "place_refs": [
+        {
+          "name": "North Sea Basin",
+          "lat": 56.5,
+          "lon": 3.5
+        },
+        {
+          "name": "Norway Coast",
+          "lat": 60.4,
+          "lon": 5.3,
+          "iso3": "NOR"
+        },
+        {
+          "name": "Germany North Sea Coast",
+          "lat": 53.9,
+          "lon": 8.7,
+          "iso3": "DEU"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "bloc-eu"
+      ],
+      "lesson_ids": [],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf (sha256:a7dd07c3, proofread 100/100) and official Series-A key AnsKey-CivilServicesPExam-2024-GeneralStudies-I-210525.pdf (sha256:920d4abd, key:B)."
+    },
+    {
+      "canonical_id": "CSE-2024-GS1-A-Q09",
+      "year": 2024,
+      "paper": "GS1",
+      "qnum": 9,
+      "topic_label": "Indian waterfalls & rivers: Hundru (Subarnarekha / Chota Nagpur) & Gersoppa (Sharavati)",
+      "place_refs": [
+        {
+          "name": "Hundru Falls (Subarnarekha, Chota Nagpur)",
+          "lat": 23.45,
+          "lon": 85.67,
+          "iso3": "IND"
+        },
+        {
+          "name": "Dhuandhar Falls (Narmada, Jabalpur)",
+          "lat": 23.13,
+          "lon": 79.81,
+          "iso3": "IND"
+        },
+        {
+          "name": "Jog / Gersoppa Falls (Sharavati, Western Ghats)",
+          "lat": 14.23,
+          "lon": 74.81,
+          "iso3": "IND",
+          "feature_id": "feat_western_ghats_barrier"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "landform-6"
+      ],
+      "lesson_ids": [
+        "lesson_jamshedpur_steel"
+      ],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf (sha256:a7dd07c3, proofread 100/100) and official Series-A key AnsKey-CivilServicesPExam-2024-GeneralStudies-I-210525.pdf (sha256:920d4abd, key:A)."
+    },
+    {
+      "canonical_id": "CSE-2024-GS1-A-Q10",
+      "year": 2024,
+      "paper": "GS1",
+      "qnum": 10,
+      "topic_label": "Mountain types & regions: Vosges (block), Alps (fold), Appalachians & Andes",
+      "place_refs": [
+        {
+          "name": "Vosges–Rhine Rift",
+          "lat": 48.1,
+          "lon": 7.1,
+          "iso3": "FRA"
+        },
+        {
+          "name": "European Alps",
+          "lat": 46.6,
+          "lon": 8.6,
+          "feature_id": "feat_alps_barrier"
+        },
+        {
+          "name": "Andes Cordillera",
+          "lat": -16.5,
+          "lon": -68.2,
+          "feature_id": "feat_andes_barrier"
+        },
+        {
+          "name": "Appalachian Mountains",
+          "lat": 37.5,
+          "lon": -80.5,
+          "iso3": "USA"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "landform-2",
+        "landform-3",
+        "landform-7",
+        "convergent"
+      ],
+      "lesson_ids": [],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf (sha256:a7dd07c3, proofread 100/100) and official Series-A key AnsKey-CivilServicesPExam-2024-GeneralStudies-I-210525.pdf (sha256:920d4abd, key:B)."
+    },
+    {
+      "canonical_id": "CSE-2024-GS1-A-Q12",
+      "year": 2024,
+      "paper": "GS1",
+      "qnum": 12,
+      "topic_label": "Atmospheric water vapour vertical and latitudinal distribution",
+      "place_refs": [],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "latitude",
+        "convectional-rain"
+      ],
+      "lesson_ids": [],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf (sha256:a7dd07c3, proofread 100/100) and official Series-A key AnsKey-CivilServicesPExam-2024-GeneralStudies-I-210525.pdf (sha256:920d4abd, key:A)."
+    },
+    {
+      "canonical_id": "CSE-2024-GS1-A-Q13",
+      "year": 2024,
+      "paper": "GS1",
+      "qnum": 13,
+      "topic_label": "Marine West Coast climate characteristics (low annual/daily range, year-round rain)",
+      "place_refs": [
+        {
+          "name": "Western Europe Marine West Coast",
+          "lat": 51.5,
+          "lon": -2.5,
+          "iso3": "GBR"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "exception-western-europe-mildness",
+        "westerlies"
+      ],
+      "lesson_ids": [],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf (sha256:a7dd07c3, proofread 100/100) and official Series-A key AnsKey-CivilServicesPExam-2024-GeneralStudies-I-210525.pdf (sha256:920d4abd, key:D)."
+    },
+    {
+      "canonical_id": "CSE-2024-GS1-A-Q14",
+      "year": 2024,
+      "paper": "GS1",
+      "qnum": 14,
+      "topic_label": "Coriolis force variation with wind velocity and latitude (zero at equator, max at poles)",
+      "place_refs": [
+        {
+          "name": "Equatorial–Subtropical Coriolis Gradient",
+          "lat": 15.0,
+          "lon": 70.0
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "coriolis"
+      ],
+      "lesson_ids": [
+        "lesson_odisha_cyclones"
+      ],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf (sha256:a7dd07c3, proofread 100/100) and official Series-A key AnsKey-CivilServicesPExam-2024-GeneralStudies-I-210525.pdf (sha256:920d4abd, key:C)."
+    },
+    {
+      "canonical_id": "CSE-2024-GS1-A-Q15",
+      "year": 2024,
+      "paper": "GS1",
+      "qnum": 15,
+      "topic_label": "June 21 summer solstice daylight (>12 hours north of the Equator)",
+      "place_refs": [
+        {
+          "name": "Tropic of Cancer (India)",
+          "lat": 23.44,
+          "lon": 77.4,
+          "iso3": "IND"
+        },
+        {
+          "name": "Arctic Circle",
+          "lat": 66.56,
+          "lon": 25.7
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_milankovitch_cycles"
+      ],
+      "concept_ids": [
+        "latitude"
+      ],
+      "lesson_ids": [],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf (sha256:a7dd07c3, proofread 100/100) and official Series-A key AnsKey-CivilServicesPExam-2024-GeneralStudies-I-210525.pdf (sha256:920d4abd, key:D)."
+    },
+    {
+      "canonical_id": "CSE-2024-GS1-A-Q16",
+      "year": 2024,
+      "paper": "GS1",
+      "qnum": 16,
+      "topic_label": "Congo Basin tropical peatland carbon sink (Cuvette Centrale)",
+      "place_refs": [
+        {
+          "name": "Congo Basin Peatland",
+          "lat": 0.5,
+          "lon": 18.0,
+          "iso3": "COD"
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_carbon_sinks"
+      ],
+      "concept_ids": [
+        "biome-1",
+        "itcz"
+      ],
+      "lesson_ids": [],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf (sha256:a7dd07c3, proofread 100/100) and official Series-A key AnsKey-CivilServicesPExam-2024-GeneralStudies-I-210525.pdf (sha256:920d4abd, key:B)."
+    },
+    {
+      "canonical_id": "CSE-2024-GS1-A-Q23",
+      "year": 2024,
+      "paper": "GS1",
+      "qnum": 23,
+      "topic_label": "Biogeography: Madagascar indri, Central African bonobo & North American/Eurasian elk",
+      "place_refs": [
+        {
+          "name": "Madagascar Endemic Forest",
+          "lat": -18.9,
+          "lon": 48.4,
+          "iso3": "MDG"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "biome-1"
+      ],
+      "lesson_ids": [],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf (sha256:a7dd07c3, proofread 100/100) and official Series-A key AnsKey-CivilServicesPExam-2024-GeneralStudies-I-210525.pdf (sha256:920d4abd, key:D)."
+    },
+    {
+      "canonical_id": "CSE-2024-GS1-A-Q55",
+      "year": 2024,
+      "paper": "GS1",
+      "qnum": 55,
+      "topic_label": "Archaeological sites & states: Chandraketugarh (WB), Inamgaon (MH), Mangadu (KL/TN), Salihundam (AP)",
+      "place_refs": [
+        {
+          "name": "Chandraketugarh (Lower Ganga Delta)",
+          "lat": 22.7,
+          "lon": 88.68,
+          "iso3": "IND"
+        },
+        {
+          "name": "Inamgaon (Ghod River, Maharashtra)",
+          "lat": 18.6,
+          "lon": 74.5,
+          "iso3": "IND"
+        },
+        {
+          "name": "Salihundam (Vamsadhara Estuary, AP)",
+          "lat": 18.33,
+          "lon": 84.05,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "tides-deltas"
+      ],
+      "lesson_ids": [
+        "lesson_ashoka_edicts"
+      ],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf (sha256:a7dd07c3, proofread 100/100) and official Series-A key AnsKey-CivilServicesPExam-2024-GeneralStudies-I-210525.pdf (sha256:920d4abd, key:B)."
+    },
+    {
+      "canonical_id": "CSE-2024-GS1-A-Q56",
+      "year": 2024,
+      "paper": "GS1",
+      "qnum": 56,
+      "topic_label": "Vijayanagara ruler Krishnadevaraya & Portuguese fort permission at Bhatkal",
+      "place_refs": [
+        {
+          "name": "Bhatkal Port (Konkan–Kanara Coast)",
+          "lat": 13.99,
+          "lon": 74.55,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [],
+      "lesson_ids": [
+        "lesson_ashoka_edicts"
+      ],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf (sha256:a7dd07c3, proofread 100/100) and official Series-A key AnsKey-CivilServicesPExam-2024-GeneralStudies-I-210525.pdf (sha256:920d4abd, key:A)."
+    },
+    {
+      "canonical_id": "CSE-2024-GS1-A-Q67",
+      "year": 2024,
+      "paper": "GS1",
+      "qnum": 67,
+      "topic_label": "Demographic ageing & low fertility economies (Italy, Japan, South Korea)",
+      "place_refs": [
+        {
+          "name": "Japan",
+          "lat": 35.68,
+          "lon": 139.77,
+          "iso3": "JPN"
+        },
+        {
+          "name": "South Korea",
+          "lat": 37.57,
+          "lon": 126.98,
+          "iso3": "KOR"
+        },
+        {
+          "name": "Italy",
+          "lat": 41.9,
+          "lon": 12.5,
+          "iso3": "ITA"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "bloc-g20"
+      ],
+      "lesson_ids": [],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf (sha256:a7dd07c3, proofread 100/100) and official Series-A key AnsKey-CivilServicesPExam-2024-GeneralStudies-I-210525.pdf (sha256:920d4abd, key:A)."
+    },
+    {
+      "canonical_id": "CSE-2024-GS1-A-Q70",
+      "year": 2024,
+      "paper": "GS1",
+      "qnum": 70,
+      "topic_label": "North Eastern Council (NEC) Act 1971 & 2002 Amendment federal composition",
+      "place_refs": [
+        {
+          "name": "Northeast India (Shillong NEC HQ)",
+          "lat": 25.57,
+          "lon": 91.88,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [],
+      "lesson_ids": [
+        "lesson_states_reorganisation"
+      ],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf (sha256:a7dd07c3, proofread 100/100) and official Series-A key AnsKey-CivilServicesPExam-2024-GeneralStudies-I-210525.pdf (sha256:920d4abd, key:A)."
+    },
+    {
+      "canonical_id": "CSE-2024-GS1-A-Q79",
+      "year": 2024,
+      "paper": "GS1",
+      "qnum": 79,
+      "topic_label": "Longest international land border: Canada–United States",
+      "place_refs": [
+        {
+          "name": "Canada–United States 49th Parallel",
+          "lat": 49.0,
+          "lon": -97.0,
+          "iso3": "CAN"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [],
+      "lesson_ids": [
+        "lesson_radcliffe_1947"
+      ],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf (sha256:a7dd07c3, proofread 100/100) and official Series-A key AnsKey-CivilServicesPExam-2024-GeneralStudies-I-210525.pdf (sha256:920d4abd, key:A)."
+    },
+    {
+      "canonical_id": "CSE-2024-GS1-A-Q87",
+      "year": 2024,
+      "paper": "GS1",
+      "qnum": 87,
+      "topic_label": "2023–24 geopolitical & economic hotspots: Argentina, Sudan conflict & Turkey",
+      "place_refs": [
+        {
+          "name": "Sudan (Red Sea–Nile)",
+          "lat": 15.5,
+          "lon": 32.5,
+          "iso3": "SDN"
+        },
+        {
+          "name": "Argentina",
+          "lat": -34.6,
+          "lon": -58.4,
+          "iso3": "ARG"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "bloc-g20"
+      ],
+      "lesson_ids": [],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf (sha256:a7dd07c3, proofread 100/100) and official Series-A key AnsKey-CivilServicesPExam-2024-GeneralStudies-I-210525.pdf (sha256:920d4abd, key:B)."
+    },
+    {
+      "canonical_id": "CSE-2024-GS1-A-Q88",
+      "year": 2024,
+      "paper": "GS1",
+      "qnum": 88,
+      "topic_label": "Sumed Pipeline strategic Red Sea–Mediterranean oil corridor bypassing Suez",
+      "place_refs": [
+        {
+          "name": "Suez–Sumed Corridor (Ain Sukhna–Sidi Kerir)",
+          "lat": 29.6,
+          "lon": 32.35,
+          "iso3": "EGY",
+          "feature_id": "hist_suez_canal"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "cp_suez"
+      ],
+      "lesson_ids": [
+        "lesson_hormuz"
+      ],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf (sha256:a7dd07c3, proofread 100/100) and official Series-A key AnsKey-CivilServicesPExam-2024-GeneralStudies-I-210525.pdf (sha256:920d4abd, key:A)."
+    },
+    {
+      "canonical_id": "CSE-2024-GS1-A-Q89",
+      "year": 2024,
+      "paper": "GS1",
+      "qnum": 89,
+      "topic_label": "Red Sea hydrology: arid precipitation deficit & absence of perennial river inflow",
+      "place_refs": [
+        {
+          "name": "Red Sea Basin",
+          "lat": 20.0,
+          "lon": 38.5,
+          "feature_id": "hist_bab_el_mandeb"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "cp_bab_el_mandeb",
+        "biome-13"
+      ],
+      "lesson_ids": [
+        "lesson_hormuz"
+      ],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf (sha256:a7dd07c3, proofread 100/100) and official Series-A key AnsKey-CivilServicesPExam-2024-GeneralStudies-I-210525.pdf (sha256:920d4abd, key:C)."
+    },
+    {
+      "canonical_id": "CSE-2024-GS1-A-Q91",
+      "year": 2024,
+      "paper": "GS1",
+      "qnum": 91,
+      "topic_label": "Sahel belt political instability & military coups across West/Central Africa",
+      "place_refs": [
+        {
+          "name": "Sahel Belt",
+          "lat": 14.0,
+          "lon": 2.0
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "exception-sahel",
+        "bloc-au"
+      ],
+      "lesson_ids": [],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf (sha256:a7dd07c3, proofread 100/100) and official Series-A key AnsKey-CivilServicesPExam-2024-GeneralStudies-I-210525.pdf (sha256:920d4abd, key:A)."
+    },
+    {
+      "canonical_id": "CSE-2024-GS1-A-Q96",
+      "year": 2024,
+      "paper": "GS1",
+      "qnum": 96,
+      "topic_label": "European Union Net-Zero Industry Act & 2050 climate-neutrality target",
+      "place_refs": [
+        {
+          "name": "European Union (Brussels)",
+          "lat": 50.85,
+          "lon": 4.35,
+          "iso3": "BEL"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "bloc-eu"
+      ],
+      "lesson_ids": [
+        "lesson_sundarbans_slr"
+      ],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf (sha256:a7dd07c3, proofread 100/100) and official Series-A key AnsKey-CivilServicesPExam-2024-GeneralStudies-I-210525.pdf (sha256:920d4abd, key:C)."
+    },
+    {
+      "canonical_id": "PH-2024-GS1-ph_cloudburst",
+      "year": 2024,
+      "paper": "GS1",
+      "topic_label": "Cloudburst (Mains GS1)",
+      "place_refs": [
+        {
+          "name": "Southern rim of Himalaya",
+          "lat": 34.15,
+          "lon": 77.58
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_cloudburst"
+      ],
+      "concept_ids": [
+        "orographic-rain",
+        "convectional-rain",
+        "exception-ladakh"
+      ],
+      "lesson_ids": [
+        "lesson_odisha_cyclones"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Mains GS1 2024."
+    },
+    {
+      "canonical_id": "PH-2024-GS1-ph_tornado_twister",
+      "year": 2024,
+      "paper": "GS1",
+      "topic_label": "Tornado / twister (Mains GS1)",
+      "place_refs": [
+        {
+          "name": "Mid-latitude supercell corridors",
+          "lat": 35.0,
+          "lon": -97.0
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_tornado_twister"
+      ],
+      "concept_ids": [
+        "convectional-rain"
+      ],
+      "lesson_ids": [
+        "lesson_odisha_cyclones"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Mains GS1 2024."
+    },
+    {
+      "canonical_id": "POOL-2023-GS1-db_4478c30f-1f",
+      "year": 2023,
+      "paper": "GS1",
+      "topic_label": "Pre-Modern Indian Polities, Epigraphy & Maritime Networks [History]",
+      "place_refs": [
+        {
+          "name": "Magadha–Kalinga–Kaveri Historical Spine",
+          "lat": 20.2,
+          "lon": 85.8,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [],
+      "lesson_ids": [
+        "lesson_ashoka_edicts"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_4478c30f-1f6a-449e-ad67-51554d3a74c6, year 2023, subject History); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2023-GS1-db_dfe57f15-59",
+      "year": 2023,
+      "paper": "GS1",
+      "topic_label": "Himalayan River Systems: Indus, Ganga & Brahmaputra Basins [Geography]",
+      "place_refs": [
+        {
+          "name": "Indo-Gangetic–Brahmaputra Plains",
+          "lat": 26.5,
+          "lon": 83.5,
+          "iso3": "IND",
+          "feature_id": "feat_river_ganga"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "river-floodplain"
+      ],
+      "lesson_ids": [
+        "lesson_farakka",
+        "lesson_radcliffe_1947"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_dfe57f15-59a2-47e1-98ab-abdf87d17626, year 2023, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2023-GS1-db_e17d2661-97",
+      "year": 2023,
+      "paper": "GS1",
+      "topic_label": "Pre-Modern Indian Polities, Epigraphy & Maritime Networks [History]",
+      "place_refs": [
+        {
+          "name": "Magadha–Kalinga–Kaveri Historical Spine",
+          "lat": 20.2,
+          "lon": 85.8,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [],
+      "lesson_ids": [
+        "lesson_ashoka_edicts"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_e17d2661-973b-4573-80c9-dacc6e0e4aea, year 2023, subject History); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "PH-2022-GS1-ph_aurora_ovation",
+      "year": 2022,
+      "paper": "GS1",
+      "topic_label": "Aurora (OVATION nowcast) (Prelims GS1 Q40)",
+      "place_refs": [
+        {
+          "name": "Northern and southern auroral ovals",
+          "lat": 68.0,
+          "lon": 20.0
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_aurora_ovation"
+      ],
+      "concept_ids": [
+        "latitude"
+      ],
+      "lesson_ids": [
+        "lesson_indian_ocean_ports"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Prelims GS1 Q40 2022."
+    },
+    {
+      "canonical_id": "PH-2022-GS1-ph_cme",
+      "year": 2022,
+      "paper": "GS1",
+      "topic_label": "Coronal mass ejection (CME) (Prelims GS1 Q40)",
+      "place_refs": [
+        {
+          "name": "Sun → L1 Lagrange point → Earth magnetosphere",
+          "lat": 60.0,
+          "lon": 78.0
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_cme"
+      ],
+      "concept_ids": [
+        "latitude"
+      ],
+      "lesson_ids": [
+        "lesson_indian_ocean_ports"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Prelims GS1 Q40 2022."
+    },
+    {
+      "canonical_id": "PH-2022-GS1-ph_coastal_upwelling",
+      "year": 2022,
+      "paper": "GS1",
+      "topic_label": "Coastal upwelling (eastern-boundary systems) (Mains GS1)",
+      "place_refs": [
+        {
+          "name": "Western coasts of Africa, South America, and California",
+          "lat": -15.0,
+          "lon": -75.0
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_coastal_upwelling"
+      ],
+      "concept_ids": [
+        "cold-current",
+        "exception-atacama",
+        "exception-namib"
+      ],
+      "lesson_ids": [
+        "lesson_odisha_cyclones"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Mains GS1 2022."
+    },
+    {
+      "canonical_id": "PH-2022-GS1-ph_geomagnetic_storm",
+      "year": 2022,
+      "paper": "GS1",
+      "topic_label": "Geomagnetic storm (NOAA G-scale / Kp) and solar flares (Prelims GS1 Q40)",
+      "place_refs": [
+        {
+          "name": "Global magnetosphere",
+          "lat": 65.0,
+          "lon": 0.0
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_geomagnetic_storm"
+      ],
+      "concept_ids": [
+        "latitude"
+      ],
+      "lesson_ids": [
+        "lesson_indian_ocean_ports"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Prelims GS1 Q40 2022."
+    },
+    {
+      "canonical_id": "PH-2022-GS1-ph_peru_humboldt_upwelling",
+      "year": 2022,
+      "paper": "GS1",
+      "topic_label": "Peru (Humboldt) upwelling and its El Niño suppression (Mains GS1)",
+      "place_refs": [
+        {
+          "name": "Eastern tropical Pacific off Peru and Ecuador",
+          "lat": -12.0,
+          "lon": -80.0
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_peru_humboldt_upwelling"
+      ],
+      "concept_ids": [
+        "cold-current",
+        "el-nino",
+        "exception-atacama"
+      ],
+      "lesson_ids": [
+        "lesson_punjab_rice_trap",
+        "lesson_cauvery"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Mains GS1 2022."
+    },
+    {
+      "canonical_id": "PH-2022-GS1-ph_solar_cycle_25",
+      "year": 2022,
+      "paper": "GS1",
+      "topic_label": "Solar cycle 25 / solar maximum (Prelims GS1 Q40)",
+      "place_refs": [
+        {
+          "name": "Sun–Earth magnetospheric environment",
+          "lat": 25.0,
+          "lon": 78.0
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_solar_cycle_25"
+      ],
+      "concept_ids": [
+        "latitude"
+      ],
+      "lesson_ids": [
+        "lesson_indian_ocean_ports"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Prelims GS1 Q40 2022."
+    },
+    {
+      "canonical_id": "POOL-2022-GS1-db_279bbefd-3d",
+      "year": 2022,
+      "paper": "GS1",
+      "topic_label": "Solar Storms, CMEs & Magnetospheric Impacts [Geography]",
+      "place_refs": [
+        {
+          "name": "Global High-Latitude Auroral Oval",
+          "lat": 65.0,
+          "lon": 20.0
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_geomagnetic_storm",
+        "ph_cme"
+      ],
+      "concept_ids": [],
+      "lesson_ids": [],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_279bbefd-3dd9-4d74-943e-3274db5c3cb7, year 2022, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2022-GS1-db_aa8f5f8f-0b",
+      "year": 2022,
+      "paper": "GS1",
+      "topic_label": "Pre-Modern Indian Polities, Epigraphy & Maritime Networks [History]",
+      "place_refs": [
+        {
+          "name": "Magadha–Kalinga–Kaveri Historical Spine",
+          "lat": 20.2,
+          "lon": 85.8,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [],
+      "lesson_ids": [
+        "lesson_ashoka_edicts"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_aa8f5f8f-0bd0-4258-9255-cf8b2bd27c13, year 2022, subject History); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2022-GS1-db_b72d21b7-bf",
+      "year": 2022,
+      "paper": "GS1",
+      "topic_label": "Peninsular River Basins, Tributaries & Water Sharing [Geography]",
+      "place_refs": [
+        {
+          "name": "Peninsular India Drainage Basins",
+          "lat": 15.5,
+          "lon": 77.5,
+          "iso3": "IND",
+          "feature_id": "feat_deccan_rainshadow"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "river-floodplain",
+        "rain-shadow"
+      ],
+      "lesson_ids": [
+        "lesson_cauvery"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_b72d21b7-bf5a-4cc0-a3fd-286eff31270e, year 2022, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2022-GS1-db_c5111d71-dc",
+      "year": 2022,
+      "paper": "GS1",
+      "topic_label": "Indian Relief Barriers: Himalayas, Western Ghats & Aravallis [Geography]",
+      "place_refs": [
+        {
+          "name": "Himalayan & Western Ghats Arcs",
+          "lat": 28.0,
+          "lon": 82.0,
+          "iso3": "IND",
+          "feature_id": "feat_himalayas_barrier"
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_landslides_himalaya_wg"
+      ],
+      "concept_ids": [
+        "landform-1",
+        "orographic-rain",
+        "convergent"
+      ],
+      "lesson_ids": [
+        "lesson_delhi_air",
+        "lesson_cauvery"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_c5111d71-dca1-44af-8d56-113a073e6061, year 2022, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2022-GS1-db_f6429aab-a2",
+      "year": 2022,
+      "paper": "GS1",
+      "topic_label": "Indian Mineral & Energy Belts (Gondwana Coal, Iron Ore, Rare Earths) [Geography]",
+      "place_refs": [
+        {
+          "name": "Chota Nagpur–Odisha Mineral Belt",
+          "lat": 22.8,
+          "lon": 85.8,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [],
+      "lesson_ids": [
+        "lesson_jamshedpur_steel"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_f6429aab-a20f-428a-aeba-156080632cb8, year 2022, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "CSE-2021-GS1-A-Q14",
+      "year": 2021,
+      "paper": "GS1",
+      "qnum": 14,
+      "topic_label": "WaterCredit microfinance for safe water & sanitation infrastructure",
+      "place_refs": [
+        {
+          "name": "India",
+          "lat": 21.15,
+          "lon": 79.09,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [],
+      "lesson_ids": [],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-21-GeneralStudiesPaper-I-121021.pdf (sha256:261ba711, Q1-16 proofread) and official Series-A key Anskey-CSP-21-GS-I-300522.pdf (sha256:c8e3fd96, key:C). Note: Q17-100 remain unproofread in handoff."
+    },
+    {
+      "canonical_id": "CSE-2021-GS1-A-Q16",
+      "year": 2021,
+      "paper": "GS1",
+      "qnum": 16,
+      "topic_label": "R2 Code of Practices for responsible electronics recycling & circular economy",
+      "place_refs": [],
+      "phenomenon_ids": [],
+      "concept_ids": [],
+      "lesson_ids": [],
+      "verification_status": "official_verified",
+      "evidence_note": "Verified against official UPSC T1 paper QP-CSP-21-GeneralStudiesPaper-I-121021.pdf (sha256:261ba711, Q1-16 proofread) and official Series-A key Anskey-CSP-21-GS-I-300522.pdf (sha256:c8e3fd96, key:A). Note: Q17-100 remain unproofread in handoff."
+    },
+    {
+      "canonical_id": "PH-2021-GS1-ph_blue_carbon",
+      "year": 2021,
+      "paper": "GS1",
+      "topic_label": "Blue carbon (Prelims GS1)",
+      "place_refs": [
+        {
+          "name": "Global coastal wetlands",
+          "lat": 21.85,
+          "lon": 88.9
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_blue_carbon"
+      ],
+      "concept_ids": [
+        "tides-deltas"
+      ],
+      "lesson_ids": [
+        "lesson_sundarbans_slr",
+        "lesson_odisha_cyclones"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Prelims GS1 2021."
+    },
+    {
+      "canonical_id": "PH-2021-GS1-ph_landslides_himalaya_wg",
+      "year": 2021,
+      "paper": "GS1",
+      "topic_label": "Landslides: Himalaya vs Western Ghats (Wayanad 30 Jul 2024) (Mains GS1 Q4)",
+      "place_refs": [
+        {
+          "name": "Himalaya vs Western Ghats",
+          "lat": 11.46,
+          "lon": 76.13
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_landslides_himalaya_wg"
+      ],
+      "concept_ids": [
+        "orographic-rain",
+        "convergent"
+      ],
+      "lesson_ids": [
+        "lesson_odisha_cyclones",
+        "lesson_cauvery"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Mains GS1 Q4 2021."
+    },
+    {
+      "canonical_id": "PH-2021-GS1-ph_subtropical_gyres",
+      "year": 2021,
+      "paper": "GS1",
+      "topic_label": "Subtropical gyres (5 major) (Prelims GS1)",
+      "place_refs": [
+        {
+          "name": "Five subtropical ocean basins",
+          "lat": 15.0,
+          "lon": 75.0
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_subtropical_gyres"
+      ],
+      "concept_ids": [
+        "ocean-gyre",
+        "warm-current",
+        "cold-current",
+        "coriolis"
+      ],
+      "lesson_ids": [
+        "lesson_indian_ocean_ports"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Prelims GS1 2021."
+    },
+    {
+      "canonical_id": "POOL-2021-GS1-db_14b641af-16",
+      "year": 2021,
+      "paper": "GS1",
+      "topic_label": "Himalayan River Systems: Indus, Ganga & Brahmaputra Basins [Geography]",
+      "place_refs": [
+        {
+          "name": "Indo-Gangetic–Brahmaputra Plains",
+          "lat": 26.5,
+          "lon": 83.5,
+          "iso3": "IND",
+          "feature_id": "feat_river_ganga"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "river-floodplain"
+      ],
+      "lesson_ids": [
+        "lesson_farakka",
+        "lesson_radcliffe_1947"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_14b641af-1675-48b5-a56c-618ab40ac82e, year 2021, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2021-GS1-db_16b91eef-a8",
+      "year": 2021,
+      "paper": "GS1",
+      "topic_label": "Coral Reefs, Mangroves & Coastal Blue Carbon Ecosystems [Geography]",
+      "place_refs": [
+        {
+          "name": "Sundarbans & Gulf of Mannar Coasts",
+          "lat": 21.9,
+          "lon": 89.0,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_coral_bleaching",
+        "ph_blue_carbon"
+      ],
+      "concept_ids": [
+        "biome-14",
+        "tides-deltas"
+      ],
+      "lesson_ids": [
+        "lesson_sundarbans_slr"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_16b91eef-a8fa-4890-804a-bc3a558d4169, year 2021, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2021-GS1-db_503670b1-cf",
+      "year": 2021,
+      "paper": "GS1",
+      "topic_label": "Coral Reefs, Mangroves & Coastal Blue Carbon Ecosystems [Environment]",
+      "place_refs": [
+        {
+          "name": "Sundarbans & Gulf of Mannar Coasts",
+          "lat": 21.9,
+          "lon": 89.0,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_coral_bleaching",
+        "ph_blue_carbon"
+      ],
+      "concept_ids": [
+        "biome-14",
+        "tides-deltas"
+      ],
+      "lesson_ids": [
+        "lesson_sundarbans_slr"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_503670b1-cf13-442b-b257-965e7377ba37, year 2021, subject Environment); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2021-GS1-db_527e5c54-ed",
+      "year": 2021,
+      "paper": "GS1",
+      "topic_label": "Coral Reefs, Mangroves & Coastal Blue Carbon Ecosystems [Environment]",
+      "place_refs": [
+        {
+          "name": "Sundarbans & Gulf of Mannar Coasts",
+          "lat": 21.9,
+          "lon": 89.0,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_coral_bleaching",
+        "ph_blue_carbon"
+      ],
+      "concept_ids": [
+        "biome-14",
+        "tides-deltas"
+      ],
+      "lesson_ids": [
+        "lesson_sundarbans_slr"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_527e5c54-ed11-4b8c-80cc-a11944e9e411, year 2021, subject Environment); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2021-GS1-db_8b659b1e-b0",
+      "year": 2021,
+      "paper": "GS1",
+      "topic_label": "Westerlies, Jet Streams & NW India Winter Rainfall [Geography]",
+      "place_refs": [
+        {
+          "name": "Northwest India–Himalayan Corridor",
+          "lat": 31.5,
+          "lon": 75.5,
+          "iso3": "IND",
+          "feature_id": "feat_himalayas_barrier"
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_western_disturbances",
+        "ph_stwj"
+      ],
+      "concept_ids": [
+        "westerlies",
+        "jet-stream"
+      ],
+      "lesson_ids": [
+        "lesson_delhi_air"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_8b659b1e-b0a0-4c3f-b611-eb96e117f15e, year 2021, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2021-GS1-db_ac094e1e-d2",
+      "year": 2021,
+      "paper": "GS1",
+      "topic_label": "Himalayan River Systems: Indus, Ganga & Brahmaputra Basins [History]",
+      "place_refs": [
+        {
+          "name": "Indo-Gangetic–Brahmaputra Plains",
+          "lat": 26.5,
+          "lon": 83.5,
+          "iso3": "IND",
+          "feature_id": "feat_river_ganga"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "river-floodplain"
+      ],
+      "lesson_ids": [
+        "lesson_farakka",
+        "lesson_radcliffe_1947"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_ac094e1e-d204-488b-a359-eb7bc2690106, year 2021, subject History); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2021-GS1-db_b76eaec8-01",
+      "year": 2021,
+      "paper": "GS1",
+      "topic_label": "Indian Relief Barriers: Himalayas, Western Ghats & Aravallis [Geography]",
+      "place_refs": [
+        {
+          "name": "Himalayan & Western Ghats Arcs",
+          "lat": 28.0,
+          "lon": 82.0,
+          "iso3": "IND",
+          "feature_id": "feat_himalayas_barrier"
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_landslides_himalaya_wg"
+      ],
+      "concept_ids": [
+        "landform-1",
+        "orographic-rain",
+        "convergent"
+      ],
+      "lesson_ids": [
+        "lesson_delhi_air",
+        "lesson_cauvery"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_b76eaec8-0177-4718-8563-6057f59a9827, year 2021, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2021-GS1-db_de6592ff-5b",
+      "year": 2021,
+      "paper": "GS1",
+      "topic_label": "Pre-Modern Indian Polities, Epigraphy & Maritime Networks [History]",
+      "place_refs": [
+        {
+          "name": "Magadha–Kalinga–Kaveri Historical Spine",
+          "lat": 20.2,
+          "lon": 85.8,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [],
+      "lesson_ids": [
+        "lesson_ashoka_edicts"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_de6592ff-5be9-4125-a8f5-df4439fd0781, year 2021, subject History); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "PH-2020-GS1-ph_ocean_mean_temperature",
+      "year": 2020,
+      "paper": "GS1",
+      "topic_label": "Ocean Mean Temperature (OMT) (Prelims GS1)",
+      "place_refs": [
+        {
+          "name": "South-western Indian Ocean",
+          "lat": -8.0,
+          "lon": 62.0
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_ocean_mean_temperature"
+      ],
+      "concept_ids": [
+        "monsoon",
+        "mode-iod"
+      ],
+      "lesson_ids": [
+        "lesson_cauvery",
+        "lesson_punjab_rice_trap"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Prelims GS1 2020."
+    },
+    {
+      "canonical_id": "PH-2020-GS1-ph_polar_front_jet",
+      "year": 2020,
+      "paper": "GS1",
+      "topic_label": "Polar front jet (Prelims GS1)",
+      "place_refs": [
+        {
+          "name": "~50–60°N and 50–60°S",
+          "lat": 52.0,
+          "lon": -20.0
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_polar_front_jet"
+      ],
+      "concept_ids": [
+        "jet-stream",
+        "polar-front",
+        "westerlies"
+      ],
+      "lesson_ids": [
+        "lesson_delhi_air"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Prelims GS1 2020."
+    },
+    {
+      "canonical_id": "PH-2020-GS1-ph_stwj",
+      "year": 2020,
+      "paper": "GS1",
+      "topic_label": "Subtropical westerly jet (STWJ) (Prelims GS1)",
+      "place_refs": [
+        {
+          "name": "~30°N/S",
+          "lat": 28.5,
+          "lon": 78.0
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_stwj"
+      ],
+      "concept_ids": [
+        "jet-stream",
+        "temperate-cyclones",
+        "monsoon"
+      ],
+      "lesson_ids": [
+        "lesson_delhi_air",
+        "lesson_punjab_rice_trap"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Prelims GS1 2020."
+    },
+    {
+      "canonical_id": "PH-2019-GS1-ph_coral_bleaching-2",
+      "year": 2019,
+      "paper": "GS1",
+      "topic_label": "Coral bleaching: 4th global bleaching event (2023–25) (Mains GS1)",
+      "place_refs": [
+        {
+          "name": "Global tropical reefs including Gulf of Mannar, Gulf of Kachchh, Lakshadweep, An",
+          "lat": 10.6,
+          "lon": 72.6
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_coral_bleaching"
+      ],
+      "concept_ids": [
+        "subsidence",
+        "el-nino"
+      ],
+      "lesson_ids": [
+        "lesson_sundarbans_slr",
+        "lesson_indian_ocean_ports"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Mains GS1 2019."
+    },
+    {
+      "canonical_id": "POOL-2019-GS1-db_14e548a5-8b",
+      "year": 2019,
+      "paper": "GS1",
+      "topic_label": "Pre-Modern Indian Polities, Epigraphy & Maritime Networks [History]",
+      "place_refs": [
+        {
+          "name": "Magadha–Kalinga–Kaveri Historical Spine",
+          "lat": 20.2,
+          "lon": 85.8,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [],
+      "lesson_ids": [
+        "lesson_ashoka_edicts"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_14e548a5-8bc2-4ea4-8487-9b49d0c73740, year 2019, subject History); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2019-GS1-db_1f235f7a-27",
+      "year": 2019,
+      "paper": "GS1",
+      "topic_label": "Peninsular River Basins, Tributaries & Water Sharing [Environment]",
+      "place_refs": [
+        {
+          "name": "Peninsular India Drainage Basins",
+          "lat": 15.5,
+          "lon": 77.5,
+          "iso3": "IND",
+          "feature_id": "feat_deccan_rainshadow"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "river-floodplain",
+        "rain-shadow"
+      ],
+      "lesson_ids": [
+        "lesson_cauvery"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_1f235f7a-27be-4f73-8d44-367ac221d22c, year 2019, subject Environment); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2019-GS1-db_434f1ee3-c4",
+      "year": 2019,
+      "paper": "GS1",
+      "topic_label": "Himalayan River Systems: Indus, Ganga & Brahmaputra Basins [Geography]",
+      "place_refs": [
+        {
+          "name": "Indo-Gangetic–Brahmaputra Plains",
+          "lat": 26.5,
+          "lon": 83.5,
+          "iso3": "IND",
+          "feature_id": "feat_river_ganga"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "river-floodplain"
+      ],
+      "lesson_ids": [
+        "lesson_farakka",
+        "lesson_radcliffe_1947"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_434f1ee3-c4eb-4313-8095-8f4cded46bf8, year 2019, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2019-GS1-db_57e163c6-1b",
+      "year": 2019,
+      "paper": "GS1",
+      "topic_label": "Peninsular River Basins, Tributaries & Water Sharing [Geography]",
+      "place_refs": [
+        {
+          "name": "Peninsular India Drainage Basins",
+          "lat": 15.5,
+          "lon": 77.5,
+          "iso3": "IND",
+          "feature_id": "feat_deccan_rainshadow"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "river-floodplain",
+        "rain-shadow"
+      ],
+      "lesson_ids": [
+        "lesson_cauvery"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_57e163c6-1bbe-4d83-93b9-7a4de513b1a0, year 2019, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2019-GS1-db_bc485881-7e",
+      "year": 2019,
+      "paper": "GS1",
+      "topic_label": "Pre-Modern Indian Polities, Epigraphy & Maritime Networks [History]",
+      "place_refs": [
+        {
+          "name": "Magadha–Kalinga–Kaveri Historical Spine",
+          "lat": 20.2,
+          "lon": 85.8,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [],
+      "lesson_ids": [
+        "lesson_ashoka_edicts"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_bc485881-7e2e-413c-9480-f6c9d14d2136, year 2019, subject History); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "PH-2018-GS1-ph_coral_bleaching",
+      "year": 2018,
+      "paper": "GS1",
+      "topic_label": "Coral bleaching (Prelims GS1)",
+      "place_refs": [
+        {
+          "name": "Global tropical reefs including Gulf of Mannar, Gulf of Kachchh, Lakshadweep, An",
+          "lat": 10.6,
+          "lon": 72.6
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_coral_bleaching"
+      ],
+      "concept_ids": [
+        "subsidence",
+        "el-nino"
+      ],
+      "lesson_ids": [
+        "lesson_sundarbans_slr",
+        "lesson_indian_ocean_ports"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Prelims GS1 2018."
+    },
+    {
+      "canonical_id": "PH-2018-GS1-ph_dead_zones_hypoxia",
+      "year": 2018,
+      "paper": "GS1",
+      "topic_label": "Dead zones (hypoxia) (Mains GS1)",
+      "place_refs": [
+        {
+          "name": "Coastal shelves globally",
+          "lat": 28.5,
+          "lon": -90.0
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_dead_zones_hypoxia"
+      ],
+      "concept_ids": [
+        "cold-current",
+        "tides-deltas"
+      ],
+      "lesson_ids": [
+        "lesson_punjab_rice_trap",
+        "lesson_sundarbans_slr"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Mains GS1 2018."
+    },
+    {
+      "canonical_id": "POOL-2018-GS1-db_025d31d4-ae",
+      "year": 2018,
+      "paper": "GS1",
+      "topic_label": "Peninsular River Basins, Tributaries & Water Sharing [History]",
+      "place_refs": [
+        {
+          "name": "Peninsular India Drainage Basins",
+          "lat": 15.5,
+          "lon": 77.5,
+          "iso3": "IND",
+          "feature_id": "feat_deccan_rainshadow"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "river-floodplain",
+        "rain-shadow"
+      ],
+      "lesson_ids": [
+        "lesson_cauvery"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_025d31d4-aec0-4d38-92d9-bb3b668508f4, year 2018, subject History); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2018-GS1-db_e5a112bb-32",
+      "year": 2018,
+      "paper": "GS1",
+      "topic_label": "Indian Relief Barriers: Himalayas, Western Ghats & Aravallis [Geography]",
+      "place_refs": [
+        {
+          "name": "Himalayan & Western Ghats Arcs",
+          "lat": 28.0,
+          "lon": 82.0,
+          "iso3": "IND",
+          "feature_id": "feat_himalayas_barrier"
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_landslides_himalaya_wg"
+      ],
+      "concept_ids": [
+        "landform-1",
+        "orographic-rain",
+        "convergent"
+      ],
+      "lesson_ids": [
+        "lesson_delhi_air",
+        "lesson_cauvery"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_e5a112bb-32f1-4825-b915-c3a6e15f3504, year 2018, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2018-GS1-db_f4997db6-33",
+      "year": 2018,
+      "paper": "GS1",
+      "topic_label": "Indian Mineral & Energy Belts (Gondwana Coal, Iron Ore, Rare Earths) [Geography]",
+      "place_refs": [
+        {
+          "name": "Chota Nagpur–Odisha Mineral Belt",
+          "lat": 22.8,
+          "lon": 85.8,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [],
+      "lesson_ids": [
+        "lesson_jamshedpur_steel"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_f4997db6-33b5-4a92-8c9e-3621c4530649, year 2018, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "PH-2017-GS1-ph_iod",
+      "year": 2017,
+      "paper": "GS1",
+      "topic_label": "Indian Ocean Dipole (IOD) (Prelims GS1)",
+      "place_refs": [
+        {
+          "name": "Tropical Indian Ocean west vs east poles",
+          "lat": -4.0,
+          "lon": 78.0
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_iod"
+      ],
+      "concept_ids": [
+        "mode-iod",
+        "monsoon"
+      ],
+      "lesson_ids": [
+        "lesson_cauvery",
+        "lesson_farakka"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Prelims GS1 2017."
+    },
+    {
+      "canonical_id": "POOL-2017-GS1-db_0573589e-9c",
+      "year": 2017,
+      "paper": "GS1",
+      "topic_label": "Multilateral & Regional Groupings (ASEAN, G20, BRICS, BIMSTEC, RCEP) [Economy]",
+      "place_refs": [
+        {
+          "name": "New Delhi / Indo-Pacific Diplomacy",
+          "lat": 28.61,
+          "lon": 77.21,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "bloc-asean",
+        "bloc-g20",
+        "bloc-brics",
+        "bloc-bimstec"
+      ],
+      "lesson_ids": [
+        "lesson_indian_ocean_ports"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_0573589e-9cec-40cd-9d5a-66225935383e, year 2017, subject Economy); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2017-GS1-db_4056997f-2f",
+      "year": 2017,
+      "paper": "GS1",
+      "topic_label": "Indian Relief Barriers: Himalayas, Western Ghats & Aravallis [Geography]",
+      "place_refs": [
+        {
+          "name": "Himalayan & Western Ghats Arcs",
+          "lat": 28.0,
+          "lon": 82.0,
+          "iso3": "IND",
+          "feature_id": "feat_himalayas_barrier"
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_landslides_himalaya_wg"
+      ],
+      "concept_ids": [
+        "landform-1",
+        "orographic-rain",
+        "convergent"
+      ],
+      "lesson_ids": [
+        "lesson_delhi_air",
+        "lesson_cauvery"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_4056997f-2f3d-4384-886a-2571e093bf2f, year 2017, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2017-GS1-db_499c38cd-e6",
+      "year": 2017,
+      "paper": "GS1",
+      "topic_label": "Indian Relief Barriers: Himalayas, Western Ghats & Aravallis [Geography]",
+      "place_refs": [
+        {
+          "name": "Himalayan & Western Ghats Arcs",
+          "lat": 28.0,
+          "lon": 82.0,
+          "iso3": "IND",
+          "feature_id": "feat_himalayas_barrier"
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_landslides_himalaya_wg"
+      ],
+      "concept_ids": [
+        "landform-1",
+        "orographic-rain",
+        "convergent"
+      ],
+      "lesson_ids": [
+        "lesson_delhi_air",
+        "lesson_cauvery"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_499c38cd-e628-4933-9dd9-92f471e29f76, year 2017, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2017-GS1-db_5c5e0989-7b",
+      "year": 2017,
+      "paper": "GS1",
+      "topic_label": "Multilateral & Regional Groupings (ASEAN, G20, BRICS, BIMSTEC, RCEP) [Economy]",
+      "place_refs": [
+        {
+          "name": "New Delhi / Indo-Pacific Diplomacy",
+          "lat": 28.61,
+          "lon": 77.21,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "bloc-asean",
+        "bloc-g20",
+        "bloc-brics",
+        "bloc-bimstec"
+      ],
+      "lesson_ids": [
+        "lesson_indian_ocean_ports"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_5c5e0989-7b72-4260-8c21-724ede41c0f9, year 2017, subject Economy); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2017-GS1-db_b49761a7-09",
+      "year": 2017,
+      "paper": "GS1",
+      "topic_label": "Himalayan River Systems: Indus, Ganga & Brahmaputra Basins [Geography]",
+      "place_refs": [
+        {
+          "name": "Indo-Gangetic–Brahmaputra Plains",
+          "lat": 26.5,
+          "lon": 83.5,
+          "iso3": "IND",
+          "feature_id": "feat_river_ganga"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "river-floodplain"
+      ],
+      "lesson_ids": [
+        "lesson_farakka",
+        "lesson_radcliffe_1947"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_b49761a7-0952-4612-a46d-00d0df4dbd8b, year 2017, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2017-GS1-db_e4a67028-3b",
+      "year": 2017,
+      "paper": "GS1",
+      "topic_label": "Indian Monsoon, ENSO & Indian Ocean Dipole Dynamics [Geography]",
+      "place_refs": [
+        {
+          "name": "Indian Monsoon–Indian Ocean Domain",
+          "lat": 12.0,
+          "lon": 76.0,
+          "iso3": "IND",
+          "feature_id": "feat_sw_monsoon"
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_enso",
+        "ph_iod"
+      ],
+      "concept_ids": [
+        "monsoon",
+        "el-nino",
+        "mode-iod"
+      ],
+      "lesson_ids": [
+        "lesson_cauvery",
+        "lesson_punjab_rice_trap"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_e4a67028-3bea-4a31-84af-c5bc52f0fd28, year 2017, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "PH-2017-GS3-ph_sea_level_rise",
+      "year": 2017,
+      "paper": "GS3",
+      "topic_label": "Sea-level rise and coastal impacts (Mains GS3 Q17)",
+      "place_refs": [
+        {
+          "name": "Global oceans",
+          "lat": 21.8,
+          "lon": 88.9
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_sea_level_rise"
+      ],
+      "concept_ids": [
+        "tides-deltas"
+      ],
+      "lesson_ids": [
+        "lesson_sundarbans_slr",
+        "lesson_odisha_cyclones"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Mains GS3 Q17 2017."
+    },
+    {
+      "canonical_id": "POOL-2016-GS1-db_0b464e70-97",
+      "year": 2016,
+      "paper": "GS1",
+      "topic_label": "Pre-Modern Indian Polities, Epigraphy & Maritime Networks [History]",
+      "place_refs": [
+        {
+          "name": "Magadha–Kalinga–Kaveri Historical Spine",
+          "lat": 20.2,
+          "lon": 85.8,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [],
+      "lesson_ids": [
+        "lesson_ashoka_edicts"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_0b464e70-97e9-4547-9a77-e560c102b92c, year 2016, subject History); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2016-GS1-db_3ccabd7b-7d",
+      "year": 2016,
+      "paper": "GS1",
+      "topic_label": "Himalayan River Systems: Indus, Ganga & Brahmaputra Basins [Environment]",
+      "place_refs": [
+        {
+          "name": "Indo-Gangetic–Brahmaputra Plains",
+          "lat": 26.5,
+          "lon": 83.5,
+          "iso3": "IND",
+          "feature_id": "feat_river_ganga"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "river-floodplain"
+      ],
+      "lesson_ids": [
+        "lesson_farakka",
+        "lesson_radcliffe_1947"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_3ccabd7b-7d26-4829-bbf8-eb201f87409b, year 2016, subject Environment); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2016-GS1-db_45e91190-c3",
+      "year": 2016,
+      "paper": "GS1",
+      "topic_label": "Indian Relief Barriers: Himalayas, Western Ghats & Aravallis [Environment]",
+      "place_refs": [
+        {
+          "name": "Himalayan & Western Ghats Arcs",
+          "lat": 28.0,
+          "lon": 82.0,
+          "iso3": "IND",
+          "feature_id": "feat_himalayas_barrier"
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_landslides_himalaya_wg"
+      ],
+      "concept_ids": [
+        "landform-1",
+        "orographic-rain",
+        "convergent"
+      ],
+      "lesson_ids": [
+        "lesson_delhi_air",
+        "lesson_cauvery"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_45e91190-c3a7-4716-bf46-b250117b7a7c, year 2016, subject Environment); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2016-GS1-db_4d221630-f4",
+      "year": 2016,
+      "paper": "GS1",
+      "topic_label": "Peninsular River Basins, Tributaries & Water Sharing [Geography]",
+      "place_refs": [
+        {
+          "name": "Peninsular India Drainage Basins",
+          "lat": 15.5,
+          "lon": 77.5,
+          "iso3": "IND",
+          "feature_id": "feat_deccan_rainshadow"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "river-floodplain",
+        "rain-shadow"
+      ],
+      "lesson_ids": [
+        "lesson_cauvery"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_4d221630-f420-4cca-9e4b-cb6db195b9b9, year 2016, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2016-GS1-db_5fdd37d3-76",
+      "year": 2016,
+      "paper": "GS1",
+      "topic_label": "Peninsular River Basins, Tributaries & Water Sharing [Geography]",
+      "place_refs": [
+        {
+          "name": "Peninsular India Drainage Basins",
+          "lat": 15.5,
+          "lon": 77.5,
+          "iso3": "IND",
+          "feature_id": "feat_deccan_rainshadow"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "river-floodplain",
+        "rain-shadow"
+      ],
+      "lesson_ids": [
+        "lesson_cauvery"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_5fdd37d3-76d0-4715-91a2-3c9b1f77bad4, year 2016, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2016-GS1-db_79a4c1cb-48",
+      "year": 2016,
+      "paper": "GS1",
+      "topic_label": "Multilateral & Regional Groupings (ASEAN, G20, BRICS, BIMSTEC, RCEP) [Economy]",
+      "place_refs": [
+        {
+          "name": "New Delhi / Indo-Pacific Diplomacy",
+          "lat": 28.61,
+          "lon": 77.21,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "bloc-asean",
+        "bloc-g20",
+        "bloc-brics",
+        "bloc-bimstec"
+      ],
+      "lesson_ids": [
+        "lesson_indian_ocean_ports"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_79a4c1cb-48cf-4837-b1bd-4a8b57e30459, year 2016, subject Economy); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2016-GS1-db_a529d52c-86",
+      "year": 2016,
+      "paper": "GS1",
+      "topic_label": "Indian Soil Groups, Parent Rock & Crop Suitability [Economy]",
+      "place_refs": [
+        {
+          "name": "Deccan & Peninsular Soil Belt",
+          "lat": 19.5,
+          "lon": 76.5,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "soil-groups",
+        "soil-texture"
+      ],
+      "lesson_ids": [
+        "lesson_punjab_rice_trap"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_a529d52c-861c-4955-95d1-a1a8df51e397, year 2016, subject Economy); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2016-GS1-db_c9955579-87",
+      "year": 2016,
+      "paper": "GS1",
+      "topic_label": "Himalayan River Systems: Indus, Ganga & Brahmaputra Basins [Environment]",
+      "place_refs": [
+        {
+          "name": "Indo-Gangetic–Brahmaputra Plains",
+          "lat": 26.5,
+          "lon": 83.5,
+          "iso3": "IND",
+          "feature_id": "feat_river_ganga"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "river-floodplain"
+      ],
+      "lesson_ids": [
+        "lesson_farakka",
+        "lesson_radcliffe_1947"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_c9955579-87aa-4631-8f64-d8a52e26a33b, year 2016, subject Environment); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2016-GS1-db_dbfc80ba-57",
+      "year": 2016,
+      "paper": "GS1",
+      "topic_label": "Himalayan River Systems: Indus, Ganga & Brahmaputra Basins [Geography]",
+      "place_refs": [
+        {
+          "name": "Indo-Gangetic–Brahmaputra Plains",
+          "lat": 26.5,
+          "lon": 83.5,
+          "iso3": "IND",
+          "feature_id": "feat_river_ganga"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "river-floodplain"
+      ],
+      "lesson_ids": [
+        "lesson_farakka",
+        "lesson_radcliffe_1947"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_dbfc80ba-57d0-4e06-b4fa-4ec9cbb2894a, year 2016, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "PH-2015-GS1-ph_equatorial_counter_current",
+      "year": 2015,
+      "paper": "GS1",
+      "topic_label": "Equatorial counter-current (Prelims GS1)",
+      "place_refs": [
+        {
+          "name": "Near-equatorial Pacific, Atlantic, and seasonal Indian Ocean",
+          "lat": 4.0,
+          "lon": 75.0
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_equatorial_counter_current"
+      ],
+      "concept_ids": [
+        "trade-winds",
+        "ocean-gyre",
+        "coriolis"
+      ],
+      "lesson_ids": [
+        "lesson_indian_ocean_ports"
+      ],
+      "verification_status": "unverified_needs_human_review",
+      "evidence_note": "Contested/ambiguous coaching citation or post-2024 item lacking official UPSC PDF verification. Catalogue ref: Prelims GS1 2015."
+    },
+    {
+      "canonical_id": "PH-2015-GS1-ph_western_disturbances",
+      "year": 2015,
+      "paper": "GS1",
+      "topic_label": "Western Disturbances (WDs) (Prelims GS1)",
+      "place_refs": [
+        {
+          "name": "Mediterranean → West Asia → Iran/Afghanistan/Pakistan → NW India",
+          "lat": 32.0,
+          "lon": 65.0
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_western_disturbances"
+      ],
+      "concept_ids": [
+        "temperate-cyclones",
+        "jet-stream",
+        "westerlies"
+      ],
+      "lesson_ids": [
+        "lesson_punjab_rice_trap",
+        "lesson_delhi_air"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Prelims GS1 2015."
+    },
+    {
+      "canonical_id": "POOL-2015-GS1-db_18069436-d8",
+      "year": 2015,
+      "paper": "GS1",
+      "topic_label": "Westerlies, Jet Streams & NW India Winter Rainfall [Geography]",
+      "place_refs": [
+        {
+          "name": "Northwest India–Himalayan Corridor",
+          "lat": 31.5,
+          "lon": 75.5,
+          "iso3": "IND",
+          "feature_id": "feat_himalayas_barrier"
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_western_disturbances",
+        "ph_stwj"
+      ],
+      "concept_ids": [
+        "westerlies",
+        "jet-stream"
+      ],
+      "lesson_ids": [
+        "lesson_delhi_air"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_18069436-d849-4433-aa8d-8b3d41305696, year 2015, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2015-GS1-db_51fe2c8a-1c",
+      "year": 2015,
+      "paper": "GS1",
+      "topic_label": "Indian Monsoon, ENSO & Indian Ocean Dipole Dynamics [Geography]",
+      "place_refs": [
+        {
+          "name": "Indian Monsoon–Indian Ocean Domain",
+          "lat": 12.0,
+          "lon": 76.0,
+          "iso3": "IND",
+          "feature_id": "feat_sw_monsoon"
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_enso",
+        "ph_iod"
+      ],
+      "concept_ids": [
+        "monsoon",
+        "el-nino",
+        "mode-iod"
+      ],
+      "lesson_ids": [
+        "lesson_cauvery",
+        "lesson_punjab_rice_trap"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_51fe2c8a-1ca8-43cf-afa0-51be8ed31be9, year 2015, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2015-GS1-db_6adccbf8-a9",
+      "year": 2015,
+      "paper": "GS1",
+      "topic_label": "Peninsular River Basins, Tributaries & Water Sharing [Geography]",
+      "place_refs": [
+        {
+          "name": "Peninsular India Drainage Basins",
+          "lat": 15.5,
+          "lon": 77.5,
+          "iso3": "IND",
+          "feature_id": "feat_deccan_rainshadow"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "river-floodplain",
+        "rain-shadow"
+      ],
+      "lesson_ids": [
+        "lesson_cauvery"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_6adccbf8-a961-4811-b0a6-4a55dc8ccdae, year 2015, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2015-GS1-db_6ddb1f9d-2d",
+      "year": 2015,
+      "paper": "GS1",
+      "topic_label": "Peninsular River Basins, Tributaries & Water Sharing [History]",
+      "place_refs": [
+        {
+          "name": "Peninsular India Drainage Basins",
+          "lat": 15.5,
+          "lon": 77.5,
+          "iso3": "IND",
+          "feature_id": "feat_deccan_rainshadow"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "river-floodplain",
+        "rain-shadow"
+      ],
+      "lesson_ids": [
+        "lesson_cauvery"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_6ddb1f9d-2df0-4332-9bb4-a5d09effaf38, year 2015, subject History); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2015-GS1-db_dec157a0-8d",
+      "year": 2015,
+      "paper": "GS1",
+      "topic_label": "Indian Mineral & Energy Belts (Gondwana Coal, Iron Ore, Rare Earths) [Geography]",
+      "place_refs": [
+        {
+          "name": "Chota Nagpur–Odisha Mineral Belt",
+          "lat": 22.8,
+          "lon": 85.8,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [],
+      "lesson_ids": [
+        "lesson_jamshedpur_steel"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_dec157a0-8df3-48f2-af67-acf4bfb0a210, year 2015, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2015-GS1-db_f7555f5d-7f",
+      "year": 2015,
+      "paper": "GS1",
+      "topic_label": "Ocean Currents, Marine Upwelling & Ocean Mean Temperature [Geography]",
+      "place_refs": [
+        {
+          "name": "Arabian Sea & Equatorial Indian Ocean",
+          "lat": 8.0,
+          "lon": 64.0,
+          "feature_id": "feat_somali_current"
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_coastal_upwelling",
+        "ph_ocean_mean_temperature"
+      ],
+      "concept_ids": [
+        "ocean-gyre",
+        "cold-current",
+        "warm-current"
+      ],
+      "lesson_ids": [
+        "lesson_indian_ocean_ports"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_f7555f5d-7ff3-4ab8-90d9-036bdd83b5f9, year 2015, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "PH-2014-GS1-ph_el_nino",
+      "year": 2014,
+      "paper": "GS1",
+      "topic_label": "El Niño (Mains GS1)",
+      "place_refs": [
+        {
+          "name": "Central and eastern equatorial Pacific",
+          "lat": 0.0,
+          "lon": -135.0
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_el_nino"
+      ],
+      "concept_ids": [
+        "el-nino",
+        "monsoon"
+      ],
+      "lesson_ids": [
+        "lesson_punjab_rice_trap",
+        "lesson_cauvery"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Mains GS1 2014."
+    },
+    {
+      "canonical_id": "PH-2014-GS1-ph_enso-2",
+      "year": 2014,
+      "paper": "GS1",
+      "topic_label": "ENSO (El Niño–Southern Oscillation) (Mains GS1 Q16)",
+      "place_refs": [
+        {
+          "name": "Equatorial Pacific",
+          "lat": 0.0,
+          "lon": -145.0
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_enso"
+      ],
+      "concept_ids": [
+        "el-nino",
+        "trade-winds",
+        "monsoon"
+      ],
+      "lesson_ids": [
+        "lesson_cauvery",
+        "lesson_punjab_rice_trap"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Mains GS1 Q16 2014."
+    },
+    {
+      "canonical_id": "POOL-2014-GS1-db_0d4e32c6-2e",
+      "year": 2014,
+      "paper": "GS1",
+      "topic_label": "Indian Monsoon, ENSO & Indian Ocean Dipole Dynamics [Geography]",
+      "place_refs": [
+        {
+          "name": "Indian Monsoon–Indian Ocean Domain",
+          "lat": 12.0,
+          "lon": 76.0,
+          "iso3": "IND",
+          "feature_id": "feat_sw_monsoon"
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_enso",
+        "ph_iod"
+      ],
+      "concept_ids": [
+        "monsoon",
+        "el-nino",
+        "mode-iod"
+      ],
+      "lesson_ids": [
+        "lesson_cauvery",
+        "lesson_punjab_rice_trap"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_0d4e32c6-2e83-4728-b715-1d4840cfcab2, year 2014, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2014-GS1-db_7570f06b-17",
+      "year": 2014,
+      "paper": "GS1",
+      "topic_label": "Himalayan River Systems: Indus, Ganga & Brahmaputra Basins [Environment]",
+      "place_refs": [
+        {
+          "name": "Indo-Gangetic–Brahmaputra Plains",
+          "lat": 26.5,
+          "lon": 83.5,
+          "iso3": "IND",
+          "feature_id": "feat_river_ganga"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "river-floodplain"
+      ],
+      "lesson_ids": [
+        "lesson_farakka",
+        "lesson_radcliffe_1947"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_7570f06b-17c6-41c4-a41e-f12531ffcebc, year 2014, subject Environment); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2014-GS1-db_912879a7-99",
+      "year": 2014,
+      "paper": "GS1",
+      "topic_label": "Indo-Pacific Maritime Chokepoints & Strategic Port Corridors [Geography]",
+      "place_refs": [
+        {
+          "name": "Arabian Sea–Malacca Maritime Spine",
+          "lat": 10.0,
+          "lon": 78.0,
+          "feature_id": "hist_hormuz_strait"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "cp_hormuz",
+        "cp_malacca"
+      ],
+      "lesson_ids": [
+        "lesson_hormuz",
+        "lesson_indian_ocean_ports"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_912879a7-9993-4c12-9c1d-1bf82096426a, year 2014, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2014-GS1-db_9e74030b-3b",
+      "year": 2014,
+      "paper": "GS1",
+      "topic_label": "Indian Soil Groups, Parent Rock & Crop Suitability [Geography]",
+      "place_refs": [
+        {
+          "name": "Deccan & Peninsular Soil Belt",
+          "lat": 19.5,
+          "lon": 76.5,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "soil-groups",
+        "soil-texture"
+      ],
+      "lesson_ids": [
+        "lesson_punjab_rice_trap"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_9e74030b-3b47-424b-9dbb-f21723afea9f, year 2014, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2014-GS1-db_bf684bcc-cc",
+      "year": 2014,
+      "paper": "GS1",
+      "topic_label": "Himalayan River Systems: Indus, Ganga & Brahmaputra Basins [Environment]",
+      "place_refs": [
+        {
+          "name": "Indo-Gangetic–Brahmaputra Plains",
+          "lat": 26.5,
+          "lon": 83.5,
+          "iso3": "IND",
+          "feature_id": "feat_river_ganga"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "river-floodplain"
+      ],
+      "lesson_ids": [
+        "lesson_farakka",
+        "lesson_radcliffe_1947"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_bf684bcc-cca5-44c3-90f1-75b69feab003, year 2014, subject Environment); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "PH-2013-GS1-ph_gulf_stream",
+      "year": 2013,
+      "paper": "GS1",
+      "topic_label": "Gulf Stream (Prelims GS1)",
+      "place_refs": [
+        {
+          "name": "Western North Atlantic",
+          "lat": 36.0,
+          "lon": -65.0
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_gulf_stream"
+      ],
+      "concept_ids": [
+        "warm-current",
+        "ocean-gyre",
+        "exception-western-europe-mildness"
+      ],
+      "lesson_ids": [
+        "lesson_indian_ocean_ports"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Prelims GS1 2013."
+    },
+    {
+      "canonical_id": "PH-2013-GS1-ph_nio_cyclone_naming",
+      "year": 2013,
+      "paper": "GS1",
+      "topic_label": "North Indian Ocean cyclone naming (Mains GS1)",
+      "place_refs": [
+        {
+          "name": "Bay of Bengal and Arabian Sea",
+          "lat": 17.0,
+          "lon": 86.0
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_nio_cyclone_naming"
+      ],
+      "concept_ids": [
+        "tropical-cyclone"
+      ],
+      "lesson_ids": [
+        "lesson_odisha_cyclones"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Mains GS1 2013."
+    },
+    {
+      "canonical_id": "PH-2013-GS1-ph_temperature_inversion",
+      "year": 2013,
+      "paper": "GS1",
+      "topic_label": "Temperature inversion (Mains GS1)",
+      "place_refs": [
+        {
+          "name": "Global valleys & plains",
+          "lat": 28.61,
+          "lon": 77.21
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_temperature_inversion"
+      ],
+      "concept_ids": [
+        "lapse-rate",
+        "subsidence"
+      ],
+      "lesson_ids": [
+        "lesson_delhi_air"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Mains GS1 2013."
+    },
+    {
+      "canonical_id": "PH-2013-GS1-ph_urban_heat_island",
+      "year": 2013,
+      "paper": "GS1",
+      "topic_label": "Urban heat island (UHI) (Mains GS1 Q22)",
+      "place_refs": [
+        {
+          "name": "Metropolitan urban footprints worldwide",
+          "lat": 28.61,
+          "lon": 77.21
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_urban_heat_island"
+      ],
+      "concept_ids": [
+        "lapse-rate",
+        "continentality"
+      ],
+      "lesson_ids": [
+        "lesson_delhi_air"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Mains GS1 Q22 2013."
+    },
+    {
+      "canonical_id": "POOL-2013-GS1-db_4eab0df9-e1",
+      "year": 2013,
+      "paper": "GS1",
+      "topic_label": "Indian Mineral & Energy Belts (Gondwana Coal, Iron Ore, Rare Earths) [Geography]",
+      "place_refs": [
+        {
+          "name": "Chota Nagpur–Odisha Mineral Belt",
+          "lat": 22.8,
+          "lon": 85.8,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [],
+      "lesson_ids": [
+        "lesson_jamshedpur_steel"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_4eab0df9-e1f2-4ce8-a924-86779305bb5f, year 2013, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2013-GS1-db_51c1d773-b3",
+      "year": 2013,
+      "paper": "GS1",
+      "topic_label": "Peninsular River Basins, Tributaries & Water Sharing [Geography]",
+      "place_refs": [
+        {
+          "name": "Peninsular India Drainage Basins",
+          "lat": 15.5,
+          "lon": 77.5,
+          "iso3": "IND",
+          "feature_id": "feat_deccan_rainshadow"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "river-floodplain",
+        "rain-shadow"
+      ],
+      "lesson_ids": [
+        "lesson_cauvery"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_51c1d773-b34e-42ca-8af0-54e39c314922, year 2013, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2013-GS1-db_a7fb9a90-82",
+      "year": 2013,
+      "paper": "GS1",
+      "topic_label": "Himalayan River Systems: Indus, Ganga & Brahmaputra Basins [Geography]",
+      "place_refs": [
+        {
+          "name": "Indo-Gangetic–Brahmaputra Plains",
+          "lat": 26.5,
+          "lon": 83.5,
+          "iso3": "IND",
+          "feature_id": "feat_river_ganga"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "river-floodplain"
+      ],
+      "lesson_ids": [
+        "lesson_farakka",
+        "lesson_radcliffe_1947"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_a7fb9a90-827f-4862-a3ca-87b6c2975ec2, year 2013, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2013-GS1-db_ac83652b-34",
+      "year": 2013,
+      "paper": "GS1",
+      "topic_label": "Himalayan River Systems: Indus, Ganga & Brahmaputra Basins [History]",
+      "place_refs": [
+        {
+          "name": "Indo-Gangetic–Brahmaputra Plains",
+          "lat": 26.5,
+          "lon": 83.5,
+          "iso3": "IND",
+          "feature_id": "feat_river_ganga"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "river-floodplain"
+      ],
+      "lesson_ids": [
+        "lesson_farakka",
+        "lesson_radcliffe_1947"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_ac83652b-34b6-44dc-803c-4af56c6270b0, year 2013, subject History); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "PH-2012-GS1-ph_thermohaline_conveyor",
+      "year": 2012,
+      "paper": "GS1",
+      "topic_label": "Thermohaline circulation / global conveyor belt (Prelims GS1)",
+      "place_refs": [
+        {
+          "name": "North Atlantic & Southern Ocean sinking zones",
+          "lat": -15.0,
+          "lon": 60.0
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_thermohaline_conveyor"
+      ],
+      "concept_ids": [
+        "ocean-gyre",
+        "warm-current",
+        "cold-current"
+      ],
+      "lesson_ids": [
+        "lesson_sundarbans_slr"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Prelims GS1 2012."
+    },
+    {
+      "canonical_id": "POOL-2012-GS1-db_18c2c2c9-85",
+      "year": 2012,
+      "paper": "GS1",
+      "topic_label": "Indian Monsoon, ENSO & Indian Ocean Dipole Dynamics [Geography]",
+      "place_refs": [
+        {
+          "name": "Indian Monsoon–Indian Ocean Domain",
+          "lat": 12.0,
+          "lon": 76.0,
+          "iso3": "IND",
+          "feature_id": "feat_sw_monsoon"
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_enso",
+        "ph_iod"
+      ],
+      "concept_ids": [
+        "monsoon",
+        "el-nino",
+        "mode-iod"
+      ],
+      "lesson_ids": [
+        "lesson_cauvery",
+        "lesson_punjab_rice_trap"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_18c2c2c9-859b-46a8-a660-239cfa5943ed, year 2012, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2012-GS1-db_981beed6-87",
+      "year": 2012,
+      "paper": "GS1",
+      "topic_label": "Indian Mineral & Energy Belts (Gondwana Coal, Iron Ore, Rare Earths) [Economy]",
+      "place_refs": [
+        {
+          "name": "Chota Nagpur–Odisha Mineral Belt",
+          "lat": 22.8,
+          "lon": 85.8,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [],
+      "lesson_ids": [
+        "lesson_jamshedpur_steel"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_981beed6-87bc-48cf-b31f-474e82d3a7f6, year 2012, subject Economy); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2012-GS1-db_d84c63e9-2c",
+      "year": 2012,
+      "paper": "GS1",
+      "topic_label": "Indian Soil Groups, Parent Rock & Crop Suitability [Environment]",
+      "place_refs": [
+        {
+          "name": "Deccan & Peninsular Soil Belt",
+          "lat": 19.5,
+          "lon": 76.5,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "soil-groups",
+        "soil-texture"
+      ],
+      "lesson_ids": [
+        "lesson_punjab_rice_trap"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_d84c63e9-2c49-4d72-a196-1bfd5688f201, year 2012, subject Environment); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "PH-2011-GS1-ph_enso",
+      "year": 2011,
+      "paper": "GS1",
+      "topic_label": "ENSO (El Niño–Southern Oscillation) (Prelims GS1)",
+      "place_refs": [
+        {
+          "name": "Equatorial Pacific",
+          "lat": 0.0,
+          "lon": -145.0
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_enso"
+      ],
+      "concept_ids": [
+        "el-nino",
+        "trade-winds",
+        "monsoon"
+      ],
+      "lesson_ids": [
+        "lesson_cauvery",
+        "lesson_punjab_rice_trap"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Prelims GS1 2011."
+    },
+    {
+      "canonical_id": "PH-2011-GS1-ph_la_nina",
+      "year": 2011,
+      "paper": "GS1",
+      "topic_label": "La Niña (Prelims GS1)",
+      "place_refs": [
+        {
+          "name": "Equatorial Pacific",
+          "lat": 0.0,
+          "lon": 140.0
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_la_nina"
+      ],
+      "concept_ids": [
+        "el-nino",
+        "monsoon",
+        "trade-winds"
+      ],
+      "lesson_ids": [
+        "lesson_farakka",
+        "lesson_odisha_cyclones"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from PHENOMENA_CATALOGUE.md coaching compilation (aspirantmitraa/Drishti/SuperKalam/examday); NOT yet verified against official UPSC PDF. Catalogue ref: Prelims GS1 2011."
+    },
+    {
+      "canonical_id": "POOL-2011-GS1-db_0ad8f753-72",
+      "year": 2011,
+      "paper": "GS1",
+      "topic_label": "Westerlies, Jet Streams & NW India Winter Rainfall [Geography]",
+      "place_refs": [
+        {
+          "name": "Northwest India–Himalayan Corridor",
+          "lat": 31.5,
+          "lon": 75.5,
+          "iso3": "IND",
+          "feature_id": "feat_himalayas_barrier"
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_western_disturbances",
+        "ph_stwj"
+      ],
+      "concept_ids": [
+        "westerlies",
+        "jet-stream"
+      ],
+      "lesson_ids": [
+        "lesson_delhi_air"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_0ad8f753-724f-492c-a519-adfd98a1394b, year 2011, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2011-GS1-db_2536a34d-80",
+      "year": 2011,
+      "paper": "GS1",
+      "topic_label": "Ocean Currents, Marine Upwelling & Ocean Mean Temperature [Environment]",
+      "place_refs": [
+        {
+          "name": "Arabian Sea & Equatorial Indian Ocean",
+          "lat": 8.0,
+          "lon": 64.0,
+          "feature_id": "feat_somali_current"
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_coastal_upwelling",
+        "ph_ocean_mean_temperature"
+      ],
+      "concept_ids": [
+        "ocean-gyre",
+        "cold-current",
+        "warm-current"
+      ],
+      "lesson_ids": [
+        "lesson_indian_ocean_ports"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_2536a34d-805d-4124-99e5-04e7f1f517aa, year 2011, subject Environment); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2011-GS1-db_5032b9b6-24",
+      "year": 2011,
+      "paper": "GS1",
+      "topic_label": "Indian Monsoon, ENSO & Indian Ocean Dipole Dynamics [History]",
+      "place_refs": [
+        {
+          "name": "Indian Monsoon–Indian Ocean Domain",
+          "lat": 12.0,
+          "lon": 76.0,
+          "iso3": "IND",
+          "feature_id": "feat_sw_monsoon"
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_enso",
+        "ph_iod"
+      ],
+      "concept_ids": [
+        "monsoon",
+        "el-nino",
+        "mode-iod"
+      ],
+      "lesson_ids": [
+        "lesson_cauvery",
+        "lesson_punjab_rice_trap"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_5032b9b6-24cc-4319-8197-186734f09f3a, year 2011, subject History); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2011-GS1-db_7346c19d-7e",
+      "year": 2011,
+      "paper": "GS1",
+      "topic_label": "Himalayan River Systems: Indus, Ganga & Brahmaputra Basins [Geography]",
+      "place_refs": [
+        {
+          "name": "Indo-Gangetic–Brahmaputra Plains",
+          "lat": 26.5,
+          "lon": 83.5,
+          "iso3": "IND",
+          "feature_id": "feat_river_ganga"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "river-floodplain"
+      ],
+      "lesson_ids": [
+        "lesson_farakka",
+        "lesson_radcliffe_1947"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_7346c19d-7e1f-43cc-85e5-0f3be662df20, year 2011, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2011-GS1-db_907f3faf-9b",
+      "year": 2011,
+      "paper": "GS1",
+      "topic_label": "Coral Reefs, Mangroves & Coastal Blue Carbon Ecosystems [Geography]",
+      "place_refs": [
+        {
+          "name": "Sundarbans & Gulf of Mannar Coasts",
+          "lat": 21.9,
+          "lon": 89.0,
+          "iso3": "IND"
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_coral_bleaching",
+        "ph_blue_carbon"
+      ],
+      "concept_ids": [
+        "biome-14",
+        "tides-deltas"
+      ],
+      "lesson_ids": [
+        "lesson_sundarbans_slr"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_907f3faf-9b00-4f13-865e-994f903af476, year 2011, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2011-GS1-db_ab5e31ad-89",
+      "year": 2011,
+      "paper": "GS1",
+      "topic_label": "Indian Monsoon, ENSO & Indian Ocean Dipole Dynamics [Environment]",
+      "place_refs": [
+        {
+          "name": "Indian Monsoon–Indian Ocean Domain",
+          "lat": 12.0,
+          "lon": 76.0,
+          "iso3": "IND",
+          "feature_id": "feat_sw_monsoon"
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_enso",
+        "ph_iod"
+      ],
+      "concept_ids": [
+        "monsoon",
+        "el-nino",
+        "mode-iod"
+      ],
+      "lesson_ids": [
+        "lesson_cauvery",
+        "lesson_punjab_rice_trap"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_ab5e31ad-896a-4daf-8c64-afc1fe9a96e6, year 2011, subject Environment); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2011-GS1-db_b7ed8cce-4d",
+      "year": 2011,
+      "paper": "GS1",
+      "topic_label": "Indian Monsoon, ENSO & Indian Ocean Dipole Dynamics [Geography]",
+      "place_refs": [
+        {
+          "name": "Indian Monsoon–Indian Ocean Domain",
+          "lat": 12.0,
+          "lon": 76.0,
+          "iso3": "IND",
+          "feature_id": "feat_sw_monsoon"
+        }
+      ],
+      "phenomenon_ids": [
+        "ph_enso",
+        "ph_iod"
+      ],
+      "concept_ids": [
+        "monsoon",
+        "el-nino",
+        "mode-iod"
+      ],
+      "lesson_ids": [
+        "lesson_cauvery",
+        "lesson_punjab_rice_trap"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_b7ed8cce-4df4-4cc1-86d8-7399b9185c75, year 2011, subject Geography); pending cross-check against official UPSC PDF."
+    },
+    {
+      "canonical_id": "POOL-2011-GS1-db_cf0976fc-7b",
+      "year": 2011,
+      "paper": "GS1",
+      "topic_label": "Indo-Pacific Maritime Chokepoints & Strategic Port Corridors [Geography]",
+      "place_refs": [
+        {
+          "name": "Arabian Sea–Malacca Maritime Spine",
+          "lat": 10.0,
+          "lon": 78.0,
+          "feature_id": "hist_hormuz_strait"
+        }
+      ],
+      "phenomenon_ids": [],
+      "concept_ids": [
+        "cp_hormuz",
+        "cp_malacca"
+      ],
+      "lesson_ids": [
+        "lesson_hormuz",
+        "lesson_indian_ocean_ports"
+      ],
+      "verification_status": "coaching_compiled_unverified",
+      "evidence_note": "Sourced solely from unverified internal exam pool server-lib/exam/data/gs1ExamPool.ts (item db_cf0976fc-7b80-4c80-90d0-6ac44cb9d779, year 2011, subject Geography); pending cross-check against official UPSC PDF."
+    }
+  ]
+}

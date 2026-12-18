@@ -6,6 +6,7 @@ import { conceptIndex } from './globeConcepts';
 import { FEATURE_REGISTRY, HISTORICAL_ANCHOR_REGISTRY } from '../../data/earth-systems';
 import { COUNTRY_ATLAS } from '../../data/earth-systems/country-atlas';
 import { nodeName } from './globeLenses';
+import type { PhenomenonRecord } from '../../data/earth-systems/phenomenaCatalogue';
 
 export type SearchKind =
   | 'place'
@@ -19,6 +20,7 @@ export type SearchKind =
   | 'system'
   | 'dossier'
   | 'concept'
+  | 'phenomenon'
   | 'coord';
 
 export interface SearchHit {
@@ -47,6 +49,7 @@ const KIND_TAG: Record<SearchKind, string> = {
   system: 'On the globe',
   dossier: 'Country atlas',
   concept: 'Explainer',
+  phenomenon: 'Phenomenon',
   coord: 'Coordinates',
 };
 
@@ -67,7 +70,12 @@ function parseCoords(q: string): [number, number] | null {
   return [lat, lon];
 }
 
-export function buildSearchIndex(atlas: Atlas | null, rivers: RiverData | null, conceptsReady: boolean): SearchHit[] {
+export function buildSearchIndex(
+  atlas: Atlas | null,
+  rivers: RiverData | null,
+  conceptsReady: boolean,
+  phenomena: readonly PhenomenonRecord[] = []
+): SearchHit[] {
   const out: SearchHit[] = [];
   const add = (h: Omit<SearchHit, 'hay'> & { also?: string }) => {
     const { also, ...rest } = h;
@@ -103,6 +111,7 @@ export function buildSearchIndex(atlas: Atlas | null, rivers: RiverData | null, 
   }
   for (const f of Object.values(FEATURE_REGISTRY)) add({ key: `f-${f.id}`, title: nodeName(f.id), sub: 'Cause and effect on the globe', kind: 'system', id: f.id, boost: 7 });
   for (const a of Object.values(HISTORICAL_ANCHOR_REGISTRY)) add({ key: `a-${a.id}`, title: nodeName(a.id), sub: a.anchor_type.replace(/_/g, ' '), kind: 'system', id: a.id, boost: 7 });
+  for (const p of phenomena) add({ key: `ph-${p.id}`, title: p.name, sub: p.where, kind: 'phenomenon', id: p.id, boost: 9 });
   if (conceptsReady) for (const c of conceptIndex()) add({ key: `k-${c.id}`, title: c.title, sub: c.kind === 'plate' ? 'Tectonic plate' : c.kind === 'biome' ? 'Biome' : 'Explainer', kind: 'concept', id: c.id, boost: 8 });
   return out;
 }

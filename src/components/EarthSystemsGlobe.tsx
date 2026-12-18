@@ -1,8 +1,12 @@
 import SailPanel from './globe/SailPanel';
+import { showMeKind } from './globe/phenomenonTools';
+import { DEEP_TIME_STOPS } from '../data/earth-systems/timeLadderSeries';
+import type { PhenomenonRecord } from '../data/earth-systems/phenomenaCatalogue';
+import type { Scene } from '../types/earthSystems';
 import { useSailMission } from './globe/sailSession';
 import { OSC_REGIONS, regionTone, type IodPhase } from '../data/earth-systems/oscillations';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, AlertTriangle, X, Globe2, RotateCcw, MousePointerClick, Map as MapIcon, Compass, Clock } from 'lucide-react';
+import { BookOpen, AlertTriangle, X, Globe2, RotateCcw, MousePointerClick, Map as MapIcon, Compass, Clock, MapPin } from 'lucide-react';
 import type {
   CausalEdge,
   EarthSystemLayer,
@@ -105,6 +109,12 @@ interface EarthSystemsGlobeProps {
   navOrientation?: 'horizontal' | 'vertical';
 }
 
+
+// Panels a student opens on demand load on demand, so the globe's first paint stays light
+const PhenomenaPanel = React.lazy(() => import('./globe/PhenomenaPanel'));
+const TodayPanel = React.lazy(() => import('./globe/TodayPanel'));
+const ModernSeriesChart = React.lazy(() => import('./globe/ModernSeriesChart'));
+
 export default function EarthSystemsGlobe({
   navOrientation = 'vertical',
 }: EarthSystemsGlobeProps) {
@@ -118,6 +128,13 @@ export default function EarthSystemsGlobe({
   const [ensoPhase, setEnsoPhase] = useState<EnsoPhase>('neutral');
   const [iodPhase, setIodPhase] = useState<IodPhase>('neutral');
   const [sailOpen, setSailOpen] = useState(false);
+  const [sailVoyageId, setSailVoyageId] = useState<string | null>(null);
+  // Phenomena: null = closed, '' = the list, an id = that card
+  const [phenomenonOpen, setPhenomenonOpen] = useState<string | null>(null);
+  const [todayOpen, setTodayOpen] = useState(false);
+  const [deepTimeMa, setDeepTimeMa] = useState(200);
+  const [mysteryGuess, setMysteryGuess] = useState<[number, number] | null>(null);
+  const mysteryPin = useMemo(() => (mysteryGuess ? { drawn: [mysteryGuess], truth: null } : null), [mysteryGuess]);
   const sailMission = useSailMission();
   const [activeOrographicBarrier, setActiveOrographicBarrier] =
     useState<OrographicBarrierKey | null>(null);
@@ -139,6 +156,7 @@ export default function EarthSystemsGlobe({
   const [isCurriculumOpen, setIsCurriculumOpen] = useState(false);
   const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
   const [lessonSceneIdx, setLessonSceneIdx] = useState(0);
+  const lessonPromptKind = activeLessonId ? LESSON_BY_ID[activeLessonId]?.scenes[lessonSceneIdx]?.prompt?.kind : undefined;
   const [brokenNodeIds, setBrokenNodeIds] = useState<string[]>([]);
   const [timeStop, setTimeStop] = useState<TimeStopKey>('this_month');
   const [seaLevelM, setSeaLevelM] = useState<number>(0);
@@ -151,6 +169,7 @@ export default function EarthSystemsGlobe({
   const [atlas, setAtlas] = useState<Atlas | null>(null);
   const [mapLayers, setMapLayers] = useState<Record<MapLayerKey, boolean>>(() => readMapLayers());
   const [placePick, setPlacePick] = useState<[number, number] | null>(null);
+  const [lessonLine, setLessonLine] = useState<{ drawn: [number, number][]; truth: [number, number][] | null } | null>(null);
   // Every river, plate and biome, the river being read, and the glossary the student is browsing
   const [rivers, setRivers] = useState<RiverData | null>(null);
   const [plates, setPlates] = useState<PlateData | null>(null);
@@ -297,11 +316,7 @@ export default function EarthSystemsGlobe({
 
 
 
-  const syncSceneToGlobe = useCallback((lessonId: string, sceneIdx: number) => {
-    const lesson = LESSON_BY_ID[lessonId];
-    if (!lesson) return;
-    const scene = lesson.scenes[Math.max(0, Math.min(sceneIdx, lesson.scenes.length - 1))];
-    if (!scene) return;
+  const applyScene = useCallback((scene: Scene) => {
     setCameraTargetLatLon([scene.camera.lat, scene.camera.lon]);
     setCameraDistance(scene.camera.distance);
     setFlyNonce((n) => n + 1);
@@ -321,6 +336,16 @@ export default function EarthSystemsGlobe({
     });
     if (scene.highlight.length > 0) setIlluminatedNodeIds(scene.highlight);
   }, []);
+
+  const syncSceneToGlobe = useCallback(
+    (lessonId: string, sceneIdx: number) => {
+      const lesson = LESSON_BY_ID[lessonId];
+      if (!lesson) return;
+      const scene = lesson.scenes[Math.max(0, Math.min(sceneIdx, lesson.scenes.length - 1))];
+      if (scene) applyScene(scene);
+    },
+    [applyScene]
+  );
 
   const handleOpenLesson = useCallback(
     (lessonId = 'lesson_farakka') => {
@@ -480,6 +505,11 @@ export default function EarthSystemsGlobe({
   const handlePickPlace = useCallback(
     (lat: number, lon: number) => {
       if (chainWalk) return;
+      if (todayOpen) {
+        // The mystery place: a click is a guess, and reading the place would give it away
+        setMysteryGuess([lat, lon]);
+        return;
+      }
       if (measureActive) {
         // Distance tool: two clicks make a line; a third starts a new one
         setMeasurePoints((pts) => (pts.length >= 2 ? [[lat, lon]] : [...pts, [lat, lon]]));
@@ -488,7 +518,7 @@ export default function EarthSystemsGlobe({
       handleClearSelection();
       setPlacePick([lat, lon]);
     },
-    [chainWalk, handleClearSelection, measureActive]
+    [chainWalk, handleClearSelection, measureActive, todayOpen]
   );
 
   // Rivers: read one, fly to its whole course
@@ -567,6 +597,7 @@ export default function EarthSystemsGlobe({
       if (h.kind === 'river' && h.id) return handleSelectRiver(h.id);
       if (h.kind === 'dossier' && h.id) return handleOpenAtlas(h.id);
       if (h.kind === 'system' && h.id) return handleSelectNode(h.id);
+      if (h.kind === 'phenomenon' && h.id) return setPhenomenonOpen(h.id);
       if (h.kind === 'concept' && h.id) {
         handleOpenConcept(h.id);
         if (h.id.startsWith('biome-')) {
@@ -793,6 +824,28 @@ export default function EarthSystemsGlobe({
     setFlyNonce((n) => n + 1);
   }, []);
 
+  // A phenomenon's Show me: the real tool where one exists, otherwise its place and season
+  const handlePhenomenonShowMe = useCallback(
+    (p: PhenomenonRecord) => {
+      const params = p.show_me_preset.tool_params;
+      if (p.tool === 'sail_it_yourself') {
+        setPhenomenonOpen(null);
+        setSailVoyageId(typeof params.voyage_id === 'string' ? params.voyage_id : null);
+        setSailOpen(true);
+        return;
+      }
+      if (showMeKind(p) === 'tool') {
+        setPhenomenonOpen(null);
+        handleChangeLens('ocean');
+        if (params.dial === 'iod') handleDialIod(typeof params.iod_phase === 'string' ? (params.iod_phase as IodPhase) : 'positive');
+        else handleDialEnso(typeof params.enso_phase === 'string' ? (params.enso_phase as EnsoPhase) : 'el_nino');
+        return;
+      }
+      applyScene(p.show_me_preset.scene);
+    },
+    [applyScene, handleChangeLens, handleDialEnso, handleDialIod]
+  );
+
   // Expose deterministic debug state for Playwright & telemetry
   useEffect(() => {
     const debugState: TarkGlobeDebugState = {
@@ -886,7 +939,18 @@ export default function EarthSystemsGlobe({
   );
   const isConceptVisible = !isWalking && Boolean(activeConcept);
   const isDrawerOpen = isLessonVisible || isDossierVisible || isPlaceVisible || isAtlasVisible || isConceptVisible;
-  const searchIndex = useMemo(() => buildSearchIndex(atlas, rivers, Boolean(plates)), [atlas, rivers, plates]);
+  // Phenomena join search once their catalogue has loaded in the background
+  const [phenomena, setPhenomena] = useState<readonly PhenomenonRecord[]>([]);
+  useEffect(() => {
+    let alive = true;
+    import('../data/earth-systems/phenomenaCatalogue')
+      .then((m) => alive && setPhenomena(m.PHENOMENA_CATALOGUE))
+      .catch((e) => console.warn('[globe] phenomena load warning:', e));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const searchIndex = useMemo(() => buildSearchIndex(atlas, rivers, Boolean(plates), phenomena), [atlas, rivers, plates, phenomena]);
   const riverNet = useMemo(() => riverRings(rivers), [rivers]);
 
   const countryName = useCallback(
@@ -1086,6 +1150,9 @@ export default function EarthSystemsGlobe({
         mapProjection={mapProjection}
         dayNight={dayNight}
         measurePoints={measureActive ? measurePoints : []}
+        lessonLine={activeLessonId ? lessonLine : todayOpen ? mysteryPin : null}
+        deepTimeMa={timeStop === 'deep_time' ? deepTimeMa : null}
+        pickEveryClick={todayOpen || lessonPromptKind === 'draw-line' || lessonPromptKind === 'drop-pin'}
         mapStyle={mapStyle}
         colourBy={colourBy}
         bloc={bloc}
@@ -1155,6 +1222,21 @@ export default function EarthSystemsGlobe({
           </div>
           <GlobeSearch index={searchIndex} onPick={handleSearchPick} />
           <MapLayersMenu value={mapLayers} onChange={handleChangeMapLayer} systems={layerVisibility} onToggleSystem={handleToggleLayer} />
+          <button
+            type="button"
+            data-testid="open-today-btn"
+            aria-pressed={todayOpen}
+            onClick={() => {
+              setMysteryGuess(null);
+              setTodayOpen((o) => !o);
+            }}
+            className={`h-9 max-md:h-10 px-3 rounded-[7px] text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e0d0ab] ${
+              todayOpen ? 'bg-[#e0d0ab] text-[#050b1a]' : 'bg-[#071630] border border-[rgba(224,208,171,0.3)] text-[#e0d0ab] hover:bg-[#0a2148]'
+            }`}
+          >
+            <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="max-sm:hidden">Where on Earth?</span>
+          </button>
           <button
             type="button"
             data-testid="open-lesson-btn"
@@ -1230,7 +1312,44 @@ export default function EarthSystemsGlobe({
                   />
                 </label>
               )}
-              {(timeStop === 'history' || timeStop === 'modern') && (
+              {timeStop === 'deep_time' && (
+                <div data-testid="deep-time-controls" className="space-y-2">
+                  <div className="flex flex-wrap gap-1.5">
+                    {DEEP_TIME_STOPS.map((d) => (
+                      <button
+                        key={d.ma}
+                        type="button"
+                        data-testid={`deep-time-${d.ma}`}
+                        aria-pressed={deepTimeMa === d.ma}
+                        onClick={() => {
+                          setDeepTimeMa(d.ma);
+                          setCameraTargetLatLon(d.india_lat_lon_approx);
+                          setFlyNonce((n) => n + 1);
+                        }}
+                        className={`h-7 px-2 rounded-[6px] font-sans text-[13px] border cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e0d0ab] ${
+                          deepTimeMa === d.ma ? 'bg-[#fbbf24] text-[#050b1a] border-[#fbbf24] font-semibold' : 'border-white/15 text-[#b5c1d1]'
+                        }`}
+                      >
+                        {d.ma === 0 ? 'Now' : `${d.ma} Ma`}
+                      </button>
+                    ))}
+                  </div>
+                  {(() => {
+                    const d = DEEP_TIME_STOPS.find((x) => x.ma === deepTimeMa);
+                    return d ? (
+                      <p className="font-sans text-[13px] leading-snug text-[#dfe6ef]">
+                        <span className="font-semibold text-[#fbbf24]">{d.label.replace(/^\d+ Ma · /, '')}.</span> {d.plate_notes} The glow marks where Nagpur, in central India, sat then.
+                      </p>
+                    ) : null;
+                  })()}
+                </div>
+              )}
+              {timeStop === 'modern' && (
+                <React.Suspense fallback={null}>
+                  <ModernSeriesChart year={historicalYear >= 1950 ? historicalYear : undefined} onPickYear={setHistoricalYear} />
+                </React.Suspense>
+              )}
+              {timeStop === 'history' && (
                 <div className="flex flex-wrap gap-1.5">
                   {HISTORY_YEAR_STOPS.map((hy) => (
                     <button
@@ -1400,7 +1519,49 @@ export default function EarthSystemsGlobe({
             </div>
           ) : sailOpen ? (
             <div className="relative md:static w-full">
-              <SailPanel isSea={isSea} onFly={handleSailFly} onClose={() => setSailOpen(false)} onOpenConcept={handleOpenConcept} />
+              <SailPanel
+                isSea={isSea}
+                onFly={handleSailFly}
+                onClose={() => {
+                  setSailOpen(false);
+                  setSailVoyageId(null);
+                }}
+                onOpenConcept={handleOpenConcept}
+                initialVoyageId={sailVoyageId}
+              />
+            </div>
+          ) : todayOpen ? (
+            <div className="relative md:static w-full">
+              <React.Suspense fallback={null}>
+              <TodayPanel
+                guess={mysteryGuess}
+                onFly={handleSailFly}
+                onOpenLesson={(id) => {
+                  setTodayOpen(false);
+                  handleOpenLesson(id);
+                }}
+                onClose={() => {
+                  setTodayOpen(false);
+                  setMysteryGuess(null);
+                }}
+              />
+              </React.Suspense>
+            </div>
+          ) : phenomenonOpen !== null ? (
+            <div className="relative md:static w-full">
+              <React.Suspense fallback={null}>
+              <PhenomenaPanel
+                key={phenomenonOpen}
+                initialId={phenomenonOpen || null}
+                onShowMe={handlePhenomenonShowMe}
+                onOpenLesson={(id) => {
+                  setPhenomenonOpen(null);
+                  handleOpenLesson(id);
+                }}
+                onOpenConcept={handleOpenConcept}
+                onClose={() => setPhenomenonOpen(null)}
+              />
+              </React.Suspense>
             </div>
           ) : (
             <GlobeLensDeck
@@ -1417,6 +1578,7 @@ export default function EarthSystemsGlobe({
               iodPhase={iodPhase}
               onChangeIodPhase={handleDialIod}
               onOpenSail={() => setSailOpen(true)}
+              onOpenPhenomena={() => setPhenomenonOpen('')}
               activeOrographicBarrier={activeOrographicBarrier}
               onTriggerOrographic={handleTriggerOrographic}
               activeRiverKey={activeRiverKey}
@@ -1501,6 +1663,8 @@ export default function EarthSystemsGlobe({
             }
             onResetBreaks={() => setBrokenNodeIds([])}
             lastPickedCoords={placePick}
+            onLessonLine={setLessonLine}
+            onFlyTo={handleSailFly}
             masteryLedger={masteryLedger}
             onRecordProgress={(update) => setMasteryLedger((prev) => recordMasteryResult(prev, update))}
             onOpenConcept={handleOpenConcept}
