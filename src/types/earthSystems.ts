@@ -69,12 +69,25 @@ export type Strength = 'necessary' | 'contributing';
 export type EvidenceKind = 'primary' | 'secondary' | 'textbook' | 'model';
 export type EdgeConfidence = 'established' | 'textbook' | 'contested';
 
+export type LicenceClass =
+  | 'cc0'
+  | 'cc_by'
+  | 'public_domain'
+  | 'odc_by'
+  | 'india_ndsap'
+  | 'statutory_public'
+  | 'wwf_attributed'
+  | 'cited_fact_only'
+  | 'restricted_excluded';
+
 export interface SourceRecord {
   id: string;
   title: string;
   url?: string;
   publisher: string;
   licence: string;
+  licence_class?: LicenceClass;
+  attribution_text?: string;
   retrieved_at: string;
   note?: string;
 }
@@ -121,6 +134,11 @@ export interface ScenePrompt {
   options?: Array<{ id: string; label: string }>;
   allocation_total?: number;
   allocation_unit?: string;
+  line_hint?: {
+    start_label?: string;
+    end_label?: string;
+    expected_points_min?: number;
+  };
 }
 
 export interface Scene {
@@ -180,6 +198,126 @@ export interface MonthlySeries {
   source_id: string;
 }
 
+export interface LessonAuthoringMeta {
+  version: number;
+  author_role: 'curriculum' | 'tutor';
+  evidence_checked_at: string;
+  tags: string[];
+}
+
+export interface LessonMasterclassSpec {
+  lesson_id: string;
+  family: LessonFamilyKey;
+  mains_prompt: LessonDefinition['mains_prompt'] & { model_structure?: string[] };
+  recall_schedule_days: [1, 3, 7];
+  recall_prompts: Array<{
+    day: 1 | 3 | 7;
+    question: string;
+    key_points: string[];
+    linked_node_id?: string;
+  }>;
+}
+
+export interface LessonSparkDefinition {
+  id: string;
+  family: LessonFamilyKey;
+  short_name: string;
+  minutes: number;
+  title: string;
+  subtitle: string;
+  region: string;
+  hook_stat: string;
+  format: 'spark';
+  parent_lesson_id: string;
+  scenes: Scene[];
+  nodes?: ReasoningNode[];
+  edges?: TypedCausalEdge[];
+  mains_prompt?: LessonDefinition['mains_prompt'];
+  authoring?: LessonAuthoringMeta;
+}
+
+export interface FollowOnTopicSpec {
+  id: string;
+  family: LessonFamilyKey;
+  title: string;
+  coords: [number, number];
+  signature_interaction: string;
+  key_dates: string;
+  summary: string;
+  source_ids: string[];
+}
+
+export interface TutorLessonTemplate {
+  format: 'spark' | 'lesson' | 'masterclass';
+  family: LessonFamilyKey;
+  title: string;
+  region: string;
+  nodes: ReasoningNode[];
+  edges: TypedCausalEdge[];
+  scenes: Scene[];
+  mains_prompt: LessonDefinition['mains_prompt'];
+  authoring: LessonAuthoringMeta;
+}
+
+export type GlobeLensKey = 'land' | 'rain' | 'ocean' | 'rivers' | 'biomes' | 'history' | 'all';
+
+export interface LensPromptSpec {
+  id: string;
+  lens_key: GlobeLensKey;
+  title: string;
+  prompt: ScenePrompt;
+  camera: { lat: number; lon: number; distance: number };
+  reveal_summary: string;
+  source_ids: string[];
+}
+
+export type PyqVerificationStatus =
+  | 'official_verified'
+  | 'coaching_compiled_unverified'
+  | 'unverified_needs_human_review';
+
+export interface PyqGlobeMapping {
+  canonical_id: string;
+  year: number;
+  paper: string;
+  qnum?: number;
+  topic_label: string;
+  place_refs: Array<{ name: string; lat: number; lon: number; iso3?: string; feature_id?: string }>;
+  phenomenon_ids: string[];
+  concept_ids: string[];
+  lesson_ids: string[];
+  verification_status: PyqVerificationStatus;
+  evidence_note: string;
+}
+
+export interface PredictionAutopsyEntry {
+  id: string;
+  timestampIso: string;
+  lessonId?: string;
+  sceneId?: string;
+  lensKey?: string;
+  promptKind: PromptKind;
+  answerRef: string;
+  correct: boolean;
+  scorePct: number;
+  misconceptionConceptId?: string;
+  reviewDueIso?: string;
+}
+
+export interface PredictionAnswerEntry {
+  months?: number[];
+  pin?: [number, number];
+  line?: [number, number][];
+  lineToleranceDeg?: number;
+  nodeId?: string;
+  indiaShareRange?: [number, number];
+  truthSummary: string;
+  misconceptionConceptId: string;
+  gapExplanation: string;
+  /** Said when the prediction matches exactly (shade-months) or lands in range (drop-pin / draw-line). */
+  matchNote?: string;
+}
+
 export interface LessonDefinition {
   id: string;
   /** Which family of lessons this belongs to, for the lesson library. */
@@ -192,6 +330,10 @@ export interface LessonDefinition {
   subtitle: string;
   region: string;
   hook_stat: string;
+  format?: 'spark' | 'lesson' | 'masterclass';
+  parent_lesson_id?: string;
+  authoring?: LessonAuthoringMeta;
+  masterclass?: LessonMasterclassSpec;
   nodes: ReasoningNode[];
   edges: TypedCausalEdge[];
   scenes: Scene[];
@@ -237,6 +379,19 @@ export interface CoreSampleStrata {
   lat: number;
   lon: number;
   iso3: string;
+  governance_tags?: {
+    state_or_ut: string;
+    schedule_area?: 'Fifth Schedule' | 'Sixth Schedule' | 'None';
+    article_371?: string;
+    river_tribunal?: string;
+    local_body_regime?: string;
+  };
+  economy_tags?: {
+    major_crops: string[];
+    minerals_or_industry: string[];
+    nearest_port_or_corridor?: string;
+    source_ids: string[];
+  };
   strata: {
     land_climate: {
       summary: string;

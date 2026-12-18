@@ -84,7 +84,8 @@ async function waitForDebugReady(page: Page, timeoutMs = 30000) {
       const dbg = window.__TARK_GLOBE_DEBUG__;
       return Boolean(dbg && dbg.ready === true && dbg.glbLoaded === true && dbg.meshCount > 0);
     },
-    { timeout: timeoutMs }
+    // Interval, not rAF: software-rendered frames can starve rAF polling on a busy machine
+    { timeout: timeoutMs, polling: 500 }
   );
 }
 

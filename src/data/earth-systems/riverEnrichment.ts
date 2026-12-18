@@ -1,0 +1,381 @@
+export interface RiverEnrichment {
+  id: string;
+  name: string;
+  aliases?: string[];
+  parent_basin_id?: string;
+  basin_area_km2: number;
+  cwc_2024_bcm?: number | null;
+  dams_projects: string[];
+  interlinking_projects: string[];
+  tribunal_or_treaty: string;
+  linked_lesson_ids: string[];
+  source_ids: string[];
+}
+
+/**
+ * Rich basin, project, ILR, tribunal/treaty, and lesson metadata covering all 14
+ * INDIAN_RIVERS_META rivers plus major Indian tributaries and global transboundary basins (28 basins).
+ */
+export const RIVER_ENRICHMENT: Record<string, RiverEnrichment> = {
+  indus: {
+    id: 'indus',
+    name: 'Indus',
+    aliases: ['Sindhu', 'Jhelum', 'Chenab', 'Ravi', 'Beas', 'Sutlej', 'Shyok', 'Zaskar'],
+    basin_area_km2: 1165000,
+    cwc_2024_bcm: 47.3,
+    dams_projects: ['Nimmo Bazgo', 'Bhakra-Nangal (Sutlej)', 'Pong (Beas)', 'Ranjit Sagar (Ravi)', 'Baglihar (Chenab)', 'Kishanganga (Jhelum)', 'Ratle (Chenab)', 'Shahpurkandi (Ravi)'],
+    interlinking_projects: ['Indira Gandhi Canal (Harike Beas–Sutlej transfer to Thar)', 'Sutlej–Yamuna Link (SYL, stalled)'],
+    tribunal_or_treaty: 'Indus Waters Treaty (1960; placed in abeyance by India on 23 April 2025); Ravi–Beas Tribunal (1986).',
+    linked_lesson_ids: ['lesson_radcliffe_1947', 'lesson_punjab_rice_trap', 'lesson_partition_migration'],
+    source_ids: ['src_iwt_1960_and_2025', 'src_cwc_2024_assessment', 'src_cwc_ilr_nwda'],
+  },
+  ganga: {
+    id: 'ganga',
+    name: 'Ganga',
+    aliases: ['Ganges', 'Padma', 'Bhagirathi', 'Hooghly', 'Ghaghara', 'Gandak', 'Gomti', 'Ramganga', 'Mahananda'],
+    basin_area_km2: 1086000,
+    cwc_2024_bcm: 581.75,
+    dams_projects: ['Tehri Hydro Complex (2,400 MW)', 'Farakka Barrage', 'Rihand (Govind Ballabh Pant Sagar)', 'Bansagar', 'National Waterway 1 (Prayagraj–Haldia)'],
+    interlinking_projects: ['Ken–Betwa Link Project (first ILR under implementation)', 'Sharda–Yamuna–Rajasthan–Sabarmati Himalayan component (proposed)', 'Kosi–Mechi Intra-State Link'],
+    tribunal_or_treaty: '1996 India–Bangladesh Ganga Water Sharing Treaty (30-year term lapsed 12 Dec 2026; renewal negotiations active); Upper Yamuna MoU (1994).',
+    linked_lesson_ids: ['lesson_farakka', 'lesson_sundarbans_slr', 'lesson_delhi_air'],
+    source_ids: ['src_farakka_treaty_1996', 'src_cwc_2024_assessment', 'src_cwc_ilr_nwda'],
+  },
+  brahmaputra: {
+    id: 'brahmaputra',
+    name: 'Brahmaputra',
+    aliases: ['Yarlung Tsangpo', 'Siang', 'Dihang', 'Jamuna', 'Subansiri', 'Lohit', 'Dibang', 'Manas', 'Kameng'],
+    basin_area_km2: 580000,
+    cwc_2024_bcm: 592.32,
+    dams_projects: ['Subansiri Lower (2,000 MW)', 'Dibang Multipurpose (2,880 MW)', 'Zangmu / Medog (Tibet)', 'National Waterway 2 (Sadiya–Dhubri)'],
+    interlinking_projects: ['Manas–Sankosh–Teesta–Ganga (MSTG) Link (pre-feasibility Himalayan ILR component)', 'Jogighopa–Teesta–Farakka feeder proposal'],
+    tribunal_or_treaty: 'No China–India water treaty (hydrological data MoUs); Brahmaputra Board Act, 1980; Teesta sharing pending with Bangladesh.',
+    linked_lesson_ids: ['lesson_farakka', 'lesson_sundarbans_slr'],
+    source_ids: ['src_mowr_brahmaputra_siang', 'src_cwc_2024_assessment', 'src_cwc_ilr_nwda'],
+  },
+  mahanadi: {
+    id: 'mahanadi',
+    name: 'Mahanadi',
+    aliases: ['Seonath', 'Hasdeo', 'Tel', 'Ib'],
+    basin_area_km2: 141589,
+    cwc_2024_bcm: 72.82,
+    dams_projects: ['Hirakud Dam (1957, world’s longest earthen main dam)', 'Ravishankar Sagar (Gangrel)', 'Hasdeo Bango'],
+    interlinking_projects: ['Mahanadi–Godavari Link (NWDA Peninsular anchor link, Chhattisgarh–Odisha–AP)'],
+    tribunal_or_treaty: 'Mahanadi Water Disputes Tribunal (constituted 2018 between Odisha and Chhattisgarh under Art. 262 / ISWDA 1956).',
+    linked_lesson_ids: ['lesson_odisha_cyclones'],
+    source_ids: ['src_mahanadi_tribunal_2018', 'src_cwc_2024_assessment', 'src_cwc_ilr_nwda'],
+  },
+  godavari: {
+    id: 'godavari',
+    name: 'Godavari',
+    aliases: ['Dakshin Ganga', 'Pranhita', 'Indravati', 'Wainganga', 'Penganga', 'Wardha', 'Manjira', 'Sabari'],
+    basin_area_km2: 312812,
+    cwc_2024_bcm: 129.17,
+    dams_projects: ['Polavaram National Project', 'Jayakwadi (Paithan)', 'Kaleshwaram Lift Irrigation', 'Sriram Sagar (Pochampad)'],
+    interlinking_projects: ['Godavari–Krishna (Pattiseema Lift)', 'Polavaram–Vijayawada Link', 'Godavari (Inchampalli/Janampet)–Cauvery Link (NWDA)'],
+    tribunal_or_treaty: 'Godavari Water Disputes Tribunal (1969, Bachawat Award 1980) across Maharashtra, Telangana, AP, MP, Chhattisgarh, Odisha.',
+    linked_lesson_ids: ['lesson_cauvery'],
+    source_ids: ['src_cwc_2024_assessment', 'src_cwc_ilr_nwda', 'src_mahanadi_tribunal_2018'],
+  },
+  krishna: {
+    id: 'krishna',
+    name: 'Krishna',
+    aliases: ['Bhima', 'Tungabhadra', 'Koyna', 'Ghataprabha', 'Malaprabha', 'Musi'],
+    basin_area_km2: 258948,
+    cwc_2024_bcm: 86.32,
+    dams_projects: ['Srisailam', 'Nagarjuna Sagar', 'Almatti (Lal Bahadur Shastri)', 'Koyna Hydro', 'Tungabhadra Dam', 'Prakasam Barrage'],
+    interlinking_projects: ['Krishna (Almatti)–Pennar Link', 'Krishna (Srisailam/Nagarjuna Sagar)–Pennar–Cauvery Link (NWDA)'],
+    tribunal_or_treaty: 'KWDT-I (1976 Bachawat Award) & KWDT-II (2010 Brijesh Kumar Award; ongoing Andhra–Telangana share adjudication).',
+    linked_lesson_ids: ['lesson_cauvery', 'lesson_states_reorganisation'],
+    source_ids: ['src_cwc_2024_assessment', 'src_cwc_ilr_nwda', 'src_mahanadi_tribunal_2018'],
+  },
+  kaveri: {
+    id: 'kaveri',
+    name: 'Kaveri',
+    aliases: ['Cauvery', 'Kabini', 'Bhavani', 'Amaravati', 'Hemavati'],
+    basin_area_km2: 81155,
+    cwc_2024_bcm: 26.53,
+    dams_projects: ['Krishna Raja Sagara (KRS)', 'Mettur (Stanley Reservoir)', 'Grand Anicut (Kallanai)', 'Kabini', 'Shivasamudram Hydro'],
+    interlinking_projects: ['Cauvery (Kattalai)–Vaigai–Gundar Intra-State Link', 'Godavari–Cauvery NWDA Terminal Transfer'],
+    tribunal_or_treaty: 'CWDT 2007 award modified by Supreme Court (16 Feb 2018: 177.25 TMC at Biligundlu); operated by Cauvery Water Management Authority (CWMA, 2018).',
+    linked_lesson_ids: ['lesson_cauvery', 'lesson_states_reorganisation'],
+    source_ids: ['src_cwdt_sc_2018', 'src_cwc_2024_assessment', 'src_cwc_ilr_nwda'],
+  },
+  narmada: {
+    id: 'narmada',
+    name: 'Narmada',
+    aliases: ['Rewa', 'Tawa'],
+    basin_area_km2: 98796,
+    cwc_2024_bcm: 49.95,
+    dams_projects: ['Sardar Sarovar (Gujarat)', 'Indira Sagar (MP)', 'Omkareshwar (incl. Floating Solar)', 'Bargi', 'Tawa'],
+    interlinking_projects: ['Narmada–Kshipra–Malwa Link', 'Par–Tapi–Narmada Link (draft DPR)'],
+    tribunal_or_treaty: 'Narmada Water Disputes Tribunal (NWDT) Final Award (1979) allocating 28 MAF across MP (18.25), Gujarat (9.0), Rajasthan (0.5), Maharashtra (0.25).',
+    linked_lesson_ids: ['lesson_states_reorganisation'],
+    source_ids: ['src_narmada_tribunal_1979', 'src_cwc_2024_assessment', 'src_cwc_ilr_nwda'],
+  },
+  tapi: {
+    id: 'tapi',
+    name: 'Tapi',
+    aliases: ['Tapti', 'Purna', 'Girna'],
+    basin_area_km2: 65145,
+    cwc_2024_bcm: 20.98,
+    dams_projects: ['Ukai Dam (Vallabh Sagar)', 'Kakrapar Weir', 'Hatnur Dam'],
+    interlinking_projects: ['Par–Tapi–Narmada Link', 'Damanganga–Pinjal Link (nearby Western Ghats surplus transfer to Mumbai)'],
+    tribunal_or_treaty: 'Inter-state basin coordination across Madhya Pradesh, Maharashtra, and Gujarat via CWC.',
+    linked_lesson_ids: [],
+    source_ids: ['src_cwc_2024_assessment', 'src_cwc_ilr_nwda'],
+  },
+  sabarmati: {
+    id: 'sabarmati',
+    name: 'Sabarmati',
+    basin_area_km2: 21674,
+    cwc_2024_bcm: 9.87,
+    dams_projects: ['Dharoi Dam', 'Vasna Barrage', 'Sabarmati Riverfront'],
+    interlinking_projects: ['Narmada Main Canal augmentation into Sabarmati basin (Ahmedabad–Gandhinagar)', 'Sujalam Sufalam canal grid'],
+    tribunal_or_treaty: 'Lowest water availability (9.87 BCM) among India’s CWC 2024 major basins; inter-state Rajasthan–Gujarat coordination.',
+    linked_lesson_ids: [],
+    source_ids: ['src_cwc_2024_assessment', 'src_narmada_tribunal_1979'],
+  },
+  mahi: {
+    id: 'mahi',
+    name: 'Mahi',
+    aliases: ['Som', 'Anas'],
+    basin_area_km2: 34842,
+    cwc_2024_bcm: 13.03,
+    dams_projects: ['Mahi Bajaj Sagar (Banswara)', 'Kadana Dam (Gujarat)', 'Wanakbori Weir'],
+    interlinking_projects: ['Sujalam Sufalam Narmada–Mahi canal integration'],
+    tribunal_or_treaty: '1966 Rajasthan–Gujarat bilateral Mahi sharing agreement; crosses the Tropic of Cancer twice.',
+    linked_lesson_ids: [],
+    source_ids: ['src_cwc_2024_assessment', 'src_ncert_india_physical'],
+  },
+  luni: {
+    id: 'luni',
+    name: 'Luni',
+    aliases: ['Sagarmati', 'Jawai', 'Sukri'],
+    basin_area_km2: 37363,
+    cwc_2024_bcm: null,
+    dams_projects: ['Jaswant Sagar (Pichiak)', 'Jawai Dam', 'Sardar Samand'],
+    interlinking_projects: ['Narmada Canal Sanchore–Barmer lift extension into lower Luni arid tract'],
+    tribunal_or_treaty: 'Endorheic seasonal desert drainage (Rajasthan–Gujarat Rann of Kutch); no inter-state tribunal.',
+    linked_lesson_ids: [],
+    source_ids: ['src_ncert_india_physical', 'src_cwc_2024_assessment'],
+  },
+  damodar: {
+    id: 'damodar',
+    name: 'Damodar',
+    aliases: ['Barakar', 'Konar'],
+    basin_area_km2: 25820,
+    cwc_2024_bcm: null,
+    dams_projects: ['Tilaiya (Barakar)', 'Maithon (Barakar)', 'Konar', 'Panchet (Damodar)', 'Durgapur Barrage'],
+    interlinking_projects: ['Subarnarekha–Damodar industrial water linkage & Durgapur Left/Right Main Canals'],
+    tribunal_or_treaty: 'Damodar Valley Corporation (DVC) Act, 1948 — statutory Jharkhand–West Bengal multi-purpose basin authority.',
+    linked_lesson_ids: ['lesson_jamshedpur_steel'],
+    source_ids: ['src_constitution_schedules_371', 'src_gsi_singhbhum_iron_coal'],
+  },
+  barak: {
+    id: 'barak',
+    name: 'Barak',
+    aliases: ['Surma', 'Kushiyara', 'Meghna'],
+    basin_area_km2: 41723,
+    cwc_2024_bcm: 93.65,
+    dams_projects: ['National Waterway 16 (Lakhipur–Bhanga)', 'Tipaimukh Dam (proposed)'],
+    interlinking_projects: ['None (surplus NE river outside Peninsular ILR)'],
+    tribunal_or_treaty: 'India–Bangladesh Kushiyara MoU (6 Sep 2022) permitting 153 cusecs dry-season withdrawal at Rahimpur.',
+    linked_lesson_ids: ['lesson_farakka'],
+    source_ids: ['src_cwc_2024_assessment', 'src_farakka_treaty_1996'],
+  },
+  teesta: {
+    id: 'teesta',
+    name: 'Teesta',
+    aliases: ['Tista', 'Rangeet'],
+    parent_basin_id: 'brahmaputra',
+    basin_area_km2: 12540,
+    cwc_2024_bcm: null,
+    dams_projects: ['Teesta-V (510 MW)', 'Teesta Low Dam III & IV', 'Gajoldoba Barrage', 'Teesta-III Chungthang (breached in Oct 2023 South Lhonak GLOF)'],
+    interlinking_projects: ['Manas–Sankosh–Teesta–Ganga (MSTG) proposed Himalayan alignment'],
+    tribunal_or_treaty: '1983 ad-hoc India–Bangladesh Teesta accord (39% India / 36% Bangladesh / 25% unallocated); 2011 draft sharing treaty pending.',
+    linked_lesson_ids: ['lesson_farakka'],
+    source_ids: ['src_cwc_teesta_mahadayi', 'src_icimod_hkh_glaciers_2023'],
+  },
+  mahadayi: {
+    id: 'mahadayi',
+    name: 'Mahadayi',
+    aliases: ['Mandovi', 'Mhadei'],
+    basin_area_km2: 2032,
+    cwc_2024_bcm: null,
+    dams_projects: ['Kalasa–Banduri Nala Diversion (Karnataka)', 'Anjunem Dam (Goa)'],
+    interlinking_projects: ['Kalasa–Banduri inter-basin transfer from Mahadayi to Malaprabha (Krishna basin)'],
+    tribunal_or_treaty: 'Mahadayi Water Disputes Tribunal Award (14 Aug 2018) across Goa, Karnataka, and Maharashtra (notified 2020).',
+    linked_lesson_ids: ['lesson_cauvery'],
+    source_ids: ['src_cwc_teesta_mahadayi'],
+  },
+  chambal: {
+    id: 'chambal',
+    name: 'Chambal',
+    aliases: ['Banas', 'Kshipra', 'Parbati', 'Kali Sindh'],
+    parent_basin_id: 'ganga',
+    basin_area_km2: 143219,
+    cwc_2024_bcm: null,
+    dams_projects: ['Gandhi Sagar (MP)', 'Rana Pratap Sagar (Rajasthan)', 'Jawahar Sagar', 'Kota Barrage'],
+    interlinking_projects: ['Modified Parbati–Kalisindh–Chambal (PKC–ERCP) National Link (MP–Rajasthan MoU 2024)'],
+    tribunal_or_treaty: 'MP–Rajasthan Chambal Valley Project agreement & 2024 Modified PKC–ERCP Tripartite Agreement.',
+    linked_lesson_ids: [],
+    source_ids: ['src_cwc_ilr_nwda', 'src_ncert_india_physical'],
+  },
+  son: {
+    id: 'son',
+    name: 'Son',
+    aliases: ['Sone', 'Rihand', 'North Koel'],
+    parent_basin_id: 'ganga',
+    basin_area_km2: 71259,
+    cwc_2024_bcm: null,
+    dams_projects: ['Bansagar Dam (MP)', 'Rihand Dam (UP)', 'Indrapuri Barrage (Bihar)', 'North Koel (Mandal Dam)'],
+    interlinking_projects: ['Chunar–Sone Barrage Link (NWDA proposed)'],
+    tribunal_or_treaty: 'Bansagar Agreement (1973) among Madhya Pradesh, Uttar Pradesh, and Bihar.',
+    linked_lesson_ids: [],
+    source_ids: ['src_cwc_ilr_nwda', 'src_ncert_india_physical'],
+  },
+  kosi: {
+    id: 'kosi',
+    name: 'Kosi',
+    aliases: ['Saptakoshi', 'Arun', 'Sun Kosi', 'Tamor'],
+    parent_basin_id: 'ganga',
+    basin_area_km2: 74500,
+    cwc_2024_bcm: null,
+    dams_projects: ['Kosi Barrage (Hanumannagar, 1963)', 'Sapta Kosi High Dam (proposed India–Nepal DPR)'],
+    interlinking_projects: ['Kosi–Mechi Intra-State Link (Bihar)', 'Kosi–Ghaghara Link (NWDA Himalayan component)'],
+    tribunal_or_treaty: '1954 India–Nepal Kosi Agreement (revised 1966) governing barrage operation and embankments.',
+    linked_lesson_ids: ['lesson_farakka'],
+    source_ids: ['src_cwc_ilr_nwda', 'src_india_historical_treaties'],
+  },
+  yamuna: {
+    id: 'yamuna',
+    name: 'Yamuna',
+    aliases: ['Tons', 'Betwa', 'Ken', 'Sindh'],
+    parent_basin_id: 'ganga',
+    basin_area_km2: 366223,
+    cwc_2024_bcm: null,
+    dams_projects: ['Hathnikund Barrage', 'Wazirabad & Okhla Barrages', 'Lakhwar-Vyasi (under construction)', 'Rajghat & Matatila (Betwa)'],
+    interlinking_projects: ['Ken–Betwa Link Project (linking Ken surplus in MP to Betwa in Bundelkhand)'],
+    tribunal_or_treaty: 'Upper Yamuna River Board (1994 MoU among Uttarakhand/HP, Haryana, UP, Rajasthan, and NCT Delhi).',
+    linked_lesson_ids: ['lesson_delhi_air', 'lesson_farakka'],
+    source_ids: ['src_cwc_ilr_nwda', 'src_prs_caqm_2021'],
+  },
+  nile: {
+    id: 'nile',
+    name: 'Nile',
+    aliases: ['White Nile', 'Blue Nile', 'Victoria Nile', 'Albert Nile', 'Mountain Nile', 'Atbara'],
+    basin_area_km2: 3254555,
+    dams_projects: ['Aswan High Dam (Egypt)', 'Grand Ethiopian Renaissance Dam (GERD, Blue Nile)', 'Merowe Dam (Sudan)', 'Owen Falls / Nalubaale (Uganda)'],
+    interlinking_projects: ['Jonglei Canal (Sudd bypass, stalled)', 'Toshka New Valley Diversion'],
+    tribunal_or_treaty: '1959 Egypt–Sudan Nile Waters Agreement contested by upstream Nile Basin Initiative states (2010 Cooperative Framework Agreement).',
+    linked_lesson_ids: ['lesson_farakka'],
+    source_ids: ['src_hydrosheds_fao_basins'],
+  },
+  amazon: {
+    id: 'amazon',
+    name: 'Amazon',
+    aliases: ['Rio Negro', 'Madeira', 'Marañón', 'Ucayali', 'Tapajós', 'Xingu'],
+    basin_area_km2: 7050000,
+    dams_projects: ['Belo Monte (Xingu)', 'Tucuruí (Tocantins)', 'Jirau & Santo Antônio (Madeira)'],
+    interlinking_projects: ['None (world’s largest discharge ~209,000 m³/s; ecological preservation focus)'],
+    tribunal_or_treaty: 'Amazon Cooperation Treaty Organization (ACTO, 1978 treaty / 1995 secretariat) across 8 basin states.',
+    linked_lesson_ids: ['lesson_sundarbans_slr'],
+    source_ids: ['src_hydrosheds_fao_basins'],
+  },
+  yangtze: {
+    id: 'yangtze',
+    name: 'Yangtze',
+    aliases: ['Chang Jiang', 'Jinsha', 'Han', 'Min', 'Jialing'],
+    basin_area_km2: 1808500,
+    dams_projects: ['Three Gorges Dam (22.5 GW)', 'Baihetan (16 GW)', 'Xiluodu (13.86 GW)', 'Gezhouba'],
+    interlinking_projects: ['South–North Water Transfer Project (Central Route from Danjiangkou on Han River & Eastern Route to Beijing/Tianjin)'],
+    tribunal_or_treaty: 'Yangtze River Protection Law (China, 2021) establishing basin-wide conservation and 10-year fishing moratorium.',
+    linked_lesson_ids: [],
+    source_ids: ['src_hydrosheds_fao_basins'],
+  },
+  mekong: {
+    id: 'mekong',
+    name: 'Mekong',
+    aliases: ['Lancang', 'Tonle Sap', 'Mun'],
+    basin_area_km2: 795000,
+    dams_projects: ['Xiaowan & Nuozhadu (China Lancang)', 'Xayaburi & Don Sahong (Laos)'],
+    interlinking_projects: ['Khong–Chi–Mun Thai diversion proposals'],
+    tribunal_or_treaty: '1995 Mekong Agreement & Mekong River Commission (Thailand, Laos, Cambodia, Vietnam); China & Myanmar participate as dialogue partners.',
+    linked_lesson_ids: ['lesson_farakka', 'lesson_indian_ocean_ports'],
+    source_ids: ['src_hydrosheds_fao_basins', 'src_mea_bloc_summits'],
+  },
+  danube: {
+    id: 'danube',
+    name: 'Danube',
+    aliases: ['Inn', 'Drava', 'Sava', 'Tisza', 'Prut'],
+    basin_area_km2: 801463,
+    dams_projects: ['Iron Gate I & II (Romania–Serbia)', 'Gabčíkovo–Nagymaros (Slovakia–Hungary)'],
+    interlinking_projects: ['Rhine–Main–Danube Canal (1992, linking North Sea to Black Sea across 15 countries)'],
+    tribunal_or_treaty: 'Danube River Protection Convention (1994, ICPDR) & Belgrade Convention (1948 freedom of navigation across 19 basin countries).',
+    linked_lesson_ids: [],
+    source_ids: ['src_hydrosheds_fao_basins'],
+  },
+  rhine: {
+    id: 'rhine',
+    name: 'Rhine',
+    aliases: ['Rhein', 'Waal', 'Main', 'Neckar', 'Moselle'],
+    basin_area_km2: 185000,
+    dams_projects: ['Rotterdam Europort Tidal Barriers (Maeslantkering)', 'Kembs & Gambsheim Barrages'],
+    interlinking_projects: ['Rhine–Main–Danube Canal (linking Rhine via Main to Danube)'],
+    tribunal_or_treaty: 'Mannheim Act (1868) navigation regime & International Commission for the Protection of the Rhine (ICPR, 1999 Berne Convention).',
+    linked_lesson_ids: [],
+    source_ids: ['src_hydrosheds_fao_basins'],
+  },
+  irrawaddy: {
+    id: 'irrawaddy',
+    name: 'Irrawaddy',
+    aliases: ['Ayeyarwady', 'Chindwin'],
+    basin_area_km2: 413710,
+    dams_projects: ['Myitsone Dam (suspended)', 'Yeywa (Myitnge tributary)'],
+    interlinking_projects: ['None (paired geopolitically with Kaladan Multi-Modal corridor to the west)'],
+    tribunal_or_treaty: 'National Water Resources Committee (Myanmar); transboundary Arunachal/Nagaland headwater streams.',
+    linked_lesson_ids: ['lesson_indian_ocean_ports'],
+    source_ids: ['src_hydrosheds_fao_basins', 'src_mea_sagarmala_ports_2024'],
+  },
+  mississippi: {
+    id: 'mississippi',
+    name: 'Mississippi',
+    aliases: ['Missouri', 'Ohio', 'Arkansas', 'Red'],
+    basin_area_km2: 3220000,
+    dams_projects: ['Old River Control Structure (preventing Atchafalaya capture)', 'Garrison & Fort Peck (Missouri)', 'Upper Mississippi Lock-and-Dam 1–27'],
+    interlinking_projects: ['Chicago Sanitary and Ship Canal (Great Lakes–Mississippi waterway link)'],
+    tribunal_or_treaty: 'Mississippi River Commission (1879) & US–Canada Boundary Waters Treaty (1909) on northern Milk/Souris touches.',
+    linked_lesson_ids: ['lesson_sundarbans_slr'],
+    source_ids: ['src_hydrosheds_fao_basins'],
+  },
+};
+
+const NAME_TO_BASIN_ID = new Map<string, string>();
+for (const [id, rec] of Object.entries(RIVER_ENRICHMENT)) {
+  NAME_TO_BASIN_ID.set(id.toLowerCase(), id);
+  NAME_TO_BASIN_ID.set(rec.name.toLowerCase(), id);
+  for (const alias of rec.aliases ?? []) {
+    NAME_TO_BASIN_ID.set(alias.toLowerCase(), id);
+  }
+}
+
+/**
+ * Resolves enrichment for any river record (including all 1,193 records in public/assets/globe/rivers.json),
+ * checking direct id/name, aliases, and optional parent river (`into.name`) fallback.
+ */
+export function getRiverEnrichment(
+  riverNameOrId: string,
+  parentRiverName?: string
+): RiverEnrichment | undefined {
+  const clean = riverNameOrId.trim().toLowerCase();
+  const direct = RIVER_ENRICHMENT[clean];
+  if (direct) return direct;
+  const byAlias = NAME_TO_BASIN_ID.get(clean);
+  if (byAlias) return RIVER_ENRICHMENT[byAlias];
+  if (parentRiverName) {
+    const parentId = NAME_TO_BASIN_ID.get(parentRiverName.trim().toLowerCase());
+    if (parentId) return RIVER_ENRICHMENT[parentId];
+  }
+  return undefined;
+}

@@ -435,5 +435,187 @@
       "condition": "permanent"
     }
   ],
+  "typed_causal_edges": [
+    {
+      "id": "tce_p0_01_hadley_itcz",
+      "source": "feat_hadley_cell",
+      "relation": "drives_convergence_into",
+      "target": "feat_itcz",
+      "condition": "permanent",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "necessary",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_noaa_horse_latitudes",
+          "span": "Equatorial return trade winds diverging from ~30 deg subtropical highs feed ITCZ ascent",
+          "kind": "primary"
+        },
+        {
+          "source_id": "src_ncert_physical_ch12",
+          "span": "Fundamentals of Physical Geography: atmospheric circulation and trade wind convergence",
+          "kind": "textbook"
+        }
+      ],
+      "summary": "Equatorward trade-wind return limbs of the northern and southern Hadley cells sustain convective convergence at the ITCZ."
+    },
+    {
+      "id": "tce_p0_02_itcz_sw_monsoon",
+      "source": "feat_itcz",
+      "relation": "migrates_north_to_fuel",
+      "target": "feat_sw_monsoon",
+      "condition": "month in [6,7,8,9]",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "necessary",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_ncert_india_physical",
+          "span": "Ch. 4 Climate: northward shift of ITCZ to 20–25 deg N forming the Monsoon Trough",
+          "kind": "textbook"
+        }
+      ],
+      "summary": "Boreal summer heating shifts the ITCZ over the Indo-Gangetic Plain, pulling SE trade winds across the equator as SW monsoon flow."
+    },
+    {
+      "id": "tce_p0_03_tibet_sw_monsoon",
+      "source": "feat_tibetan_plateau",
+      "relation": "thermal_low_draws",
+      "target": "feat_sw_monsoon",
+      "condition": "month in [6,7,8,9]",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "contributing",
+      "confidence": "contested",
+      "evidence": [
+        {
+          "source_id": "src_ncert_india_physical",
+          "span": "Ch. 4 Climate: intense summer heating of Tibetan Plateau generates upper-level anticyclone and low-level inflow",
+          "kind": "textbook"
+        },
+        {
+          "source_id": "src_boos_kuang_2010",
+          "span": "Nature 463:218–222 — thermal insulation by Himalayas vs elevated plateau heating",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Elevated summer heating on the Tibetan Plateau strengthens the upper-level anticyclone and cross-equatorial monsoon pressure gradient."
+    },
+    {
+      "id": "tce_p0_04_tibet_ne_monsoon",
+      "source": "feat_tibetan_plateau",
+      "relation": "winter_cooling_reinforces",
+      "target": "feat_ne_monsoon",
+      "condition": "month in [11,12,1,2]",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "contributing",
+      "confidence": "textbook",
+      "evidence": [
+        {
+          "source_id": "src_ncert_india_physical",
+          "span": "Ch. 4 Climate: winter high-pressure outflow and Subtropical Westerly Jet bifurcation",
+          "kind": "textbook"
+        }
+      ],
+      "summary": "Winter radiative cooling over Tibet and Eurasia anchors continental high pressure driving dry NE monsoon outflow toward the Indian Ocean."
+    },
+    {
+      "id": "tce_p0_05_warm_pool_walker",
+      "source": "feat_enso_warm_pool",
+      "relation": "couples_thermally_with",
+      "target": "feat_walker_circulation",
+      "condition": "permanent",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "necessary",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_noaa_pmel_elnino",
+          "span": "Pacific trade winds pile >28 C warm water in the western Pacific, driving zonal Walker overturning",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Zonal SST contrast between the Indo-Pacific Warm Pool and eastern Pacific cold tongue locks thermocline tilt to the Walker Cell."
+    },
+    {
+      "id": "tce_p0_06_walker_elnino_monsoon",
+      "source": "feat_walker_circulation",
+      "relation": "el_nino_subsidence_suppresses",
+      "target": "feat_sw_monsoon",
+      "condition": "enso == el_nino",
+      "kind": "constrains",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "contributing",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_imd_enso_faq",
+          "span": "El Niño weakens the Indian summer monsoon via eastward shift of Walker subsidence (1982, 1987, 2002, 2009, 2015)",
+          "kind": "primary"
+        },
+        {
+          "source_id": "src_climategov_monsoon_2014",
+          "span": "Eastward shift of Walker circulation during El Niño suppresses Indian convection",
+          "kind": "primary"
+        }
+      ],
+      "summary": "During El Niño, eastward displacement of Walker Cell ascent increases subsidence over the Indian Ocean and Maritime Continent."
+    },
+    {
+      "id": "tce_p0_07_walker_lanina_monsoon",
+      "source": "feat_walker_circulation",
+      "relation": "la_nina_ascent_strengthens",
+      "target": "feat_sw_monsoon",
+      "condition": "enso == la_nina",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "contributing",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_noaa_nos_ninonina",
+          "span": "Stronger trade winds intensify western Pacific Warm Pool convection",
+          "kind": "primary"
+        },
+        {
+          "source_id": "src_imd_enso_faq",
+          "span": "La Niña favours above-normal Indian Summer Monsoon rainfall",
+          "kind": "primary"
+        }
+      ],
+      "summary": "During La Niña, intensified Pacific trades deepen the Warm Pool and reinforce Walker ascent favoring Indian monsoon rainfall."
+    },
+    {
+      "id": "tce_p0_08_amoc_itcz",
+      "source": "feat_amoc",
+      "relation": "stabilizes_latitude_of",
+      "target": "feat_itcz",
+      "condition": "permanent",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "contributing",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_noaa_amoc_ocean",
+          "span": "Cross-equatorial Atlantic heat transport keeps the mean tropical rainbelt north of the equator",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Northward cross-equatorial ocean heat transport by the AMOC maintains warmer Northern Hemisphere SSTs that bias the ITCZ northward."
+    }
+  ],
   "historical_anchors": []
 }

@@ -1,4 +1,8 @@
 import type { SourceRecord } from '../../types/earthSystems';
+import { SOURCES_FEATURES } from './sourcesFeatures';
+import { SOURCES_HISTORY } from './sourcesHistory';
+import { SOURCES_LESSONS } from './sourcesLessons';
+import { SOURCES_PHENOMENA } from './sourcesPhenomena';
 
 /**
  * Central cited source registry for Tark's Earth-Systems Reasoning Engine.
@@ -565,6 +569,10 @@ export const SOURCES: Record<string, SourceRecord> = {
     retrieved_at: '2026-12-18',
     note: 'Monthly mean u and v winds used by Sail it yourself, thinned to a 5° grid (scripts/globe/build_winds.py).',
   },
+  ...SOURCES_HISTORY,
+  ...SOURCES_LESSONS,
+  ...SOURCES_FEATURES,
+  ...SOURCES_PHENOMENA,
 };
 
 export function getSourceRecord(id: string): SourceRecord | undefined {

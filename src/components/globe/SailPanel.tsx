@@ -119,13 +119,15 @@ interface SailPanelProps {
   onFly: (lat: number, lon: number) => void;
   onClose: () => void;
   onOpenConcept?: (id: string) => void;
+  /** Start straight into this voyage (from a phenomenon's Show me). */
+  initialVoyageId?: string | null;
 }
 
 /**
  * "Sail it yourself": pick a voyage, steer with the compass, and let the real monthly winds
  * decide how far you get. The lesson (the volta do mar) is discovered, then explained.
  */
-export default function SailPanel({ isSea, onFly, onClose, onOpenConcept }: SailPanelProps) {
+export default function SailPanel({ isSea, onFly, onClose, onOpenConcept, initialVoyageId }: SailPanelProps) {
   const session = useSailSession();
   const { mission, state, readout } = session;
   const [winds, setWinds] = useState<WindField | null>(null);
@@ -160,6 +162,14 @@ export default function SailPanel({ isSea, onFly, onClose, onOpenConcept }: Sail
     },
     [onFly]
   );
+
+  // Opened from a phenomenon's Show me: start that voyage straight away. Keyed on the id alone,
+  // so a remount (StrictMode, or reopening) starts it afresh rather than leaving the chooser.
+  useEffect(() => {
+    const m = initialVoyageId ? VOYAGES.find((v) => v.id === initialVoyageId) : undefined;
+    if (m) begin(m);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialVoyageId]);
 
   const steer = useCallback((deg: number) => {
     const s = sailStore.get().state;

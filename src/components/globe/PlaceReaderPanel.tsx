@@ -12,6 +12,9 @@ import { formatLatLon } from './globeLenses';
 import { LinkedText } from './conceptLinks';
 import PlaceTimeline from './PlaceTimeline';
 import SoilProfilePanel from './SoilProfilePanel';
+import { lazy, Suspense } from 'react';
+
+const PlaceDepth = lazy(() => import('./PlaceDepth'));
 
 interface PlaceReaderPanelProps {
   report: PlaceReport | null;
@@ -446,6 +449,10 @@ export default function PlaceReaderPanel({
                 </ul>
               </section>
             )}
+
+            <Suspense fallback={null}>
+              <PlaceDepth lat={report.lat} lon={report.lon} iso3={report.countryIso3} isOcean={report.isOcean} />
+            </Suspense>
 
             {(dossierIso || (atlasIso && onOpenAtlas)) && (
               <section className={`${section} space-y-2`}>

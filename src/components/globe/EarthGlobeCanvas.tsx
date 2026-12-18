@@ -1,3 +1,4 @@
+import DeepTimeLayer from './DeepTimeLayer';
 import SailLayer from './SailLayer';
 import OscillationLayer from './OscillationLayer';
 import type { IodPhase } from '../../data/earth-systems/oscillations';
@@ -137,6 +138,8 @@ interface EarthGlobeCanvasProps {
   placePin?: [number, number] | null;
   /** Click on bare ground or sea: read that place. */
   onPickPlace?: (lat: number, lon: number) => void;
+  /** Drawing or guessing: every click picks a point, even one that lands on a river or marker. */
+  pickEveryClick?: boolean;
   /** Tapping a river label. */
   onSelectRiver?: (riverId: string) => void;
   /** Every river, for the reference network. */
@@ -158,6 +161,10 @@ interface EarthGlobeCanvasProps {
   dayNight?: { on: boolean; hourUtc: number };
   /** Distance tool end-points. */
   measurePoints?: LatLon[];
+  /** A lesson's draw-line prompt: the student's line and, once checked, the true one. */
+  lessonLine?: { drawn: LatLon[]; truth: LatLon[] | null } | null;
+  /** Deep Time: which reconstruction (millions of years ago) to draw, or null for none. */
+  deepTimeMa?: number | null;
   /** Physical (relief) or political (country fills) map; political shows once the map is flat. */
   mapStyle?: MapStyle;
   colourBy?: PoliticalColourBy;
@@ -547,6 +554,39 @@ const GlobeLabelLayer = memo(function GlobeLabelLayer({
  * (constant bearing, dashed). Drawn on the sphere, so on the map they bend exactly as the
  * projection bends them: on Mercator the rhumb line is the straight one.
  */
+/** Draw-line prompts: the student's line in amber, the true line in teal once they check. */
+function LessonLineOverlay({
+  line,
+  morphInfluence,
+  elevGrid,
+}: {
+  line: { drawn: LatLon[]; truth: LatLon[] | null };
+  morphInfluence: number;
+  elevGrid: ElevGrid | null;
+}) {
+  const lift = useCallback(
+    ([lat, lon]: LatLon): [number, number, number] =>
+      latLonToVector3(lat, lon, 1.0 + Math.max(0, getTerrainDelta(lat, lon, morphInfluence, elevGrid)) + 0.005),
+    [morphInfluence, elevGrid]
+  );
+  // Follow the curve of the Earth between clicks, not a chord through it
+  const path = useCallback(
+    (pts: LatLon[]) => pts.slice(1).flatMap((p, i) => greatCirclePoints(pts[i], p).map(lift)),
+    [lift]
+  );
+  const drawn = useMemo(() => (line.drawn.length > 1 ? path(line.drawn) : null), [line.drawn, path]);
+  const truth = useMemo(() => (line.truth && line.truth.length > 1 ? path(line.truth) : null), [line.truth, path]);
+  return (
+    <>
+      {line.drawn.map((p, i) => (
+        <PlacePin key={`ll${i}`} latLon={p} morphInfluence={morphInfluence} elevGrid={elevGrid} variant="measure" />
+      ))}
+      {drawn && <Line points={drawn} color="#fbbf24" lineWidth={2.6} transparent opacity={0.95} raycast={() => null} />}
+      {truth && <Line points={truth} color="#5fc4d4" lineWidth={2.6} dashed dashSize={0.02} gapSize={0.012} transparent opacity={0.95} raycast={() => null} />}
+    </>
+  );
+}
+
 function MeasureOverlay({
   points,
   morphInfluence,
@@ -934,6 +974,8 @@ interface GlobeSceneProps {
   mapProjection: MapProjection;
   dayNight: { on: boolean; hourUtc: number };
   measurePoints: LatLon[];
+  lessonLine: { drawn: LatLon[]; truth: LatLon[] | null } | null;
+  deepTimeMa: number | null;
   mapStyle: MapStyle;
   colourBy: PoliticalColourBy;
   bloc: string;
@@ -975,6 +1017,8 @@ function GlobeScene({
   mapProjection,
   dayNight,
   measurePoints,
+  lessonLine,
+  deepTimeMa,
   mapStyle,
   colourBy,
   bloc,
@@ -1995,12 +2039,14 @@ function GlobeScene({
       />
       <PlacePin latLon={placePin} morphInfluence={morphInfluence} elevGrid={elevGrid} />
       <MeasureOverlay points={measurePoints} morphInfluence={morphInfluence} elevGrid={elevGrid} />
+      {lessonLine && <LessonLineOverlay line={lessonLine} morphInfluence={morphInfluence} elevGrid={elevGrid} />}
       <TradeArcs arcs={arcs} />
       <RiverFocusLines river={riverFocus} />
       <BiomeLayer on={biomesOn} focus={biomeFocus} />
       <SoilLayer on={soilsOn} />
       <OscillationLayer ensoPhase={ensoPhase} iodPhase={iodPhase} on />
       <SailLayer />
+      <DeepTimeLayer ma={deepTimeMa} />
       <StoryMarkers pins={storyPins} morphInfluence={morphInfluence} elevGrid={elevGrid} />
       <PoliticalLayer atlas={atlas} mapStyle={mapStyle} colourBy={colourBy} bloc={bloc} highlight={highlight} />
       <DetailPatchLoader />
@@ -2520,6 +2566,7 @@ export default function EarthGlobeCanvas(props: EarthGlobeCanvasProps) {
   const pickRef = useRef<((ndcX: number, ndcY: number) => [number, number] | null) | null>(null);
   const labels = props.labels ?? NO_LABELS;
   const { onPickPlace } = props;
+  const downAt = useRef<[number, number] | null>(null);
 
   // Start already facing the opening region instead of flying in from the North Atlantic
   const initialCameraPosition = useMemo<[number, number, number]>(() => {
@@ -2604,6 +2651,20 @@ export default function EarthGlobeCanvas(props: EarthGlobeCanvasProps) {
       data-testid="earth-globe-canvas"
       onPointerMove={handlePointerMove}
       onPointerLeave={hideBiomeChip}
+      onPointerDown={(e) => {
+        downAt.current = [e.clientX, e.clientY];
+      }}
+      onClickCapture={(e) => {
+        // Drawing or guessing: any click that was not a drag picks the ground under it
+        if (!props.pickEveryClick || !onPickPlace || !pickRef.current || !wrapperRef.current) return;
+        const d = downAt.current;
+        if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 5) return;
+        const rect = wrapperRef.current.getBoundingClientRect();
+        const hit = pickRef.current(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+        if (!hit) return;
+        e.stopPropagation();
+        onPickPlace(hit[0], hit[1]);
+      }}
       className="relative w-full h-full overflow-hidden select-none bg-[radial-gradient(ellipse_at_50%_45%,#0b1d3d_0%,#071630_38%,#050b1a_72%)]"
     >
       <WebGLErrorBoundary onError={props.onWebGLError} fallback={props.fallbackUI}>
@@ -2613,7 +2674,7 @@ export default function EarthGlobeCanvas(props: EarthGlobeCanvasProps) {
           gl={{ antialias: true, powerPreference: 'high-performance', alpha: true }}
           onPointerMissed={(e) => {
             // A click that hit no interactive line or marker: read the ground under it
-            if (!onPickPlace || !pickRef.current || !wrapperRef.current) return;
+            if (props.pickEveryClick || !onPickPlace || !pickRef.current || !wrapperRef.current) return;
             const rect = wrapperRef.current.getBoundingClientRect();
             const x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
             const y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -2654,6 +2715,8 @@ export default function EarthGlobeCanvas(props: EarthGlobeCanvasProps) {
               mapProjection={props.mapProjection ?? 'equirect'}
               dayNight={props.dayNight ?? NO_DAY_NIGHT}
               measurePoints={props.measurePoints ?? NO_POINTS}
+              lessonLine={props.lessonLine ?? null}
+              deepTimeMa={props.deepTimeMa ?? null}
               mapStyle={props.mapStyle ?? 'physical'}
               colourBy={props.colourBy ?? 'countries'}
               bloc={props.bloc ?? 'asean'}

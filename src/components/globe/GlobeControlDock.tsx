@@ -109,6 +109,7 @@ interface GlobeLensDeckProps {
   onChangeIodPhase: (phase: IodPhase) => void;
   /** Opens “Sail it yourself”. */
   onOpenSail?: () => void;
+  onOpenPhenomena?: () => void;
   activeOrographicBarrier: OrographicBarrierKey | null;
   onTriggerOrographic: (barrier: OrographicBarrierKey) => void;
   activeRiverKey: RiverTraceKey | null;
@@ -151,6 +152,7 @@ export default function GlobeLensDeck({
   iodPhase,
   onChangeIodPhase,
   onOpenSail,
+  onOpenPhenomena,
   activeOrographicBarrier,
   onTriggerOrographic,
   activeRiverKey,
@@ -319,6 +321,16 @@ export default function GlobeLensDeck({
               >
                 <span className="block font-sans text-[12px] font-semibold uppercase tracking-[0.08em] text-[#eca058]">Sail it yourself</span>
                 <span className="block mt-0.5 font-serif text-[15px] leading-snug text-[#f4ecd8]">Steer a caravel on the real winds. Can you get it home?</span>
+              </button>
+            )}
+            {onOpenPhenomena && (
+              <button
+                type="button"
+                data-testid="phenomena-open"
+                onClick={onOpenPhenomena}
+                className={`font-sans text-[13px] text-[#7fd6e4] hover:underline underline-offset-2 cursor-pointer ${focusRing}`}
+              >
+                Gyres, monsoons, solar storms: all named phenomena
               </button>
             )}
           </div>

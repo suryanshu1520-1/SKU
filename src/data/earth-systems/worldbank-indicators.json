@@ -1,0 +1,2801 @@
+{
+  "countries": {
+    "AFG": {
+      "capital": "Kabul",
+      "groups": [
+        "south_asia_neighbours"
+      ],
+      "income_level": "Low income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 1.85,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 20.0,
+          "year": 2022
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 83.76,
+          "year": 2024
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 17778508876,
+          "year": 2024
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 1.87,
+          "year": 2024
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 416.87,
+          "year": 2024
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 43844111,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 25.94,
+          "year": 2025
+        }
+      },
+      "iso3": "AFG",
+      "name": "Afghanistan",
+      "region": "Middle East, North Africa, Afghanistan & Pakistan"
+    },
+    "ARG": {
+      "capital": "Buenos Aires",
+      "groups": [
+        "g20_sovereign"
+      ],
+      "income_level": "Upper middle income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 17.09,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 9.2,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 30.35,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 685206867644,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 4.48,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 14944.08,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 45851378,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 92.35,
+          "year": 2025
+        }
+      },
+      "iso3": "ARG",
+      "name": "Argentina",
+      "region": "Latin America & Caribbean "
+    },
+    "AUS": {
+      "capital": "Canberra",
+      "groups": [
+        "g20_sovereign"
+      ],
+      "income_level": "High income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 17.37,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 12.3,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 46.33,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 1804898443664,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 1.58,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 65368.76,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 27611026,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 87.72,
+          "year": 2025
+        }
+      },
+      "iso3": "AUS",
+      "name": "Australia",
+      "region": "East Asia & Pacific"
+    },
+    "BGD": {
+      "capital": "Dhaka",
+      "groups": [
+        "south_asia_neighbours"
+      ],
+      "income_level": "Lower middle income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 14.4,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 25.0,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 27.95,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 456319229256,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 3.49,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 2597.34,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 175686899,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 33.24,
+          "year": 2025
+        }
+      },
+      "iso3": "BGD",
+      "name": "Bangladesh",
+      "region": "South Asia"
+    },
+    "BRA": {
+      "capital": "Brasilia",
+      "groups": [
+        "g20_sovereign"
+      ],
+      "income_level": "Upper middle income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 58.55,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 46.5,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 35.29,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 2279920092492,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 2.29,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 10713.29,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 212812405,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 88.18,
+          "year": 2025
+        }
+      },
+      "iso3": "BRA",
+      "name": "Brazil",
+      "region": "Latin America & Caribbean "
+    },
+    "BRN": {
+      "capital": "Bandar Seri Begawan",
+      "groups": [
+        "asean"
+      ],
+      "income_level": "High income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 72.11,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 0.0,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 123.9,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 14997074782,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 0.98,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 32159.79,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 466330,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 75.01,
+          "year": 2025
+        }
+      },
+      "iso3": "BRN",
+      "name": "Brunei Darussalam",
+      "region": "East Asia & Pacific"
+    },
+    "BTN": {
+      "capital": "Thimphu",
+      "groups": [
+        "south_asia_neighbours"
+      ],
+      "income_level": "Lower middle income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 70.35,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 82.5,
+          "year": 2022
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 104.63,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 3654054510,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 8.52,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 4586.59,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 796682,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 43.43,
+          "year": 2025
+        }
+      },
+      "iso3": "BTN",
+      "name": "Bhutan",
+      "region": "South Asia"
+    },
+    "CAN": {
+      "capital": "Ottawa",
+      "groups": [
+        "g20_sovereign"
+      ],
+      "income_level": "High income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 41.97,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 23.8,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 63.52,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 2321181506742,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 1.85,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 55728.44,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 41651653,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 82.88,
+          "year": 2025
+        }
+      },
+      "iso3": "CAN",
+      "name": "Canada",
+      "region": "North America"
+    },
+    "CHN": {
+      "capital": "Beijing",
+      "groups": [
+        "g20_sovereign"
+      ],
+      "income_level": "Upper middle income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 24.02,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 15.2,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 37.96,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 19498039388043,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 4.96,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 13861.97,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 1406585000,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 66.34,
+          "year": 2025
+        }
+      },
+      "iso3": "CHN",
+      "name": "China",
+      "region": "East Asia & Pacific"
+    },
+    "DEU": {
+      "capital": "Berlin",
+      "groups": [
+        "g20_sovereign"
+      ],
+      "income_level": "High income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 32.84,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 17.6,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 77.97,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 5118495916655,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 0.23,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 61283.11,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 83522129,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 82.14,
+          "year": 2025
+        }
+      },
+      "iso3": "DEU",
+      "name": "Germany",
+      "region": "Europe & Central Asia"
+    },
+    "FRA": {
+      "capital": "Paris",
+      "groups": [
+        "g20_sovereign"
+      ],
+      "income_level": "High income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 32.85,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 16.2,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 67.97,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 3379842729587,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 0.8,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 48985.03,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 68997455,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 78.84,
+          "year": 2025
+        }
+      },
+      "iso3": "FRA",
+      "name": "France",
+      "region": "Europe & Central Asia"
+    },
+    "GBR": {
+      "capital": "London",
+      "groups": [
+        "g20_sovereign"
+      ],
+      "income_level": "High income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 13.5,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 12.2,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 61.28,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 4008819486937,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 1.31,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 57679.2,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 69502000,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 83.32,
+          "year": 2025
+        }
+      },
+      "iso3": "GBR",
+      "name": "United Kingdom",
+      "region": "Europe & Central Asia"
+    },
+    "IDN": {
+      "capital": "Jakarta",
+      "groups": [
+        "asean",
+        "g20_sovereign"
+      ],
+      "income_level": "Upper middle income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 50.67,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 20.2,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 43.39,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 1445642584145,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 5.11,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 5059.63,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 285721236,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 59.39,
+          "year": 2025
+        }
+      },
+      "iso3": "IDN",
+      "name": "Indonesia",
+      "region": "East Asia & Pacific"
+    },
+    "IND": {
+      "capital": "New Delhi",
+      "groups": [
+        "g20_sovereign",
+        "india"
+      ],
+      "income_level": "Lower middle income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 24.44,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 34.9,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 46.67,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 3908963178796,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 7.82,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 2670.3,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 1463865525,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 35.69,
+          "year": 2025
+        }
+      },
+      "iso3": "IND",
+      "name": "India",
+      "region": "South Asia"
+    },
+    "ITA": {
+      "capital": "Rome",
+      "groups": [
+        "g20_sovereign"
+      ],
+      "income_level": "High income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 31.82,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 17.5,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 61.83,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 2559414630840,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 0.62,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 43421.75,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 58943146,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 69.68,
+          "year": 2025
+        }
+      },
+      "iso3": "ITA",
+      "name": "Italy",
+      "region": "Europe & Central Asia"
+    },
+    "JPN": {
+      "capital": "Tokyo",
+      "groups": [
+        "g20_sovereign"
+      ],
+      "income_level": "High income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 68.34,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 8.8,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 44.85,
+          "year": 2024
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 4435162999977,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 1.19,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 35951.04,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 123366734,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 92.3,
+          "year": 2025
+        }
+      },
+      "iso3": "JPN",
+      "name": "Japan",
+      "region": "East Asia & Pacific"
+    },
+    "KHM": {
+      "capital": "Phnom Penh",
+      "groups": [
+        "asean"
+      ],
+      "income_level": "Lower middle income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 37.63,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 52.4,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 136.09,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 51267065843,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 5.35,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 2872.43,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 17847982,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 41.11,
+          "year": 2025
+        }
+      },
+      "iso3": "KHM",
+      "name": "Cambodia",
+      "region": "East Asia & Pacific"
+    },
+    "KOR": {
+      "capital": "Seoul",
+      "groups": [
+        "g20_sovereign"
+      ],
+      "income_level": "High income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 64.37,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 3.6,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 86.51,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 1881747723984,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 1.14,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 36408.31,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 51684564,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 81.17,
+          "year": 2025
+        }
+      },
+      "iso3": "KOR",
+      "name": "Korea, Rep.",
+      "region": "East Asia & Pacific"
+    },
+    "LAO": {
+      "capital": "Vientiane",
+      "groups": [
+        "asean"
+      ],
+      "income_level": "Lower middle income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 56.64,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 49.2,
+          "year": 2022
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 75.09,
+          "year": 2016
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 18302970218,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 4.83,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 2324.76,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 7873046,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 40.31,
+          "year": 2025
+        }
+      },
+      "iso3": "LAO",
+      "name": "Lao PDR",
+      "region": "East Asia & Pacific"
+    },
+    "LKA": {
+      "capital": "Colombo",
+      "groups": [
+        "south_asia_neighbours"
+      ],
+      "income_level": "Upper middle income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 34.36,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 48.8,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 41.81,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 108825231841,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 4.95,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 5002.08,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 21756000,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 20.45,
+          "year": 2025
+        }
+      },
+      "iso3": "LKA",
+      "name": "Sri Lanka",
+      "region": "South Asia"
+    },
+    "MDV": {
+      "capital": "Male",
+      "groups": [
+        "south_asia_neighbours"
+      ],
+      "income_level": "Upper middle income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 12.48,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 1.2,
+          "year": 2022
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 149.02,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 7742275185,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 6.32,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 14617.0,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 529676,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 42.51,
+          "year": 2025
+        }
+      },
+      "iso3": "MDV",
+      "name": "Maldives",
+      "region": "South Asia"
+    },
+    "MEX": {
+      "capital": "Mexico City",
+      "groups": [
+        "g20_sovereign"
+      ],
+      "income_level": "Upper middle income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 34.15,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 13.0,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 80.68,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 1835039399230,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 0.5,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 13907.41,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 131946900,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 80.04,
+          "year": 2025
+        }
+      },
+      "iso3": "MEX",
+      "name": "Mexico",
+      "region": "Latin America & Caribbean "
+    },
+    "MMR": {
+      "capital": "Naypyidaw",
+      "groups": [
+        "asean"
+      ],
+      "income_level": "Lower middle income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 41.96,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 62.9,
+          "year": 2021
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 84501873571,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": -2.01,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 1540.58,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 54850648,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 30.58,
+          "year": 2025
+        }
+      },
+      "iso3": "MMR",
+      "name": "Myanmar",
+      "region": "East Asia & Pacific"
+    },
+    "MYS": {
+      "capital": "Kuala Lumpur",
+      "groups": [
+        "asean"
+      ],
+      "income_level": "Upper middle income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 57.66,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 7.5,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 138.98,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 472730756807,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 5.15,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 13139.5,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 35977838,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 77.39,
+          "year": 2025
+        }
+      },
+      "iso3": "MYS",
+      "name": "Malaysia",
+      "region": "East Asia & Pacific"
+    },
+    "NPL": {
+      "capital": "Kathmandu",
+      "groups": [
+        "south_asia_neighbours"
+      ],
+      "income_level": "Lower middle income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 43.6,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 73.7,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 42.55,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 45489810283,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 4.43,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 1535.88,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 29618118,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 67.0,
+          "year": 2025
+        }
+      },
+      "iso3": "NPL",
+      "name": "Nepal",
+      "region": "South Asia"
+    },
+    "PAK": {
+      "capital": "Islamabad",
+      "groups": [
+        "south_asia_neighbours"
+      ],
+      "income_level": "Lower middle income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 4.11,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 41.6,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 27.22,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 408629049469,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 3.74,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 1601.09,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 255219554,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 39.53,
+          "year": 2025
+        }
+      },
+      "iso3": "PAK",
+      "name": "Pakistan",
+      "region": "Middle East, North Africa, Afghanistan & Pakistan"
+    },
+    "PHL": {
+      "capital": "Manila",
+      "groups": [
+        "asean"
+      ],
+      "income_level": "Upper middle income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 24.81,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 28.0,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 66.79,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 487086127339,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 4.4,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 4170.72,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 116786962,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 55.77,
+          "year": 2025
+        }
+      },
+      "iso3": "PHL",
+      "name": "Philippines",
+      "region": "East Asia & Pacific"
+    },
+    "RUS": {
+      "capital": "Moscow",
+      "groups": [
+        "g20_sovereign"
+      ],
+      "income_level": "High income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 50.79,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 3.5,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 33.71,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 2561310169359,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 1.0,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 17546.61,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 143513328,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 75.25,
+          "year": 2025
+        }
+      },
+      "iso3": "RUS",
+      "name": "Russian Federation",
+      "region": "Europe & Central Asia"
+    },
+    "SAU": {
+      "capital": "Riyadh",
+      "groups": [
+        "g20_sovereign"
+      ],
+      "income_level": "High income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 1.29,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 0.1,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 57.99,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 1273554666667,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 4.59,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 34445.02,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 36973555,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 84.61,
+          "year": 2025
+        }
+      },
+      "iso3": "SAU",
+      "name": "Saudi Arabia",
+      "region": "Middle East, North Africa, Afghanistan & Pakistan"
+    },
+    "SGP": {
+      "capital": "Singapore",
+      "groups": [
+        "asean"
+      ],
+      "income_level": "High income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 21.8,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 1.1,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 320.31,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 603869516999,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 5.03,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 98813.98,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 6111175,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 100.0,
+          "year": 2025
+        }
+      },
+      "iso3": "SGP",
+      "name": "Singapore",
+      "region": "East Asia & Pacific"
+    },
+    "THA": {
+      "capital": "Bangkok",
+      "groups": [
+        "asean"
+      ],
+      "income_level": "Upper middle income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 38.73,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 19.0,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 138.55,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 576949980155,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 2.44,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 8055.73,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 71619863,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 62.8,
+          "year": 2025
+        }
+      },
+      "iso3": "THA",
+      "name": "Thailand",
+      "region": "East Asia & Pacific"
+    },
+    "TLS": {
+      "capital": "Dili",
+      "groups": [
+        "asean"
+      ],
+      "income_level": "Lower middle income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 70.96,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 11.4,
+          "year": 2022
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 89.37,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 2000599600,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 6.92,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 1410.35,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 1418517,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 28.79,
+          "year": 2025
+        }
+      },
+      "iso3": "TLS",
+      "name": "Timor-Leste",
+      "region": "East Asia & Pacific"
+    },
+    "TUR": {
+      "capital": "Ankara",
+      "groups": [
+        "g20_sovereign"
+      ],
+      "income_level": "Upper middle income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 29.48,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 12.0,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 49.75,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 1602859554620,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 3.74,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 18664.26,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 85878556,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 89.49,
+          "year": 2025
+        }
+      },
+      "iso3": "TUR",
+      "name": "Turkiye",
+      "region": "Europe & Central Asia"
+    },
+    "USA": {
+      "capital": "Washington D.C.",
+      "groups": [
+        "g20_sovereign"
+      ],
+      "income_level": "High income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 33.78,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 10.9,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 25.02,
+          "year": 2024
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 30769700000000,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 2.16,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 90026.52,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 341784857,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 80.19,
+          "year": 2025
+        }
+      },
+      "iso3": "USA",
+      "name": "United States",
+      "region": "North America"
+    },
+    "VNM": {
+      "capital": "Hanoi",
+      "groups": [
+        "asean"
+      ],
+      "income_level": "Upper middle income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 47.12,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 24.2,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 190.34,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 514697215172,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 8.02,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 5065.99,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 101598527,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 38.83,
+          "year": 2025
+        }
+      },
+      "iso3": "VNM",
+      "name": "Viet Nam",
+      "region": "East Asia & Pacific"
+    },
+    "ZAF": {
+      "capital": "Pretoria",
+      "groups": [
+        "g20_sovereign"
+      ],
+      "income_level": "Upper middle income",
+      "indicators": {
+        "AG.LND.FRST.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "AG.LND.FRST.ZS",
+          "label": "Forest area (% of land area)",
+          "unit": "% of land area",
+          "value": 18.79,
+          "year": 2024
+        },
+        "EG.FEC.RNEW.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "EG.FEC.RNEW.ZS",
+          "label": "Renewable energy consumption (% of total final energy)",
+          "unit": "% of total final energy",
+          "value": 9.7,
+          "year": 2021
+        },
+        "NE.TRD.GNFS.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NE.TRD.GNFS.ZS",
+          "label": "Trade (% of GDP)",
+          "unit": "% of GDP",
+          "value": 57.6,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.CD",
+          "label": "GDP (current US$)",
+          "unit": "current US$",
+          "value": 449658292724,
+          "year": 2025
+        },
+        "NY.GDP.MKTP.KD.ZG": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)",
+          "unit": "%",
+          "value": 0.95,
+          "year": 2025
+        },
+        "NY.GDP.PCAP.CD": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "NY.GDP.PCAP.CD",
+          "label": "GDP per capita (current US$)",
+          "unit": "current US$",
+          "value": 6944.82,
+          "year": 2025
+        },
+        "SP.POP.TOTL": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.POP.TOTL",
+          "label": "Population, total",
+          "unit": "persons",
+          "value": 64747319,
+          "year": 2025
+        },
+        "SP.URB.TOTL.IN.ZS": {
+          "attribution": "World Bank Open Data (CC BY 4.0)",
+          "code": "SP.URB.TOTL.IN.ZS",
+          "label": "Urban population (% of total population)",
+          "unit": "%",
+          "value": 63.82,
+          "year": 2025
+        }
+      },
+      "iso3": "ZAF",
+      "name": "South Africa",
+      "region": "Sub-Saharan Africa "
+    }
+  },
+  "meta": {
+    "attribution": "World Bank Open Data (CC BY 4.0)",
+    "groups": {
+      "asean": [
+        "BRN",
+        "IDN",
+        "KHM",
+        "LAO",
+        "MMR",
+        "MYS",
+        "PHL",
+        "SGP",
+        "THA",
+        "TLS",
+        "VNM"
+      ],
+      "g20_sovereign": [
+        "ARG",
+        "AUS",
+        "BRA",
+        "CAN",
+        "CHN",
+        "DEU",
+        "FRA",
+        "GBR",
+        "IDN",
+        "IND",
+        "ITA",
+        "JPN",
+        "KOR",
+        "MEX",
+        "RUS",
+        "SAU",
+        "TUR",
+        "USA",
+        "ZAF"
+      ],
+      "india": [
+        "IND"
+      ],
+      "south_asia_neighbours": [
+        "AFG",
+        "BGD",
+        "BTN",
+        "LKA",
+        "MDV",
+        "NPL",
+        "PAK"
+      ]
+    },
+    "indicator_codes": [
+      "NY.GDP.MKTP.CD",
+      "NY.GDP.PCAP.CD",
+      "SP.POP.TOTL",
+      "NY.GDP.MKTP.KD.ZG",
+      "NE.TRD.GNFS.ZS",
+      "AG.LND.FRST.ZS",
+      "EG.FEC.RNEW.ZS",
+      "SP.URB.TOTL.IN.ZS"
+    ],
+    "iso3_count": 36,
+    "licence": "CC BY 4.0",
+    "licence_class": "cc_by",
+    "source": "World Bank Open Data API v2",
+    "source_id": "src_worldbank_open_data",
+    "url": "https://data.worldbank.org/"
+  }
+}

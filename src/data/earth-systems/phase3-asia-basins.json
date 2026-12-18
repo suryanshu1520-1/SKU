@@ -779,6 +779,324 @@
       "condition": "permanent"
     }
   ],
+  "typed_causal_edges": [
+    {
+      "id": "tce_p3_01_karakoram_indus",
+      "source": "feat_karakoram_pamir",
+      "relation": "glacial_melt_feeds",
+      "target": "feat_river_indus",
+      "condition": "permanent",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "necessary",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_ncert_india_physical",
+          "span": "Ch. 3 Drainage: Indus snow- and glacier-fed Himalayan/Karakoram headwaters",
+          "kind": "textbook"
+        },
+        {
+          "source_id": "src_iwt_1960_and_2025",
+          "span": "Upper Indus and western tributaries dependent on Himalayan-Karakoram cryosphere",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Karakoram and Western Himalayan glaciers provide the dominant summer snowmelt runoff for the perennial Indus River."
+    },
+    {
+      "id": "tce_p3_02_himalayas_ganga",
+      "source": "feat_himalayas_barrier",
+      "relation": "monsoon_snowmelt_feeds",
+      "target": "feat_river_ganga",
+      "condition": "permanent",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "necessary",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_cwc_2024_assessment",
+          "span": "Ganga basin average annual availability 581.75 BCM",
+          "kind": "primary"
+        },
+        {
+          "source_id": "src_ncert_india_physical",
+          "span": "Ch. 3 Drainage: Gangotri–Alaknanda glacial headwaters and southern Himalayan monsoon capture",
+          "kind": "textbook"
+        }
+      ],
+      "summary": "Himalayan snowmelt and southern-slope orographic monsoon rains jointly supply the Ganga main stem and its left-bank tributaries."
+    },
+    {
+      "id": "tce_p3_03_tibet_brahmaputra",
+      "source": "feat_tibetan_plateau",
+      "relation": "northern_flank_feeds",
+      "target": "feat_river_brahmaputra",
+      "condition": "permanent",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "contributing",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_cwc_2024_assessment",
+          "span": "Brahmaputra basin average annual water availability 592.32 BCM",
+          "kind": "primary"
+        },
+        {
+          "source_id": "src_ncert_india_physical",
+          "span": "Ch. 3 Drainage: Yarlung Tsangpo eastward traverse north of the Himalayas before Namcha Barwa bend",
+          "kind": "textbook"
+        }
+      ],
+      "summary": "Glacial meltwater along the southern Tibetan Plateau feeds the 1,600-km Yarlung Tsangpo before it plunges into Assam as the Brahmaputra."
+    },
+    {
+      "id": "tce_p3_04_brahmaputra_ganga_delta",
+      "source": "feat_river_brahmaputra",
+      "relation": "merges_in_bengal_delta_with",
+      "target": "feat_river_ganga",
+      "condition": "permanent",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "contributing",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_hydrorivers_v1",
+          "span": "Goalundo/Aricha Jamuna–Padma confluence routing combined Himalayan sediment to Bengal Delta",
+          "kind": "primary"
+        }
+      ],
+      "summary": "The Brahmaputra (Jamuna) merges with the Ganga (Padma) at Goalundo to build the world's largest deltaic sediment plume."
+    },
+    {
+      "id": "tce_p3_05_meghna_ganga_delta",
+      "source": "feat_river_meghna",
+      "relation": "discharges_combined_delta_of",
+      "target": "feat_river_ganga",
+      "condition": "permanent",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "contributing",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_hydrorivers_v1",
+          "span": "Chandpur Padma–Meghna confluence channeling combined GBM outflow to the Bay of Bengal",
+          "kind": "primary"
+        }
+      ],
+      "summary": "The Surma–Meghna system receives the Padma–Jamuna flow at Chandpur to discharge the combined GBM basin into the Bay of Bengal."
+    },
+    {
+      "id": "tce_p3_06_tibet_yangtze",
+      "source": "feat_tibetan_plateau",
+      "relation": "eastern_plateau_feeds",
+      "target": "feat_river_yangtze",
+      "condition": "permanent",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "necessary",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_hydrorivers_v1",
+          "span": "Tanggula Range (Tibetan Plateau) Jinsha headwaters routed across Three Gorges to East China Sea",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Eastern Tibetan snowmelt and plateau topography generate the Jinsha–Yangtze trunk descending toward the Sichuan Basin and Shanghai."
+    },
+    {
+      "id": "tce_p3_07_taklamakan_yellow_loess",
+      "source": "feat_taklamakan_gobi_rainshadow",
+      "relation": "exports_aeolian_loess_into",
+      "target": "feat_river_yellow",
+      "condition": "permanent",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "necessary",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_ncert_physical_ch12",
+          "span": "Aeolian desert silt transport building the Loess Plateau eroded by the middle Yellow River",
+          "kind": "textbook"
+        }
+      ],
+      "summary": "Winter winds blow fine silt from the Taklamakan–Gobi deserts onto the Loess Plateau, giving the Yellow River its extreme sediment load."
+    },
+    {
+      "id": "tce_p3_08_tibet_mekong",
+      "source": "feat_tibetan_plateau",
+      "relation": "southeastern_gorges_feed",
+      "target": "feat_river_mekong",
+      "condition": "permanent",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "necessary",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_hydrorivers_v1",
+          "span": "Qinghai–Tibet Lancang headwaters flowing through Yunnan Three-Parallel-Rivers gorges",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Eastern Tibetan glacial headwaters feed the Lancang–Mekong dry-season baseflow down parallel tectonic gorges into Indochina."
+    },
+    {
+      "id": "tce_p3_09_arakan_irrawaddy",
+      "source": "feat_arakan_yoma",
+      "relation": "frames_central_valley_of",
+      "target": "feat_river_irrawaddy",
+      "condition": "permanent",
+      "kind": "constrains",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "necessary",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_usgs_tectonics_plate",
+          "span": "Indo-Burman Arakan accretionary ridge bounds the western Irrawaddy forearc trough",
+          "kind": "primary"
+        }
+      ],
+      "summary": "The Arakan Yoma forms the western structural wall confining the Irrawaddy River to Myanmar's north–south central trough."
+    },
+    {
+      "id": "tce_p3_10_karakoram_amu_darya",
+      "source": "feat_karakoram_pamir",
+      "relation": "glaciers_feed_endorheic",
+      "target": "feat_river_amu_darya",
+      "condition": "permanent",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "necessary",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_hydrorivers_v1",
+          "span": "Pamir–Alay Vakhsh and Panj glacial catchments feeding the Amu Darya toward the Aral Sea",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Pamir glaciers supply the exotic snowmelt sustaining the Amu Darya across the Karakum and Kyzylkum deserts."
+    },
+    {
+      "id": "tce_p3_11_tian_shan_syr_darya",
+      "source": "feat_tian_shan_kunlun",
+      "relation": "glaciers_feed_endorheic",
+      "target": "feat_river_syr_darya",
+      "condition": "permanent",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "necessary",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_hydrorivers_v1",
+          "span": "Tian Shan Naryn–Kara Darya glacial drainage through the Fergana Valley into the Small Aral Sea",
+          "kind": "primary"
+        }
+      ],
+      "summary": "High Tian Shan alpine snowpacks feed the Naryn and Syr Darya into the Fergana oasis and northern Aral basin."
+    },
+    {
+      "id": "tce_p3_12_ear_blue_nile",
+      "source": "feat_east_african_rift",
+      "relation": "highland_monsoon_feeds",
+      "target": "feat_river_blue_nile",
+      "condition": "month in [6,7,8,9]",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "necessary",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_hydrorivers_v1",
+          "span": "Ethiopian Rift Highland basalt catchment (~85% of peak Nile floodwater at Khartoum)",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Rift-uplifted Ethiopian Highlands capture June–September monsoon rain, sending the volcanic-silt Blue Nile flood pulse to Egypt."
+    },
+    {
+      "id": "tce_p3_13_ear_white_nile",
+      "source": "feat_east_african_rift",
+      "relation": "rift_lake_stabilizes",
+      "target": "feat_river_white_nile",
+      "condition": "permanent",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "necessary",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_hydrorivers_v1",
+          "span": "Lake Victoria–Albert Rift lake storage sustaining year-round White Nile baseflow",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Equatorial rift-plateau lakes regulate steady dry-season baseflow down the White Nile through the Sudd to Khartoum."
+    },
+    {
+      "id": "tce_p3_14_andes_amazon",
+      "source": "feat_andes_barrier",
+      "relation": "orographic_rainout_feeds",
+      "target": "feat_river_amazon",
+      "condition": "permanent",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "necessary",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_hydrorivers_v1",
+          "span": "Eastern Andean orographic condensation driving Strahler Order 10 Amazon discharge (~209,000 m3/s)",
+          "kind": "primary"
+        }
+      ],
+      "summary": "The eastern Andean wall forces Atlantic trade-wind moisture to condense, feeding the Amazon's sediment-rich headwaters."
+    },
+    {
+      "id": "tce_p3_15_indus_mohenjo_daro",
+      "source": "feat_river_indus",
+      "relation": "sustained_bronze_age_core_at",
+      "target": "hist_mohenjo_daro",
+      "condition": "permanent",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": -2599,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_kenoyer_harappa_indus",
+          "span": "Indus sheet-flood alluvial silt supported Bronze Age urban agriculture at Mohenjo-daro and Harappa",
+          "kind": "secondary"
+        }
+      ],
+      "summary": "Annual snowmelt and monsoon flood recession along the Indus alluvial plain enabled Bronze Age Harappan urbanism."
+    }
+  ],
   "historical_anchors": [
     {
       "id": "hist_mohenjo_daro",

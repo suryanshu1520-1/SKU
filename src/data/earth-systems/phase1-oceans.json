@@ -657,6 +657,567 @@
       "condition": "permanent"
     }
   ],
+  "typed_causal_edges": [
+    {
+      "id": "tce_p1_01_sw_monsoon_somali",
+      "source": "feat_sw_monsoon",
+      "relation": "drives_summer_reversal_of",
+      "target": "feat_somali_current",
+      "condition": "month in [6,7,8,9]",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "necessary",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_schott_somali_current",
+          "span": "Summer SW Findlater Jet wind stress drives ~3.5 m/s northeastward Somali Current and coastal upwelling",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Summer SW monsoon wind stress along East Africa drives the fast northeastward Somali Current and cold coastal upwelling."
+    },
+    {
+      "id": "tce_p1_02_ne_monsoon_somali",
+      "source": "feat_ne_monsoon",
+      "relation": "drives_winter_reversal_of",
+      "target": "feat_somali_current",
+      "condition": "month in [11,12,1,2]",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "necessary",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_schott_somali_current",
+          "span": "Winter NE monsoon reverses Somali Current southwestward along the Horn of Africa",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Winter NE monsoon outflow reverses the Somali Current southwestward, completing Earth's only semi-annually reversing boundary current."
+    },
+    {
+      "id": "tce_p1_03_somali_hippalus",
+      "source": "feat_somali_current",
+      "relation": "timed_ancient_sailings_along",
+      "target": "hist_hippalus_monsoon_trade",
+      "condition": "seasonal_reversal",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "contributing",
+      "valid_from": -99,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_whe_periplus",
+          "span": "1st-century CE Periplus of the Erythraean Sea open-ocean monsoon crossings",
+          "kind": "primary"
+        },
+        {
+          "source_id": "src_schott_somali_current",
+          "span": "Semi-annual Somali Current reversal supporting Arabian Sea seasonal navigation",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Bi-annual reversal of the Somali Current aligned with monsoon winds to synchronize Red Sea–Malabar voyages."
+    },
+    {
+      "id": "tce_p1_04_sw_monsoon_hippalus",
+      "source": "feat_sw_monsoon",
+      "relation": "enabled_eastbound_crossings_of",
+      "target": "hist_hippalus_monsoon_trade",
+      "condition": "month in [6,7,8]",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": -99,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_whe_periplus",
+          "span": "July open-sea departures from Aden/Cane straight to Muziris/Malabar on the SW monsoon",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Steady June–August SW Findlater Jet winds propelled Roman and Indian Ocean vessels eastbound across the open Arabian Sea."
+    },
+    {
+      "id": "tce_p1_05_ne_monsoon_hippalus",
+      "source": "feat_ne_monsoon",
+      "relation": "enabled_westbound_return_of",
+      "target": "hist_hippalus_monsoon_trade",
+      "condition": "month in [11,12,1,2]",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": -99,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_whe_periplus",
+          "span": "December–January NE monsoon return voyages from Malabar toward the Red Sea and East Africa",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Clear winter NE monsoon winds enabled predictable December–February return sailings from India to Arabia and Egypt."
+    },
+    {
+      "id": "tce_p1_06_walker_humboldt",
+      "source": "feat_walker_circulation",
+      "relation": "el_nino_suppresses_upwelling_in",
+      "target": "feat_humboldt_current",
+      "condition": "enso == el_nino",
+      "kind": "constrains",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "contributing",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_noaa_pmel_elnino",
+          "span": "Weakened Pacific trades deepen the eastern thermocline, suppressing cold nutrient upwelling off Peru",
+          "kind": "primary"
+        }
+      ],
+      "summary": "El Niño trade-wind relaxation flattens the Pacific thermocline and suppresses cold Humboldt coastal upwelling off Peru."
+    },
+    {
+      "id": "tce_p1_07_warm_pool_leeuwin",
+      "source": "feat_enso_warm_pool",
+      "relation": "throughflow_head_drives",
+      "target": "feat_leeuwin_current",
+      "condition": "permanent",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "necessary",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_noaa_amoc_ocean",
+          "span": "Indonesian Throughflow warm steric sea-level slope drives poleward Leeuwin shelf flow",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Warm, low-density water piled into the Indo-Pacific Warm Pool generates a steric head driving the poleward Leeuwin Current."
+    },
+    {
+      "id": "tce_p1_08_gulf_stream_amoc",
+      "source": "feat_gulf_stream",
+      "relation": "feeds_northward_heat_into",
+      "target": "feat_amoc",
+      "condition": "permanent",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "necessary",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_noaa_amoc_ocean",
+          "span": "Upper-ocean Gulf Stream/North Atlantic Current delivers warm saline water to subpolar sinking zones",
+          "kind": "primary"
+        }
+      ],
+      "summary": "The Gulf Stream and North Atlantic Current transport warm, salty subtropical water into subpolar deep-water formation regions."
+    },
+    {
+      "id": "tce_p1_09_amoc_giuk",
+      "source": "feat_amoc",
+      "relation": "channels_overflow_across",
+      "target": "hist_giuk_gap",
+      "condition": "permanent",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": 1940,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_noaa_amoc_ocean",
+          "span": "Denmark Strait and Iceland–Scotland submarine sills channel cold North Atlantic Deep Water overflow",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Submarine volcanic ridges across the GIUK Gap channel cold AMOC overflow and created Cold War acoustic naval chokepoints."
+    },
+    {
+      "id": "tce_p1_10_agulhas_amoc",
+      "source": "feat_agulhas_current",
+      "relation": "leaks_warm_eddies_to_sustain",
+      "target": "feat_amoc",
+      "condition": "permanent",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "physical",
+      "strength": "contributing",
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_noaa_amoc_ocean",
+          "span": "Agulhas Leakage rings supply warm salty Indian Ocean water into the South Atlantic AMOC return limb",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Warm, saline Agulhas Rings shed south of Cape Agulhas enter the South Atlantic to sustain AMOC salt balance."
+    },
+    {
+      "id": "tce_p1_11_acc_drake",
+      "source": "feat_acc_current",
+      "relation": "funnels_through",
+      "target": "hist_drake_passage",
+      "condition": "permanent",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": 1578,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_usgs_tectonics_plate",
+          "span": "Cenozoic opening of Drake Passage enabled uninterrupted ~135 Sv eastward ACC transport",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Unimpeded Southern Westerlies funnel the ~135 Sv Antarctic Circumpolar Current through the 800-km Drake Passage constriction."
+    },
+    {
+      "id": "tce_p1_12_indian_ridge_bab_el_mandeb",
+      "source": "feat_indian_ocean_ridge",
+      "relation": "rifted_open_gateway_at",
+      "target": "hist_bab_el_mandeb",
+      "condition": "permanent",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": 1,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_usgs_tectonics_plate",
+          "span": "Carlsberg Ridge propagation into Gulf of Aden–Red Sea divergent rift formed the Bab el-Mandeb sill",
+          "kind": "primary"
+        },
+        {
+          "source_id": "src_eia_world_chokepoints",
+          "span": "26-km Bab el-Mandeb maritime gate linking Red Sea and Indian Ocean",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Divergent rifting from the Carlsberg Ridge into the Afar–Red Sea axis carved the narrow Bab el-Mandeb maritime sill."
+    },
+    {
+      "id": "tce_p1_13_sw_monsoon_malacca",
+      "source": "feat_sw_monsoon",
+      "relation": "converges_maritime_waiting_at",
+      "target": "hist_malacca_strait",
+      "condition": "month in [5,6,7,8,9]",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "contributing",
+      "valid_from": 670,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_chola_leiden_plates",
+          "span": "Bay of Bengal–Malacca seasonal layover corridors linking Srivijaya and South India",
+          "kind": "secondary"
+        },
+        {
+          "source_id": "src_ncert_physical_ch12",
+          "span": "SW monsoon arrival in Bay of Bengal and Southeast Asian waters",
+          "kind": "textbook"
+        }
+      ],
+      "summary": "SW monsoon winds bring Indian Ocean fleets eastward to the sheltered Malacca layover hinge awaiting South China Sea wind shifts."
+    },
+    {
+      "id": "tce_p1_14_ne_monsoon_malacca",
+      "source": "feat_ne_monsoon",
+      "relation": "aligns_sailing_window_through",
+      "target": "hist_malacca_strait",
+      "condition": "month in [11,12,1,2]",
+      "kind": "enables",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "contributing",
+      "valid_from": 670,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_chola_leiden_plates",
+          "span": "Winter NE monsoon sailings westward out of Malacca toward Nagapattinam and Ceylon",
+          "kind": "secondary"
+        }
+      ],
+      "summary": "Winter NE monsoon winds carry China and archipelago fleets southward into Malacca and westward across the Bay of Bengal."
+    },
+    {
+      "id": "tce_p1_15_hippalus_malacca",
+      "source": "hist_hippalus_monsoon_trade",
+      "relation": "linked_indian_ocean_lane_to",
+      "target": "hist_malacca_strait",
+      "condition": "historical_maritime_network",
+      "kind": "enables",
+      "from_discipline": "history",
+      "to_discipline": "history",
+      "strength": "contributing",
+      "valid_from": 670,
+      "confidence": "textbook",
+      "evidence": [
+        {
+          "source_id": "src_whe_periplus",
+          "span": "Western Indian Ocean monsoon trunk feeding East–West maritime trade",
+          "kind": "secondary"
+        },
+        {
+          "source_id": "src_chola_leiden_plates",
+          "span": "Continued Indian Ocean–Malacca maritime integration under Srivijaya and Cholas",
+          "kind": "secondary"
+        }
+      ],
+      "summary": "Arabian Sea monsoon lanes connected through South India and Sri Lanka directly into the Strait of Malacca entrepot network."
+    },
+    {
+      "id": "tce_p1_16_bab_el_mandeb_suez",
+      "source": "hist_bab_el_mandeb",
+      "relation": "feeds_red_sea_corridor_to",
+      "target": "hist_suez_canal",
+      "condition": "permanent",
+      "kind": "enables",
+      "from_discipline": "history",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": 1869,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_eia_world_chokepoints",
+          "span": "Red Sea shipping passes through Bab el-Mandeb at the south and Suez Canal at the north",
+          "kind": "primary"
+        }
+      ],
+      "summary": "All Indian Ocean vessels transiting the Suez Canal must first pass through the 26-km Bab el-Mandeb strait."
+    },
+    {
+      "id": "tce_p1_17_suez_gibraltar",
+      "source": "hist_suez_canal",
+      "relation": "connects_mediterranean_via",
+      "target": "hist_gibraltar_strait",
+      "condition": "permanent",
+      "kind": "enables",
+      "from_discipline": "history",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": 1869,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_eia_world_chokepoints",
+          "span": "Suez–Mediterranean–Gibraltar maritime trunk connecting Indian Ocean and Atlantic shipping",
+          "kind": "primary"
+        }
+      ],
+      "summary": "The 1869 Suez Canal linked the Red Sea–Indian Ocean corridor through the Mediterranean to the Atlantic exit at Gibraltar."
+    },
+    {
+      "id": "tce_p1_18_dardanelles_bosporus",
+      "source": "hist_dardanelles_strait",
+      "relation": "connects_aegean_marmara_to",
+      "target": "hist_bosporus_strait",
+      "condition": "permanent",
+      "kind": "enables",
+      "from_discipline": "history",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": -659,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_montreux_convention_1936",
+          "span": "Turkish Straits regime coupling Dardanelles, Sea of Marmara, and Bosporus",
+          "kind": "primary"
+        }
+      ],
+      "summary": "The Dardanelles links the Aegean and Sea of Marmara to the Bosporus, forming a single continuous Turkish Straits corridor."
+    },
+    {
+      "id": "tce_p1_19_zagros_hormuz",
+      "source": "feat_zagros_urals_interface",
+      "relation": "narrows_musandam_exit_at",
+      "target": "hist_hormuz_strait",
+      "condition": "permanent",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": -2599,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_usgs_tectonics_plate",
+          "span": "Arabian–Eurasian convergence thrusts Musandam against the Zagros fold belt",
+          "kind": "primary"
+        },
+        {
+          "source_id": "src_eia_world_chokepoints",
+          "span": "39-km Strait of Hormuz bottleneck carrying ~20% of global petroleum/LNG transit",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Arabian Plate convergence against the Zagros thrust belt pinches the Persian Gulf exit to ~39 km at the Strait of Hormuz."
+    },
+    {
+      "id": "tce_p1_20_alpine_bosporus",
+      "source": "feat_alpine_himalayan_belt",
+      "relation": "fault_guided_paleovalley_at",
+      "target": "hist_bosporus_strait",
+      "condition": "permanent",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": -659,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_usgs_tectonics_plate",
+          "span": "North Anatolian strike-slip fault and Holocene flooding sculpted the Bosporus gorge",
+          "kind": "primary"
+        },
+        {
+          "source_id": "src_montreux_convention_1936",
+          "span": "Strategic Black Sea exit governed under the 1936 Montreux Convention",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Tectonic shearing along the Anatolian sector of the Alpine-Himalayan belt shaped the drowned Bosporus paleovalley."
+    },
+    {
+      "id": "tce_p1_21_alpine_dardanelles",
+      "source": "feat_alpine_himalayan_belt",
+      "relation": "transtensional_graben_at",
+      "target": "hist_dardanelles_strait",
+      "condition": "permanent",
+      "kind": "causes",
+      "from_discipline": "physical",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": -479,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_usgs_tectonics_plate",
+          "span": "Aegean–North Anatolian transtensional graben flooding formed the Hellespont/Dardanelles",
+          "kind": "primary"
+        },
+        {
+          "source_id": "src_eia_world_chokepoints",
+          "span": "Turkish Straits maritime bottleneck",
+          "kind": "primary"
+        }
+      ],
+      "summary": "North Anatolian transtensional faulting created the narrow Dardanelles graben linking the Aegean to the Sea of Marmara."
+    },
+    {
+      "id": "tce_p1_22_hormuz_hippalus_corridor",
+      "source": "hist_hormuz_strait",
+      "relation": "feeds_arabian_sea_dhow_trade_into",
+      "target": "hist_hippalus_monsoon_trade",
+      "condition": "historical_maritime_network",
+      "kind": "enables",
+      "from_discipline": "history",
+      "to_discipline": "history",
+      "strength": "contributing",
+      "valid_from": -500,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_eia_world_chokepoints",
+          "span": "Hormuz connects Persian Gulf exports and shipping directly into Arabian Sea lanes",
+          "kind": "primary"
+        },
+        {
+          "source_id": "src_whe_periplus",
+          "span": "Persian Gulf–Ommana–Malabar coastal and monsoon trade network",
+          "kind": "secondary"
+        }
+      ],
+      "summary": "Maritime traffic exiting the Strait of Hormuz feeds directly into Arabian Sea monsoon shipping lanes toward India and East Africa."
+    },
+    {
+      "id": "tce_p1_23_hormuz_indus_meluhha",
+      "source": "hist_hormuz_strait",
+      "relation": "channeled_dilmun_meluhha_trade_to",
+      "target": "hist_mohenjo_daro",
+      "condition": "bronze_age_maritime",
+      "kind": "enables",
+      "from_discipline": "history",
+      "to_discipline": "history",
+      "strength": "contributing",
+      "valid_from": -2599,
+      "confidence": "textbook",
+      "evidence": [
+        {
+          "source_id": "src_kenoyer_harappa_indus",
+          "span": "Harappan carnelian, ivory, and timber maritime exchange with Dilmun and Mesopotamia via Hormuz",
+          "kind": "secondary"
+        }
+      ],
+      "summary": "Bronze Age sea routes through the Strait of Hormuz linked Mesopotamia and Dilmun with Harappan Indus ports."
+    },
+    {
+      "id": "tce_p1_24_malacca_lombok_bypass",
+      "source": "hist_malacca_strait",
+      "relation": "forces_deep_draft_bypass_via",
+      "target": "hist_lombok_strait",
+      "condition": "vessel_draft > 23m or strait_closure",
+      "kind": "enables",
+      "from_discipline": "history",
+      "to_discipline": "history",
+      "strength": "necessary",
+      "valid_from": 1967,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_eia_world_chokepoints",
+          "span": "Malaccamax depth constraint (<25 m) and closure contingency divert VLCCs through the deep Lombok Strait",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Shallow sills and closure risks in the Strait of Malacca force deep-draft bulk and energy vessels to detour through the Lombok Strait."
+    },
+    {
+      "id": "tce_p1_25_malacca_sunda_bypass",
+      "source": "hist_malacca_strait",
+      "relation": "diverts_archipelago_traffic_to",
+      "target": "hist_sunda_strait",
+      "condition": "strait_congestion_or_closure",
+      "kind": "enables",
+      "from_discipline": "history",
+      "to_discipline": "history",
+      "strength": "contributing",
+      "valid_from": 670,
+      "confidence": "established",
+      "evidence": [
+        {
+          "source_id": "src_eia_world_chokepoints",
+          "span": "Sunda Strait serves as secondary bypass between Java Sea and Indian Ocean when Malacca is constrained",
+          "kind": "primary"
+        }
+      ],
+      "summary": "Disruption or congestion in Malacca diverts shallow-to-medium regional shipping southward through the Sunda Strait."
+    }
+  ],
   "historical_anchors": [
     {
       "id": "hist_hippalus_monsoon_trade",
