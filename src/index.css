@@ -1,14 +1,45 @@
-@import "@fontsource/jetbrains-mono/400.css";
-@import "@fontsource/jetbrains-mono/500.css";
-@import "@fontsource/merriweather/400.css";
-@import "@fontsource/merriweather/700.css";
+@import "./styles/fonts.css";
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
 @theme {
   --font-sans: "Bricolage Grotesque", system-ui, sans-serif;
   --font-serif: "Newsreader", Georgia, serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  /* There is no mono role on this site. Figures use tabular numerals of the UI face.
+     The exam hall is the one exception and pins its own value below. */
+  --font-mono: var(--font-sans);
+
+  /* ── Design tokens: use these, not hex values ──
+     Ink: text, strongest to quietest (all pass 4.5:1 on every ground). */
+  --color-ink: #f4ecd8;
+  --color-ink-2: #b5c1d1;
+  --color-ink-3: #8fa2bd;
+  /* Gold marks the one primary action, the current place, and nothing else. */
+  --color-gold: #e0d0ab;
+  --color-on-gold: #071630;
+  /* Cyan is for links and information. Teal is its solid fill. */
+  --color-cyan: #6cc9d8;
+  --color-teal: #0194a8;
+  --color-iris: #b7a8f0;
+  /* Grounds, back to front. */
+  --color-canvas: #050b1a;
+  --color-well: #041228;
+  --color-panel: #071630;
+  --color-raised: #0a2148;
+  /* Hairlines. */
+  --color-line: rgba(224, 208, 171, 0.13);
+  --color-line-strong: rgba(224, 208, 171, 0.28);
+  /* Status. */
+  --color-good: #34d399;
+  --color-bad: #f87171;
+  --color-warn: #fbbf24;
+
+  /* 13px: controls, labels, metadata. Text is never smaller than 12px. */
+  --text-ui: 0.8125rem;
+  --text-ui--line-height: 1.25rem;
+
+  --shadow-pop: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 40px -8px rgba(0, 0, 0, 0.55);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* ── Chamber System Core Grounds & Inks (DesignV2) ── */
   --color-chamber-void: #050b1a;
@@ -139,38 +170,59 @@
   --color-penalty: #f87171;
 }
 
+html {
+  background-color: #050b1a;
+  color-scheme: dark;
+  scrollbar-gutter: stable;
+  scrollbar-color: rgba(224, 208, 171, 0.22) transparent;
+}
+
 body {
   margin: 0;
   background-color: #050b1a;
   color: #f4ecd8;
-  font-family: 'Newsreader', Georgia, serif;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ── DesignV2 Micro-interactions & Affordances ── */
-a {
+@layer base {
+  body {
+    font-family: var(--font-sans);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible:not(.exam-hall *) {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+
+  /* The hall sets its own classes on top of this. */
+  .exam-hall {
+    font-family: var(--font-serif);
+  }
+}
+
+/* ── Exam hall ──
+   The hall keeps its own look on purpose. These values are frozen here so changes to
+   the shared tokens above can never reach it. */
+.exam-hall {
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --default-mono-font-family: "JetBrains Mono", ui-monospace, monospace;
+  color-scheme: normal;
+  scrollbar-color: auto;
+}
+html:has(.exam-hall) {
+  scrollbar-gutter: auto;
+}
+.exam-hall a {
   color: inherit;
   text-decoration: none;
   transition: color 300ms cubic-bezier(0.32, 0.72, 0, 1), transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-.cta-primary {
-  transition: transform 500ms cubic-bezier(0.32, 0.72, 0, 1), box-shadow 500ms cubic-bezier(0.32, 0.72, 0, 1);
-}
-.cta-primary:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 20px 60px -12px rgba(224, 208, 171, 0.65);
-}
-.cta-primary:active {
-  transform: scale(0.98);
-}
-.cta-arrow {
-  transition: transform 400ms cubic-bezier(0.32, 0.72, 0, 1);
-}
-.cta-primary:hover .cta-arrow {
-  transform: translate(3px, -1px);
 }
 
 .text-link {
@@ -181,39 +233,6 @@ a {
 .text-link:hover {
   border-bottom-color: rgba(224, 208, 171, 0.6);
   color: #f0dfb8;
-}
-
-.room-cell {
-  transition: transform 500ms cubic-bezier(0.32, 0.72, 0, 1), border-color 500ms cubic-bezier(0.32, 0.72, 0, 1);
-}
-.room-cell:hover {
-  border-color: rgba(224, 208, 171, 0.32) !important;
-  transform: translateY(-2px);
-}
-
-.option {
-  transition: border-color 400ms cubic-bezier(0.32, 0.72, 0, 1), background 400ms cubic-bezier(0.32, 0.72, 0, 1);
-}
-.option:hover {
-  border-color: rgba(224, 208, 171, 0.38) !important;
-  background: rgba(224, 208, 171, 0.04);
-}
-
-/* Double-bezel hardware enclosures */
-.double-bezel-outer {
-  padding: 8px;
-  border-radius: 24px;
-  background: linear-gradient(180deg, rgba(224, 208, 171, 0.10) 0%, rgba(224, 208, 171, 0.02) 100%);
-  border: 1px solid rgba(224, 208, 171, 0.14);
-  box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-}
-
-.double-bezel-inner {
-  background: #071630;
-  border-radius: 17px;
-  border: 1px solid rgba(224, 208, 171, 0.10);
-  overflow: hidden;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 @keyframes shake {
@@ -295,5 +314,41 @@ a {
   --color-on-surface-variant: #3a3a3a;
   --color-primary: #002113;
   --color-primary-container: #002113;
+  --color-ink: #1a2130;
+  --color-ink-2: #3a4252;
+  --color-ink-3: #5b6474;
+  --color-gold: #6f5418;
+  --color-on-gold: #f9f5ee;
+  --color-cyan: #0b6675;
+  --color-canvas: #ebe5d9;
+  --color-well: #ebe5d9;
+  --color-panel: #f5f0e8;
+  --color-raised: #e4dccd;
+  --color-line: rgba(26, 33, 48, 0.14);
+  --color-line-strong: rgba(26, 33, 48, 0.3);
+  --color-good: #047857;
+  --color-bad: #b91c1c;
+  --color-warn: #92500a;
 }
 
+
+/* ── Shell ── */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* A page arrives with a short fade. The shell around it never moves. */
+@keyframes page-enter {
+  from { opacity: 0; }
+}
+.page-enter {
+  animation: page-enter 160ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-enter {
+    animation: none;
+  }
+}

@@ -25,7 +25,12 @@ export interface CachedSession {
   isRanked: boolean;
   pendingAnswersMap: Record<string, string>;
   lockedMap: Record<string, boolean>;
+  markedForReviewMap?: Record<string, boolean>;
+  eliminatedOptionsMap?: Record<string, string[]>;
+  pacingMode?: PacingMode;
 }
+
+export type PacingMode = 'standard' | 'blitz' | 'untimed';
 
 export interface ActiveSessionMeta {
   currentQuestionIndex: number;
@@ -45,28 +50,6 @@ export interface CachedResults {
     contextTag?: string;
   };
   percentile: number;
-}
-
-export const MOTIVATIONAL_STRINGS = [
-  "Deep breaths, fastened seatbelts.",
-  "Remember to hydrate.",
-  "Clear your mind, focus the signal.",
-  "Trust your preparation, not your anxiety.",
-  "Each question is a step toward mastery.",
-  "The only competition is yesterday's you.",
-  "Precision over speed. Clarity over guesswork.",
-  "You've trained for this. Now execute.",
-  "Breathe. Assess. Answer. Advance.",
-  "Let your reasoning be your compass.",
-  "Patience is the mark of a true analyst.",
-  "Steady hands, sharp mind.",
-  "Every expert was once a beginner.",
-  "Focus on the question, not the outcome.",
-  "The arena rewards the disciplined.",
-];
-
-export function getRandomMotivation(): string {
-  return MOTIVATIONAL_STRINGS[Math.floor(Math.random() * MOTIVATIONAL_STRINGS.length)];
 }
 
 export function saveSessionToCache(data: Partial<CachedSession>) {
@@ -164,24 +147,18 @@ export function useArenaSession({
   const [arenaPhase, setArenaPhase] = useState<'intro' | 'quiz'>('intro');
   const [cachedSessionAvailable, setCachedSessionAvailable] = useState<CachedSession | null>(null);
   const [examTrack, setExamTrack] = useState<'upsc' | 'ssc'>('upsc');
-  const [pacingMode, setPacingMode] = useState<'standard' | 'blitz' | 'untimed'>(() => {
+  const [pacingMode, setPacingMode] = useState<PacingMode>(() => {
     if (arenaConfig?.timePerQuestionSeconds === 20) return 'blitz';
     if (arenaConfig?.timePerQuestionSeconds === 0) return 'untimed';
     return 'standard';
   });
-  const [showPreflightModal, setShowPreflightModal] = useState(false);
   const [showAbandonModal, setShowAbandonModal] = useState(false);
-  const [motivation, setMotivation] = useState('');
   const [userLimits, setUserLimits] = useState<{ vanguardUsed: number; insightsUsed: number; tier: string } | null>(null);
 
   const [questions, setQuestions] = useState<Question[]>([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
-
-  // Resume overlay state
-  const [showResumeOverlay, setShowResumeOverlay] = useState(false);
-  const [resumeCountdown, setResumeCountdown] = useState(3);
 
   // Per-Question Answers & Timing State
   const [userAnswers, setUserAnswers] = useState<Record<string, string>>({});
@@ -209,7 +186,6 @@ export function useArenaSession({
 
   // Mode and Training Ground states
   const [isRanked, setIsRanked] = useState(true);
-  const [showTrainingSetup, setShowTrainingSetup] = useState(false);
   const [allSubjects, setAllSubjects] = useState<string[]>([]);
   const [selectedSubjects, setSelectedSubjects] = useState<Set<string>>(new Set());
   const [trainingLength, setTrainingLength] = useState<number>(() => candidatePreferences?.dailyMcqTarget || 25);
@@ -278,9 +254,11 @@ export function useArenaSession({
     setIsRanked(cachedSessionAvailable.isRanked);
     if (cachedSessionAvailable.pendingAnswersMap) setPendingAnswersMap(cachedSessionAvailable.pendingAnswersMap);
     if (cachedSessionAvailable.lockedMap) setLockedMap(cachedSessionAvailable.lockedMap);
+    if (cachedSessionAvailable.markedForReviewMap) setMarkedForReviewMap(cachedSessionAvailable.markedForReviewMap);
+    if (cachedSessionAvailable.eliminatedOptionsMap) setEliminatedOptionsMap(cachedSessionAvailable.eliminatedOptionsMap);
+    if (cachedSessionAvailable.pacingMode) setPacingMode(cachedSessionAvailable.pacingMode);
+    setErrorMsg('');
     setIsLoading(false);
-    setShowResumeOverlay(true);
-    setResumeCountdown(3);
     setArenaPhase('quiz');
     setCachedSessionAvailable(null);
   };
@@ -295,28 +273,14 @@ export function useArenaSession({
     setCachedSessionAvailable(null);
   };
 
-  // Resume overlay countdown
-  useEffect(() => {
-    if (!showResumeOverlay || resumeCountdown <= 0) return;
-    const timer = setTimeout(() => {
-      setResumeCountdown((prev) => {
-        if (prev <= 1) {
-          setShowResumeOverlay(false);
-          return 3;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearTimeout(timer);
-  }, [showResumeOverlay, resumeCountdown]);
-
-  // Start Assessment Triggers
-  const handleBeginAssessment = () => {
+  /** 25 mixed questions that count towards the leaderboard. */
+  const startTimedDrill = () => {
     clearSessionCache();
     setCachedSessionAvailable(null);
+    setErrorMsg('');
     setIsRanked(true);
-    setMotivation(getRandomMotivation());
-    setShowPreflightModal(true);
+    setIsLoading(true);
+    setArenaPhase('quiz');
   };
 
   const handleStartTargetedDrill = async () => {
@@ -359,17 +323,16 @@ export function useArenaSession({
         mode: drillIsRanked ? 'vanguard' : 'training',
       });
     } catch (error: any) {
-      setErrorMsg('Failed to initialize drill: ' + (error.message || 'Unknown network error.'));
+      setErrorMsg(`We couldn't load this drill. ${error.message || 'Check your connection and try again.'}`);
       setArenaPhase('intro');
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleTrainingGround = async () => {
-    clearSessionCache();
-    setCachedSessionAvailable(null);
-    setIsRanked(false);
+  /** Fills the subject list and picks the candidate's focus areas, once. */
+  const loadSubjects = async () => {
+    if (allSubjects.length > 0 || loadingSubjects) return;
     setLoadingSubjects(true);
     try {
       const { data } = await supabase
@@ -421,7 +384,6 @@ export function useArenaSession({
     } finally {
       setLoadingSubjects(false);
     }
-    setShowTrainingSetup(true);
   };
 
   const toggleSubject = (subject: string) => {
@@ -436,8 +398,10 @@ export function useArenaSession({
   const startTraining = async () => {
     if (selectedSubjects.size === 0) return;
 
-    setShowTrainingSetup(false);
-    setShowPreflightModal(false);
+    clearSessionCache();
+    setCachedSessionAvailable(null);
+    setErrorMsg('');
+    setIsRanked(false);
     setArenaPhase('quiz');
     setIsLoading(true);
 
@@ -461,7 +425,7 @@ export function useArenaSession({
       if (data.isBackfilled) {
         if (!localStorage.getItem('tark_backfill_seen')) {
           localStorage.setItem('tark_backfill_seen', 'true');
-          setToastMsg('Diagnostic notice: Additional questions added to complete your set.');
+          setToastMsg('Your subjects ran short, so we added a few from nearby topics.');
         }
       }
 
@@ -480,15 +444,10 @@ export function useArenaSession({
       });
       setIsLoading(false);
     } catch (err: any) {
-      setErrorMsg('Failed to load training questions: ' + (err.message || 'Unknown error'));
+      setErrorMsg(`We couldn't load your questions. ${err.message || 'Check your connection and try again.'}`);
       setIsLoading(false);
       setArenaPhase('intro');
     }
-  };
-
-  const handleReady = () => {
-    setShowPreflightModal(false);
-    setArenaPhase('quiz');
   };
 
   // Fetch questions for ranked Vanguard
@@ -530,7 +489,7 @@ export function useArenaSession({
         }
 
         if (questionsList.length === 0) {
-          setErrorMsg('No questions found in the origin database.');
+          setErrorMsg('No questions are available right now. Please try again in a few minutes.');
           setIsLoading(false);
           return;
         }
@@ -564,7 +523,7 @@ export function useArenaSession({
             mode: 'vanguard',
           });
         } else {
-          setErrorMsg('Failed to initialize arena: ' + (error.message || 'Unknown network error.'));
+          setErrorMsg(`We couldn't load the test. ${error.message || 'Check your connection and try again.'}`);
         }
       } finally {
         setIsLoading(false);
@@ -594,6 +553,9 @@ export function useArenaSession({
       isRanked,
       pendingAnswersMap,
       lockedMap,
+      markedForReviewMap,
+      eliminatedOptionsMap,
+      pacingMode,
     });
     saveActiveSessionMeta({
       currentQuestionIndex,
@@ -617,6 +579,9 @@ export function useArenaSession({
     isRanked,
     pendingAnswersMap,
     lockedMap,
+    markedForReviewMap,
+    eliminatedOptionsMap,
+    pacingMode,
   ]);
 
   useEffect(() => {
@@ -626,6 +591,12 @@ export function useArenaSession({
       onTestStatusChange?.(false);
     };
   }, [arenaPhase, questions.length, quizSubmitted, onTestStatusChange]);
+
+  useEffect(() => {
+    if (!toastMsg) return;
+    const timer = setTimeout(() => setToastMsg(''), 3500);
+    return () => clearTimeout(timer);
+  }, [toastMsg]);
 
   const currentQuestion = questions[currentQuestionIndex];
   const currentQuestionId = currentQuestion?.id;
@@ -867,7 +838,7 @@ export function useArenaSession({
           next.delete(qId);
           return next;
         });
-        setToastMsg('Flashcard removed from bookmarks.');
+        setToastMsg('Removed from your saved notes.');
       } else {
         await fetchWithAuth('/api/bookmark', {
           method: 'POST',
@@ -881,7 +852,7 @@ export function useArenaSession({
           }),
         });
         setSavedInsightIds((prev) => new Set(prev).add(qId));
-        setToastMsg('Conceptual flashcard saved to dossier.');
+        setToastMsg('Saved to your profile.');
       }
     } catch (err) {
       console.error('Bookmark toggle fail:', err);
@@ -900,8 +871,14 @@ export function useArenaSession({
     let totalTime = 0;
     const finalSubjectStats: Record<string, { correct: number; total: number; missedQuestions: string[] }> = {};
 
+    // An answer picked on the last question counts even if it was never checked.
+    const pendingHere = currentQuestionId ? pendingAnswersMap[currentQuestionId] : undefined;
+    const answers = currentQuestionId && pendingHere && !userAnswers[currentQuestionId] && !timeouts[currentQuestionId]
+      ? { ...userAnswers, [currentQuestionId]: pendingHere }
+      : userAnswers;
+
     questions.forEach((q) => {
-      const selected = userAnswers[q.id];
+      const selected = answers[q.id];
       const revealedKey = revealedAnswers[q.id]?.trim();
       const isCorrect = selected && revealedKey ? selected === revealedKey : false;
       const subj = q.subject_category || 'CORE';
@@ -938,7 +915,7 @@ export function useArenaSession({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           userId,
-          answers: userAnswers,
+          answers,
           timeouts,
           timeSpentMap,
           questions: questions.map((q) => ({
@@ -1029,6 +1006,11 @@ export function useArenaSession({
       }
 
       if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      // Enter and Space belong to whichever button has focus. The answer rows are the exception:
+      // there, Enter moves the test along.
+      const control = target?.closest('button, a, [role="button"]');
+      if ((e.key === 'Enter' || e.key === ' ') && control && !(e.key === 'Enter' && control.getAttribute('role') === 'radio')) return;
 
       const key = e.key.toUpperCase();
       const code = e.code;
@@ -1106,11 +1088,8 @@ export function useArenaSession({
     setExamTrack,
     pacingMode,
     setPacingMode,
-    showPreflightModal,
-    setShowPreflightModal,
     showAbandonModal,
     setShowAbandonModal,
-    motivation,
     userLimits,
     questions,
     currentQuestionIndex,
@@ -1118,8 +1097,6 @@ export function useArenaSession({
     isLoading,
     errorMsg,
     setErrorMsg,
-    showResumeOverlay,
-    resumeCountdown,
     userAnswers,
     timeouts,
     timeLeftMap,
@@ -1135,8 +1112,6 @@ export function useArenaSession({
     isAIFrostedGlass,
     toastMsg,
     isRanked,
-    showTrainingSetup,
-    setShowTrainingSetup,
     allSubjects,
     selectedSubjects,
     setSelectedSubjects,
@@ -1148,12 +1123,12 @@ export function useArenaSession({
     defaultTimeForQuestion,
     handleResumeSavedSession,
     handleDiscardSavedSession,
-    handleBeginAssessment,
     handleStartTargetedDrill,
-    handleTrainingGround,
     toggleSubject,
     startTraining,
-    handleReady,
+    startTimedDrill,
+    loadSubjects,
+    finishTest: finishArena,
     handleSelect,
     handleLock,
     handlePrevious,

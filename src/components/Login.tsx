@@ -150,7 +150,7 @@ export default function Login({ onAuthenticated, onNavigateManifesto, onNavigate
   };
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row text-primary font-sans relative overflow-hidden selection:bg-[#e0d0ab] selection:text-[#072e63]">
+    <div className="min-h-screen flex flex-col md:flex-row text-ink font-sans relative overflow-hidden selection:bg-gold selection:text-on-gold">
       
       {/* Background Interactive Constellations */}
       <InteractiveBackground />
@@ -158,66 +158,66 @@ export default function Login({ onAuthenticated, onNavigateManifesto, onNavigate
       {/* ══════════════════════════════════════════════════════════════════
           LEFT PANEL - THE CANDIDATE INTEL SHOWCASE
           ══════════════════════════════════════════════════════════════════ */}
-      <div className="flex flex-col md:w-1/2 bg-[rgba(4,25,54,0.7)] backdrop-blur-xl border-b md:border-b-0 md:border-r border-[rgba(19,108,153,0.35)] justify-between p-6 sm:p-10 md:p-14 relative z-10">
+      <div className="flex flex-col md:w-1/2 bg-panel border-b md:border-b-0 md:border-r border-line justify-between p-6 sm:p-10 md:p-14 relative z-10">
         
         {/* Top Status & Brand Lockup */}
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <BrandLogo size="md" showSubtitle={false} />
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-[rgba(11,61,120,0.3)] border border-[rgba(19,108,153,0.5)] rounded-xs text-[11px] font-sans text-[#e8e0cf]">
-              <span className="w-2 h-2 rounded-full bg-[#34d399] animate-pulse" />
-              <span className="text-[#8fa2bd]">Founders Induction:</span>
-              <span className="text-[#e0d0ab] font-semibold">500 Lifetime Seats</span>
-              <span className="text-[#8fa2bd] hidden sm:inline">&bull; 15-Min Lock</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-raised border border-line rounded-md text-xs font-sans text-ink">
+              <span className="w-2 h-2 rounded-full bg-cyan animate-pulse" />
+              <span className="text-ink-3">Founders Induction:</span>
+              <span className="text-gold font-semibold">500 Lifetime Seats</span>
+              <span className="text-ink-3 hidden sm:inline">&bull; 15-Min Lock</span>
             </div>
           </div>
 
           <div className="space-y-2.5">
-            <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#e0d0ab] drop-shadow-[0_4px_24px_rgba(224,208,171,0.2)] leading-[1.15]">
+            <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-medium tracking-tight text-gold drop-shadow-[0_4px_24px_rgba(224,208,171,0.2)] leading-[1.15]">
               Absolute Focus. Rigorous Assessment.
             </h1>
-            <p className="text-sm sm:text-base text-[#c8b998] font-sans leading-relaxed max-w-md">
+            <p className="text-sm sm:text-base text-gold font-sans leading-relaxed max-w-md">
               Tark is a sterile, zero-noise testing arena and daily intelligence engine engineered to isolate your blind spots before the examiner does.
             </p>
           </div>
 
           {/* Core Study Modules */}
           <div className="space-y-3 pt-2">
-            <div className="flex items-start gap-3 p-3 rounded-xs bg-[rgba(11,61,120,0.2)] border border-[rgba(19,108,153,0.3)]">
-              <div className="p-2 rounded-xs bg-[rgba(4,25,54,0.8)] border border-[rgba(224,208,171,0.3)] text-[#e0d0ab] shrink-0">
+            <div className="flex items-start gap-3 p-3 rounded-md bg-raised/40 border border-line">
+              <div className="p-2 rounded-md bg-panel border border-line-strong text-gold shrink-0">
                 <Swords className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <h3 className="font-serif text-xs font-bold text-[#e8e0cf]">The Test Arena & Instant Review</h3>
-                <p className="text-xs text-[#9fb0c8] mt-0.5">Timed exam simulation with instant verified scoring and AI mistake breakdown.</p>
+                <h3 className="font-sans text-xs font-semibold text-ink">The Test Arena & Instant Review</h3>
+                <p className="text-xs text-ink-2 mt-0.5">Timed exam simulation with instant verified scoring and AI mistake breakdown.</p>
               </div>
             </div>
 
-            <div className="flex items-start gap-3 p-3 rounded-xs bg-[rgba(11,61,120,0.2)] border border-[rgba(19,108,153,0.3)]">
-              <div className="p-2 rounded-xs bg-[rgba(4,25,54,0.8)] border border-[rgba(224,208,171,0.3)] text-[#e0d0ab] shrink-0">
-                <Globe className="w-4 h-4 text-[#0194a8]" />
+            <div className="flex items-start gap-3 p-3 rounded-md bg-raised/40 border border-line">
+              <div className="p-2 rounded-md bg-panel border border-line-strong text-gold shrink-0">
+                <Globe className="w-4 h-4 text-cyan" />
               </div>
               <div className="min-w-0">
-                <h3 className="font-serif text-xs font-bold text-[#e8e0cf]">The Daily Brief</h3>
-                <p className="text-xs text-[#9fb0c8] mt-0.5">10 curated policy updates daily with 100% grounded government citations.</p>
+                <h3 className="font-sans text-xs font-semibold text-ink">The Daily Brief</h3>
+                <p className="text-xs text-ink-2 mt-0.5">10 curated policy updates daily with 100% grounded government citations.</p>
               </div>
             </div>
 
-            <div className="flex items-start gap-3 p-3 rounded-xs bg-[rgba(11,61,120,0.2)] border border-[rgba(19,108,153,0.3)]">
-              <div className="p-2 rounded-xs bg-[rgba(4,25,54,0.8)] border border-[rgba(224,208,171,0.3)] text-[#e0d0ab] shrink-0">
-                <BookOpen className="w-4 h-4 text-[#e0d0ab]" />
+            <div className="flex items-start gap-3 p-3 rounded-md bg-raised/40 border border-line">
+              <div className="p-2 rounded-md bg-panel border border-line-strong text-gold shrink-0">
+                <BookOpen className="w-4 h-4 text-gold" />
               </div>
               <div className="min-w-0">
-                <h3 className="font-serif text-xs font-bold text-[#e8e0cf]">Primary Thinkers & Ethics</h3>
-                <p className="text-xs text-[#9fb0c8] mt-0.5">Verbatim primary texts from Ambedkar, Gandhi, and Kant with thinker comparisons.</p>
+                <h3 className="font-sans text-xs font-semibold text-ink">Primary Thinkers & Ethics</h3>
+                <p className="text-xs text-ink-2 mt-0.5">Verbatim primary texts from Ambedkar, Gandhi, and Kant with thinker comparisons.</p>
               </div>
             </div>
           </div>
         </div>
 
         {/* Bottom Integrity Pledge */}
-        <div className="pt-6 border-t border-[rgba(19,108,153,0.3)] mt-6">
-          <p className="text-xs text-[#8fa2bd]">
+        <div className="pt-6 border-t border-line mt-6">
+          <p className="text-xs text-ink-3">
             Zero ads &bull; Zero tracking &bull; Zero sponsored distractions. Pure analytical intelligence.
           </p>
         </div>
@@ -230,7 +230,7 @@ export default function Login({ onAuthenticated, onNavigateManifesto, onNavigate
         <div className="w-full max-w-md">
           
           {/* Card Wrapper */}
-          <div className="bg-[rgba(4,25,54,0.8)] backdrop-blur-xl border border-[rgba(19,108,153,0.45)] rounded-xs p-6 sm:p-8 shadow-[0_16px_50px_rgba(0,0,0,0.7)] space-y-6">
+          <div className="bg-panel border border-line rounded-md p-6 sm:p-8 shadow-pop space-y-6">
             
             {/* Brand Title Lockup */}
             <div className="flex flex-col items-center justify-center space-y-1">
@@ -239,14 +239,14 @@ export default function Login({ onAuthenticated, onNavigateManifesto, onNavigate
 
             {/* Segmented Mode Switcher (Sign In vs Enroll) */}
             {!forgotPasswordMode && (
-              <div className="grid grid-cols-2 gap-1.5 p-1 bg-[rgba(3,16,38,0.7)] border border-[rgba(19,108,153,0.35)] rounded-xs">
+              <div className="grid grid-cols-2 gap-1.5 p-1 bg-panel border border-line rounded-md">
                 <button
                   type="button"
                   onClick={() => { setIsSignUp(false); setErrorMsg(''); }}
-                  className={`py-2 text-xs font-sans font-semibold rounded-xs transition-all cursor-pointer ${
+                  className={`py-2 text-xs font-sans font-semibold rounded-md transition-all cursor-pointer ${
                     !isSignUp
-                      ? 'bg-[#e0d0ab] text-[#072e63] shadow-sm'
-                      : 'text-[#8fa2bd] hover:text-[#e8e0cf]'
+                      ? 'bg-gold text-on-gold'
+                      : 'text-ink-3 hover:text-ink'
                   }`}
                 >
                   Sign In
@@ -254,10 +254,10 @@ export default function Login({ onAuthenticated, onNavigateManifesto, onNavigate
                 <button
                   type="button"
                   onClick={() => { setIsSignUp(true); setErrorMsg(''); }}
-                  className={`py-2 text-xs font-sans font-semibold rounded-xs transition-all cursor-pointer ${
+                  className={`py-2 text-xs font-sans font-semibold rounded-md transition-all cursor-pointer ${
                     isSignUp
-                      ? 'bg-[#e0d0ab] text-[#072e63] shadow-sm'
-                      : 'text-[#8fa2bd] hover:text-[#e8e0cf]'
+                      ? 'bg-gold text-on-gold'
+                      : 'text-ink-3 hover:text-ink'
                   }`}
                 >
                   Enroll Dossier
@@ -279,19 +279,19 @@ export default function Login({ onAuthenticated, onNavigateManifesto, onNavigate
                 {forgotPasswordMode ? (
                   <>
                     {forgotSent ? (
-                      <div className="p-4 bg-[rgba(52,211,153,0.12)] border border-[rgba(52,211,153,0.4)] text-[#e8e0cf] text-xs font-sans rounded-xs leading-relaxed text-center space-y-1">
-                        <CheckCircle2 className="w-5 h-5 text-[#34d399] mx-auto mb-1" />
-                        <p className="font-bold text-[#34d399]">Recovery Link Dispatched</p>
-                        <p className="text-[#9fb0c8]">Please check your inbox for password reset instructions.</p>
+                      <div className="p-4 bg-cyan/10 border border-cyan/40 text-ink text-xs font-sans rounded-md leading-relaxed text-center space-y-1">
+                        <CheckCircle2 className="w-5 h-5 text-cyan mx-auto mb-1" />
+                        <p className="font-semibold text-cyan">Recovery Link Dispatched</p>
+                        <p className="text-ink-2">Please check your inbox for password reset instructions.</p>
                       </div>
                     ) : (
                       <>
                         <div className="space-y-1.5">
-                          <label className="block text-xs font-sans text-[#8fa2bd] font-medium">
+                          <label className="block text-xs font-sans text-ink-3 font-medium">
                             Registered Email Address
                           </label>
                           <div className="relative">
-                            <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8fa2bd]" />
+                            <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-3" />
                             <input
                               type="email"
                               required
@@ -299,7 +299,7 @@ export default function Login({ onAuthenticated, onNavigateManifesto, onNavigate
                               onChange={(e) => setForgotEmail(e.target.value)}
                               placeholder="candidate@domain.com"
                               disabled={status === 'loading'}
-                              className="w-full pl-10 pr-3.5 py-2.5 rounded-xs bg-[rgba(11,61,120,0.25)] border border-[rgba(19,108,153,0.4)] focus:border-[#e0d0ab] focus:outline-none text-sm text-[#e8e0cf] transition-all"
+                              className="w-full pl-10 pr-3.5 py-2.5 rounded-md bg-raised border border-line focus:border-gold focus:outline-none text-sm text-ink transition-all"
                             />
                           </div>
                         </div>
@@ -307,7 +307,7 @@ export default function Login({ onAuthenticated, onNavigateManifesto, onNavigate
                         <button
                           type="submit"
                           disabled={status === 'loading'}
-                          className="w-full py-2.5 px-4 bg-[#e0d0ab] hover:bg-white text-[#072e63] text-xs font-sans font-semibold rounded-xs transition-all cursor-pointer shadow-md flex items-center justify-center gap-2"
+                          className="w-full py-2.5 px-4 bg-gold hover:bg-ink text-on-gold text-xs font-sans font-semibold rounded-md transition-all cursor-pointer shadow-pop flex items-center justify-center gap-2"
                         >
                           {status === 'loading' ? (
                             <span className="flex items-center gap-2">
@@ -324,7 +324,7 @@ export default function Login({ onAuthenticated, onNavigateManifesto, onNavigate
                       </>
                     )}
 
-                    <div className="text-center pt-2 border-t border-[rgba(19,108,153,0.3)]">
+                    <div className="text-center pt-2 border-t border-line">
                       <button
                         type="button"
                         onClick={() => {
@@ -333,7 +333,7 @@ export default function Login({ onAuthenticated, onNavigateManifesto, onNavigate
                           setForgotSent(false);
                           setStatus('idle');
                         }}
-                        className="text-xs text-[#8fa2bd] hover:text-[#e0d0ab] transition-colors cursor-pointer"
+                        className="text-xs text-ink-3 hover:text-gold transition-colors cursor-pointer"
                       >
                         &larr; Back to Sign In
                       </button>
@@ -349,7 +349,7 @@ export default function Login({ onAuthenticated, onNavigateManifesto, onNavigate
                         exit={{ opacity: 0, height: 0 }}
                         className="space-y-1.5"
                       >
-                        <label className="block text-xs font-sans text-[#8fa2bd] font-medium">
+                        <label className="block text-xs font-sans text-ink-3 font-medium">
                           Candidate Full Name
                         </label>
                         <input
@@ -359,18 +359,18 @@ export default function Login({ onAuthenticated, onNavigateManifesto, onNavigate
                           onChange={(e) => setName(e.target.value)}
                           placeholder="Your Full Name"
                           disabled={status === 'loading'}
-                          className="w-full px-3.5 py-2.5 rounded-xs bg-[rgba(11,61,120,0.25)] border border-[rgba(19,108,153,0.4)] focus:border-[#e0d0ab] focus:outline-none text-sm text-[#e8e0cf] transition-all"
+                          className="w-full px-3.5 py-2.5 rounded-md bg-raised border border-line focus:border-gold focus:outline-none text-sm text-ink transition-all"
                         />
                       </motion.div>
                     )}
 
                     {/* Email */}
                     <div className="space-y-1.5">
-                      <label className="block text-xs font-sans text-[#8fa2bd] font-medium">
+                      <label className="block text-xs font-sans text-ink-3 font-medium">
                         Email Address
                       </label>
                       <div className="relative">
-                        <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8fa2bd]" />
+                        <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-3" />
                         <input
                           type="email"
                           required
@@ -378,10 +378,10 @@ export default function Login({ onAuthenticated, onNavigateManifesto, onNavigate
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder="candidate@domain.com"
                           disabled={status === 'loading'}
-                          className="w-full pl-10 pr-10 py-2.5 rounded-xs bg-[rgba(11,61,120,0.25)] border border-[rgba(19,108,153,0.4)] focus:border-[#e0d0ab] focus:outline-none text-sm text-[#e8e0cf] transition-all"
+                          className="w-full pl-10 pr-10 py-2.5 rounded-md bg-raised border border-line focus:border-gold focus:outline-none text-sm text-ink transition-all"
                         />
                         {isEmailValid && email.length > 0 && (
-                          <Check className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#34d399]" />
+                          <Check className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-cyan" />
                         )}
                       </div>
                     </div>
@@ -389,7 +389,7 @@ export default function Login({ onAuthenticated, onNavigateManifesto, onNavigate
                     {/* Password */}
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <label className="block text-xs font-sans text-[#8fa2bd] font-medium">
+                        <label className="block text-xs font-sans text-ink-3 font-medium">
                           Password
                         </label>
                         {!isSignUp && (
@@ -401,14 +401,14 @@ export default function Login({ onAuthenticated, onNavigateManifesto, onNavigate
                               setErrorMsg('');
                               setForgotSent(false);
                             }}
-                            className="text-[11px] text-[#8fa2bd] hover:text-[#e0d0ab] transition-colors cursor-pointer"
+                            className="text-xs text-ink-3 hover:text-gold transition-colors cursor-pointer"
                           >
                             Forgot password?
                           </button>
                         )}
                       </div>
                       <div className="relative">
-                        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8fa2bd]" />
+                        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-3" />
                         <input
                           type={showPassword ? 'text' : 'password'}
                           required
@@ -417,26 +417,26 @@ export default function Login({ onAuthenticated, onNavigateManifesto, onNavigate
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder="••••••••"
                           disabled={status === 'loading'}
-                          className="w-full pl-10 pr-10 py-2.5 rounded-xs bg-[rgba(11,61,120,0.25)] border border-[rgba(19,108,153,0.4)] focus:border-[#e0d0ab] focus:outline-none text-sm text-[#e8e0cf] transition-all"
+                          className="w-full pl-10 pr-10 py-2.5 rounded-md bg-raised border border-line focus:border-gold focus:outline-none text-sm text-ink transition-all"
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8fa2bd] hover:text-[#e8e0cf] cursor-pointer"
+                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-3 hover:text-ink cursor-pointer"
                           title={showPassword ? 'Hide password' : 'Show password'}
                         >
                           {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
                       </div>
                       {isSignUp && (
-                        <p className="text-[11px] text-[#8fa2bd]">Minimum 6 characters</p>
+                        <p className="text-xs text-ink-3">Minimum 6 characters</p>
                       )}
                     </div>
 
                     {/* Error Display */}
                     {errorMsg && (
-                      <div className="p-3 bg-[rgba(225,78,78,0.12)] border border-[rgba(225,78,78,0.4)] text-[#e8e0cf] text-xs font-sans rounded-xs leading-relaxed flex items-start gap-2">
-                        <AlertCircle className="w-4 h-4 shrink-0 text-[#e14e4e] mt-0.5" />
+                      <div className="p-3 bg-bad/10 border border-bad/40 text-ink text-xs font-sans rounded-md leading-relaxed flex items-start gap-2">
+                        <AlertCircle className="w-4 h-4 shrink-0 text-bad mt-0.5" />
                         <span>{errorMsg}</span>
                       </div>
                     )}
@@ -445,7 +445,7 @@ export default function Login({ onAuthenticated, onNavigateManifesto, onNavigate
                     <button
                       type="submit"
                       disabled={status === 'loading'}
-                      className="w-full py-3 px-4 bg-[#e0d0ab] hover:bg-white text-[#072e63] text-xs font-sans font-bold uppercase tracking-wider rounded-xs transition-all cursor-pointer shadow-md flex items-center justify-center gap-2"
+                      className="w-full py-3 px-4 bg-gold hover:bg-ink text-on-gold text-xs font-sans font-semibold rounded-md transition-all cursor-pointer shadow-pop flex items-center justify-center gap-2"
                     >
                       {status === 'loading' ? (
                         <span className="flex items-center gap-2">
@@ -467,11 +467,11 @@ export default function Login({ onAuthenticated, onNavigateManifesto, onNavigate
 
                     {/* Google OAuth Divider */}
                     <div className="flex items-center my-3">
-                      <div className="flex-1 border-t border-[rgba(19,108,153,0.3)]"></div>
-                      <div className="px-3 text-[10.5px] font-sans uppercase tracking-wider text-[#8fa2bd]">
+                      <div className="flex-1 border-t border-line"></div>
+                      <div className="px-3 text-xs font-sans text-ink-3">
                         Or continue with
                       </div>
-                      <div className="flex-1 border-t border-[rgba(19,108,153,0.3)]"></div>
+                      <div className="flex-1 border-t border-line"></div>
                     </div>
 
                     {/* Google Button */}
@@ -479,7 +479,7 @@ export default function Login({ onAuthenticated, onNavigateManifesto, onNavigate
                       type="button"
                       onClick={handleGoogleSignIn}
                       disabled={status === 'loading'}
-                      className="w-full py-2.5 px-4 bg-[rgba(11,61,120,0.3)] hover:bg-[rgba(11,61,120,0.5)] border border-[rgba(19,108,153,0.4)] text-[#e8e0cf] text-xs font-sans font-semibold rounded-xs transition-all cursor-pointer flex items-center justify-center gap-2.5"
+                      className="w-full py-2.5 px-4 bg-raised hover:bg-raised border border-line text-ink text-xs font-sans font-semibold rounded-md transition-all cursor-pointer flex items-center justify-center gap-2.5"
                     >
                       <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
@@ -501,7 +501,7 @@ export default function Login({ onAuthenticated, onNavigateManifesto, onNavigate
             <div className="text-center mt-5">
               <button
                 onClick={onNavigateManifesto}
-                className="text-xs text-[#8fa2bd] hover:text-[#e0d0ab] transition-colors cursor-pointer"
+                className="text-xs text-ink-3 hover:text-gold transition-colors cursor-pointer"
               >
                 Read The Tark Manifesto
               </button>
@@ -509,13 +509,13 @@ export default function Login({ onAuthenticated, onNavigateManifesto, onNavigate
           )}
 
           {/* Legal Links */}
-          <div className="text-center mt-5 pt-4 border-t border-[rgba(19,108,153,0.3)]">
-            <div className="flex items-center justify-center gap-4 text-xs font-sans text-[#8fa2bd]">
-              <a href="/terms" onClick={(e) => { e.preventDefault(); onNavigateLegal?.('terms'); }} className="hover:text-[#e0d0ab] transition-colors cursor-pointer">Terms</a>
+          <div className="text-center mt-5 pt-4 border-t border-line">
+            <div className="flex items-center justify-center gap-4 text-xs font-sans text-ink-3">
+              <a href="/terms" onClick={(e) => { e.preventDefault(); onNavigateLegal?.('terms'); }} className="hover:text-gold transition-colors cursor-pointer">Terms</a>
               <span>&bull;</span>
-              <a href="/privacy" onClick={(e) => { e.preventDefault(); onNavigateLegal?.('privacy'); }} className="hover:text-[#e0d0ab] transition-colors cursor-pointer">Privacy</a>
+              <a href="/privacy" onClick={(e) => { e.preventDefault(); onNavigateLegal?.('privacy'); }} className="hover:text-gold transition-colors cursor-pointer">Privacy</a>
               <span>&bull;</span>
-              <a href="/refund" onClick={(e) => { e.preventDefault(); onNavigateLegal?.('refund'); }} className="hover:text-[#e0d0ab] transition-colors cursor-pointer">Refunds</a>
+              <a href="/refund" onClick={(e) => { e.preventDefault(); onNavigateLegal?.('refund'); }} className="hover:text-gold transition-colors cursor-pointer">Refunds</a>
             </div>
           </div>
 

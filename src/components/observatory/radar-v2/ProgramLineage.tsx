@@ -67,7 +67,7 @@ export function ProgramLineage({ program }: ProgramLineageProps) {
         <div
           role="list"
           aria-label="Policy lineage horizontal lanes"
-          className="min-w-[680px] grid grid-cols-4 gap-4 p-4 rounded-lg bg-[rgba(4,18,40,0.6)] border border-[rgba(224,208,171,0.15)]"
+          className="min-w-[680px] grid grid-cols-4 gap-4 p-4 rounded-lg bg-well border border-line"
         >
           {RING_LABEL.map((label, ringIdx) => {
             const laneNodes = nodes.filter((n) => n.ring === ringIdx);
@@ -77,14 +77,14 @@ export function ProgramLineage({ program }: ProgramLineageProps) {
               <div
                 key={label}
                 role="listitem"
-                className="flex flex-col space-y-3 border-r last:border-r-0 border-[rgba(224,208,171,0.08)] pr-3"
+                className="flex flex-col space-y-3 border-r last:border-r-0 border-line pr-3"
               >
                 {/* Lane Header */}
-                <div className="flex items-center justify-between pb-2 border-b border-[rgba(224,208,171,0.12)]">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-[#e0d0ab]">
+                <div className="flex items-center justify-between pb-2 border-b border-line">
+                  <span className="text-xs tabular-nums text-gold">
                     {label}
                   </span>
-                  <span className="text-[10px] font-mono text-[#8fa2bd]">
+                  <span className="text-xs tabular-nums text-ink-3">
                     Ring {ringIdx}
                   </span>
                 </div>
@@ -103,15 +103,15 @@ export function ProgramLineage({ program }: ProgramLineageProps) {
                     return (
                       <div
                         key={n.event_id}
-                        className="p-3 rounded bg-[#031124] border border-[rgba(224,208,171,0.18)] hover:border-[#5fe3f5]/50 transition-colors space-y-2 text-xs"
+                        className="p-3 rounded-md bg-well border border-line-strong hover:border-cyan/60 transition-colors space-y-2 text-xs"
                       >
                         {/* Date & Date Source */}
                         <div className="space-y-0.5">
-                          <div className="font-mono text-[11px] text-[#e0d0ab]">
+                          <div className="tabular-nums text-xs text-gold">
                             {n.event_date}
                           </div>
                           {n.date_source === "ingested" && (
-                            <div className="text-[9px] font-mono text-[#8fa2bd]">
+                            <div className="text-xs tabular-nums text-ink-3">
                               date of Tark ingestion
                             </div>
                           )}
@@ -119,19 +119,19 @@ export function ProgramLineage({ program }: ProgramLineageProps) {
 
                         {/* Instrument & Actor */}
                         <div>
-                          <div className="font-semibold text-[#f4ecd8]">
+                          <div className="font-semibold text-ink">
                             {instLabel}
                           </div>
                           {n.actor && (
-                            <div className="text-[11px] text-[#8fa2bd]">
+                            <div className="text-xs text-ink-3">
                               {n.actor.name}
                               {n.actor.tier !== null && (
-                                <span className="ml-1 text-[10px] text-[#5fe3f5] font-mono">
+                                <span className="ml-1 text-xs text-cyan tabular-nums">
                                   Tier {n.actor.tier}
                                 </span>
                               )}
                               {n.actor.legal_basis_ref && (
-                                <span className="block text-[10px] text-[#8fa2bd]/80 italic truncate">
+                                <span className="block text-xs text-ink-3 italic truncate">
                                   {n.actor.legal_basis_ref}
                                 </span>
                               )}
@@ -141,7 +141,7 @@ export function ProgramLineage({ program }: ProgramLineageProps) {
 
                         {/* Summary */}
                         {n.summary && (
-                          <p className="text-[11px] text-[#e8e0cf] line-clamp-3 leading-relaxed">
+                          <p className="text-xs text-ink line-clamp-3 leading-relaxed">
                             {n.summary}
                           </p>
                         )}
@@ -154,22 +154,22 @@ export function ProgramLineage({ program }: ProgramLineageProps) {
                           return (
                             <div
                               key={mIdx}
-                              className="pt-1 border-t border-[rgba(224,208,171,0.1)]"
+                              className="pt-1 border-t border-line"
                             >
                               <button
                                 type="button"
                                 onClick={() =>
                                   toggleMutation(`${n.event_id}-${mIdx}`)
                                 }
-                                className="w-full text-left text-[10px] font-mono text-amber-300 bg-amber-950/40 hover:bg-amber-950/60 p-1.5 rounded border border-amber-600/30 flex items-center justify-between"
+                                className="w-full text-left text-xs tabular-nums text-warn bg-warn/10 hover:bg-warn/10 p-1.5 rounded-md border border-warn/40 flex items-center justify-between"
                               >
                                 <span className="truncate">{m.headline}</span>
-                                <span className="text-[9px] ml-1">
+                                <span className="text-xs ml-1">
                                   {isExpanded ? "▲" : "▼"}
                                 </span>
                               </button>
                               {isExpanded && m.sources && m.sources.length > 0 && (
-                                <div className="mt-1.5 p-2 rounded bg-[#041936] text-[10px] space-y-1.5 border border-amber-500/20">
+                                <div className="mt-1.5 p-2 rounded-md bg-panel text-xs space-y-1.5 border border-warn/25">
                                   {m.sources.map((s, sIdx) => {
                                     const sHref = sourceHref({
                                       quote: s.quote,
@@ -178,7 +178,7 @@ export function ProgramLineage({ program }: ProgramLineageProps) {
                                     const sHost = sourceLabel(s.url);
                                     return (
                                       <div key={sIdx} className="space-y-0.5">
-                                        <div className="italic text-[#8fa2bd]">
+                                        <div className="italic text-ink-3">
                                           "{s.quote}"
                                         </div>
                                         {sHref && (
@@ -187,7 +187,7 @@ export function ProgramLineage({ program }: ProgramLineageProps) {
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             aria-label={`Open source: ${sHost}`}
-                                            className="text-[#5fe3f5] hover:underline block"
+                                            className="text-cyan hover:underline block"
                                           >
                                             {sHost} ↗
                                           </a>
@@ -209,7 +209,7 @@ export function ProgramLineage({ program }: ProgramLineageProps) {
                               target="_blank"
                               rel="noopener noreferrer"
                               aria-label={`Open source: ${host}`}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[rgba(1,148,168,0.12)] hover:bg-[rgba(1,148,168,0.25)] border border-[rgba(95,227,245,0.25)] text-[#5fe3f5] text-[10px] font-mono transition-colors"
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-teal/10 hover:bg-teal/25 border border-cyan/25 text-cyan text-xs tabular-nums transition-colors"
                             >
                               <span>{host}</span>
                               <span aria-hidden="true">↗</span>
@@ -224,16 +224,16 @@ export function ProgramLineage({ program }: ProgramLineageProps) {
                   {isGhostHere && (
                     <div
                       data-testid="ghost-node"
-                      className="p-3 rounded border-2 border-dashed border-[rgba(224,208,171,0.35)] bg-[rgba(4,18,40,0.35)] space-y-1.5 text-xs text-[#8fa2bd]"
+                      className="p-3 rounded-md border-2 border-dashed border-gold/40 bg-well/60 space-y-1.5 text-xs text-ink-3"
                     >
-                      <div className="flex items-center gap-1.5 font-mono text-[10px] text-[#e0d0ab]">
+                      <div className="flex items-center gap-1.5 tabular-nums text-xs text-gold">
                         <span
-                          className="w-1.5 h-1.5 rounded-full border border-[#e0d0ab]"
+                          className="w-1.5 h-1.5 rounded-full border border-gold"
                           aria-hidden="true"
                         />
                         <span>Next Anticipated Stage</span>
                       </div>
-                      <p className="text-[11px] leading-relaxed italic text-[#e8e0cf]">
+                      <p className="text-xs leading-relaxed italic text-ink">
                         {program.gap?.sentence}
                       </p>
                     </div>
@@ -274,32 +274,32 @@ export function ProgramLineage({ program }: ProgramLineageProps) {
             return (
               <li
                 key={n.event_id}
-                className="p-3.5 rounded-lg bg-[rgba(4,18,40,0.7)] border border-[rgba(224,208,171,0.18)] space-y-2 text-xs"
+                className="p-3.5 rounded-lg bg-well border border-line-strong space-y-2 text-xs"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="px-2 py-0.5 rounded bg-[rgba(224,208,171,0.1)] text-[#e0d0ab] font-mono text-[10px] uppercase">
+                  <span className="px-2 py-0.5 rounded-md bg-gold/10 text-gold tabular-nums text-xs">
                     {laneLabel}
                   </span>
-                  <span className="font-mono text-[11px] text-[#8fa2bd]">
+                  <span className="tabular-nums text-xs text-ink-3">
                     {n.event_date}
                   </span>
                 </div>
 
                 {n.date_source === "ingested" && (
-                  <div className="text-[9px] font-mono text-[#8fa2bd]">
+                  <div className="text-xs tabular-nums text-ink-3">
                     date of Tark ingestion
                   </div>
                 )}
 
                 <div>
-                  <div className="font-semibold text-sm text-[#f4ecd8]">
+                  <div className="font-semibold text-sm text-ink">
                     {instLabel}
                   </div>
                   {n.actor && (
-                    <div className="text-[11px] text-[#8fa2bd]">
+                    <div className="text-xs text-ink-3">
                       {n.actor.name}
                       {n.actor.tier !== null && (
-                        <span className="ml-1 text-[10px] text-[#5fe3f5] font-mono">
+                        <span className="ml-1 text-xs text-cyan tabular-nums">
                           Tier {n.actor.tier}
                         </span>
                       )}
@@ -308,13 +308,13 @@ export function ProgramLineage({ program }: ProgramLineageProps) {
                 </div>
 
                 {parent && parentInst && (
-                  <div className="text-[10px] font-mono text-[#8fa2bd]">
+                  <div className="text-xs tabular-nums text-ink-3">
                     follows {parentInst} of {parent.event_date}
                   </div>
                 )}
 
                 {n.summary && (
-                  <p className="text-[11px] text-[#e8e0cf] leading-relaxed">
+                  <p className="text-xs text-ink leading-relaxed">
                     {n.summary}
                   </p>
                 )}
@@ -323,7 +323,7 @@ export function ProgramLineage({ program }: ProgramLineageProps) {
                 {mutations.map((m, mIdx) => (
                   <div
                     key={mIdx}
-                    className="p-1.5 rounded bg-amber-950/40 border border-amber-600/30 text-[10px] font-mono text-amber-300"
+                    className="p-1.5 rounded-md bg-warn/10 border border-warn/40 text-xs tabular-nums text-warn"
                   >
                     {m.headline}
                   </div>
@@ -336,7 +336,7 @@ export function ProgramLineage({ program }: ProgramLineageProps) {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`Open source: ${host}`}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[rgba(1,148,168,0.15)] border border-[rgba(95,227,245,0.3)] text-[#5fe3f5] text-[10px] font-mono"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-teal/15 border border-cyan/40 text-cyan text-xs tabular-nums"
                     >
                       <span>Source: {host}</span>
                       <span aria-hidden="true">↗</span>
@@ -351,16 +351,16 @@ export function ProgramLineage({ program }: ProgramLineageProps) {
           {showGhost && (
             <li
               data-testid="ghost-node-mobile"
-              className="p-3.5 rounded-lg border-2 border-dashed border-[rgba(224,208,171,0.35)] bg-[rgba(4,18,40,0.35)] space-y-1.5 text-xs text-[#8fa2bd]"
+              className="p-3.5 rounded-lg border-2 border-dashed border-gold/40 bg-well/60 space-y-1.5 text-xs text-ink-3"
             >
-              <div className="flex items-center gap-1.5 font-mono text-[10px] text-[#e0d0ab]">
+              <div className="flex items-center gap-1.5 tabular-nums text-xs text-gold">
                 <span
-                  className="w-1.5 h-1.5 rounded-full border border-[#e0d0ab]"
+                  className="w-1.5 h-1.5 rounded-full border border-gold"
                   aria-hidden="true"
                 />
                 <span>Next Anticipated Stage ({RING_LABEL[ghostLane]})</span>
               </div>
-              <p className="text-[11px] leading-relaxed italic text-[#e8e0cf]">
+              <p className="text-xs leading-relaxed italic text-ink">
                 {program.gap?.sentence}
               </p>
             </li>
@@ -372,8 +372,8 @@ export function ProgramLineage({ program }: ProgramLineageProps) {
           3. RIPPLES SECTION
           ───────────────────────────────────────────────────────────── */}
       {program.ripples && program.ripples.length > 0 && (
-        <section className="p-4 rounded-lg bg-[rgba(4,18,40,0.6)] border border-[rgba(224,208,171,0.15)] space-y-3">
-          <h4 className="text-xs font-mono uppercase tracking-wider text-[#e0d0ab]">
+        <section className="p-4 rounded-lg bg-well border border-line space-y-3">
+          <h4 className="text-xs tabular-nums text-gold">
             Cross-Program Policy Ripples
           </h4>
           <div className="space-y-2">
@@ -387,23 +387,23 @@ export function ProgramLineage({ program }: ProgramLineageProps) {
               return (
                 <div
                   key={idx}
-                  className="p-2.5 rounded bg-[#031124] border border-[rgba(224,208,171,0.1)] text-xs space-y-1"
+                  className="p-2.5 rounded-md bg-well border border-line text-xs space-y-1"
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold text-[#f4ecd8]">
+                    <span className="font-semibold text-ink">
                       {isUpstream
                         ? `Cites ${rip.other_name}`
                         : `Cited by ${rip.other_name}`}
                     </span>
                     {rip.anchor_kind === "learned" && rip.p !== null && (
-                      <span className="text-[10px] font-mono text-[#5fe3f5] bg-[#0194a8]/10 px-1.5 py-0.5 rounded">
+                      <span className="text-xs tabular-nums text-cyan bg-teal/10 px-1.5 py-0.5 rounded-md">
                         model link, p = {rip.p.toFixed(2)}
                       </span>
                     )}
                   </div>
 
                   {rip.evidence?.quote && (
-                    <blockquote className="text-[11px] text-[#8fa2bd] italic pl-2 border-l border-[rgba(224,208,171,0.2)]">
+                    <blockquote className="text-xs text-ink-3 italic pl-2 border-l border-line-strong">
                       "{rip.evidence.quote}"
                     </blockquote>
                   )}
@@ -414,7 +414,7 @@ export function ProgramLineage({ program }: ProgramLineageProps) {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`Open source: ${host}`}
-                      className="inline-flex items-center gap-1 text-[10px] font-mono text-[#5fe3f5] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs tabular-nums text-cyan hover:underline"
                     >
                       <span>{host}</span>
                       <span aria-hidden="true">↗</span>

@@ -286,42 +286,42 @@ export const AdversarialConveyorBelt: React.FC<AdversarialConveyorBeltProps> = (
   const isCorrect = selectedOption === currentItem.correctIndex;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#050b1a] text-[#f4ecd8] font-sans flex flex-col justify-start">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-canvas text-ink font-sans flex flex-col justify-start">
       {/* ── Top Bar: Conveyor Telemetry Strip ── */}
-      <header className="sticky top-0 z-20 w-full bg-[#071026]/95 backdrop-blur-md border-b border-[rgba(224,208,171,0.14)] px-4 md:px-8 py-3 flex items-center justify-between">
+      <header className="sticky top-0 z-20 w-full bg-panel border-b border-line px-4 md:px-8 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse" />
-          <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#e0d0ab]">
+          <div className="w-2.5 h-2.5 rounded-full bg-bad animate-pulse" />
+          <span className="tabular-nums text-xs font-semibold text-gold">
             ADVERSARIAL CONVEYOR BELT // DAILY CRUCIBLE
           </span>
-          <span className="hidden sm:inline-block text-xs font-mono text-slate-400">
+          <span className="hidden sm:inline-block text-xs tabular-nums text-ink-3">
             [Dispatch {currentIndex + 1} of {items.length}]
           </span>
         </div>
 
         {/* Live Marks & EV Telemetry */}
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2 px-3 py-1 bg-surface-elevated/40 border border-border/60 rounded-full font-mono text-xs">
-            <span className="text-slate-400">Net:</span>
+          <div className="flex items-center gap-2 px-3 py-1 bg-raised/60 border border-line rounded-full tabular-nums text-xs">
+            <span className="text-ink-3">Net:</span>
             <span
-              className={`font-bold ${
-                parseFloat(netScoreMarks) >= 0 ? 'text-emerald-400' : 'text-rose-400'
+              className={`font-semibold ${
+                parseFloat(netScoreMarks) >= 0 ? 'text-good' : 'text-bad'
               }`}
             >
               {parseFloat(netScoreMarks) > 0 ? `+${netScoreMarks}` : netScoreMarks}
             </span>
           </div>
 
-          <div className="hidden md:flex items-center gap-2 px-3 py-1 bg-surface-elevated/40 border border-border/60 rounded-full font-mono text-xs">
-            <span className="text-slate-400">50:50 EV:</span>
-            <span className="text-emerald-400 font-bold">
+          <div className="hidden md:flex items-center gap-2 px-3 py-1 bg-raised/60 border border-line rounded-full tabular-nums text-xs">
+            <span className="text-ink-3">50:50 EV:</span>
+            <span className="text-good font-semibold">
               +{vulnerabilityIndex.fiftyFiftyEV} / call
             </span>
           </div>
 
           <button
             onClick={onExit}
-            className="p-1.5 rounded-full text-slate-400 hover:text-[#f4ecd8] hover:bg-white/10 transition-colors cursor-pointer"
+            className="p-1.5 rounded-full text-ink-3 hover:text-ink hover:bg-ink/10 transition-colors cursor-pointer"
             title="Exit Conveyor Belt (Esc)"
           >
             <X className="w-5 h-5" />
@@ -335,49 +335,49 @@ export const AdversarialConveyorBelt: React.FC<AdversarialConveyorBeltProps> = (
           <>
             {/* ── Left Column: Wire-Verified Dispatch (5 Cols) ── */}
             <div className="lg:col-span-5 space-y-4">
-              <div className="p-5 md:p-6 rounded-lg bg-[#091530] border border-[rgba(224,208,171,0.18)] shadow-xl relative overflow-hidden">
-                <div className="flex items-center justify-between text-[11px] font-mono text-[#e0d0ab] uppercase tracking-wider mb-2">
+              <div className="p-5 md:p-6 rounded-lg bg-panel border border-line-strong shadow-pop relative overflow-hidden">
+                <div className="flex items-center justify-between text-xs tabular-nums text-gold mb-2">
                   <span>{currentItem.source}</span>
-                  <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                  <span className="px-2 py-0.5 rounded-md bg-good/10 text-good border border-good/25">
                     {currentItem.groundingPct}% Grounded
                   </span>
                 </div>
 
-                <h2 className="font-serif text-xl md:text-2xl font-bold text-[#f4ecd8] leading-snug mb-3">
+                <h2 className="font-serif text-xl md:text-2xl font-medium text-ink leading-snug mb-3">
                   {currentItem.dispatchHeadline}
                 </h2>
 
                 {/* An advisory requires actual negative agency-role attempt history. */}
                 {hasPersonalMinistrySwapRisk(vulnerabilityIndex) && currentItem.nodalAgency && (
-                  <div className="mb-4 p-3 rounded bg-amber-500/10 border border-amber-500/30 flex items-start gap-2 text-xs text-amber-200">
-                    <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                  <div className="mb-4 p-3 rounded-md bg-warn/10 border border-warn/40 flex items-start gap-2 text-xs text-warn">
+                    <AlertTriangle className="w-4 h-4 text-warn shrink-0 mt-0.5" />
                     <div>
                       <strong className="font-semibold">Review agency responsibilities:</strong> Your recent
                       agency-role attempts have a negative net score. Check this agency against the source:
-                      <span className="block mt-1 font-mono text-amber-300 font-semibold underline">
+                      <span className="block mt-1 tabular-nums text-warn font-semibold underline">
                         {currentItem.nodalAgency}
                       </span>
                     </div>
                   </div>
                 )}
 
-                <p className="text-sm md:text-base leading-relaxed text-[#c4d0e0] font-serif border-t border-[rgba(224,208,171,0.10)] pt-3">
+                <p className="text-sm md:text-base leading-relaxed text-ink-2 font-serif border-t border-line pt-3">
                   {currentItem.dispatchExcerpt}
                 </p>
 
-                <div className="mt-4 pt-3 border-t border-[rgba(224,208,171,0.08)] flex items-center justify-between text-xs font-mono text-slate-400">
+                <div className="mt-4 pt-3 border-t border-line flex items-center justify-between text-xs tabular-nums text-ink-3">
                   <span>Statutory Clause:</span>
-                  <span className="text-[#e0d0ab]">{currentItem.statutoryClause}</span>
+                  <span className="text-gold">{currentItem.statutoryClause}</span>
                 </div>
               </div>
 
               {/* Loop Progress Indicator */}
-              <div className="p-4 rounded-lg bg-[#091530]/60 border border-[rgba(224,208,171,0.10)] flex items-center justify-between text-xs text-slate-300">
+              <div className="p-4 rounded-lg bg-panel border border-line flex items-center justify-between text-xs text-ink-2">
                 <span className="flex items-center gap-2">
-                  <Flame className="w-4 h-4 text-amber-400" />
+                  <Flame className="w-4 h-4 text-warn" />
                   Conveyor Streak: <strong>{correctCount} Right · {wrongCount} Bleeds</strong>
                 </span>
-                <span className="font-mono text-[#e0d0ab]">
+                <span className="tabular-nums text-gold">
                   {Math.round(((currentIndex + 1) / items.length) * 100)}% Complete
                 </span>
               </div>
@@ -385,19 +385,19 @@ export const AdversarialConveyorBelt: React.FC<AdversarialConveyorBeltProps> = (
 
             {/* ── Right Column: Timed Examiner Trap & Autopsy (7 Cols) ── */}
             <div className="lg:col-span-7 space-y-5">
-              <div className="p-6 md:p-8 rounded-lg bg-[#091530] border border-[rgba(224,208,171,0.22)] shadow-2xl relative">
+              <div className="p-6 md:p-8 rounded-lg bg-panel border border-line-strong shadow-pop relative">
                 {/* Timer Bar */}
                 <div className="flex items-center justify-between mb-4">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-400 font-mono text-xs font-semibold">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-bad/10 border border-bad/40 text-bad tabular-nums text-xs font-semibold">
                     <ShieldAlert className="w-3.5 h-3.5" />
                     +2.00 / −0.66 TIMED EXAMINER TRAP
                   </div>
 
                   <div
-                    className={`flex items-center gap-1.5 font-mono text-xs font-bold px-3 py-1 rounded-full border ${
+                    className={`flex items-center gap-1.5 tabular-nums text-xs font-semibold px-3 py-1 rounded-full border ${
                       timeLeft <= 15
-                        ? 'bg-rose-500/20 text-rose-300 border-rose-500/40 animate-pulse'
-                        : 'bg-white/5 text-slate-300 border-white/10'
+                        ? 'bg-bad/25 text-bad border-bad/40 animate-pulse'
+                        : 'bg-ink/5 text-ink-2 border-line'
                     }`}
                   >
                     <Clock className="w-3.5 h-3.5" />
@@ -406,13 +406,13 @@ export const AdversarialConveyorBelt: React.FC<AdversarialConveyorBeltProps> = (
                 </div>
 
                 {/* Question Prompt */}
-                <h3 className="font-serif text-base md:text-lg text-[#f4ecd8] leading-relaxed mb-3">
+                <h3 className="font-serif text-base md:text-lg text-ink leading-relaxed mb-3">
                   {currentItem.question}
                 </h3>
 
                 {/* Statements (if multi-statement format) */}
                 {currentItem.statements && currentItem.statements.length > 0 && (
-                  <ol className="list-decimal list-inside space-y-2 mb-4 font-serif text-sm md:text-[15px] text-[#cbd5e1] bg-black/20 p-4 rounded border border-white/5">
+                  <ol className="list-decimal list-inside space-y-2 mb-4 font-serif text-sm md:text-base text-ink-2 bg-canvas/40 p-4 rounded-md border border-line">
                     {currentItem.statements.map((stmt, sIdx) => (
                       <li key={sIdx} className="leading-relaxed">
                         {stmt}
@@ -422,7 +422,7 @@ export const AdversarialConveyorBelt: React.FC<AdversarialConveyorBeltProps> = (
                 )}
 
                 {currentItem.prompt && (
-                  <p className="font-sans font-semibold text-xs uppercase tracking-wider text-[#e0d0ab] mb-4">
+                  <p className="font-sans font-semibold text-xs text-gold mb-4">
                     {currentItem.prompt}
                   </p>
                 )}
@@ -434,17 +434,17 @@ export const AdversarialConveyorBelt: React.FC<AdversarialConveyorBeltProps> = (
                     const isStruck = struckOptions.includes(oIdx);
                     const isCorrectAnswer = oIdx === currentItem.correctIndex;
 
-                    let optionBorder = 'border-white/10 hover:border-[#e0d0ab]/40 bg-white/5';
+                    let optionBorder = 'border-line hover:border-gold/40 bg-ink/5';
                     if (isAnswerLocked) {
                       if (isCorrectAnswer) {
-                        optionBorder = 'border-emerald-500 bg-emerald-500/15 text-emerald-200';
+                        optionBorder = 'border-good bg-good/15 text-good';
                       } else if (isSelected && !isCorrectAnswer) {
-                        optionBorder = 'border-rose-500 bg-rose-500/15 text-rose-200';
+                        optionBorder = 'border-bad bg-bad/15 text-bad';
                       } else {
-                        optionBorder = 'border-white/5 bg-transparent opacity-40';
+                        optionBorder = 'border-line bg-transparent opacity-40';
                       }
                     } else if (isSelected) {
-                      optionBorder = 'border-[#e0d0ab] bg-[#e0d0ab]/15 text-[#f4ecd8]';
+                      optionBorder = 'border-gold bg-gold/15 text-ink';
                     }
 
                     return (
@@ -456,7 +456,7 @@ export const AdversarialConveyorBelt: React.FC<AdversarialConveyorBeltProps> = (
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <span className="w-6 h-6 rounded-full bg-white/10 text-xs font-mono font-bold flex items-center justify-center shrink-0">
+                          <span className="w-6 h-6 rounded-full bg-ink/10 text-xs tabular-nums font-semibold flex items-center justify-center shrink-0">
                             {String.fromCharCode(65 + oIdx)}
                           </span>
                           <span className="text-sm font-serif">{opt}</span>
@@ -466,7 +466,7 @@ export const AdversarialConveyorBelt: React.FC<AdversarialConveyorBeltProps> = (
                           <button
                             type="button"
                             onClick={(e) => toggleStrike(oIdx, e)}
-                            className="text-[11px] font-mono px-2 py-0.5 rounded border border-white/10 hover:border-rose-400 hover:text-rose-400 text-slate-400 transition-colors"
+                            className="text-xs tabular-nums px-2 py-0.5 rounded-md border border-line hover:border-bad hover:text-bad text-ink-3 transition-colors"
                             title="Strike out option"
                           >
                             {isStruck ? 'Restore' : 'Strike'}
@@ -479,18 +479,18 @@ export const AdversarialConveyorBelt: React.FC<AdversarialConveyorBeltProps> = (
 
                 {/* Confidence Tagging before submitting */}
                 {!isAnswerLocked && (
-                  <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-white/10">
+                  <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-line">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono text-slate-400">Risk Tag:</span>
+                      <span className="text-xs tabular-nums text-ink-3">Risk Tag:</span>
                       {(['sure', 'fifty', 'guess'] as const).map((tag) => (
                         <button
                           key={tag}
                           type="button"
                           onClick={() => setConfidenceTag(tag)}
-                          className={`px-2.5 py-1 rounded text-xs font-mono uppercase tracking-wider border cursor-pointer ${
+                          className={`px-2.5 py-1 rounded-md text-xs tabular-nums border cursor-pointer ${
                             confidenceTag === tag
-                              ? 'bg-[#e0d0ab] text-[#050b1a] font-bold border-[#e0d0ab]'
-                              : 'bg-white/5 text-slate-300 border-white/10 hover:border-white/30'
+                              ? 'bg-gold text-on-gold font-semibold border-gold'
+                              : 'bg-ink/5 text-ink-2 border-line hover:border-line-strong'
                           }`}
                         >
                           {tag === 'fifty' ? '50:50' : tag}
@@ -502,7 +502,7 @@ export const AdversarialConveyorBelt: React.FC<AdversarialConveyorBeltProps> = (
                       type="button"
                       disabled={selectedOption === null}
                       onClick={() => handleLockAnswer()}
-                      className="px-6 py-2 rounded-full bg-[#e0d0ab] hover:bg-[#ebd9b4] text-[#050b1a] font-sans font-bold text-xs uppercase tracking-wider transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center gap-2"
+                      className="px-6 py-2 rounded-full bg-gold hover:bg-gold text-on-gold font-sans font-semibold text-xs transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center gap-2"
                     >
                       <span>Lock Answer (+2.00 / −0.66)</span>
                       <ArrowRight className="w-4 h-4" />
@@ -516,24 +516,24 @@ export const AdversarialConveyorBelt: React.FC<AdversarialConveyorBeltProps> = (
                     <motion.div
                       initial={{ opacity: 0, y: 15 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="mt-6 pt-6 border-t border-[rgba(224,208,171,0.20)] space-y-4"
+                      className="mt-6 pt-6 border-t border-line-strong space-y-4"
                     >
                       {/* Verdict Banner */}
                       <div
                         className={`p-4 rounded-md border flex items-center justify-between ${
                           isCorrect
-                            ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                            : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
+                            ? 'bg-good/10 border-good/40 text-good'
+                            : 'bg-bad/10 border-bad/40 text-bad'
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
                           {isCorrect ? (
-                            <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                            <CheckCircle2 className="w-5 h-5 text-good" />
                           ) : (
-                            <XCircle className="w-5 h-5 text-rose-400" />
+                            <XCircle className="w-5 h-5 text-bad" />
                           )}
                           <div>
-                            <span className="font-bold text-sm block">
+                            <span className="font-semibold text-sm block">
                               {isCorrect ? 'Trap Defused: +2.00 Marks' : 'Examiner Trap Sprung: −0.66 Marks'}
                             </span>
                             <span className="text-xs opacity-80">{currentItem.weaknessCode}</span>
@@ -543,7 +543,7 @@ export const AdversarialConveyorBelt: React.FC<AdversarialConveyorBeltProps> = (
                         <button
                           type="button"
                           onClick={handleNext}
-                          className="px-4 py-1.5 rounded-full bg-[#e0d0ab] text-[#050b1a] text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 hover:bg-[#ebd9b4] cursor-pointer"
+                          className="px-4 py-1.5 rounded-full bg-gold text-on-gold text-xs font-semibold flex items-center gap-1.5 hover:bg-gold cursor-pointer"
                         >
                           <span>{currentIndex + 1 < items.length ? 'Next (Space)' : 'View Scorecard'}</span>
                           <ChevronRight className="w-4 h-4" />
@@ -551,37 +551,37 @@ export const AdversarialConveyorBelt: React.FC<AdversarialConveyorBeltProps> = (
                       </div>
 
                       {/* Trap Explanation */}
-                      <div className="p-4 rounded bg-black/30 border border-white/10 font-serif text-sm leading-relaxed text-[#f4ecd8]">
-                        <strong className="text-[#e0d0ab] block font-sans font-semibold text-xs uppercase tracking-wider mb-1">
+                      <div className="p-4 rounded-md bg-canvas/40 border border-line font-serif text-sm leading-relaxed text-ink">
+                        <strong className="text-gold block font-sans font-semibold text-xs mb-1">
                           Forensic Autopsy:
                         </strong>
                         {currentItem.trapExplanation}
                       </div>
 
                       {/* 2000-2025 Verbatim Historical PYQ Twin */}
-                      <div className="p-4 rounded bg-[#07132e] border border-cyan-500/30">
-                        <div className="flex items-center gap-2 text-cyan-400 font-mono text-xs font-semibold uppercase tracking-wider mb-2">
+                      <div className="p-4 rounded-md bg-panel border border-cyan/40">
+                        <div className="flex items-center gap-2 text-cyan tabular-nums text-xs font-semibold mb-2">
                           <History className="w-4 h-4" />
                           <span>Historical PYQ Twin // {currentItem.pyqTwin.year} {currentItem.pyqTwin.paper}</span>
                         </div>
-                        <p className="font-serif text-xs md:text-sm text-cyan-100 italic mb-2">
+                        <p className="font-serif text-xs md:text-sm text-cyan italic mb-2">
                           "{currentItem.pyqTwin.questionText}"
                         </p>
-                        <p className="text-xs text-slate-300">
-                          <strong className="text-cyan-300">Examiner Precedent:</strong> {currentItem.pyqTwin.trapMechanic}
+                        <p className="text-xs text-ink-2">
+                          <strong className="text-cyan">Examiner Precedent:</strong> {currentItem.pyqTwin.trapMechanic}
                         </p>
                       </div>
 
                       {/* 2-Line Constitutional / Humanities Canon Quote */}
-                      <div className="p-4 rounded bg-[#100e26] border border-purple-500/30">
-                        <div className="flex items-center gap-2 text-purple-300 font-mono text-xs font-semibold uppercase tracking-wider mb-2">
+                      <div className="p-4 rounded-md bg-raised border border-iris/40">
+                        <div className="flex items-center gap-2 text-iris tabular-nums text-xs font-semibold mb-2">
                           <BookOpen className="w-4 h-4" />
                           <span>Constitutional Anchor // {currentItem.canonQuote.author}</span>
                         </div>
-                        <blockquote className="font-serif text-xs md:text-sm text-purple-100 italic border-l-2 border-purple-400 pl-3">
+                        <blockquote className="font-serif text-xs md:text-sm text-iris italic border-l-2 border-iris pl-3">
                           "{currentItem.canonQuote.text}"
                         </blockquote>
-                        <span className="block mt-1 text-[11px] font-mono text-purple-300 text-right">
+                        <span className="block mt-1 text-xs tabular-nums text-iris text-right">
                           — {currentItem.canonQuote.work}
                         </span>
                       </div>
@@ -593,37 +593,37 @@ export const AdversarialConveyorBelt: React.FC<AdversarialConveyorBeltProps> = (
           </>
         ) : (
           /* ── Finish Scorecard & Risk Calibration ── */
-          <div className="col-span-12 max-w-2xl mx-auto p-8 rounded-xl bg-[#091530] border border-[rgba(224,208,171,0.3)] shadow-2xl text-center space-y-6">
-            <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto text-emerald-400">
+          <div className="col-span-12 max-w-2xl mx-auto p-8 rounded-lg bg-panel border border-line-strong shadow-pop text-center space-y-6">
+            <div className="w-16 h-16 rounded-full bg-good/10 border border-good/40 flex items-center justify-center mx-auto text-good">
               <Target className="w-8 h-8" />
             </div>
 
-            <h2 className="font-serif text-2xl md:text-3xl font-bold text-[#f4ecd8]">
+            <h2 className="font-serif text-2xl md:text-3xl font-medium text-ink">
               Daily Adversarial Conveyor Complete
             </h2>
 
-            <p className="text-slate-300 text-sm max-w-md mx-auto">
+            <p className="text-ink-2 text-sm max-w-md mx-auto">
               You completed the 8-minute daily loop under authentic Prelims negative marking.
             </p>
 
-            <div className="grid grid-cols-3 gap-4 py-4 border-y border-white/10 font-mono">
-              <div className="p-3 bg-black/20 rounded">
-                <span className="block text-xs text-slate-400 uppercase">Net Marks</span>
+            <div className="grid grid-cols-3 gap-4 py-4 border-y border-line tabular-nums">
+              <div className="p-3 bg-canvas/40 rounded-md">
+                <span className="block text-xs text-ink-3">Net Marks</span>
                 <span
-                  className={`text-xl font-bold ${
-                    parseFloat(netScoreMarks) >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                  className={`text-xl font-semibold ${
+                    parseFloat(netScoreMarks) >= 0 ? 'text-good' : 'text-bad'
                   }`}
                 >
                   {parseFloat(netScoreMarks) > 0 ? `+${netScoreMarks}` : netScoreMarks}
                 </span>
               </div>
-              <div className="p-3 bg-black/20 rounded">
-                <span className="block text-xs text-slate-400 uppercase">Defused</span>
-                <span className="text-xl font-bold text-emerald-400">{correctCount}</span>
+              <div className="p-3 bg-canvas/40 rounded-md">
+                <span className="block text-xs text-ink-3">Defused</span>
+                <span className="text-xl font-semibold text-good">{correctCount}</span>
               </div>
-              <div className="p-3 bg-black/20 rounded">
-                <span className="block text-xs text-slate-400 uppercase">Bleed (−0.66)</span>
-                <span className="text-xl font-bold text-rose-400">{wrongCount}</span>
+              <div className="p-3 bg-canvas/40 rounded-md">
+                <span className="block text-xs text-ink-3">Bleed (−0.66)</span>
+                <span className="text-xl font-semibold text-bad">{wrongCount}</span>
               </div>
             </div>
 
@@ -631,7 +631,7 @@ export const AdversarialConveyorBelt: React.FC<AdversarialConveyorBeltProps> = (
               <button
                 type="button"
                 onClick={onExit}
-                className="px-6 py-2.5 rounded-full bg-[#e0d0ab] hover:bg-[#ebd9b4] text-[#050b1a] font-bold text-xs uppercase tracking-wider transition-all cursor-pointer"
+                className="px-6 py-2.5 rounded-full bg-gold hover:bg-gold text-on-gold font-semibold text-xs transition-all cursor-pointer"
               >
                 Return to Workspace
               </button>

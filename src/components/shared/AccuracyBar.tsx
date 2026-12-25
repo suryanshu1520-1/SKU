@@ -22,36 +22,36 @@ export function AccuracyBar({
   const clampedAccuracy = Math.max(0, Math.min(100, Math.round(accuracy)));
 
   const getBarColor = (acc: number) => {
-    if (acc >= 70) return 'bg-emerald-400';
-    if (acc >= 40) return 'bg-[#0194a8]';
-    return 'bg-rose-400';
+    if (acc >= 70) return 'bg-good';
+    if (acc >= 40) return 'bg-teal';
+    return 'bg-bad';
   };
 
   return (
     <div className={`space-y-1.5 ${className} font-sans`}>
       <div className="flex items-center justify-between text-xs">
-        <span className="text-primary font-medium truncate max-w-[220px]" title={label}>
+        <span className="text-ink font-medium truncate max-w-[220px]" title={label}>
           {label}
         </span>
         <div className="flex items-center gap-2">
           {totalCount !== undefined && correctCount !== undefined && (
-            <span className="text-[10px] font-mono text-muted">
+            <span className="text-xs tabular-nums text-ink-3">
               ({correctCount}/{totalCount})
             </span>
           )}
-          <span className={`font-mono font-bold ${clampedAccuracy >= 70 ? 'text-emerald-400' : clampedAccuracy >= 40 ? 'text-[#0194a8]' : 'text-rose-400'}`}>
+          <span className={`tabular-nums font-semibold ${clampedAccuracy >= 70 ? 'text-good' : clampedAccuracy >= 40 ? 'text-cyan' : 'text-bad'}`}>
             {clampedAccuracy}%
           </span>
         </div>
       </div>
 
       {/* Progress Track */}
-      <div className="w-full h-2 bg-surface-elevated border border-border rounded-sm overflow-hidden p-0.5">
+      <div className="w-full h-2 bg-raised border border-line rounded-md overflow-hidden p-0.5">
         <motion.div
           initial={prefersReduced ? { width: `${clampedAccuracy}%` } : { width: 0 }}
           animate={{ width: `${clampedAccuracy}%` }}
           transition={{ duration: 0.8, delay, ease: [0.22, 1, 0.36, 1] }}
-          className={`h-full rounded-sm ${getBarColor(clampedAccuracy)}`}
+          className={`h-full rounded-md ${getBarColor(clampedAccuracy)}`}
         />
       </div>
     </div>

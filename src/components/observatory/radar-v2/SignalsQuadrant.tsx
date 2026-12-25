@@ -49,32 +49,32 @@ export function SignalsQuadrant({ signals }: SignalsQuadrantProps) {
   return (
     <section
       aria-labelledby={titleId}
-      className="p-4 rounded-lg bg-[rgba(4,18,40,0.65)] border border-[rgba(224,208,171,0.18)] space-y-3"
+      className="p-4 rounded-lg bg-well border border-line-strong space-y-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3
             id={titleId}
-            className="text-xs font-mono uppercase tracking-wider text-[#e0d0ab]"
+            className="text-xs tabular-nums text-gold"
           >
             Syllabus Node Signals
           </h3>
-          <p className="text-[11px] text-[#8fa2bd]">
+          <p className="text-xs text-ink-3">
             Exam weight × Recent news frequency anomaly
           </p>
         </div>
-        <div className="flex items-center gap-3 text-[11px] font-mono text-[#8fa2bd]">
+        <div className="flex items-center gap-3 text-xs tabular-nums text-ink-3">
           <span className="inline-flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              className="w-2.5 h-2.5 rounded-full bg-[#0194a8]"
+              className="w-2.5 h-2.5 rounded-full bg-teal"
             />
             Surging (Filled)
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              className="w-2.5 h-2.5 rounded-full border border-[#8fa2bd]"
+              className="w-2.5 h-2.5 rounded-full border border-line"
             />
             Baseline (Outline)
           </span>
@@ -82,7 +82,7 @@ export function SignalsQuadrant({ signals }: SignalsQuadrantProps) {
       </div>
 
       {/* Interactive Scatter Canvas */}
-      <div className="relative w-full aspect-[25/12] max-h-[260px] bg-[#031124] rounded border border-[rgba(224,208,171,0.1)] overflow-hidden">
+      <div className="relative w-full aspect-[25/12] max-h-[260px] bg-well rounded-md border border-line overflow-hidden">
         <svg
           viewBox="0 0 500 240"
           className="w-full h-full select-none"
@@ -143,7 +143,7 @@ export function SignalsQuadrant({ signals }: SignalsQuadrantProps) {
                 onMouseLeave={() => setHoveredNode(null)}
                 onFocus={() => setHoveredNode(sig)}
                 onBlur={() => setHoveredNode(null)}
-                className="cursor-pointer outline-none focus:ring-1 focus:ring-[#5fe3f5]"
+                className="cursor-pointer outline-none focus:ring-1 focus:ring-cyan"
               >
                 {sig.surging ? (
                   <circle
@@ -171,15 +171,15 @@ export function SignalsQuadrant({ signals }: SignalsQuadrantProps) {
 
         {/* Floating Tooltip */}
         {hoveredNode && (
-          <div className="absolute top-2 right-2 p-2 rounded bg-[#041936] border border-[#5fe3f5]/40 text-xs shadow-md pointer-events-none max-w-xs space-y-0.5">
-            <div className="font-semibold text-[#f4ecd8] truncate">
+          <div className="absolute top-2 right-2 p-2 rounded-md bg-panel border border-cyan/40 text-xs shadow-pop pointer-events-none max-w-xs space-y-0.5">
+            <div className="font-semibold text-ink truncate">
               {hoveredNode.title}
             </div>
-            <div className="text-[11px] text-[#8fa2bd] font-mono">
+            <div className="text-xs text-ink-3 tabular-nums">
               {hoveredNode.x_recent} items in 14 days vs{" "}
               {hoveredNode.expected.toFixed(1)} expected
             </div>
-            <div className="text-[10px] text-[#5fe3f5] font-mono">
+            <div className="text-xs text-cyan tabular-nums">
               Exam Weight: {hoveredNode.exam_weight.toFixed(2)} · Score:{" "}
               {hoveredNode.score.toFixed(2)}
               {hoveredNode.surging ? " · Surging" : ""}

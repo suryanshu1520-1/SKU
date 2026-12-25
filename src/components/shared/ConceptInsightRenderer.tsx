@@ -152,7 +152,7 @@ export const ConceptInsightRenderer: React.FC<ConceptInsightRendererProps> = ({
 
   if (!parsed.displayText && !parsed.structured) {
     return (
-      <div className="p-4 bg-surface/60 border border-border rounded-sm text-xs font-sans text-muted italic">
+      <div className="p-4 bg-panel border border-line rounded-md text-xs font-sans text-ink-3 italic">
         No conceptual explanation available for this question.
       </div>
     );
@@ -166,7 +166,7 @@ export const ConceptInsightRenderer: React.FC<ConceptInsightRendererProps> = ({
         {/* Syllabus / Domain Node Tag if available */}
         {structured.syllabusNode && (
           <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded-xs bg-[#0194a8]/10 border border-[#0194a8]/30 text-[#0194a8] font-mono text-[10px] font-bold uppercase tracking-wider">
+            <span className="px-2 py-0.5 rounded-md bg-teal/10 border border-cyan/40 text-cyan tabular-nums text-xs font-semibold">
               {structured.syllabusNode}
             </span>
           </div>
@@ -174,7 +174,7 @@ export const ConceptInsightRenderer: React.FC<ConceptInsightRendererProps> = ({
 
         {/* Primary Conceptual Explanation */}
         {structured.conceptualExplanation && (
-          <div className="prose prose-invert prose-p:text-xs sm:prose-p:text-sm prose-p:leading-relaxed max-w-none text-primary font-serif">
+          <div className="prose prose-invert prose-p:text-base prose-p:leading-relaxed max-w-none text-ink font-serif">
             <Markdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]}>
               {structured.conceptualExplanation}
             </Markdown>
@@ -183,12 +183,12 @@ export const ConceptInsightRenderer: React.FC<ConceptInsightRendererProps> = ({
 
         {/* Examiner Trap Pitfall Box */}
         {structured.examinerTrap && (
-          <div className="p-3.5 rounded-sm bg-rose-950/20 border border-rose-500/30 text-xs text-rose-200/90 font-sans space-y-1">
-            <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-[10.5px] text-rose-400 font-mono">
-              <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+          <div className="p-3.5 rounded-md bg-bad/10 border border-bad/40 text-xs text-bad font-sans space-y-1">
+            <div className="flex items-center gap-1.5 font-semibold text-xs text-bad tabular-nums">
+              <AlertTriangle className="w-3.5 h-3.5 text-bad shrink-0" />
               <span>Examiner Trap & Cognitive Pitfall</span>
             </div>
-            <p className="m-0 text-primary leading-relaxed text-xs sm:text-[13px]">
+            <p className="m-0 text-ink leading-relaxed text-sm">
               {structured.examinerTrap}
             </p>
           </div>
@@ -196,12 +196,12 @@ export const ConceptInsightRenderer: React.FC<ConceptInsightRendererProps> = ({
 
         {/* Elimination Angle / Tactical Tip */}
         {structured.eliminationTip && (
-          <div className="p-3.5 rounded-sm bg-[#0194a8]/10 border border-[#0194a8]/30 text-xs text-cyan-200/90 font-sans space-y-1">
-            <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-[10.5px] text-[#0194a8] font-mono">
-              <Target className="w-3.5 h-3.5 text-[#0194a8] shrink-0" />
+          <div className="p-3.5 rounded-md bg-teal/10 border border-cyan/40 text-xs text-cyan font-sans space-y-1">
+            <div className="flex items-center gap-1.5 font-semibold text-xs text-cyan tabular-nums">
+              <Target className="w-3.5 h-3.5 text-cyan shrink-0" />
               <span>Elimination Angle & Heuristic</span>
             </div>
-            <p className="m-0 text-primary leading-relaxed text-xs sm:text-[13px]">
+            <p className="m-0 text-ink leading-relaxed text-sm">
               {structured.eliminationTip}
             </p>
           </div>
@@ -209,15 +209,15 @@ export const ConceptInsightRenderer: React.FC<ConceptInsightRendererProps> = ({
 
         {/* High-Yield Notes */}
         {structured.highYieldNotes && structured.highYieldNotes.length > 0 && (
-          <div className="p-3.5 rounded-sm bg-surface-elevated/60 border border-border space-y-2">
-            <div className="flex items-center gap-1.5 text-[10.5px] font-mono font-bold uppercase tracking-wider text-[#e0d0ab]">
-              <Lightbulb className="w-3.5 h-3.5 text-[#e0d0ab] shrink-0" />
+          <div className="p-3.5 rounded-md bg-raised border border-line space-y-2">
+            <div className="flex items-center gap-1.5 text-xs tabular-nums font-semibold text-gold">
+              <Lightbulb className="w-3.5 h-3.5 text-gold shrink-0" />
               <span>High-Yield Retention Notes</span>
             </div>
             <ul className="m-0 p-0 list-none space-y-1.5">
               {structured.highYieldNotes.map((note, idx) => (
-                <li key={idx} className="flex items-start gap-2 text-xs text-primary font-sans leading-relaxed">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#e0d0ab] shrink-0 mt-0.5 opacity-80" />
+                <li key={idx} className="flex items-start gap-2 text-xs text-ink font-sans leading-relaxed">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-gold shrink-0 mt-0.5 opacity-80" />
                   <span>{note}</span>
                 </li>
               ))}
@@ -230,7 +230,7 @@ export const ConceptInsightRenderer: React.FC<ConceptInsightRendererProps> = ({
 
   // Standard Markdown rendering with GFM + Sanitize
   return (
-    <div className={`prose prose-invert prose-p:text-xs sm:prose-p:text-sm prose-p:leading-relaxed prose-li:text-xs sm:prose-li:text-sm prose-strong:text-[#e0d0ab] max-w-none text-primary font-serif leading-relaxed ${className}`}>
+    <div className={`prose prose-invert prose-p:text-base prose-p:leading-relaxed prose-li:text-base prose-strong:text-ink max-w-none text-ink font-serif leading-relaxed ${className}`}>
       <Markdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]}>
         {displayText}
       </Markdown>

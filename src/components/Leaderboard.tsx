@@ -69,54 +69,54 @@ export default function Leaderboard({ onAnalystClick, currentUserId }: Leaderboa
   const regularEntries = entries.slice(3);
 
   const getRankBadge = (rank: number) => {
-    if (rank === 1) return { color: 'text-[#e0d0ab] border-[#e0d0ab]/40 bg-[#e0d0ab]/10', label: '1ST', icon: Trophy };
-    if (rank === 2) return { color: 'text-primary border-border/40 bg-primary/10', label: '2ND', icon: Medal };
-    if (rank === 3) return { color: 'text-amber-500 border-amber-600/40 bg-amber-600/10', label: '3RD', icon: Medal };
-    return { color: 'text-muted border-border bg-surface-elevated', label: `${rank}`, icon: null };
+    if (rank === 1) return { color: 'text-gold border-gold/40 bg-gold/10', label: '1ST', icon: Trophy };
+    if (rank === 2) return { color: 'text-ink border-line bg-gold/10', label: '2ND', icon: Medal };
+    if (rank === 3) return { color: 'text-warn border-warn/40 bg-warn/10', label: '3RD', icon: Medal };
+    return { color: 'text-ink-3 border-line bg-raised', label: `${rank}`, icon: null };
   };
 
   return (
     <div className="w-full max-w-4xl mx-auto space-y-8 font-sans pb-24">
       
       {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-border pb-6 font-sans">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-line pb-6 font-sans">
         <div>
           <div className="flex items-center gap-2 mb-2">
-            <span className="w-2 h-2 rounded-full bg-[#e0d0ab] animate-pulse" />
-            <span className="text-[10px] font-sans uppercase tracking-wider text-[#e0d0ab] font-medium">
+            <span className="w-2 h-2 rounded-full bg-gold animate-pulse" />
+            <span className="text-xs font-sans text-gold font-medium">
               This Week's Ranking
             </span>
           </div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-white tracking-tight">
+          <h1 className="font-serif text-2xl sm:text-3xl font-medium text-ink tracking-tight">
             Tark Rankings
           </h1>
-          <p className="text-xs font-sans text-secondary mt-1">
+          <p className="text-xs font-sans text-ink-2 mt-1">
             Resets every Sunday at 14:00 IST &bull; scored server-side
           </p>
         </div>
 
         <button
           onClick={() => setShowInfoModal(true)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface-elevated border border-border hover:border-[#0194a8] text-primary hover:text-[#e0d0ab] rounded-sm text-xs font-sans font-medium transition-all self-start sm:self-auto cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-raised border border-line hover:border-cyan text-ink hover:text-gold rounded-md text-xs font-sans font-medium transition-all self-start sm:self-auto cursor-pointer"
         >
-          <Info className="w-3.5 h-3.5 text-[#0194a8]" />
+          <Info className="w-3.5 h-3.5 text-cyan" />
           <span>Scoring Rules</span>
         </button>
       </div>
 
       {/* Loading State */}
       {loading && (
-        <div className="flex flex-col items-center justify-center py-20 text-muted font-sans">
-          <Loader2 className="w-6 h-6 animate-spin text-[#0194a8] mb-3" />
-          <p className="text-xs font-sans uppercase tracking-wider">Loading rankings...</p>
+        <div className="flex flex-col items-center justify-center py-20 text-ink-3 font-sans">
+          <Loader2 className="w-6 h-6 animate-spin text-cyan mb-3" />
+          <p className="text-xs font-sans">Loading rankings...</p>
         </div>
       )}
 
       {/* Error State */}
       {!loading && error && (
-        <div className="p-6 bg-rose-950/20 border border-rose-800/40 text-rose-300 rounded-sm text-center">
-          <Shield className="w-8 h-8 text-rose-400 mx-auto mb-2" />
-          <p className="text-xs font-sans font-bold">{error}</p>
+        <div className="p-6 bg-bad/10 border border-bad/25 text-bad rounded-md text-center">
+          <Shield className="w-8 h-8 text-bad mx-auto mb-2" />
+          <p className="text-xs font-sans font-semibold">{error}</p>
         </div>
       )}
 
@@ -149,38 +149,38 @@ export default function Leaderboard({ onAnalystClick, currentUserId }: Leaderboa
                     transition={{ duration: 0.3, delay: idx * 0.1 }}
                     whileHover={prefersReduced ? undefined : { y: -3 }}
                     onClick={() => onAnalystClick(entry.user_id)}
-                    className={`relative p-5 rounded-sm border flex flex-col justify-between transition-all cursor-pointer backdrop-blur-sm ${
+                    className={`relative p-5 rounded-md border flex flex-col justify-between transition-all cursor-pointer ${
                       rank === 1
-                        ? 'bg-gradient-to-b from-surface-elevated/60 via-surface-elevated/40 to-surface border-[#e0d0ab]/50 shadow-lg shadow-[#e0d0ab]/10 order-first sm:order-2 sm:-translate-y-2'
+                        ? 'bg-gradient-to-b from-raised/60 via-raised/40 to-panel border-gold/60 shadow-pop order-first sm:order-2 sm:-translate-y-2'
                         : rank === 2
-                        ? 'bg-surface-elevated/30 border-border hover:border-border/40 order-2 sm:order-1'
-                        : 'bg-surface-elevated/30 border-border hover:border-amber-600/40 order-3'
-                    } ${isCurrentUser ? 'ring-1 ring-[#0194a8]' : ''}`}
+                        ? 'bg-raised/60 border-line hover:border-line-strong order-2 sm:order-1'
+                        : 'bg-raised/60 border-line hover:border-warn/40 order-3'
+                    } ${isCurrentUser ? 'ring-1 ring-teal' : ''}`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className={`px-2 py-0.5 rounded-sm border text-[10px] font-sans font-bold ${badge.color}`}>
+                      <span className={`px-2 py-0.5 rounded-md border text-xs font-sans font-semibold ${badge.color}`}>
                         {badge.label}
                       </span>
                       {entry.trophy_count > 0 && (
-                        <span className="inline-flex items-center gap-1 text-xs text-[#e0d0ab]">
-                          <Trophy className="w-3.5 h-3.5 fill-[#e0d0ab]/20" />
-                          <span className="font-mono">{entry.trophy_count}</span>
+                        <span className="inline-flex items-center gap-1 text-xs text-gold">
+                          <Trophy className="w-3.5 h-3.5 fill-gold/25" />
+                          <span className="tabular-nums">{entry.trophy_count}</span>
                         </span>
                       )}
                     </div>
 
                     <div className="space-y-1">
-                      <h3 className="font-serif text-base font-bold text-primary group-hover:text-[#e0d0ab] transition-colors truncate">
+                      <h3 className="font-sans text-base font-semibold text-ink group-hover:text-gold transition-colors truncate">
                         {displayName(entry)}
                       </h3>
-                      <p className="text-[10px] font-sans text-muted uppercase tracking-wider">
+                      <p className="text-xs font-sans text-ink-3">
                         {isCurrentUser ? 'You (Current Session)' : 'Ranked Aspirant'}
                       </p>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-border/80 flex items-center justify-between">
-                      <span className="text-[10px] font-sans text-muted uppercase">Points</span>
-                      <span className="font-mono text-xl font-bold text-[#e0d0ab]">
+                    <div className="mt-4 pt-3 border-t border-line flex items-center justify-between">
+                      <span className="text-xs font-sans text-ink-3">Points</span>
+                      <span className="tabular-nums text-xl font-semibold text-gold">
                         {entry.contender_points} CP
                       </span>
                     </div>
@@ -191,12 +191,12 @@ export default function Leaderboard({ onAnalystClick, currentUserId }: Leaderboa
           )}
 
           {/* Full Contender Ledger Table */}
-          <div className="bg-surface-elevated/20 border border-border rounded-sm overflow-hidden backdrop-blur-sm">
-            <div className="px-5 py-3 border-b border-border bg-surface-elevated/40 flex items-center justify-between">
-              <h3 className="font-serif text-sm font-bold tracking-tight text-[#e0d0ab]">
-                All Ranked Aspirants <span className="font-mono">({entries.length})</span>
+          <div className="bg-raised/30 border border-line rounded-md overflow-hidden">
+            <div className="px-5 py-3 border-b border-line bg-raised/60 flex items-center justify-between">
+              <h3 className="font-sans text-sm font-semibold tracking-tight text-gold">
+                All Ranked Aspirants <span className="tabular-nums">({entries.length})</span>
               </h3>
-              <span className="text-[10px] font-sans text-muted">
+              <span className="text-xs font-sans text-ink-3">
                 Click any row for full stats
               </span>
             </div>
@@ -204,14 +204,14 @@ export default function Leaderboard({ onAnalystClick, currentUserId }: Leaderboa
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-border text-muted text-[10px] font-sans uppercase tracking-wider font-bold">
+                  <tr className="border-b border-line text-ink-3 text-xs font-sans font-semibold">
                     <th className="py-3 px-5 w-16">Rank</th>
                     <th className="py-3 px-5">Candidate</th>
                     <th className="py-3 px-5 text-center">Trophies</th>
                     <th className="py-3 px-5 text-right">Rank Points</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border font-sans text-xs">
+                <tbody className="divide-y divide-line font-sans text-xs">
                   {entries.map((entry, index) => {
                     const rank = index + 1;
                     const isCurrentUser = currentUserId && entry.user_id === currentUserId;
@@ -223,21 +223,21 @@ export default function Leaderboard({ onAnalystClick, currentUserId }: Leaderboa
                         animate={{ opacity: 1 }}
                         transition={{ duration: 0.2, delay: Math.min(index * 0.02, 0.3) }}
                         onClick={() => onAnalystClick(entry.user_id)}
-                        className={`hover:bg-surface-elevated/50 text-primary transition-colors cursor-pointer group ${
-                          isCurrentUser ? 'bg-[#0194a8]/10' : ''
+                        className={`hover:bg-raised/60 text-ink transition-colors cursor-pointer group ${
+                          isCurrentUser ? 'bg-teal/10' : ''
                         }`}
                       >
                         {/* Rank */}
-                        <td className="py-3.5 px-5 font-mono">
+                        <td className="py-3.5 px-5 tabular-nums">
                           <span
-                            className={`font-bold ${
+                            className={`font-semibold ${
                               rank === 1
-                                ? 'text-[#e0d0ab]'
+                                ? 'text-gold'
                                 : rank === 2
-                                ? 'text-primary'
+                                ? 'text-ink'
                                 : rank === 3
-                                ? 'text-amber-500'
-                                : 'text-muted'
+                                ? 'text-warn'
+                                : 'text-ink-3'
                             }`}
                           >
                             #{rank}
@@ -247,11 +247,11 @@ export default function Leaderboard({ onAnalystClick, currentUserId }: Leaderboa
                         {/* Name */}
                         <td className="py-3.5 px-5">
                           <div className="flex items-center gap-2">
-                            <span className="font-medium text-primary group-hover:text-[#e0d0ab] transition-colors">
+                            <span className="font-medium text-ink group-hover:text-gold transition-colors">
                               {displayName(entry)}
                             </span>
                             {isCurrentUser && (
-                              <span className="px-1.5 py-0.2 bg-[#0194a8]/20 border border-[#0194a8]/40 text-[#0194a8] text-[9px] font-sans font-bold uppercase rounded-sm">
+                              <span className="px-1.5 py-0.2 bg-teal/25 border border-cyan/40 text-cyan text-xs font-sans font-semibold rounded-md">
                                 You
                               </span>
                             )}
@@ -261,17 +261,17 @@ export default function Leaderboard({ onAnalystClick, currentUserId }: Leaderboa
                         {/* Trophies */}
                         <td className="py-3.5 px-5 text-center">
                           {entry.trophy_count > 0 ? (
-                            <span className="inline-flex items-center gap-1 text-[#e0d0ab] font-mono text-xs">
-                              <Trophy className="w-3.5 h-3.5 fill-[#e0d0ab]/20" />
+                            <span className="inline-flex items-center gap-1 text-gold tabular-nums text-xs">
+                              <Trophy className="w-3.5 h-3.5 fill-gold/25" />
                               <span>{entry.trophy_count}</span>
                             </span>
                           ) : (
-                            <span className="text-muted font-mono">&mdash;</span>
+                            <span className="text-ink-3 tabular-nums">&mdash;</span>
                           )}
                         </td>
 
                         {/* Points */}
-                        <td className="py-3.5 px-5 text-right font-mono font-bold text-primary group-hover:text-[#e0d0ab] transition-colors">
+                        <td className="py-3.5 px-5 text-right tabular-nums font-semibold text-ink group-hover:text-gold transition-colors">
                           {entry.contender_points} CP
                         </td>
                       </motion.tr>
@@ -291,26 +291,26 @@ export default function Leaderboard({ onAnalystClick, currentUserId }: Leaderboa
         title="How Ranking & Points Work"
         subtitle="Zero-Trust Competitive Protocol Rules"
       >
-        <div className="space-y-4 text-xs text-primary leading-relaxed font-sans">
-          <div className="p-4 bg-surface-elevated/60 border border-border rounded-sm space-y-3">
-            <h4 className="font-serif text-sm font-bold tracking-tight text-[#e0d0ab]">
+        <div className="space-y-4 text-xs text-ink leading-relaxed font-sans">
+          <div className="p-4 bg-raised border border-line rounded-md space-y-3">
+            <h4 className="font-sans text-sm font-semibold tracking-tight text-gold">
               Tactical Yield Calculations
             </h4>
-            <ul className="space-y-2 text-primary">
+            <ul className="space-y-2 text-ink">
               <li className="flex items-start gap-2">
-                <span className="text-emerald-400 font-bold mt-0.5">&bull;</span>
+                <span className="text-good font-semibold mt-0.5">&bull;</span>
                 <span><strong>Correct Assessment Item:</strong> Earn <strong>+3 CP</strong> for every validated correct response.</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-rose-400 font-bold mt-0.5">&bull;</span>
+                <span className="text-bad font-semibold mt-0.5">&bull;</span>
                 <span><strong>Incorrect Response Penalty:</strong> Incur <strong>-1 CP</strong> penalty for false submissions.</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-[#0194a8] font-bold mt-0.5">&bull;</span>
+                <span className="text-cyan font-semibold mt-0.5">&bull;</span>
                 <span><strong>Accuracy Bonus:</strong> Attain <strong>80% or higher accuracy</strong> to secure a <strong>+15 CP bonus</strong>.</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-[#e0d0ab] font-bold mt-0.5">&bull;</span>
+                <span className="text-gold font-semibold mt-0.5">&bull;</span>
                 <span><strong>Weekly Reset:</strong> Leaderboard resets every <strong>Sunday at 14:00 IST</strong>. Highest ranking candidate earns a permanent Trophy.</span>
               </li>
             </ul>

@@ -118,8 +118,8 @@ export function SourceAnchor({ claim }: { claim: VerifiedClaim }) {
         title={`Grounded in ${claim.source} (Click to inspect evidence)`}
         className={`inline-flex items-center justify-center w-4 h-4 rounded-full transition-all cursor-pointer ${
           open
-            ? 'bg-[#e0d0ab] text-[#072e63] shadow-[0_0_8px_rgba(224,208,171,0.6)]'
-            : 'text-[#e0d0ab] hover:text-white bg-[rgba(224,208,171,0.15)] hover:bg-[rgba(224,208,171,0.3)] border border-[rgba(224,208,171,0.35)]'
+            ? 'bg-gold text-on-gold'
+            : 'text-gold hover:text-ink bg-gold/15 hover:bg-gold/40 border border-gold/40'
         }`}
       >
         <ShieldCheck className="w-2.5 h-2.5" />
@@ -138,7 +138,7 @@ export function SourceAnchor({ claim }: { claim: VerifiedClaim }) {
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     onClick={() => setOpen(false)}
-                    className="fixed inset-0 bg-black/60 backdrop-blur-xs z-[9998]"
+                    className="fixed inset-0 bg-canvas/60 z-[9998]"
                   />
                 )}
 
@@ -171,22 +171,22 @@ export function SourceAnchor({ claim }: { claim: VerifiedClaim }) {
                         }
                   }
                 >
-                  <div className="rounded-xs border border-[rgba(224,208,171,0.45)] bg-[rgba(4,25,54,0.96)] backdrop-blur-xl p-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.85)] font-sans text-primary">
+                  <div className="rounded-md border border-gold/40 bg-panel p-3.5 shadow-pop font-sans text-ink">
                     {/* Header */}
-                    <div className="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-[rgba(19,108,153,0.35)]">
-                      <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-[#e0d0ab]">
-                        <ShieldCheck className="w-3.5 h-3.5 text-[#34d399]" />
+                    <div className="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-line">
+                      <div className="flex items-center gap-1.5 text-xs tabular-nums font-semibold text-gold">
+                        <ShieldCheck className="w-3.5 h-3.5 text-cyan" />
                         <span>Grounded in {claim.source}</span>
                       </div>
                       <div className="flex items-center gap-1.5">
                         {claim.spanIds?.length > 0 && (
-                          <span className="text-[8.5px] font-mono text-[#8fa2bd] bg-[rgba(11,61,120,0.4)] px-1.5 py-0.5 rounded-xs border border-[rgba(19,108,153,0.4)]">
+                          <span className="text-xs tabular-nums text-ink-3 bg-raised px-1.5 py-0.5 rounded-md border border-line">
                             {claim.spanIds.join(', ')}
                           </span>
                         )}
                         <button
                           onClick={() => setOpen(false)}
-                          className="text-[#8fa2bd] hover:text-[#e8e0cf] p-1 cursor-pointer"
+                          className="text-ink-3 hover:text-ink p-1 cursor-pointer"
                           title="Close"
                         >
                           <X className="w-3.5 h-3.5" />
@@ -199,7 +199,7 @@ export function SourceAnchor({ claim }: { claim: VerifiedClaim }) {
                       {claim.quotes.map((q, i) => (
                         <div
                           key={i}
-                          className="border-l-2 border-[#e0d0ab] pl-2.5 py-0.5 text-[12px] font-serif italic text-[#e8e0cf] leading-relaxed bg-[rgba(11,61,120,0.2)] rounded-r-xs"
+                          className="border-l-2 border-gold pl-2.5 py-0.5 text-xs font-serif italic text-ink leading-relaxed bg-raised/40 rounded-r-md"
                         >
                           &ldquo;{q}&rdquo;
                         </div>
@@ -208,12 +208,12 @@ export function SourceAnchor({ claim }: { claim: VerifiedClaim }) {
 
                     {/* Facts Verified Ledger */}
                     {claim.facts?.length > 0 && (
-                      <div className="mt-2.5 pt-2 border-t border-[rgba(19,108,153,0.3)] flex flex-wrap gap-1 items-center">
-                        <span className="text-[9px] font-mono text-[#8fa2bd] uppercase">Facts Verified:</span>
+                      <div className="mt-2.5 pt-2 border-t border-line flex flex-wrap gap-1 items-center">
+                        <span className="text-xs tabular-nums text-ink-3">Facts Verified:</span>
                         {claim.facts.map((f, i) => (
                           <span
                             key={i}
-                            className="text-[9px] font-mono px-1.5 py-0.5 bg-[rgba(52,211,153,0.12)] text-[#34d399] rounded-xs border border-[rgba(52,211,153,0.3)]"
+                            className="text-xs tabular-nums px-1.5 py-0.5 bg-cyan/10 text-cyan rounded-md border border-cyan/40"
                           >
                             {f}
                           </span>
@@ -223,12 +223,12 @@ export function SourceAnchor({ claim }: { claim: VerifiedClaim }) {
 
                     {/* Source Link */}
                     {claim.url && (
-                      <div className="mt-2.5 pt-2 border-t border-[rgba(19,108,153,0.3)] flex justify-end">
+                      <div className="mt-2.5 pt-2 border-t border-line flex justify-end">
                         <a
                           href={claim.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[11px] font-mono text-[#e0d0ab] hover:underline"
+                          className="inline-flex items-center gap-1 text-xs tabular-nums text-gold hover:underline"
                         >
                           <span>View Primary Source</span>
                           <ExternalLink className="w-3 h-3" />
@@ -295,16 +295,16 @@ export function GroundingBadge({
       type="button"
       onClick={onClick ? (e: React.MouseEvent) => { e.stopPropagation(); onClick(); } : undefined}
       disabled={!isInteractive}
-      className={`inline-flex items-center gap-1 px-1.5 py-0.5 text-[9px] font-mono font-semibold uppercase tracking-wider rounded-sm border transition-all ${
-        isInteractive ? 'cursor-pointer hover:scale-105 hover:shadow-xs active:scale-95' : 'cursor-default'
-      } bg-emerald-500/10 text-emerald-300 border-emerald-500/30 hover:border-emerald-500/60`}
+      className={`inline-flex items-center gap-1 px-1.5 py-0.5 text-xs tabular-nums font-semibold rounded-md border transition-all ${
+        isInteractive ? 'cursor-pointer hover:scale-105 active:scale-95' : 'cursor-default'
+      } bg-good/10 text-good border-good/40 hover:border-good/60`}
       title={
         isInteractive
           ? `${trust.badgeLabel} — Click to inspect deterministic verification ledger`
           : trust.badgeTooltip || 'Source verification ledger'
       }
     >
-      <ShieldCheck className="w-2.5 h-2.5 shrink-0 text-emerald-400" />
+      <ShieldCheck className="w-2.5 h-2.5 shrink-0 text-good" />
       <span>{trust.badgeLabel}</span>
       {isInteractive && <span className="w-1 h-1 rounded-full bg-current opacity-70 animate-pulse ml-0.5" />}
     </button>
@@ -327,15 +327,15 @@ export function ContestedCard({ contested }: { contested?: ContestedClaim }) {
   const [sideA, sideB] = contested.sides;
 
   return (
-    <div className="my-3 rounded-sm border border-amber-500/40 bg-gradient-to-br from-amber-950/20 via-surface/80 to-surface p-3.5 shadow-lg">
+    <div className="my-3 rounded-md border border-warn/40 bg-gradient-to-br from-warn/10 via-panel/80 to-panel p-3.5 shadow-pop">
       {/* Header */}
-      <div className="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-amber-500/20">
-        <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-amber-300">
-          <Scale className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+      <div className="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-warn/25">
+        <div className="flex items-center gap-1.5 text-xs tabular-nums font-semibold text-warn">
+          <Scale className="w-3.5 h-3.5 text-warn shrink-0" />
           <span>Contested Intelligence: {contested.entity} &bull; {contested.metric.replace(/_/g, ' ')}</span>
         </div>
         {contested.period && contested.period !== 'CURRENT_PERIOD' && (
-          <span className="text-[9px] font-mono text-amber-200/80 px-1.5 py-0.5 bg-amber-500/10 rounded-sm border border-amber-500/30">
+          <span className="text-xs tabular-nums text-warn px-1.5 py-0.5 bg-warn/10 rounded-md border border-warn/40">
             {contested.period}
           </span>
         )}
@@ -344,25 +344,25 @@ export function ContestedCard({ contested }: { contested?: ContestedClaim }) {
       {/* Two Column Disagreement Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2.5">
         {/* Side A */}
-        <div className="rounded-sm bg-surface-elevated/80 border border-border p-2.5 flex flex-col justify-between">
+        <div className="rounded-md bg-raised border border-line p-2.5 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[10px] font-bold uppercase text-[#e0d0ab]">{sideA.source}</span>
-              <span className="text-xs font-mono font-bold text-white px-1.5 py-0.5 bg-surface-elevated rounded">
+              <span className="text-xs font-semibold text-gold">{sideA.source}</span>
+              <span className="text-xs tabular-nums font-semibold text-ink px-1.5 py-0.5 bg-raised rounded-md">
                 {sideA.value}
               </span>
             </div>
-            <p className="text-[11px] font-serif italic text-primary leading-snug line-clamp-3">
+            <p className="text-xs font-serif italic text-ink leading-snug line-clamp-3">
               &ldquo;{sideA.quote}&rdquo;
             </p>
           </div>
           {sideA.url && (
-            <div className="mt-2 pt-1 border-t border-border flex justify-end">
+            <div className="mt-2 pt-1 border-t border-line flex justify-end">
               <a
                 href={sideA.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[9px] font-mono text-secondary hover:text-[#e0d0ab]"
+                className="inline-flex items-center gap-1 text-xs tabular-nums text-ink-2 hover:text-gold"
               >
                 <span>Verify Source</span>
                 <ExternalLink className="w-2.5 h-2.5" />
@@ -372,25 +372,25 @@ export function ContestedCard({ contested }: { contested?: ContestedClaim }) {
         </div>
 
         {/* Side B */}
-        <div className="rounded-sm bg-surface-elevated/80 border border-border p-2.5 flex flex-col justify-between">
+        <div className="rounded-md bg-raised border border-line p-2.5 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[10px] font-bold uppercase text-[#e0d0ab]">{sideB.source}</span>
-              <span className="text-xs font-mono font-bold text-white px-1.5 py-0.5 bg-surface-elevated rounded">
+              <span className="text-xs font-semibold text-gold">{sideB.source}</span>
+              <span className="text-xs tabular-nums font-semibold text-ink px-1.5 py-0.5 bg-raised rounded-md">
                 {sideB.value}
               </span>
             </div>
-            <p className="text-[11px] font-serif italic text-primary leading-snug line-clamp-3">
+            <p className="text-xs font-serif italic text-ink leading-snug line-clamp-3">
               &ldquo;{sideB.quote}&rdquo;
             </p>
           </div>
           {sideB.url && (
-            <div className="mt-2 pt-1 border-t border-border flex justify-end">
+            <div className="mt-2 pt-1 border-t border-line flex justify-end">
               <a
                 href={sideB.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[9px] font-mono text-secondary hover:text-[#e0d0ab]"
+                className="inline-flex items-center gap-1 text-xs tabular-nums text-ink-2 hover:text-gold"
               >
                 <span>Verify Source</span>
                 <ExternalLink className="w-2.5 h-2.5" />
@@ -401,8 +401,8 @@ export function ContestedCard({ contested }: { contested?: ContestedClaim }) {
       </div>
 
       {/* Analytical Note */}
-      <div className="flex items-center gap-1.5 text-[10px] text-secondary">
-        <AlertTriangle className="w-3 h-3 text-amber-400 shrink-0" />
+      <div className="flex items-center gap-1.5 text-xs text-ink-2">
+        <AlertTriangle className="w-3 h-3 text-warn shrink-0" />
         <span>UPSC Strategy: When sources differ, cite the primary government figure with secondary wire context.</span>
       </div>
     </div>

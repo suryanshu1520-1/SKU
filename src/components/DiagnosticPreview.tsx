@@ -471,7 +471,7 @@ export default function DiagnosticPreview({ onLaunchFullArena }: DiagnosticPrevi
     <div className="w-full double-bezel-outer">
       <div className="double-bezel-inner">
         {/* Interactive Topic / Trap Switcher */}
-        <div className="px-5 md:px-6 pt-3 pb-2.5 border-b border-[rgba(224,208,171,0.08)] bg-gradient-to-b from-[rgba(224,208,171,0.04)] to-transparent flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+        <div className="px-5 md:px-6 pt-3 pb-2.5 border-b border-line bg-gradient-to-b from-gold/5 to-transparent flex items-center gap-1.5 overflow-x-auto scrollbar-none">
           {SAMPLE_QUESTIONS.map((item, idx) => {
             const isActive = idx === currentIndex;
             return (
@@ -479,16 +479,16 @@ export default function DiagnosticPreview({ onLaunchFullArena }: DiagnosticPrevi
                 key={item.id}
                 type="button"
                 onClick={() => handleSwitchQuestion(idx)}
-                className={`px-2.5 py-1 rounded-full font-mono text-[10px] tracking-[0.06em] whitespace-nowrap transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                className={`px-2.5 py-1 rounded-full tabular-nums text-xs whitespace-nowrap transition-all cursor-pointer inline-flex items-center gap-1.5 ${
                   isActive
                     ? item.isPibTrap
-                      ? 'bg-[rgba(244,63,94,0.18)] text-[#fca5a5] border border-[rgba(244,63,94,0.45)] font-bold shadow-[0_0_12px_rgba(244,63,94,0.2)]'
-                      : 'bg-[#e0d0ab] text-[#050b1a] font-bold shadow-sm'
-                    : 'bg-[rgba(224,208,171,0.03)] text-[#7d8ca4] hover:text-[#f4ecd8] border border-[rgba(224,208,171,0.10)]'
+                      ? 'bg-bad/15 text-bad border border-bad/40 font-semibold'
+                      : 'bg-gold text-on-gold font-semibold'
+                    : 'bg-gold/5 text-ink-3 hover:text-ink border border-line'
                 }`}
               >
                 {item.isPibTrap && (
-                  <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-[#f87171] animate-ping' : 'bg-[#f87171]/70'}`} />
+                  <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-bad animate-ping' : 'bg-bad/80'}`} />
                 )}
                 <span>{item.tabLabel}</span>
               </button>
@@ -497,20 +497,20 @@ export default function DiagnosticPreview({ onLaunchFullArena }: DiagnosticPrevi
         </div>
 
         {/* Tab strip */}
-        <div className="flex items-center justify-between px-5 md:px-6 py-3 border-b border-[rgba(224,208,171,0.10)] bg-[rgba(5,11,26,0.3)]">
-          <div className="flex items-center gap-2.5 font-mono text-[10px] text-[#6e7d94] tracking-[0.18em] uppercase">
-            <span className="text-[#f4ecd8] font-medium">Live diagnostic</span>
-            <span className="text-[rgba(224,208,171,0.25)]">/</span>
-            <span className="truncate max-w-[150px] sm:max-w-none text-[#e0d0ab]">{q.yearTag}</span>
+        <div className="flex items-center justify-between px-5 md:px-6 py-3 border-b border-line bg-canvas/40">
+          <div className="flex items-center gap-2.5 tabular-nums text-xs text-ink-3">
+            <span className="text-ink font-medium">Live diagnostic</span>
+            <span className="text-gold/40">/</span>
+            <span className="truncate max-w-[150px] sm:max-w-none text-gold">{q.yearTag}</span>
           </div>
-          <div className="flex items-center gap-3 font-mono text-[11px]">
-            <span className="text-[#6e7d94]">Q</span>
-            <span className="text-[#f4ecd8] font-bold">
+          <div className="flex items-center gap-3 tabular-nums text-xs">
+            <span className="text-ink-3">Q</span>
+            <span className="text-ink font-semibold">
               {String(currentIndex + 1).padStart(2, '0')}{' '}
-              <span className="text-[#6e7d94] font-normal">/ {String(SAMPLE_QUESTIONS.length).padStart(2, '0')}</span>
+              <span className="text-ink-3 font-normal">/ {String(SAMPLE_QUESTIONS.length).padStart(2, '0')}</span>
             </span>
-            <span className="text-[rgba(224,208,171,0.20)]">|</span>
-            <span className="text-[#e0d0ab] font-bold tracking-[0.04em]">{formatTimer(secondsRemaining)}</span>
+            <span className="text-gold/40">|</span>
+            <span className="text-gold font-semibold">{formatTimer(secondsRemaining)}</span>
           </div>
         </div>
 
@@ -527,38 +527,38 @@ export default function DiagnosticPreview({ onLaunchFullArena }: DiagnosticPrevi
               >
                 {/* Marking tag with Operator and PIB Trap badge */}
                 <div className="flex flex-wrap items-center gap-2 mb-5">
-                  <div className="inline-block px-2.5 py-1 bg-[rgba(52,211,153,0.10)] border border-[rgba(52,211,153,0.32)] rounded-[4px] font-mono text-[10px] text-[#34d399] font-bold tracking-[0.10em]">
+                  <div className="inline-block px-2.5 py-1 bg-cyan/10 border border-cyan/40 rounded-md tabular-nums text-xs text-cyan font-semibold">
                     +2.00 / −0.66 marking on
                   </div>
 
                   {/* Deterministic Operator pill */}
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[rgba(224,208,171,0.12)] border border-[rgba(224,208,171,0.35)] rounded-[4px] font-mono text-[10px] text-[#e0d0ab] font-semibold tracking-[0.08em] uppercase">
-                    <Crosshair className="w-3 h-3 text-[#e0d0ab]" />
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gold/10 border border-gold/40 rounded-md tabular-nums text-xs text-gold font-semibold">
+                    <Crosshair className="w-3 h-3 text-gold" />
                     <span>VECTOR: {opMeta.code} // {opMeta.shortLabel}</span>
                   </div>
 
                   {q.isPibTrap && (
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[rgba(244,63,94,0.12)] border border-[rgba(244,63,94,0.30)] rounded-[4px] font-mono text-[10px] text-[#fca5a5] font-semibold tracking-[0.08em] uppercase">
-                      <AlertTriangle className="w-3 h-3 text-[#f87171]" />
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-bad/10 border border-bad/40 rounded-md tabular-nums text-xs text-bad font-semibold">
+                      <AlertTriangle className="w-3 h-3 text-bad" />
                       <span>Examiner Trap</span>
                     </div>
                   )}
 
                   {struckOptions.size === 2 && (
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[rgba(168,85,247,0.15)] border border-[rgba(168,85,247,0.40)] rounded-[4px] font-mono text-[10px] text-[#d8b4fe] font-bold tracking-[0.08em] uppercase animate-pulse">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-iris/15 border border-iris/40 rounded-md tabular-nums text-xs text-iris font-semibold animate-pulse">
                       <span>50:50 Call Active (2 Struck)</span>
                     </div>
                   )}
                 </div>
 
                 {/* Question preamble */}
-                <div className="font-serif text-[18px] md:text-[19px] leading-[1.5] text-[#f4ecd8] mb-4 font-normal">
+                <div className="font-serif text-lg md:text-xl leading-[1.5] text-ink mb-4 font-normal">
                   {q.question}
                 </div>
 
                 {/* Numbered statements if present */}
                 {q.statements && q.statements.length > 0 && (
-                  <ol className="m-0 mb-5 pl-6 font-serif text-[15px] leading-[1.6] text-[#b5c1d1] font-normal list-decimal space-y-1.5">
+                  <ol className="m-0 mb-5 pl-6 font-serif text-base leading-[1.6] text-ink-2 font-normal list-decimal space-y-1.5">
                     {q.statements.map((stmt, sIdx) => (
                       <li key={sIdx}>{stmt}</li>
                     ))}
@@ -566,7 +566,7 @@ export default function DiagnosticPreview({ onLaunchFullArena }: DiagnosticPrevi
                 )}
 
                 {q.prompt && (
-                  <p className="m-0 mb-5 font-serif text-[14px] text-[#6e7d94] italic">
+                  <p className="m-0 mb-5 font-serif text-sm text-ink-3 italic">
                     {q.prompt}
                   </p>
                 )}
@@ -584,35 +584,35 @@ export default function DiagnosticPreview({ onLaunchFullArena }: DiagnosticPrevi
                         key={idx}
                         onClick={() => handleSelect(idx)}
                         onContextMenu={(e) => handleContextMenu(e, idx)}
-                        className={`option w-full min-h-[52px] px-4 py-3 rounded-[12px] flex items-center gap-3 text-left cursor-pointer transition-all outline-none ${
+                        className={`option w-full min-h-[52px] px-4 py-3 rounded-lg flex items-center gap-3 text-left cursor-pointer transition-all outline-none ${
                           isStruck
-                            ? 'border border-[rgba(224,208,171,0.08)] bg-[rgba(5,11,26,0.4)] opacity-45 line-through'
+                            ? 'border border-line bg-canvas/40 opacity-45 line-through'
                             : isSelected
-                            ? 'border border-[#e0d0ab] bg-[rgba(224,208,171,0.06)] shadow-[0_0_0_3px_rgba(224,208,171,0.10)]'
-                            : 'border border-[rgba(224,208,171,0.14)] hover:border-[rgba(224,208,171,0.38)] bg-transparent'
+                            ? 'border border-gold bg-gold/5 shadow-[0_0_0_3px_rgba(224,208,171,0.10)]'
+                            : 'border border-line hover:border-gold/40 bg-transparent'
                         }`}
                       >
                         <span
-                          className={`w-6 h-6 rounded-full inline-flex items-center justify-center font-mono text-[11px] font-bold shrink-0 transition-colors ${
+                          className={`w-6 h-6 rounded-full inline-flex items-center justify-center tabular-nums text-xs font-semibold shrink-0 transition-colors ${
                             isStruck
-                              ? 'border border-dashed border-[#6e7d94] text-[#6e7d94]'
+                              ? 'border border-dashed border-line text-ink-3'
                               : isSelected
-                              ? 'bg-[#e0d0ab] text-[#050b1a]'
-                              : 'border border-[rgba(224,208,171,0.25)] text-[#7d8ca4]'
+                              ? 'bg-gold text-on-gold'
+                              : 'border border-line-strong text-ink-3'
                           }`}
                         >
                           {letter}
                         </span>
-                        <span className={`font-serif text-[15px] md:text-[16px] leading-snug ${isSelected ? 'text-[#f4ecd8] font-medium' : 'text-[#f4ecd8] font-normal'} ${isStruck ? 'line-through text-[#6e7d94]' : ''}`}>
+                        <span className={`font-serif text-base md:text-base leading-snug ${isSelected ? 'text-ink font-medium' : 'text-ink font-normal'} ${isStruck ? 'line-through text-ink-3' : ''}`}>
                           {opt}
                         </span>
                         {isStruck && (
-                          <span className="ml-auto font-mono text-[9px] text-[#f87171] tracking-[0.14em] uppercase font-semibold">
+                          <span className="ml-auto tabular-nums text-xs text-bad font-semibold">
                             Eliminated
                           </span>
                         )}
                         {!isStruck && isSelected && (
-                          <span className="ml-auto font-mono text-[9px] text-[#e0d0ab] tracking-[0.14em] uppercase font-semibold hidden sm:inline">
+                          <span className="ml-auto tabular-nums text-xs text-gold font-semibold hidden sm:inline">
                             Selected
                           </span>
                         )}
@@ -622,15 +622,15 @@ export default function DiagnosticPreview({ onLaunchFullArena }: DiagnosticPrevi
                 </div>
 
                 {/* Strikethrough Hint for 50:50 Ledger */}
-                <div className="flex items-center justify-between text-[11px] font-mono text-[#6e7d94] pt-1">
+                <div className="flex items-center justify-between text-xs tabular-nums text-ink-3 pt-1">
                   <span>
-                    Right-Click or <kbd className="px-1 py-0.5 rounded bg-[rgba(224,208,171,0.08)] text-[#b5c1d1]">Shift + A/B/C/D</kbd> to strike out options.
+                    Right-Click or <kbd className="px-1 py-0.5 rounded-md bg-gold/10 text-ink-2">Shift + A/B/C/D</kbd> to strike out options.
                   </span>
                   {struckOptions.size > 0 && (
                     <button
                       type="button"
                       onClick={() => setStruckOptions(new Set())}
-                      className="text-[#e0d0ab] hover:underline cursor-pointer"
+                      className="text-gold hover:underline cursor-pointer"
                     >
                       Reset strike-outs
                     </button>
@@ -645,20 +645,20 @@ export default function DiagnosticPreview({ onLaunchFullArena }: DiagnosticPrevi
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.3 }}
-                className="bg-[#050b1a] rounded-[14px] p-5 md:p-6 border border-[rgba(224,208,171,0.14)]"
+                className="bg-canvas rounded-lg p-5 md:p-6 border border-line"
               >
                 {/* Header Strip */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[rgba(224,208,171,0.10)] mb-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-line mb-4">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-[11px] text-[#6e7d94] tracking-[0.18em] uppercase font-medium">
+                    <span className="tabular-nums text-xs text-ink-3 font-medium">
                       BAY_02 // DISSECTION
                     </span>
-                    <span className="text-[rgba(224,208,171,0.2)]">|</span>
-                    <span className="font-mono text-[10px] text-[#e0d0ab] uppercase">
+                    <span className="text-gold/40">|</span>
+                    <span className="tabular-nums text-xs text-gold">
                       NODE: {q.node_id}
                     </span>
                   </div>
-                  <div className="font-mono text-[11px] text-[#6e7d94] tracking-[0.14em]">
+                  <div className="tabular-nums text-xs text-ink-3">
                     LATENCY 142MS // ZERO-TRUST
                   </div>
                 </div>
@@ -666,81 +666,81 @@ export default function DiagnosticPreview({ onLaunchFullArena }: DiagnosticPrevi
                 {/* Score & Operator Badge */}
                 <div className="flex flex-wrap items-baseline justify-between gap-4 mb-5">
                   <div className="flex items-baseline gap-4">
-                    <div className={`font-sans font-extrabold text-[54px] md:text-[64px] tracking-[-0.035em] leading-none ${isCorrect ? 'text-[#34d399]' : 'text-[#f87171]'}`}>
+                    <div className={`font-sans font-semibold text-5xl md:text-5xl tracking-tight leading-none ${isCorrect ? 'text-cyan' : 'text-bad'}`}>
                       {isCorrect ? '+2.00' : '−0.66'}
                     </div>
                     <div>
-                      <div className={`font-sans font-semibold text-[15px] tracking-[0.02em] ${isCorrect ? 'text-[#34d399]' : 'text-[#f87171]'}`}>
+                      <div className={`font-sans font-semibold text-base ${isCorrect ? 'text-cyan' : 'text-bad'}`}>
                         {isCorrect ? 'ACCURATE // CALL VALIDATED' : 'INCORRECT // PENALTY APPLIED'}
                       </div>
-                      <div className="font-mono text-[11px] text-[#7d8ca4] mt-0.5">
-                        Selected: <strong className="text-[#f4ecd8]">{selectedOption !== null ? String.fromCharCode(65 + selectedOption) : 'none'}</strong> | Key: <strong className="text-[#34d399]">{String.fromCharCode(65 + q.correctIndex)}</strong>
+                      <div className="tabular-nums text-xs text-ink-3 mt-0.5">
+                        Selected: <strong className="text-ink">{selectedOption !== null ? String.fromCharCode(65 + selectedOption) : 'none'}</strong> | Key: <strong className="text-cyan">{String.fromCharCode(65 + q.correctIndex)}</strong>
                       </div>
                     </div>
                   </div>
 
                   {/* Deterministic Operator Callout Badge */}
-                  <div className="px-3.5 py-2 rounded-lg bg-[rgba(244,63,94,0.10)] border border-[rgba(244,63,94,0.35)] text-left">
-                    <div className="font-mono text-[9px] text-[#fca5a5] uppercase tracking-wider font-semibold">
+                  <div className="px-3.5 py-2 rounded-lg bg-bad/10 border border-bad/40 text-left">
+                    <div className="tabular-nums text-xs text-bad font-semibold">
                       UPSC PAPER-SETTER DISTORTION OPERATOR
                     </div>
-                    <div className="font-mono text-[12px] text-[#fca5a5] font-bold mt-0.5">
+                    <div className="tabular-nums text-xs text-bad font-semibold mt-0.5">
                       {opMeta.code} // {opMeta.label.toUpperCase()}
                     </div>
                   </div>
                 </div>
 
                 {/* Forensic Dissection Grid */}
-                <div className="grid grid-cols-[110px_1fr] gap-x-4 gap-y-3 pt-4 border-t border-[rgba(224,208,171,0.10)] text-[13.5px] leading-[1.55]">
+                <div className="grid grid-cols-[110px_1fr] gap-x-4 gap-y-3 pt-4 border-t border-line text-ui leading-[1.55]">
                   {/* Marked Trap vs Key Truth */}
-                  <div className="font-mono text-[10px] text-[#6e7d94] tracking-[0.16em] uppercase pt-0.5">
+                  <div className="tabular-nums text-xs text-ink-3 pt-0.5">
                     Trap Vector
                   </div>
                   <div className="font-serif">
-                    <div className="text-[#f4ecd8] mb-1.5">{q.trap}</div>
+                    <div className="text-ink mb-1.5">{q.trap}</div>
                     {q.marked_trap_label && q.truth_key_label && (
-                      <div className="p-2.5 rounded bg-[rgba(5,11,26,0.6)] border border-[rgba(224,208,171,0.12)] font-mono text-[11px] space-y-1 text-[#b5c1d1]">
-                        <div><span className="text-[#f87171] font-bold">MARKED TRAP:</span> {q.marked_trap_label}</div>
-                        <div><span className="text-[#34d399] font-bold">OFFICIAL KEY:</span> {q.truth_key_label}</div>
+                      <div className="p-2.5 rounded-md bg-canvas/60 border border-line tabular-nums text-xs space-y-1 text-ink-2">
+                        <div><span className="text-bad font-semibold">MARKED TRAP:</span> {q.marked_trap_label}</div>
+                        <div><span className="text-cyan font-semibold">OFFICIAL KEY:</span> {q.truth_key_label}</div>
                       </div>
                     )}
                   </div>
 
                   {/* Statutory Anchor */}
-                  <div className="font-mono text-[10px] text-[#6e7d94] tracking-[0.16em] uppercase pt-0.5">
+                  <div className="tabular-nums text-xs text-ink-3 pt-0.5">
                     Statutory Anchor
                   </div>
-                  <div className="font-serif text-[#e0d0ab] flex items-center gap-1.5">
-                    <BookOpen className="w-3.5 h-3.5 text-[#e0d0ab] shrink-0" />
+                  <div className="font-serif text-gold flex items-center gap-1.5">
+                    <BookOpen className="w-3.5 h-3.5 text-gold shrink-0" />
                     <span>{q.statutory_anchor}</span>
                   </div>
 
                   {/* Statement Dissection Breakdown if available */}
                   {q.statement_dissection && q.statement_dissection.length > 0 && (
                     <>
-                      <div className="font-mono text-[10px] text-[#6e7d94] tracking-[0.16em] uppercase pt-0.5">
+                      <div className="tabular-nums text-xs text-ink-3 pt-0.5">
                         Statement Map
                       </div>
                       <div className="space-y-1.5">
                         {q.statement_dissection.map((item) => (
                           <div
                             key={item.stmt_num}
-                            className={`p-2 rounded text-xs font-mono border flex items-start justify-between gap-2 ${
+                            className={`p-2 rounded-md text-xs tabular-nums border flex items-start justify-between gap-2 ${
                               item.is_true
-                                ? 'bg-[rgba(52,211,153,0.06)] border-[rgba(52,211,153,0.25)] text-[#34d399]'
-                                : 'bg-[rgba(244,63,94,0.08)] border-[rgba(244,63,94,0.30)] text-[#fca5a5]'
+                                ? 'bg-cyan/5 border-cyan/25 text-cyan'
+                                : 'bg-bad/10 border-bad/40 text-bad'
                             }`}
                           >
                             <div>
-                              <span className="font-bold">Stmt {item.stmt_num}:</span> {item.is_true ? 'TRUE' : 'FALSE TRAP'}
+                              <span className="font-semibold">Stmt {item.stmt_num}:</span> {item.is_true ? 'TRUE' : 'FALSE TRAP'}
                               {item.marked_trap && (
-                                <div className="text-[11px] text-[#f4ecd8] font-sans mt-0.5">
-                                  Marked: <span className="line-through text-[#fca5a5]">{item.marked_trap}</span> &rarr; Truth: <span className="text-[#34d399]">{item.truth_key}</span>
+                                <div className="text-xs text-ink font-sans mt-0.5">
+                                  Marked: <span className="line-through text-bad">{item.marked_trap}</span> &rarr; Truth: <span className="text-cyan">{item.truth_key}</span>
                                 </div>
                               )}
                             </div>
                             {item.operator && (
-                              <span className="px-1.5 py-0.5 rounded bg-[rgba(5,11,26,0.4)] text-[10px] text-[#e0d0ab] uppercase font-bold shrink-0">
+                              <span className="px-1.5 py-0.5 rounded-md bg-canvas/40 text-xs text-gold font-semibold shrink-0">
                                 {item.operator}
                               </span>
                             )}
@@ -753,15 +753,15 @@ export default function DiagnosticPreview({ onLaunchFullArena }: DiagnosticPrevi
                   {/* 5-Tier Legal Authority Dissection Block (BAY_02) */}
                   {authority && (
                     <>
-                      <div className="font-mono text-[10px] text-[#0194a8] tracking-[0.16em] uppercase pt-0.5 font-bold">
+                      <div className="tabular-nums text-xs text-cyan pt-0.5 font-semibold">
                         5-Tier Authority
                       </div>
-                      <div className="p-3 rounded bg-[rgba(1,148,168,0.08)] border border-[rgba(1,148,168,0.3)] space-y-1">
-                        <div className="font-mono text-[10.5px] text-[#5fe3f5] font-bold uppercase tracking-wider">
+                      <div className="p-3 rounded-md bg-teal/10 border border-cyan/40 space-y-1">
+                        <div className="tabular-nums text-xs text-cyan font-semibold">
                           Tier {authority.tier_number ?? '—'} · {authority.legal_basis_ref || authority.legal_basis_kind || 'Statutory Basis'}
                         </div>
-                        <div className="font-sans text-xs text-[#e8e0cf]">
-                          <strong className="text-[#e0d0ab]">ENTITY:</strong> {authority.authority}
+                        <div className="font-sans text-xs text-ink">
+                          <strong className="text-gold">ENTITY:</strong> {authority.authority}
                         </div>
                         {authority.source_url && (
                           <div className="pt-0.5">
@@ -770,7 +770,7 @@ export default function DiagnosticPreview({ onLaunchFullArena }: DiagnosticPrevi
                               target="_blank"
                               rel="noopener noreferrer"
                               aria-label={`Open source: ${sourceLabel(authority.source_url)}`}
-                              className="inline-flex items-center gap-1 text-[10px] font-mono text-[#5fe3f5] hover:underline"
+                              className="inline-flex items-center gap-1 text-xs tabular-nums text-cyan hover:underline"
                             >
                               <span>Source: {sourceLabel(authority.source_url)}</span>
                               <span aria-hidden="true">↗</span>
@@ -790,15 +790,15 @@ export default function DiagnosticPreview({ onLaunchFullArena }: DiagnosticPrevi
 
                     return (
                       <>
-                        <div className="font-mono text-[10px] text-[#e0d0ab] tracking-[0.16em] uppercase pt-0.5 font-bold">
+                        <div className="tabular-nums text-xs text-gold pt-0.5 font-semibold">
                           BAY_03 Synthesis
                         </div>
                         <div className="space-y-2">
-                          <div className="p-3 rounded bg-[rgba(224,208,171,0.06)] border border-[rgba(224,208,171,0.20)]">
-                            <div className="font-mono text-[11px] text-[#e0d0ab] font-bold uppercase mb-1">
+                          <div className="p-3 rounded-md bg-gold/5 border border-line-strong">
+                            <div className="tabular-nums text-xs text-gold font-semibold mb-1">
                               PSYCHE VULNERABILITY: {opMeta.code} // {opMeta.label}
                             </div>
-                            <p className="font-serif text-xs text-[#f4ecd8] leading-relaxed m-0">
+                            <p className="font-serif text-xs text-ink leading-relaxed m-0">
                               Historical telemetry confirms paper-setters exploit this exact mutation to extract marks on <strong>{q.node_id}</strong>. Without operator-level awareness, repeat misses on this structural pattern bleed an average of <strong>−2.64 marks</strong> across Prelims.
                             </p>
                           </div>
@@ -806,27 +806,27 @@ export default function DiagnosticPreview({ onLaunchFullArena }: DiagnosticPrevi
                           {/* 50:50 Ledger Expected Value Callout & Continuous Inversion Alert */}
                           {is5050Call && calibratedMetrics ? (
                             calibratedMetrics.isEvInverted ? (
-                              <div className="p-3 rounded bg-rose-950/70 border border-rose-500/60 text-rose-200 space-y-1">
-                                <div className="font-mono text-[11px] font-bold text-rose-300 uppercase flex items-center gap-1.5">
-                                  <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />
+                              <div className="p-3 rounded-md bg-bad/10 border border-bad/60 text-bad space-y-1">
+                                <div className="tabular-nums text-xs font-semibold text-bad flex items-center gap-1.5">
+                                  <AlertTriangle className="w-3.5 h-3.5 text-bad" />
                                   <span>EV INVERSION ALERT [{calibratedMetrics.operator}]: STRICT ABSTENTION</span>
                                 </div>
-                                <p className="font-sans text-xs text-rose-100 m-0 leading-relaxed">
+                                <p className="font-sans text-xs text-bad m-0 leading-relaxed">
                                   Your 50:50 accuracy on {opMeta.shortLabel} is {(calibratedMetrics.empiricalAccuracy * 100).toFixed(1)}% (EV: {calibratedMetrics.calibratedEvPerCall > 0 ? `+${calibratedMetrics.calibratedEvPerCall}` : calibratedMetrics.calibratedEvPerCall} marks/call). Continuous trap attraction exceeds the 75.2% breakeven horizon. Protocol: <strong>STRICT ABSTENTION</strong>.
                                 </p>
                               </div>
                             ) : (
-                              <div className="p-2.5 rounded font-mono text-xs border bg-[rgba(168,85,247,0.10)] border-[rgba(168,85,247,0.35)] text-[#d8b4fe] space-y-1">
+                              <div className="p-2.5 rounded-md tabular-nums text-xs border bg-iris/10 border-iris/40 text-iris space-y-1">
                                 <div>
                                   <strong>CALIBRATED 50:50 EV [{calibratedMetrics.operator}]:</strong> {calibratedMetrics.calibratedEvPerCall > 0 ? `+${calibratedMetrics.calibratedEvPerCall}` : calibratedMetrics.calibratedEvPerCall} marks/call (Naive: +0.67 marks).
                                 </div>
-                                <div className="text-[11px] text-[#c4b5fd]">
+                                <div className="text-xs text-iris">
                                   Protocol: <strong>{calibratedMetrics.protocol}</strong> • Projected 15 Calls: {calibratedMetrics.cumulativeEv15Calls > 0 ? `+${calibratedMetrics.cumulativeEv15Calls}` : calibratedMetrics.cumulativeEv15Calls} marks.
                                 </div>
                               </div>
                             )
                           ) : (
-                            <div className="p-2.5 rounded font-mono text-xs border bg-[rgba(5,11,26,0.4)] border-[rgba(224,208,171,0.12)] text-[#7d8ca4]">
+                            <div className="p-2.5 rounded-md tabular-nums text-xs border bg-canvas/40 border-line text-ink-3">
                               <strong>50:50 LEDGER:</strong> Full-set attempt recorded. (Strike out 2 options on your next question to compute your calibrated operator-level elimination EV curve).
                             </div>
                           )}
@@ -836,29 +836,29 @@ export default function DiagnosticPreview({ onLaunchFullArena }: DiagnosticPrevi
                   })()}
 
                   {/* BAY_04 // RESOLUTION */}
-                  <div className="font-mono text-[10px] text-[#6e7d94] tracking-[0.16em] uppercase pt-0.5">
+                  <div className="tabular-nums text-xs text-ink-3 pt-0.5">
                     BAY_04 Action
                   </div>
                   <div className="flex flex-wrap items-center gap-3">
                     <button
                       type="button"
                       onClick={handleLaunchTargetedDrill}
-                      className="px-3.5 py-1.5 rounded-full bg-[#e0d0ab] text-[#050b1a] font-mono text-xs font-bold hover:bg-[#f4ecd8] transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                      className="px-3.5 py-1.5 rounded-full bg-gold text-on-gold tabular-nums text-xs font-semibold hover:bg-ink transition-colors cursor-pointer inline-flex items-center gap-1.5"
                     >
-                      <Crosshair className="w-3.5 h-3.5 text-[#050b1a]" />
+                      <Crosshair className="w-3.5 h-3.5 text-on-gold" />
                       <span>Drill {opMeta.code} on {q.node_id}</span>
                     </button>
-                    <span className="font-serif text-xs text-[#7d8ca4]">
+                    <span className="font-serif text-xs text-ink-3">
                       Launches a 6-minute, 10-MCQ targeted crucible against this operator.
                     </span>
                   </div>
 
                   {q.id === 'sample-pib-green-hydrogen' && (
                     <>
-                      <div className="font-mono text-[10px] text-[#e0d0ab] tracking-[0.16em] uppercase pt-0.5 font-bold">
+                      <div className="tabular-nums text-xs text-gold pt-0.5 font-semibold">
                         Origin Story
                       </div>
-                      <div className="font-serif text-[#e0d0ab] text-xs leading-relaxed bg-[rgba(224,208,171,0.06)] p-3 rounded border border-[rgba(224,208,171,0.20)]">
+                      <div className="font-serif text-gold text-xs leading-relaxed bg-gold/5 p-3 rounded-md border border-line-strong">
                         <strong>"I lost Prelims by 1.32 marks because of this exact trap."</strong> Highlighting 120-page monthly magazines gives you facts, but not examiner trap defense. Two 50:50 coin-flips flipped negative (−1.32) on MNRE vs MoPNG and extreme qualifiers. Tark exists so you never bleed marks to the same structural trick twice.
                       </div>
                     </>
@@ -870,10 +870,10 @@ export default function DiagnosticPreview({ onLaunchFullArena }: DiagnosticPrevi
         </div>
 
         {/* Bottom bar */}
-        <div className="flex items-center justify-between px-5 md:px-6 py-3.5 border-t border-[rgba(224,208,171,0.10)] bg-gradient-to-t from-[rgba(224,208,171,0.03)] to-transparent">
+        <div className="flex items-center justify-between px-5 md:px-6 py-3.5 border-t border-line bg-gradient-to-t from-gold/5 to-transparent">
           {!hasSubmitted ? (
             <>
-              <span className="font-serif italic text-[13.5px] text-[#7d8ca4] hidden sm:inline">
+              <span className="font-serif italic text-ui text-ink-3 hidden sm:inline">
                 No signup needed. Answer to see the forensic autopsy.
               </span>
               <button
@@ -882,7 +882,7 @@ export default function DiagnosticPreview({ onLaunchFullArena }: DiagnosticPrevi
                   setSelectedOption(null);
                   setStruckOptions(new Set());
                 }}
-                className="text-link font-sans text-[12px] text-[#6e7d94] hover:text-[#b5c1d1] cursor-pointer sm:hidden"
+                className="text-link font-sans text-xs text-ink-3 hover:text-ink-2 cursor-pointer sm:hidden"
               >
                 Clear selection
               </button>
@@ -891,10 +891,10 @@ export default function DiagnosticPreview({ onLaunchFullArena }: DiagnosticPrevi
                 type="button"
                 onClick={handleSubmit}
                 disabled={selectedOption === null}
-                className="cta-primary inline-flex items-center gap-2.5 py-1.5 pl-5 pr-1.5 bg-[#e0d0ab] text-[#050b1a] font-sans font-semibold text-[13.5px] rounded-full disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shadow-md"
+                className="cta-primary inline-flex items-center gap-2.5 py-1.5 pl-5 pr-1.5 bg-gold text-on-gold font-sans font-semibold text-ui rounded-full disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shadow-pop"
               >
                 <span>Submit & Autopsy</span>
-                <span className="w-7 h-7 rounded-full bg-[rgba(5,11,26,0.14)] inline-flex items-center justify-center">
+                <span className="w-7 h-7 rounded-full bg-canvas/40 inline-flex items-center justify-center">
                   <svg className="cta-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#050b1a" strokeWidth="2" strokeLinecap="square">
                     <path d="M5 12h14" />
                     <path d="M12 5l7 7-7 7" />
@@ -907,7 +907,7 @@ export default function DiagnosticPreview({ onLaunchFullArena }: DiagnosticPrevi
               <button
                 type="button"
                 onClick={handleResetOrNext}
-                className="text-link inline-flex items-center gap-1.5 font-sans text-[12px] text-[#6e7d94] hover:text-[#e0d0ab] cursor-pointer"
+                className="text-link inline-flex items-center gap-1.5 font-sans text-xs text-ink-3 hover:text-gold cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Next sample question</span>
@@ -917,17 +917,17 @@ export default function DiagnosticPreview({ onLaunchFullArena }: DiagnosticPrevi
                 <button
                   type="button"
                   onClick={handleLaunchTargetedDrill}
-                  className="px-4 py-1.5 bg-[rgba(224,208,171,0.12)] border border-[rgba(224,208,171,0.30)] text-[#e0d0ab] hover:bg-[rgba(224,208,171,0.20)] font-sans font-semibold text-[13px] rounded-full cursor-pointer transition-colors"
+                  className="px-4 py-1.5 bg-gold/10 border border-line-strong text-gold hover:bg-gold/25 font-sans font-semibold text-ui rounded-full cursor-pointer transition-colors"
                 >
                   Practise this Vector
                 </button>
                 <button
                   type="button"
                   onClick={() => onLaunchFullArena()}
-                  className="cta-primary inline-flex items-center gap-2 py-1.5 pl-4.5 pr-1.5 bg-[#e0d0ab] text-[#050b1a] font-sans font-semibold text-[13px] rounded-full cursor-pointer shadow-md"
+                  className="cta-primary inline-flex items-center gap-2 py-1.5 pl-4.5 pr-1.5 bg-gold text-on-gold font-sans font-semibold text-ui rounded-full cursor-pointer shadow-pop"
                 >
                   <span>Launch Full Arena</span>
-                  <span className="w-7 h-7 rounded-full bg-[rgba(5,11,26,0.14)] inline-flex items-center justify-center">
+                  <span className="w-7 h-7 rounded-full bg-canvas/40 inline-flex items-center justify-center">
                     <svg className="cta-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#050b1a" strokeWidth="2" strokeLinecap="square">
                       <path d="M5 12h14" />
                       <path d="M12 5l7 7-7 7" />
