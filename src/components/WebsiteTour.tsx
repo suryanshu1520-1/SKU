@@ -319,7 +319,7 @@ export function WebsiteTour({
         {/* ── 2. Glowing Golden Spotlight Frame around Target ── */}
         {targetRect && (
           <motion.div
-            className="fixed pointer-events-none z-[810] rounded-lg border-2 border-[#e0d0ab] shadow-[0_0_35px_rgba(224,208,171,0.4),0_0_15px_rgba(1,148,168,0.3)] transition-all duration-300 ease-out"
+            className="fixed pointer-events-none z-[810] rounded-lg border-2 border-gold transition-all duration-300 ease-out"
             style={{
               top: targetRect.top - padding,
               left: targetRect.left - padding,
@@ -331,10 +331,10 @@ export function WebsiteTour({
             transition={{ type: 'spring', stiffness: 350, damping: 28 }}
           >
             {/* Subtle Pulsing Corner Accents */}
-            <span className="absolute -top-1 -left-1 w-2.5 h-2.5 bg-[#e0d0ab] rounded-xs shadow-xs" />
-            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-[#e0d0ab] rounded-xs shadow-xs" />
-            <span className="absolute -bottom-1 -left-1 w-2.5 h-2.5 bg-[#e0d0ab] rounded-xs shadow-xs" />
-            <span className="absolute -bottom-1 -right-1 w-2.5 h-2.5 bg-[#e0d0ab] rounded-xs shadow-xs" />
+            <span className="absolute -top-1 -left-1 w-2.5 h-2.5 bg-gold rounded-md" />
+            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-gold rounded-md" />
+            <span className="absolute -bottom-1 -left-1 w-2.5 h-2.5 bg-gold rounded-md" />
+            <span className="absolute -bottom-1 -right-1 w-2.5 h-2.5 bg-gold rounded-md" />
           </motion.div>
         )}
 
@@ -346,7 +346,7 @@ export function WebsiteTour({
           exit={{ opacity: 0, scale: 0.94, y: 8 }}
           transition={{ type: 'spring', stiffness: 380, damping: 26 }}
           onClick={(e) => e.stopPropagation()}
-          className="fixed z-[820] w-[340px] sm:w-[380px] bg-surface/95 border border-[#e0d0ab]/40 rounded-sm p-4 sm:p-5 shadow-[0_25px_60px_rgba(0,0,0,0.85)] backdrop-blur-2xl text-primary"
+          className="fixed z-[820] w-[340px] sm:w-[380px] bg-panel border border-gold/40 rounded-md p-4 sm:p-5 shadow-pop text-ink"
           style={{
             top: bubblePosition.top,
             left: bubblePosition.left,
@@ -355,18 +355,18 @@ export function WebsiteTour({
           {/* Top Bar: Step Pill & Close */}
           <div className="flex items-center justify-between gap-2 mb-2.5">
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#e0d0ab]/10 border border-[#e0d0ab]/30 rounded-xs text-[10px] font-mono font-bold text-[#e0d0ab] uppercase tracking-wider">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#34d399] animate-pulse" />
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-gold/10 border border-line-strong rounded-md text-xs tabular-nums font-semibold text-gold">
+                <span className="w-1.5 h-1.5 rounded-full bg-cyan animate-pulse" />
                 <span>STEP {currentStepIndex + 1} OF {steps.length}</span>
               </span>
-              <span className="text-[10px] font-mono text-muted uppercase tracking-widest">
+              <span className="text-xs tabular-nums text-ink-3">
                 {step.category}
               </span>
             </div>
 
             <button
               onClick={handleFinish}
-              className="p-1 text-muted hover:text-white transition-colors rounded-xs hover:bg-surface-elevated cursor-pointer"
+              className="p-1 text-ink-3 hover:text-ink transition-colors rounded-md hover:bg-raised cursor-pointer"
               title="Close Tour (Esc)"
             >
               <X className="w-4 h-4" />
@@ -375,33 +375,33 @@ export function WebsiteTour({
 
           {/* Title with Feature Icon */}
           <div className="flex items-center gap-2.5 mb-2">
-            <div className="w-7 h-7 rounded-sm bg-[rgba(1,148,168,0.15)] border border-[rgba(1,148,168,0.35)] flex items-center justify-center text-[#0194a8] shrink-0">
+            <div className="w-7 h-7 rounded-md bg-teal/15 border border-cyan/40 flex items-center justify-center text-cyan shrink-0">
               <StepIcon className="w-4 h-4" />
             </div>
-            <h4 className="font-serif text-sm sm:text-base font-bold text-white leading-tight">
+            <h4 className="font-sans text-sm sm:text-base font-semibold text-ink leading-tight">
               {step.title}
             </h4>
           </div>
 
           {/* Body Text */}
-          <p className="text-xs text-primary font-sans leading-relaxed mb-3">
+          <p className="text-xs text-ink font-sans leading-relaxed mb-3">
             {step.body}
           </p>
 
           {/* Pro Tip Box */}
           {step.proTip && (
-            <div className="p-2.5 bg-surface-elevated/80 border border-border rounded-sm mb-4 text-[11px] text-[#e0d0ab] flex items-start gap-2">
-              <Zap className="w-3.5 h-3.5 text-[#e0d0ab] shrink-0 mt-0.5" />
+            <div className="p-2.5 bg-raised border border-line rounded-md mb-4 text-xs text-gold flex items-start gap-2">
+              <Zap className="w-3.5 h-3.5 text-gold shrink-0 mt-0.5" />
               <span className="leading-snug">{step.proTip}</span>
             </div>
           )}
 
           {/* Footer Controls: Dots, Back, Next */}
-          <div className="flex items-center justify-between pt-2 border-t border-border/80">
+          <div className="flex items-center justify-between pt-2 border-t border-line">
             {/* Skip Button */}
             <button
               onClick={handleFinish}
-              className="text-[11px] font-mono text-muted hover:text-primary transition-colors cursor-pointer"
+              className="text-xs tabular-nums text-ink-3 hover:text-ink transition-colors cursor-pointer"
             >
               Skip Tour
             </button>
@@ -414,10 +414,10 @@ export function WebsiteTour({
                   onClick={() => setCurrentStepIndex(idx)}
                   className={`w-2 h-2 rounded-full transition-all cursor-pointer ${
                     idx === currentStepIndex
-                      ? 'bg-[#e0d0ab] w-5'
+                      ? 'bg-gold w-5'
                       : idx < currentStepIndex
-                      ? 'bg-[#0194a8]'
-                      : 'bg-surface-elevated hover:bg-surface-elevated'
+                      ? 'bg-teal'
+                      : 'bg-raised hover:bg-raised'
                   }`}
                   title={`Jump to step ${idx + 1}: ${s.title}`}
                 />
@@ -429,7 +429,7 @@ export function WebsiteTour({
               {currentStepIndex > 0 && (
                 <button
                   onClick={handlePrev}
-                  className="px-2.5 py-1.5 rounded-sm bg-surface-elevated hover:bg-surface-elevated border border-border text-primary text-xs font-sans font-medium transition-colors cursor-pointer flex items-center gap-1"
+                  className="px-2.5 py-1.5 rounded-md bg-raised hover:bg-raised border border-line text-ink text-xs font-sans font-medium transition-colors cursor-pointer flex items-center gap-1"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                   <span>Back</span>
@@ -438,7 +438,7 @@ export function WebsiteTour({
 
               <button
                 onClick={handleNext}
-                className="px-3.5 py-1.5 rounded-sm bg-[#e0d0ab] hover:bg-white text-surface text-xs font-sans font-bold transition-all shadow-xs cursor-pointer flex items-center gap-1"
+                className="px-3.5 py-1.5 rounded-md bg-gold hover:bg-ink text-on-gold text-xs font-sans font-semibold transition-all cursor-pointer flex items-center gap-1"
               >
                 {currentStepIndex === steps.length - 1 ? (
                   <>

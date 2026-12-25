@@ -81,10 +81,10 @@ export default function Autopsy({
   const isHighPerformer = percentile >= 75 || accuracy >= 0.7;
 
   return (
-    <div className="min-h-screen text-primary flex flex-col items-center p-4 sm:p-6 pb-24 relative overflow-hidden font-sans">
+    <div className="min-h-screen text-ink flex flex-col items-center p-4 sm:p-6 pb-24 relative overflow-hidden font-sans">
       
       {/* Subtle background gradient */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-surface-elevated/30 via-surface to-surface -z-10 pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-raised/40 via-panel to-panel -z-10 pointer-events-none" />
 
       <motion.div
         initial={prefersReduced ? undefined : { opacity: 0, y: 16 }}
@@ -94,15 +94,15 @@ export default function Autopsy({
       >
         {/* Header */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-surface-elevated border border-border rounded-sm text-[10px] font-sans font-medium uppercase tracking-wider text-[#e0d0ab]">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-raised border border-line rounded-md text-xs font-sans font-medium text-gold">
+            <span className="w-1.5 h-1.5 rounded-full bg-good animate-pulse" />
             Your results
           </div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-white tracking-tight">
+          <h1 className="font-serif text-3xl sm:text-4xl font-medium text-ink tracking-tight">
             {stats.contextTag || 'Test Review & Score Summary'}
           </h1>
-          <p className="text-xs font-sans uppercase tracking-wider text-secondary">
-            {isRanked ? 'Ranked test' : 'Practice test'} &bull; <span className="font-mono">{total}</span> Questions Evaluated
+          <p className="text-xs font-sans text-ink-2">
+            {isRanked ? 'Ranked test' : 'Practice test'} &bull; <span className="tabular-nums">{total}</span> Questions Evaluated
           </p>
         </div>
 
@@ -111,13 +111,13 @@ export default function Autopsy({
           initial={prefersReduced ? undefined : { opacity: 0, scale: 0.98 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.4, delay: 0.1 }}
-          className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-surface-elevated/30 border border-border p-3 sm:p-4 rounded-sm font-sans"
+          className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-raised/60 border border-line p-3 sm:p-4 rounded-md font-sans"
         >
           <MetricWithInterpretation
             label="Correct"
             value={stats.correct}
             icon={CheckCircle2}
-            accentColor="text-emerald-400"
+            accentColor="text-good"
             subtext={`+${(stats.correct * 2.0).toFixed(1)} Marks`}
             interpretation={
               stats.correct === total && total > 0
@@ -133,7 +133,7 @@ export default function Autopsy({
             label="Incorrect"
             value={stats.incorrect}
             icon={XCircle}
-            accentColor="text-rose-400"
+            accentColor="text-bad"
             subtext={`-${(stats.incorrect * 0.66).toFixed(2)} Penalty`}
             interpretation={
               stats.incorrect === 0
@@ -149,7 +149,7 @@ export default function Autopsy({
             label="Unattempted"
             value={stats.unattempted}
             icon={HelpCircle}
-            accentColor="text-primary"
+            accentColor="text-ink"
             subtext="0.00 Net"
             interpretation={
               stats.unattempted === 0
@@ -168,24 +168,24 @@ export default function Autopsy({
             initial={prefersReduced ? undefined : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.2 }}
-            className={`p-6 sm:p-8 rounded-sm border text-center relative overflow-hidden backdrop-blur-sm ${
+            className={`p-6 sm:p-8 rounded-md border text-center relative overflow-hidden ${
               isHighPerformer
-                ? 'bg-gradient-to-b from-surface-elevated/60 to-surface border-[#0194a8]/50 shadow-lg shadow-[#0194a8]/10'
-                : 'bg-surface-elevated/40 border-border'
+                ? 'bg-gradient-to-b from-raised/60 to-panel border-cyan/60 shadow-pop'
+                : 'bg-raised/60 border-line'
             }`}
           >
             <div className="space-y-2 max-w-lg mx-auto font-sans">
-              <p className="text-xs font-sans uppercase tracking-wider text-secondary font-medium">
+              <p className="text-xs font-sans text-ink-2 font-medium">
                 Where you stand
               </p>
-              <h3 className="font-serif text-xl sm:text-2xl font-bold text-white">
+              <h3 className="font-serif text-xl sm:text-2xl font-medium text-ink">
                 Higher than{' '}
-                <span className="text-[#e0d0ab] font-mono">
+                <span className="text-gold tabular-nums">
                   <AnimatedNumber value={percentile} suffix="%" />
                 </span>{' '}
                 of candidate submissions.
               </h3>
-              <p className="text-xs font-sans text-secondary leading-relaxed pt-1">
+              <p className="text-xs font-sans text-ink-2 leading-relaxed pt-1">
                 {percentile >= 80
                   ? 'Exceptional precision. You have cleared the benchmark for top accuracy.'
                   : percentile >= 50
@@ -199,20 +199,20 @@ export default function Autopsy({
             initial={prefersReduced ? undefined : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.2 }}
-            className="p-6 sm:p-8 rounded-sm border border-border bg-surface-elevated/40 text-center relative overflow-hidden backdrop-blur-sm"
+            className="p-6 sm:p-8 rounded-md border border-line bg-raised/60 text-center relative overflow-hidden"
           >
             <div className="space-y-2 max-w-lg mx-auto font-sans">
-              <p className="text-xs font-sans uppercase tracking-wider text-[#0194a8] font-bold">
+              <p className="text-xs font-sans text-cyan font-semibold">
                 Training Ground Diagnostic
               </p>
-              <h3 className="font-serif text-xl sm:text-2xl font-bold text-white">
+              <h3 className="font-serif text-xl sm:text-2xl font-medium text-ink">
                 Session Complete &bull;{' '}
-                <span className="text-[#e0d0ab] font-mono">
+                <span className="text-gold tabular-nums">
                   {Math.round((stats.correct / Math.max(1, total)) * 100)}%
                 </span>{' '}
                 Accuracy
               </h3>
-              <p className="text-xs font-sans text-secondary leading-relaxed pt-1">
+              <p className="text-xs font-sans text-ink-2 leading-relaxed pt-1">
                 Unranked practice session. Conceptual telemetry has been evaluated and logged to your profile for subject-weakness tracking.
               </p>
             </div>
@@ -225,44 +225,44 @@ export default function Autopsy({
             initial={prefersReduced ? undefined : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.25 }}
-            className="border border-[#e0d0ab]/30 bg-[#e0d0ab]/5 p-6 rounded-sm text-center space-y-4 font-sans"
+            className="border border-line-strong bg-gold/5 p-6 rounded-md text-center space-y-4 font-sans"
           >
             <div className="flex items-center justify-center gap-2">
-              <Trophy className="w-4 h-4 text-[#e0d0ab]" />
-              <h3 className="font-serif text-sm font-bold tracking-tight text-[#e0d0ab]">
+              <Trophy className="w-4 h-4 text-gold" />
+              <h3 className="font-sans text-sm font-semibold tracking-tight text-gold">
                 Rank Points Yield
               </h3>
             </div>
 
             <div className="flex flex-wrap justify-center items-center gap-6 sm:gap-10 py-2">
               <div className="flex flex-col items-center">
-                <span className="text-xl sm:text-2xl font-mono text-emerald-400 font-bold">
+                <span className="text-xl sm:text-2xl tabular-nums text-good font-semibold">
                   <AnimatedNumber value={cpCorrect} prefix="+" />
                 </span>
-                <span className="text-[10px] font-sans text-secondary uppercase tracking-wider mt-1">
+                <span className="text-xs font-sans text-ink-2 mt-1">
                   Correct (+3 CP)
                 </span>
               </div>
 
-              <span className="text-muted font-mono text-lg select-none">&minus;</span>
+              <span className="text-ink-3 tabular-nums text-lg select-none">&minus;</span>
 
               <div className="flex flex-col items-center">
-                <span className="text-xl sm:text-2xl font-mono text-rose-400 font-bold">
+                <span className="text-xl sm:text-2xl tabular-nums text-bad font-semibold">
                   <AnimatedNumber value={cpPenalty} prefix="-" />
                 </span>
-                <span className="text-[10px] font-sans text-secondary uppercase tracking-wider mt-1">
+                <span className="text-xs font-sans text-ink-2 mt-1">
                   Penalty (-1 CP)
                 </span>
               </div>
 
               {cpBonus > 0 && (
                 <>
-                  <span className="text-muted font-mono text-lg select-none">+</span>
+                  <span className="text-ink-3 tabular-nums text-lg select-none">+</span>
                   <div className="flex flex-col items-center">
-                    <span className="text-xl sm:text-2xl font-mono text-[#e0d0ab] font-bold">
+                    <span className="text-xl sm:text-2xl tabular-nums text-gold font-semibold">
                       <AnimatedNumber value={cpBonus} prefix="+" />
                     </span>
-                    <span className="text-[10px] font-sans text-secondary uppercase tracking-wider mt-1">
+                    <span className="text-xs font-sans text-ink-2 mt-1">
                       80%+ Bonus
                     </span>
                   </div>
@@ -270,11 +270,11 @@ export default function Autopsy({
               )}
             </div>
 
-            <div className="pt-4 border-t border-[#e0d0ab]/15 flex items-center justify-center gap-2">
-              <span className="text-xs font-sans text-primary uppercase tracking-wider">
+            <div className="pt-4 border-t border-line flex items-center justify-center gap-2">
+              <span className="text-xs font-sans text-ink">
                 Total Net Yield:
               </span>
-              <span className="text-2xl font-mono text-[#e0d0ab] font-bold">
+              <span className="text-2xl tabular-nums text-gold font-semibold">
                 <AnimatedNumber value={cpEarned} /> CP
               </span>
             </div>
@@ -286,13 +286,13 @@ export default function Autopsy({
           initial={prefersReduced ? undefined : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.3 }}
-          className="border border-border bg-surface-elevated/30 p-6 sm:p-8 rounded-sm space-y-8 font-sans"
+          className="border border-line bg-raised/60 p-6 sm:p-8 rounded-md space-y-8 font-sans"
         >
           {/* Execution Time Telemetry */}
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-[#0194a8]" />
-              <h4 className="font-serif text-sm font-bold tracking-tight text-[#e0d0ab]">
+              <Clock className="w-4 h-4 text-cyan" />
+              <h4 className="font-sans text-sm font-semibold tracking-tight text-gold">
                 Execution Pace Telemetry
               </h4>
             </div>
@@ -302,7 +302,7 @@ export default function Autopsy({
                 label="Total Active Time"
                 value={`${mins > 0 ? `${mins}m ` : ''}${secs.toFixed(1)}s`}
                 icon={Clock}
-                accentColor="text-primary"
+                accentColor="text-ink"
                 interpretation={
                   tts < total * 30
                     ? "Rapid pacing indicates decisive question evaluation."
@@ -318,7 +318,7 @@ export default function Autopsy({
                 value={Number(avgTime.toFixed(1))}
                 suffix="s"
                 icon={Clock}
-                accentColor="text-[#0194a8]"
+                accentColor="text-cyan"
                 interpretation={
                   avgTime < 25
                     ? "Fast response velocity; verify answers are not rushed on complex stems."
@@ -332,18 +332,18 @@ export default function Autopsy({
           </div>
 
           {/* Subject Area Accuracy Bars */}
-          <div className="space-y-4 pt-4 border-t border-border">
+          <div className="space-y-4 pt-4 border-t border-line">
             <div className="flex items-center justify-between">
-              <h4 className="font-serif text-sm font-bold tracking-tight text-[#e0d0ab]">
+              <h4 className="font-sans text-sm font-semibold tracking-tight text-gold">
                 Domain Mastery Breakdown
               </h4>
-              <span className="text-[10px] font-sans text-muted">
+              <span className="text-xs font-sans text-ink-3">
                 Sorted by Need of Focus
               </span>
             </div>
 
             {!stats.subjectStats || Object.keys(stats.subjectStats).length === 0 ? (
-              <p className="text-xs font-sans text-muted">
+              <p className="text-xs font-sans text-ink-3">
                 No subject breakdown for this test.
               </p>
             ) : (
@@ -365,7 +365,7 @@ export default function Autopsy({
                         : `${subj} requires targeted remediation to eliminate recurring conceptual traps.`;
 
                     return (
-                      <div key={subj} className="space-y-1.5 p-3 bg-surface/50 border border-border/60 rounded-sm">
+                      <div key={subj} className="space-y-1.5 p-3 bg-panel border border-line rounded-md">
                         <AccuracyBar
                           label={subj}
                           accuracy={percentage}
@@ -373,11 +373,11 @@ export default function Autopsy({
                           totalCount={data.total}
                           delay={sIdx * 0.1}
                         />
-                        <p className="text-[11px] font-sans text-secondary leading-relaxed">
+                        <p className="text-xs font-sans text-ink-2 leading-relaxed">
                           {subjectInterpretation}
                         </p>
                         {subjectNote && (
-                          <div className="pl-2 border-l-2 border-[#0194a8]/40 text-[11px] font-sans text-primary italic">
+                          <div className="pl-2 border-l-2 border-cyan/40 text-xs font-sans text-ink italic">
                             {subjectNote}
                           </div>
                         )}
@@ -390,21 +390,21 @@ export default function Autopsy({
 
           {/* Subjective AI Autopsy Feedback */}
           {(loadingInsights || insights) && (
-            <div className="pt-6 border-t border-border space-y-3">
+            <div className="pt-6 border-t border-line space-y-3">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#e0d0ab]" />
-                <h4 className="font-serif text-sm font-bold tracking-tight text-[#e0d0ab]">
+                <Sparkles className="w-4 h-4 text-gold" />
+                <h4 className="font-sans text-sm font-semibold tracking-tight text-gold">
                   AI Mistake Breakdown & Insights
                 </h4>
               </div>
 
               {loadingInsights ? (
-                <div className="flex items-center gap-2.5 text-xs text-secondary font-sans py-4">
-                  <Loader2 className="w-4 h-4 animate-spin text-[#0194a8]" />
+                <div className="flex items-center gap-2.5 text-xs text-ink-2 font-sans py-4">
+                  <Loader2 className="w-4 h-4 animate-spin text-cyan" />
                   <span>Analyzing your mistakes and examiner traps...</span>
                 </div>
               ) : insights?.overallInsights ? (
-                <div className="bg-surface/60 p-5 rounded-sm border border-border/80">
+                <div className="bg-panel p-5 rounded-md border border-line">
                   <ConceptInsightRenderer content={insights.overallInsights} showBadges={true} />
                 </div>
               ) : null}
@@ -416,33 +416,33 @@ export default function Autopsy({
         <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2 font-sans">
           <button
             onClick={onReturnToDashboard}
-            className="inline-flex items-center justify-center gap-2 py-3 px-8 bg-[#e0d0ab] hover:bg-primary text-surface font-sans text-xs font-bold uppercase tracking-wider rounded-sm transition-all shadow-md shadow-[#e0d0ab]/10 cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 py-3 px-8 bg-gold hover:bg-gold text-on-gold font-sans text-xs font-semibold rounded-md transition-all shadow-pop cursor-pointer"
           >
             Return to Dashboard
           </button>
           <button
             onClick={onDeployNext}
-            className="inline-flex items-center justify-center gap-2 py-3 px-8 bg-surface-elevated hover:bg-surface-elevated text-primary hover:text-[#e0d0ab] border border-border hover:border-[#0194a8] font-sans text-xs font-bold uppercase tracking-wider rounded-sm transition-all cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 py-3 px-8 bg-raised hover:bg-raised text-ink hover:text-gold border border-line hover:border-cyan font-sans text-xs font-semibold rounded-md transition-all cursor-pointer"
           >
-            <Sparkles className="w-4 h-4 text-[#0194a8]" />
+            <Sparkles className="w-4 h-4 text-cyan" />
             <span>Take Another Test</span>
           </button>
         </div>
 
         {/* 6. Founders Club Invitation Card */}
-        <div className="backdrop-blur-md bg-surface-elevated/30 border border-border/80 rounded-sm p-6 sm:p-8 text-center space-y-4 relative overflow-hidden font-sans">
+        <div className="bg-raised/60 border border-line rounded-md p-6 sm:p-8 text-center space-y-4 relative overflow-hidden font-sans">
           <div className="flex items-center justify-center gap-2">
-            <Shield className="w-5 h-5 text-[#e0d0ab]" />
-            <h3 className="font-serif text-lg font-bold text-white">
+            <Shield className="w-5 h-5 text-gold" />
+            <h3 className="font-sans text-lg font-semibold text-ink">
               Join the Founders Club
             </h3>
           </div>
-          <p className="text-xs font-sans text-secondary leading-relaxed max-w-md mx-auto">
+          <p className="text-xs font-sans text-ink-2 leading-relaxed max-w-md mx-auto">
             Tark is an ad-free, zero-noise testing arena. Take a lifetime Founders Seat to unlock the global leaderboard, unlimited mock tests, and direct access to the team.
           </p>
           <button
             onClick={onNavigateManifesto}
-            className="inline-flex items-center gap-2 px-6 py-2.5 bg-surface-elevated hover:bg-surface-elevated text-[#e0d0ab] hover:text-white border border-[#e0d0ab]/40 hover:border-[#e0d0ab] text-xs font-sans font-bold uppercase tracking-wider rounded-sm transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 px-6 py-2.5 bg-raised hover:bg-raised text-gold hover:text-ink border border-gold/40 hover:border-gold text-xs font-sans font-semibold rounded-md transition-all cursor-pointer"
           >
             <span>Review Founders Charter</span>
             <ArrowRight className="w-3.5 h-3.5" />

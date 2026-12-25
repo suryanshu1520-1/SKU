@@ -16,12 +16,12 @@ export function InlineMath({ math, className = '' }: MathViewProps) {
     });
     return (
       <span
-        className={`inline-katex font-serif text-[#e0d0ab] ${className}`}
+        className={`inline-katex font-serif text-gold ${className}`}
         dangerouslySetInnerHTML={{ __html: html }}
       />
     );
   } catch (e) {
-    return <span className={`font-mono text-xs text-[#e0d0ab] ${className}`}>{math}</span>;
+    return <span className={`tabular-nums text-xs text-gold ${className}`}>{math}</span>;
   }
 }
 
@@ -34,13 +34,13 @@ export function BlockMath({ math, className = '' }: MathViewProps) {
     });
     return (
       <div
-        className={`block-katex my-3 overflow-x-auto py-2 px-3 rounded bg-surface/60 border border-border/80 text-center text-[#e0d0ab] select-all scrollbar-thin ${className}`}
+        className={`block-katex my-3 overflow-x-auto py-2 px-3 rounded-md bg-panel border border-line text-center text-gold select-all scrollbar-thin ${className}`}
         dangerouslySetInnerHTML={{ __html: html }}
       />
     );
   } catch (e) {
     return (
-      <pre className={`font-mono text-xs bg-surface/80 p-3 rounded text-primary overflow-x-auto ${className}`}>
+      <pre className={`tabular-nums text-xs bg-panel p-3 rounded-md text-ink overflow-x-auto ${className}`}>
         {math}
       </pre>
     );

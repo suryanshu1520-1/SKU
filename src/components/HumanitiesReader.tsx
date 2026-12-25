@@ -619,7 +619,7 @@ export default function HumanitiesReader() {
   const showClear = lensOn;
 
   return (
-    <div className="relative w-full text-primary font-sans pb-28 selection:bg-[#e0d0ab] selection:text-[#072e63]">
+    <div className="relative w-full text-ink font-sans pb-28 selection:bg-gold selection:text-on-gold">
 
       {/* ── Keyframe Animations embedded ── */}
       <style>{`
@@ -661,19 +661,19 @@ export default function HumanitiesReader() {
           <div className="flex items-end justify-between gap-8 flex-wrap mb-8">
             <div style={{ animation: 'rise .6s ease-out both' }}>
               <div className="flex items-center gap-2.5 mb-3">
-                <span className="w-[26px] h-px bg-[#0194a8]" />
-                <span className="font-mono text-[9.5px] uppercase tracking-[0.24em] text-[#0194a8]">
+                <span className="w-[26px] h-px bg-teal" />
+                <span className="tabular-nums text-xs text-cyan">
                   The Philosophical Canon
                 </span>
               </div>
               <h1
-                className="font-serif font-light text-[#e0d0ab] m-0 tracking-tight"
+                className="font-serif font-normal text-gold m-0 tracking-tight"
                 style={{ fontSize: narrow ? '30px' : '52px', lineHeight: 1.1 }}
               >
                 Sit with the thinkers<br />
-                <span className="italic text-[#9fb0c8]">the examiner keeps returning to.</span>
+                <span className="italic text-ink-2">the examiner keeps returning to.</span>
               </h1>
-              <p className="mt-4 m-0 max-w-[540px] text-[13.5px] leading-[1.75] text-[#9fb0c8]">
+              <p className="mt-4 m-0 max-w-[540px] text-ui leading-[1.75] text-ink-2">
                 Every line is a verbatim excerpt from the primary text, carrying the exact paper and year it has been drawn from. Give a thinker your attention — hover, tap or tab — and they speak first.
               </p>
             </div>
@@ -690,15 +690,15 @@ export default function HumanitiesReader() {
                   value={query}
                   onChange={(e) => applyLens({ query: e.target.value })}
                   placeholder="Search the canon — text, thinker or citation"
-                  className="w-full py-[11px] pr-[14px] pl-[32px] bg-[rgba(3,18,42,.8)] border border-[rgba(1,148,168,.5)] focus:border-[#e0d0ab] rounded-[2px] text-[#e0d0ab] text-[12.5px] outline-none font-sans transition-colors"
+                  className="w-full py-[11px] pr-[14px] pl-[32px] bg-well border border-cyan/60 focus:border-gold rounded-sm text-gold text-xs outline-none font-sans transition-colors"
                 />
-                <span className="absolute left-[11px] top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#0194a8] pointer-events-none">
+                <span className="absolute left-[11px] top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-cyan pointer-events-none">
                   <Search className="w-3.5 h-3.5" />
                 </span>
               </div>
 
               <div className="flex flex-wrap gap-[5px] items-center">
-                <span className="font-mono text-[9px] tracking-[0.16em] text-[#8fa2bd] uppercase mr-[3px]">
+                <span className="tabular-nums text-xs text-ink-3 mr-[3px]">
                   Lens
                 </span>
                 {lenses.map((l, lIdx) => (
@@ -732,7 +732,7 @@ export default function HumanitiesReader() {
               </div>
 
               <div className="flex items-center gap-[9px] flex-wrap">
-                <span className="font-mono text-[10px] tracking-[0.04em]" style={{ color: matchColor }}>
+                <span className="tabular-nums text-xs" style={{ color: matchColor }}>
                   {matchLine}
                 </span>
                 {showClear && (
@@ -740,7 +740,7 @@ export default function HumanitiesReader() {
                     role="button"
                     tabIndex={0}
                     onClick={() => applyLens({ paper: 'ALL', year: 'ALL', query: '' })}
-                    className="font-mono text-[9.5px] tracking-[0.1em] text-[#9fb0c8] hover:text-[#e0d0ab] cursor-pointer border-b border-[rgba(159,176,200,.5)] hover:border-[#e0d0ab]"
+                    className="tabular-nums text-xs text-ink-2 hover:text-gold cursor-pointer border-b border-ink-2/60 hover:border-gold"
                   >
                     ✕ CLEAR LENS
                   </span>
@@ -753,9 +753,9 @@ export default function HumanitiesReader() {
               TIER 1: THE ACTIVE THINKER SPOTLIGHT MONUMENT (MASTER CHAMBER)
               ══════════════════════════════════════════════════════════════════ */}
           {activeThinker && (
-            <div className="relative p-6 sm:p-8 lg:p-10 bg-gradient-to-br from-[rgba(4,25,54,0.95)] via-[rgba(7,46,99,0.65)] to-[rgba(4,25,54,0.98)] border border-[rgba(224,208,171,0.45)] rounded-xs shadow-[0_24px_70px_rgba(0,0,0,0.7)] mb-10 overflow-hidden backdrop-blur-xl">
+            <div className="relative p-6 sm:p-8 lg:p-10 bg-gradient-to-br from-panel via-raised/60 to-panel border border-gold/40 rounded-md shadow-pop mb-10 overflow-hidden">
               {/* Radial ambient highlight */}
-              <div className="absolute top-0 right-0 w-[480px] h-[480px] bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[rgba(1,148,168,0.18)] via-transparent to-transparent pointer-events-none" />
+              <div className="absolute top-0 right-0 w-[480px] h-[480px] bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-teal/15 via-transparent to-transparent pointer-events-none" />
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
                 {/* Col 1: Majestic Portrait Engraving (Spacious 200px Canvas) */}
@@ -782,9 +782,9 @@ export default function HumanitiesReader() {
                     onClick={() => openRead(activeThinker.id, 0)}
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
-                    className="mt-3.5 px-4 py-2 bg-[rgba(3,18,42,0.85)] hover:bg-[#e0d0ab] text-[#9fb0c8] hover:text-[#072e63] border border-[rgba(1,148,168,0.5)] hover:border-[#e0d0ab] text-xs font-sans font-semibold rounded-md uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-2 shadow-xs group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e0d0ab]"
+                    className="mt-3.5 px-4 py-2 bg-well hover:bg-gold text-ink-2 hover:text-on-gold border border-cyan/60 hover:border-gold text-xs font-sans font-semibold rounded-md transition-colors cursor-pointer flex items-center gap-2 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#34d399] animate-pulse" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-cyan animate-pulse" />
                     <span>Open Full Work</span>
                     <motion.span
                       className="inline-block"
@@ -799,25 +799,25 @@ export default function HumanitiesReader() {
                 {/* Col 2: Thinker Display, Work & Live Typewriter Voice */}
                 <div className="lg:col-span-6 flex flex-col items-start min-w-0">
                   <div className="flex items-center gap-2 flex-wrap mb-2">
-                    <span className="px-2.5 py-0.5 rounded-xs bg-[rgba(11,61,120,0.5)] border border-[rgba(19,108,153,0.4)] text-[#9fb0c8] font-mono text-[10px] uppercase tracking-wider">
+                    <span className="px-2.5 py-0.5 rounded-md bg-raised border border-line text-ink-2 tabular-nums text-xs">
                       {activeThinker.era}
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-xs bg-[#e0d0ab]/10 border border-[#e0d0ab]/30 text-[#e0d0ab] font-mono text-[10px] uppercase tracking-wider">
+                    <span className="px-2.5 py-0.5 rounded-md bg-gold/10 border border-line-strong text-gold tabular-nums text-xs">
                       {activeThinker.citeCount}
                     </span>
                   </div>
 
-                  <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl text-[#e0d0ab] font-normal tracking-tight m-0 leading-tight">
+                  <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl text-gold font-normal tracking-tight m-0 leading-tight">
                     {activeThinker.name}
                   </h2>
-                  <div className="font-serif italic text-sm text-[#9fb0c8] mt-1 mb-4">
+                  <div className="font-serif italic text-sm text-ink-2 mt-1 mb-4">
                     {activeThinker.work} · {activeThinker.workYear}
                   </div>
 
                   {/* Live Typewriter Voice Excerpt */}
-                  <div className="relative w-full pl-5 border-l-2 border-[#e0d0ab]/40 my-2">
-                    <span className="absolute left-1 -top-3 font-serif text-3xl text-[#e0d0ab]/30 select-none">“</span>
-                    <p className="font-serif font-light text-sm sm:text-base text-[#f0e8d8] leading-relaxed m-0">
+                  <div className="relative w-full pl-5 border-l-2 border-gold/40 my-2">
+                    <span className="absolute left-1 -top-3 font-serif text-3xl text-gold/40 select-none">“</span>
+                    <p className="font-serif font-normal text-sm sm:text-base text-ink leading-relaxed m-0">
                       {activeThinker.typed}
                       <span
                         style={{
@@ -838,21 +838,21 @@ export default function HumanitiesReader() {
                     className="flex items-center gap-2.5 mt-3 transition-opacity duration-500"
                     style={{ opacity: activeThinker.stampOpacity }}
                   >
-                    <span className="px-2.5 py-0.5 rounded-xs bg-[#e0d0ab] text-[#072e63] font-mono font-bold text-[10px] tracking-wider uppercase shadow-sm">
+                    <span className="px-2.5 py-0.5 rounded-md bg-gold text-on-gold tabular-nums font-semibold text-xs">
                       {activeThinker.stamp}
                     </span>
-                    <span className="font-mono text-[10px] text-[#9fb0c8] tracking-wide">
+                    <span className="tabular-nums text-xs text-ink-2">
                       drawn from this primary passage
                     </span>
                   </div>
                 </div>
 
                 {/* Col 3: Direct Passage Jump Index & Quick Actions */}
-                <div className="lg:col-span-3 flex flex-col justify-between h-full p-4 bg-[rgba(3,18,42,0.7)] border border-[rgba(19,108,153,0.35)] rounded-md gap-4 shadow-inner">
+                <div className="lg:col-span-3 flex flex-col justify-between h-full p-4 bg-well border border-line rounded-md gap-4">
                   <div>
-                    <div className="font-sans text-xs uppercase tracking-wider text-[#0194a8] font-semibold mb-2.5 flex items-center justify-between">
+                    <div className="font-sans text-xs text-cyan font-semibold mb-2.5 flex items-center justify-between">
                       <span>Verbatim Passages</span>
-                      <span className="text-[#e0d0ab] font-bold font-mono">({activeThinker.ticks.length})</span>
+                      <span className="text-gold font-semibold tabular-nums">({activeThinker.ticks.length})</span>
                     </div>
                     <div className="grid grid-cols-2 gap-2 max-h-[150px] overflow-y-auto pr-1">
                       {activeThinker.ticks.map((k, idx) => (
@@ -861,31 +861,31 @@ export default function HumanitiesReader() {
                           onClick={k.onClick}
                           whileHover={{ scale: 1.03, y: -1 }}
                           whileTap={{ scale: 0.97 }}
-                          className="px-2.5 py-2 bg-[rgba(7,46,99,0.35)] hover:bg-[#e0d0ab]/15 border border-[rgba(19,108,153,0.35)] hover:border-[#e0d0ab] rounded-md font-sans text-xs text-[#c8b998] hover:text-[#e0d0ab] flex items-center justify-between transition-colors cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e0d0ab]"
+                          className="px-2.5 py-2 bg-raised hover:bg-gold/15 border border-line hover:border-gold rounded-md font-sans text-xs text-gold hover:text-gold flex items-center justify-between transition-colors cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                         >
                           <span className="font-semibold">{k.label}</span>
-                          <span className="text-xs font-mono text-[#8fa2bd]">§{idx + 1}</span>
+                          <span className="text-xs tabular-nums text-ink-3">§{idx + 1}</span>
                         </motion.button>
                       ))}
                     </div>
                   </div>
 
-                  <div className="space-y-2 pt-2 border-t border-[rgba(19,108,153,0.3)]">
+                  <div className="space-y-2 pt-2 border-t border-line">
                     <motion.button
                       onClick={() => openRead(activeThinker.id, 0)}
                       whileHover={{ scale: 1.02, y: -1 }}
                       whileTap={{ scale: 0.98 }}
-                      className="relative w-full py-2.5 px-4 bg-[#e0d0ab] hover:bg-white text-[#072e63] font-sans font-bold text-xs uppercase tracking-wider rounded-md transition-colors shadow-md cursor-pointer flex items-center justify-center gap-2 overflow-hidden group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e0d0ab]"
+                      className="relative w-full py-2.5 px-4 bg-gold hover:bg-ink text-on-gold font-sans font-semibold text-xs rounded-md transition-colors shadow-pop cursor-pointer flex items-center justify-center gap-2 overflow-hidden group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                     >
                       {/* Luminous Shimmer Wave */}
                       <motion.div
-                        className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none"
+                        className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-ink/40 to-transparent pointer-events-none"
                         animate={{ x: ['100%', '-100%'] }}
                         transition={{ repeat: Infinity, duration: 2.8, ease: 'easeInOut' }}
                       />
                       <span className="relative z-10">Enter Reading Chamber</span>
                       <motion.span
-                        className="relative z-10 inline-block font-mono text-sm"
+                        className="relative z-10 inline-block tabular-nums text-sm"
                         whileHover={{ x: 2, y: 1 }}
                       >
                         ↵
@@ -896,10 +896,10 @@ export default function HumanitiesReader() {
                       <button
                         type="button"
                         onClick={() => openOriginalWork(activeThinker.id)}
-                        className="w-full py-2.5 px-3 bg-[rgba(3,18,42,0.85)] hover:bg-[#e0d0ab]/15 border border-[rgba(1,148,168,0.5)] hover:border-[#e0d0ab] text-[#e0d0ab] font-sans font-medium text-xs tracking-wide rounded-md transition-all cursor-pointer flex items-center justify-center gap-2 group"
+                        className="w-full py-2.5 px-3 bg-well hover:bg-gold/15 border border-cyan/60 hover:border-gold text-gold font-sans font-medium text-xs rounded-md transition-all cursor-pointer flex items-center justify-center gap-2 group"
                       >
                         <span>📜 Read Original Work: {getCanonOriginalWork(activeThinker.id)?.title.split('/')[0].split(':')[0].trim()}</span>
-                        <span className="font-mono text-[#8fa2bd] group-hover:translate-x-0.5 transition-transform text-xs">→</span>
+                        <span className="tabular-nums text-ink-3 group-hover:translate-x-0.5 transition-transform text-xs">→</span>
                       </button>
                     )}
                   </div>
@@ -915,15 +915,15 @@ export default function HumanitiesReader() {
             <div className="flex items-center justify-between flex-wrap gap-4 pt-2">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#0194a8]" />
-                  <h3 className="font-serif text-lg text-[#e0d0ab] m-0 font-normal">
+                  <span className="w-2 h-2 rounded-full bg-teal" />
+                  <h3 className="font-serif text-lg text-gold m-0 font-normal">
                     The Living Pantheon
                   </h3>
-                  <span className="font-mono text-xs text-[#9fb0c8]">
+                  <span className="tabular-nums text-xs text-ink-2">
                     ({filteredThinkers.length} Classical & Modern Pillars)
                   </span>
                 </div>
-                <p className="text-xs text-[#8fa2bd] mt-0.5 mb-0">
+                <p className="text-xs text-ink-3 mt-0.5 mb-0">
                   Select any thinker to focus in the Master Chamber, or double-click to read their passages directly.
                 </p>
               </div>
@@ -936,10 +936,10 @@ export default function HumanitiesReader() {
                     <button
                       key={key}
                       onClick={() => setTradition(key)}
-                      className={`px-3 py-1 font-mono text-[10.5px] rounded-xs uppercase tracking-wider transition-all cursor-pointer border ${
+                      className={`px-3 py-1 tabular-nums text-xs rounded-md transition-all cursor-pointer border ${
                         active
-                          ? 'bg-[#e0d0ab] text-[#072e63] border-[#e0d0ab] font-bold shadow-sm'
-                          : 'bg-[rgba(3,18,42,0.6)] text-[#9fb0c8] border-[rgba(19,108,153,0.4)] hover:border-[#e0d0ab] hover:text-[#e0d0ab]'
+                          ? 'bg-gold text-on-gold border-gold font-semibold'
+                          : 'bg-well text-ink-2 border-line hover:border-gold hover:text-gold'
                       }`}
                     >
                       {item.label}
@@ -967,16 +967,16 @@ export default function HumanitiesReader() {
                         attend(t.id);
                       }
                     }}
-                    className={`relative p-4 sm:p-5 rounded-xs transition-all duration-300 flex flex-col items-center justify-between text-center cursor-pointer select-none group min-h-[260px] ${
+                    className={`relative p-4 sm:p-5 rounded-md transition-all duration-300 flex flex-col items-center justify-between text-center cursor-pointer select-none group min-h-[260px] ${
                       isCurrentActive
-                        ? 'bg-gradient-to-b from-[rgba(11,61,120,0.6)] to-[rgba(4,25,54,0.95)] border-2 border-[#e0d0ab] shadow-[0_12px_36px_rgba(224,208,171,0.25)]'
-                        : 'bg-[rgba(4,25,54,0.65)] hover:bg-[rgba(7,46,99,0.5)] border border-[rgba(19,108,153,0.4)] hover:border-[#0194a8] shadow-md hover:-translate-y-1'
+                        ? 'bg-gradient-to-b from-raised/60 to-panel border-2 border-gold'
+                        : 'bg-panel hover:bg-raised border border-line hover:border-cyan shadow-pop hover:-translate-y-1'
                     }`}
                   >
                     {/* Top metadata row */}
-                    <div className="w-full flex items-center justify-between text-[9.5px] font-mono text-[#8fa2bd] mb-2">
+                    <div className="w-full flex items-center justify-between text-xs tabular-nums text-ink-3 mb-2">
                       <span className="truncate max-w-[100px]">{t.era}</span>
-                      <span className={isCurrentActive ? 'text-[#e0d0ab] font-bold' : ''}>
+                      <span className={isCurrentActive ? 'text-gold font-semibold' : ''}>
                         {t.citeCount}
                       </span>
                     </div>
@@ -1001,21 +1001,21 @@ export default function HumanitiesReader() {
                     <div className="w-full mt-2">
                       <h4
                         className={`font-serif text-sm font-normal tracking-tight leading-snug m-0 transition-colors ${
-                          isCurrentActive ? 'text-[#e0d0ab] font-semibold' : 'text-[#f0e8d8] group-hover:text-[#e0d0ab]'
+                          isCurrentActive ? 'text-gold font-semibold' : 'text-ink group-hover:text-gold'
                         }`}
                       >
                         {t.name}
                       </h4>
-                      <div className="font-serif italic text-[11px] text-[#9fb0c8] truncate mt-0.5">
+                      <div className="font-serif italic text-xs text-ink-2 truncate mt-0.5">
                         {t.work} · {t.workYear}
                       </div>
                     </div>
 
                     {/* Bottom Status / Action Indicator */}
-                    <div className="w-full mt-3 pt-2 border-t border-[rgba(19,108,153,0.25)] flex items-center justify-center">
+                    <div className="w-full mt-3 pt-2 border-t border-line flex items-center justify-center">
                       {isCurrentActive ? (
-                        <span className="font-mono text-[9.5px] uppercase tracking-wider text-[#e0d0ab] font-bold flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#e0d0ab] animate-pulse" />
+                        <span className="tabular-nums text-xs text-gold font-semibold flex items-center gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
                           <span>In Spotlight</span>
                         </span>
                       ) : (
@@ -1024,7 +1024,7 @@ export default function HumanitiesReader() {
                             e.stopPropagation();
                             openRead(t.id, 0);
                           }}
-                          className="font-mono text-[9.5px] uppercase tracking-wider text-[#8fa2bd] group-hover:text-[#e0d0ab] transition-colors cursor-pointer"
+                          className="tabular-nums text-xs text-ink-3 group-hover:text-gold transition-colors cursor-pointer"
                         >
                           Read Work →
                         </button>
@@ -1136,7 +1136,7 @@ export default function HumanitiesReader() {
                       sp.onClick();
                     }
                   }}
-                  className="hover:text-[#e0d0ab]"
+                  className="hover:text-gold"
                   style={{
                     padding: '8px 11px',
                     borderLeft: `2px solid ${sp.bar}`,
@@ -1171,15 +1171,15 @@ export default function HumanitiesReader() {
             <div style={{ flex: 1, minWidth: 0, display: 'flex', justifyContent: 'center' }}>
               <div style={{ width: '100%', maxWidth: readTab === 'original' ? '820px' : measure, animation: 'rise .55s ease-out both' }}>
                 {/* View Mode Switcher: Exam Passages vs Original Work */}
-                <div className="flex items-center justify-between gap-3 flex-wrap mb-6 pb-3 border-b border-[rgba(19,108,153,0.35)]">
-                  <div className="flex items-center gap-1.5 p-1 bg-[rgba(3,18,42,0.85)] border border-[rgba(1,148,168,0.4)] rounded-md">
+                <div className="flex items-center justify-between gap-3 flex-wrap mb-6 pb-3 border-b border-line">
+                  <div className="flex items-center gap-1.5 p-1 bg-well border border-cyan/40 rounded-md">
                     <button
                       type="button"
                       onClick={() => setReadTab('passages')}
-                      className={`px-3.5 py-1.5 text-xs font-mono uppercase tracking-wider rounded transition-all cursor-pointer ${
+                      className={`px-3.5 py-1.5 text-xs tabular-nums rounded-md transition-all cursor-pointer ${
                         readTab === 'passages'
-                          ? 'bg-[#e0d0ab] text-[#072e63] font-bold shadow-sm'
-                          : 'text-[#9fb0c8] hover:text-[#e0d0ab] bg-transparent'
+                          ? 'bg-gold text-on-gold font-semibold'
+                          : 'text-ink-2 hover:text-gold bg-transparent'
                       }`}
                     >
                       ❖ Exam Passages ({rt.passages.length})
@@ -1188,14 +1188,14 @@ export default function HumanitiesReader() {
                       <button
                         type="button"
                         onClick={() => setReadTab('original')}
-                        className={`px-3.5 py-1.5 text-xs font-mono uppercase tracking-wider rounded transition-all cursor-pointer flex items-center gap-1.5 ${
+                        className={`px-3.5 py-1.5 text-xs tabular-nums rounded-md transition-all cursor-pointer flex items-center gap-1.5 ${
                           readTab === 'original'
-                            ? 'bg-[#e0d0ab] text-[#072e63] font-bold shadow-sm'
-                            : 'text-[#9fb0c8] hover:text-[#e0d0ab] bg-transparent'
+                            ? 'bg-gold text-on-gold font-semibold'
+                            : 'text-ink-2 hover:text-gold bg-transparent'
                         }`}
                       >
                         <span>📜 Original Work</span>
-                        <span className="text-[10.5px] opacity-80 font-serif italic">
+                        <span className="text-xs opacity-80 font-serif italic">
                           ({currentWorkMeta.title.split('/')[0].split(':')[0].trim()})
                         </span>
                       </button>
@@ -1213,12 +1213,12 @@ export default function HumanitiesReader() {
                           exitRead();
                         }
                       }}
-                      className="font-mono text-[9.5px] tracking-[0.14em] text-[#9fb0c8] hover:text-[#e0d0ab] cursor-pointer border border-[rgba(1,148,168,0.45)] hover:border-[#e0d0ab] px-2.5 py-1.5 rounded-xs transition-colors"
+                      className="tabular-nums text-xs text-ink-2 hover:text-gold cursor-pointer border border-cyan/40 hover:border-gold px-2.5 py-1.5 rounded-md transition-colors"
                     >
                       ESC — BACK TO THE HALL
                     </span>
                     {readTab === 'passages' && (
-                      <span className="font-mono text-[9.5px] tracking-[0.12em] text-[#8fa2bd]">
+                      <span className="tabular-nums text-xs text-ink-3">
                         {read.indexLabel}
                       </span>
                     )}
@@ -1398,7 +1398,7 @@ export default function HumanitiesReader() {
                         read.onCopy();
                       }
                     }}
-                    className="hover:border-[#e0d0ab] hover:text-[#e0d0ab]"
+                    className="hover:border-gold hover:text-gold"
                     style={{
                       fontSize: '12px',
                       padding: '10px 16px',
@@ -1424,7 +1424,7 @@ export default function HumanitiesReader() {
                         stepPassage(-1);
                       }
                     }}
-                    className="hover:text-[#e0d0ab] hover:border-[#e0d0ab]"
+                    className="hover:text-gold hover:border-gold"
                     style={{
                       fontFamily: "'JetBrains Mono', monospace",
                       fontSize: '10.5px',
@@ -1449,7 +1449,7 @@ export default function HumanitiesReader() {
                         stepPassage(1);
                       }
                     }}
-                    className="hover:text-[#e0d0ab] hover:border-[#e0d0ab]"
+                    className="hover:text-gold hover:border-gold"
                     style={{
                       fontFamily: "'JetBrains Mono', monospace",
                       fontSize: '10.5px',
@@ -1471,23 +1471,23 @@ export default function HumanitiesReader() {
                 {readTab === 'original' && currentWorkMeta && (
                   <article className="space-y-6">
                     {/* Work Metadata Header Banner */}
-                    <div className="p-6 bg-[rgba(3,18,42,0.75)] border border-[rgba(19,108,153,0.35)] rounded-md shadow-lg">
-                      <div className="flex items-center justify-between text-xs font-mono text-[#8fa2bd] mb-2.5 flex-wrap gap-2">
-                        <span className="px-2.5 py-0.5 bg-[#0194a8]/20 border border-[#0194a8]/40 rounded text-[#7fd4e0] font-semibold text-[10.5px] uppercase tracking-wider">
+                    <div className="p-6 bg-well border border-line rounded-md shadow-pop">
+                      <div className="flex items-center justify-between text-xs tabular-nums text-ink-3 mb-2.5 flex-wrap gap-2">
+                        <span className="px-2.5 py-0.5 bg-teal/25 border border-cyan/40 rounded-md text-cyan font-semibold text-xs">
                           Verified Primary Source
                         </span>
                         <span>{currentWorkMeta.pdBasis}</span>
                       </div>
-                      <h2 className="font-serif text-3xl sm:text-4xl text-[#e0d0ab] font-light tracking-tight mt-1 mb-2">
+                      <h2 className="font-serif text-3xl sm:text-4xl text-gold font-normal tracking-tight mt-1 mb-2">
                         {currentWorkMeta.title}
                       </h2>
-                      <div className="font-serif italic text-sm text-[#9fb0c8] mb-4">
+                      <div className="font-serif italic text-sm text-ink-2 mb-4">
                         By {currentWorkMeta.author} · Published {currentWorkMeta.year}
                       </div>
-                      <p className="text-xs text-[#c8b998] leading-relaxed mb-4 font-sans">
+                      <p className="text-xs text-gold leading-relaxed mb-4 font-sans">
                         {currentWorkMeta.summary}
                       </p>
-                      <div className="flex items-center gap-4 text-xs font-mono text-[#8fa2bd] pt-3 border-t border-[rgba(19,108,153,0.3)] flex-wrap">
+                      <div className="flex items-center gap-4 text-xs tabular-nums text-ink-3 pt-3 border-t border-line flex-wrap">
                         <span>~{currentWorkMeta.wordCountApprox.toLocaleString()} words</span>
                         <span>•</span>
                         <span>~{currentWorkMeta.readingTimeMinutes} min study time</span>
@@ -1496,7 +1496,7 @@ export default function HumanitiesReader() {
                           href={currentWorkMeta.source}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-[#0194a8] hover:text-[#e0d0ab] underline flex items-center gap-1"
+                          className="text-cyan hover:text-gold underline flex items-center gap-1"
                         >
                           <span>Repository Provenance</span>
                           <span>↗</span>
@@ -1506,8 +1506,8 @@ export default function HumanitiesReader() {
 
                     {/* Chapter Jump Pills */}
                     {currentWorkMeta.chapters && currentWorkMeta.chapters.length > 0 && (
-                      <div className="p-4 bg-[rgba(4,25,54,0.55)] border border-[rgba(1,148,168,0.35)] rounded-md">
-                        <div className="font-mono text-[10px] uppercase tracking-wider text-[#0194a8] mb-2.5 font-semibold">
+                      <div className="p-4 bg-panel border border-cyan/40 rounded-md">
+                        <div className="tabular-nums text-xs text-cyan mb-2.5 font-semibold">
                           Jump to Chapter / Section
                         </div>
                         <div className="flex flex-wrap gap-1.5 max-h-[120px] overflow-y-auto pr-1">
@@ -1523,7 +1523,7 @@ export default function HumanitiesReader() {
                                   target.scrollIntoView({ behavior: 'smooth' });
                                 }
                               }}
-                              className="px-2.5 py-1 text-xs font-sans text-[#c8b998] hover:text-[#e0d0ab] bg-[rgba(3,18,42,0.65)] hover:bg-[#e0d0ab]/15 border border-[rgba(19,108,153,0.4)] hover:border-[#e0d0ab] rounded cursor-pointer transition-colors"
+                              className="px-2.5 py-1 text-xs font-sans text-gold hover:text-gold bg-well hover:bg-gold/15 border border-line hover:border-gold rounded-md cursor-pointer transition-colors"
                             >
                               {ch.title}
                             </button>
@@ -1539,13 +1539,13 @@ export default function HumanitiesReader() {
                         value={workSearchQuery}
                         onChange={(e) => setWorkSearchQuery(e.target.value)}
                         placeholder={`Search within ${currentWorkMeta.title}... (e.g. duty, liberty, justice, virtue)`}
-                        className="w-full py-2.5 px-4 bg-[rgba(3,18,42,0.85)] border border-[rgba(1,148,168,0.4)] focus:border-[#e0d0ab] rounded text-[#e0d0ab] text-xs font-sans outline-none placeholder:text-[#8fa2bd]/60"
+                        className="w-full py-2.5 px-4 bg-well border border-cyan/40 focus:border-gold rounded-md text-gold text-xs font-sans outline-none placeholder:text-ink-3"
                       />
                       {workSearchQuery && (
                         <button
                           type="button"
                           onClick={() => setWorkSearchQuery('')}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-mono text-[#8fa2bd] hover:text-[#e0d0ab] cursor-pointer"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-xs tabular-nums text-ink-3 hover:text-gold cursor-pointer"
                         >
                           ✕ CLEAR
                         </button>
@@ -1555,42 +1555,42 @@ export default function HumanitiesReader() {
                     {/* Loading State or Markdown Body */}
                     {loadingWork ? (
                       <div className="py-20 text-center space-y-3">
-                        <div className="w-6 h-6 border-2 border-[#e0d0ab] border-t-transparent rounded-full animate-spin mx-auto" />
-                        <div className="font-mono text-xs text-[#9fb0c8]">
+                        <div className="w-6 h-6 border-2 border-gold border-t-transparent rounded-full animate-spin mx-auto" />
+                        <div className="tabular-nums text-xs text-ink-2">
                           Loading canonical text for {currentWorkMeta.title}...
                         </div>
                       </div>
                     ) : (
-                      <div className="prose prose-invert max-w-none font-serif text-[#e8e0cf] text-[16px] sm:text-[17.5px] leading-[1.9] selection:bg-[#e0d0ab] selection:text-[#072e63]">
+                      <div className="prose prose-invert max-w-none font-serif text-ink text-base sm:text-lg leading-[1.9] selection:bg-gold selection:text-on-gold">
                         <ReactMarkdown
                           components={{
                             h1: ({ children }) => (
-                              <h1 className="font-serif text-2xl sm:text-3xl font-light text-[#e0d0ab] tracking-tight pb-3 mb-6 border-b border-[rgba(224,208,171,0.25)]">
+                              <h1 className="font-serif text-2xl sm:text-3xl font-normal text-gold tracking-tight pb-3 mb-6 border-b border-line-strong">
                                 {children}
                               </h1>
                             ),
                             h2: ({ children }) => (
-                              <h2 className="font-serif text-xl sm:text-2xl font-normal text-[#e0d0ab] tracking-tight mt-10 mb-4 pt-4 border-t border-[rgba(19,108,153,0.3)]">
+                              <h2 className="font-serif text-xl sm:text-2xl font-normal text-gold tracking-tight mt-10 mb-4 pt-4 border-t border-line">
                                 {children}
                               </h2>
                             ),
                             h3: ({ children }) => (
-                              <h3 className="font-serif text-lg font-medium text-[#c8b998] mt-6 mb-3">
+                              <h3 className="font-sans text-lg font-medium text-gold mt-6 mb-3">
                                 {children}
                               </h3>
                             ),
                             p: ({ children }) => (
-                              <p className="mb-5 leading-[1.9] text-[#e8e0cf] font-light">
+                              <p className="mb-5 leading-[1.9] text-ink font-normal">
                                 {children}
                               </p>
                             ),
                             blockquote: ({ children }) => (
-                              <blockquote className="border-l-2 border-[#0194a8] pl-4 my-6 italic text-[#9fb0c8] bg-[rgba(1,148,168,0.05)] py-2 rounded-r">
+                              <blockquote className="border-l-2 border-cyan pl-4 my-6 italic text-ink-2 bg-teal/5 py-2 rounded-r-md">
                                 {children}
                               </blockquote>
                             ),
                             hr: () => (
-                              <hr className="my-8 border-t border-[rgba(19,108,153,0.4)]" />
+                              <hr className="my-8 border-t border-line" />
                             )
                           }}
                         >
@@ -1600,18 +1600,18 @@ export default function HumanitiesReader() {
                     )}
 
                     {/* Bottom Navigation in Original Work View */}
-                    <div className="flex items-center justify-between gap-4 pt-8 border-t border-[rgba(19,108,153,0.4)] flex-wrap">
+                    <div className="flex items-center justify-between gap-4 pt-8 border-t border-line flex-wrap">
                       <button
                         type="button"
                         onClick={() => setReadTab('passages')}
-                        className="px-4 py-2.5 bg-[#e0d0ab] text-[#072e63] font-sans font-semibold text-xs rounded hover:bg-white transition-colors cursor-pointer"
+                        className="px-4 py-2.5 bg-gold text-on-gold font-sans font-semibold text-xs rounded-md hover:bg-ink transition-colors cursor-pointer"
                       >
                         ← Back to Key Exam Passages ({rt.passages.length})
                       </button>
                       <button
                         type="button"
                         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                        className="px-4 py-2.5 bg-[rgba(3,18,42,0.8)] border border-[rgba(1,148,168,0.4)] hover:border-[#e0d0ab] text-[#c8b998] hover:text-[#e0d0ab] font-sans text-xs rounded transition-colors cursor-pointer"
+                        className="px-4 py-2.5 bg-well border border-cyan/40 hover:border-gold text-gold hover:text-gold font-sans text-xs rounded-md transition-colors cursor-pointer"
                       >
                         ↑ Top of Work
                       </button>
@@ -1768,7 +1768,7 @@ export default function HumanitiesReader() {
                                   it.onRemove();
                                 }
                               }}
-                              className="hover:text-[#e14e4e]"
+                              className="hover:text-bad"
                               style={{
                                 fontFamily: "'JetBrains Mono', monospace",
                                 fontSize: '9.5px',
@@ -1801,7 +1801,7 @@ export default function HumanitiesReader() {
                                 it.onOpen();
                               }
                             }}
-                            className="hover:text-[#e0d0ab]"
+                            className="hover:text-gold"
                             style={{
                               display: 'inline-block',
                               marginTop: '10px',
@@ -1916,7 +1916,7 @@ export default function HumanitiesReader() {
                       ch.onOpen();
                     }
                   }}
-                  className="hover:text-[#e0d0ab] hover:border-[#e0d0ab]"
+                  className="hover:text-gold hover:border-gold"
                   style={{
                     fontFamily: "'JetBrains Mono', monospace",
                     fontSize: '9.5px',

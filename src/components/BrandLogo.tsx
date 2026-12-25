@@ -95,7 +95,7 @@ export function TarkAppIcon({
   return (
     <div
       style={{ width: size, height: size }}
-      className={`relative shrink-0 flex items-center justify-center rounded-[22%] bg-gradient-to-br from-[#08182c] to-[#030b16] border border-[#e0d0ab]/30 shadow-[0_4px_16px_rgba(0,0,0,0.6)] ${className}`}
+      className={`relative shrink-0 flex items-center justify-center rounded-[22%] bg-gradient-to-br from-panel to-canvas border border-line-strong shadow-pop ${className}`}
     >
       <TarkSigil size={Math.round(size * 0.46)} color="gold" />
     </div>
@@ -192,28 +192,28 @@ export default function BrandLogo({
       {showSubtitle && (
         <div className="flex items-center gap-2 mt-1 px-0.5">
           <span
-            className={`font-mono uppercase tracking-[0.24em] font-medium text-[#8fa2bd] ${
+            className={`tabular-nums font-medium text-ink-3 ${
               size === 'sm'
-                ? 'text-[7.5px]'
+                ? 'text-xs'
                 : size === 'lg'
-                ? 'text-[10px]'
+                ? 'text-xs'
                 : size === 'xl'
-                ? 'text-[11.5px]'
-                : 'text-[8.5px]'
+                ? 'text-xs'
+                : 'text-xs'
             }`}
           >
             CRUCIBLE OF REASON
           </span>
-          <span className="text-[#136c99] text-[9px]">•</span>
+          <span className="text-on-gold text-xs">•</span>
           <span
-            className={`font-serif font-bold text-[#0194a8] tracking-widest leading-none ${
+            className={`font-sans font-semibold text-cyan leading-none ${
               size === 'sm'
-                ? 'text-[10px]'
+                ? 'text-xs'
                 : size === 'lg'
                 ? 'text-xs'
                 : size === 'xl'
                 ? 'text-sm'
-                : 'text-[11px]'
+                : 'text-xs'
             }`}
           >
             तर्क
