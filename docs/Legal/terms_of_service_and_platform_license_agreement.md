@@ -1,9 +1,9 @@
 ---
 title: "Terms of Service & Platform License Agreement"
 slug: "/terms"
-document_id: "TARK-LEGAL-TOS-2026-V2.4"
-effective_date: "2026-10-14"
-last_updated: "2026-10-14"
+document_id: "TARK-LEGAL-TOS-2026-V2.5"
+effective_date: "2026-12-27"
+last_updated: "2026-12-27"
 jurisdiction: "Republic of India"
 statutes:
   - "Indian Contract Act, 1872"
@@ -14,15 +14,15 @@ statutes:
 
 # Terms of Service & Platform License Agreement
 
-**EFFECTIVE DATE:** October 14, 2026  
-**LAST UPDATED:** October 14, 2026  
-**DOCUMENT ID:** `TARK-LEGAL-TOS-2026-V2.4`
+**EFFECTIVE DATE:** December 27, 2026  
+**LAST UPDATED:** December 27, 2026  
+**DOCUMENT ID:** `TARK-LEGAL-TOS-2026-V2.5`
 
 ---
 
 ## 1. Acceptance of Binding Agreement
 
-By accessing, browsing, running a diagnostic on, or reserving a lifetime seat on **Tark** (`https://www.tark.live` / `https://tark.live`), you (**"User," "Aspirant,"** or **"Member"**) enter into a legally binding contract with Tark under the **Indian Contract Act, 1872** and the **Information Technology Act, 2000**. If you do not agree to these Terms in their entirety, you must immediately discontinue use of the Platform.
+By accessing, browsing, or running a diagnostic on **Tark** (`https://www.tark.live` / `https://tark.live`), you (**"User," "Aspirant,"** or **"Member"**) enter into a legally binding contract with Tark under the **Indian Contract Act, 1872** and the **Information Technology Act, 2000**. If you do not agree to these Terms in their entirety, you must immediately discontinue use of the Platform.
 
 ---
 
@@ -36,11 +36,15 @@ By accessing, browsing, running a diagnostic on, or reserving a lifetime seat on
 
 ---
 
-## 3. The 500-Seat Lifetime Cohort & License Grant
+## 3. Free Access, Voluntary Support & Fair Use
 
-**3.1. Scope of "Lifetime Access."** Upon successful verification of the one-time **₹399** fee for one of the **500 Founding Cohort Seats**, Tark grants you a personal, non-exclusive, non-transferable, non-sublicensable, revocable license to access the Platform for the **operational lifetime of the Tark platform**.
+**3.1. Free Access.** Every part of Tark is free to use. There is no paid tier. Tark grants you a personal, non-exclusive, non-transferable, non-sublicensable, revocable license to use it.
 
-**3.2. Single-Aspirant Seat Restriction.** Each Lifetime Seat is licensed strictly to **one (1) natural person**. Sharing login credentials, session tokens, or concurrent multi-IP access across multiple individuals ("Account Pooling" or "Telegram Group Sharing") is a material breach of this Agreement. Tark reserves the right to deploy automated concurrency detection and revoke credentials found in violation of this clause.
+**3.2. Voluntary Support.** When contributions are open, you may choose to support Tark with a one-time contribution of any amount from ₹10 to ₹50,000. A contribution is voluntary. It does not buy access, a seat, a service or a share in Tark, and it unlocks nothing extra. It is not a charitable donation, and no tax deduction can be claimed for it.
+
+**3.3. Founding Seats Already Bought.** If you bought a ₹399 Founding Seat before 27 December 2026, the licence and refund terms you bought it under still apply in full.
+
+**3.4. One Person, One Account.** Each account is for **one (1) natural person**. Sharing credentials or session tokens is a material breach and may lead to the account being closed.
 
 ---
 
@@ -66,7 +70,7 @@ As a condition of accessing the Platform, you covenant that you shall **not**:
 
 ## 6. Limitation of Liability & Indemnification
 
-**6.1. Cap on Liability.** To the maximum extent permitted under applicable Indian law, in no event shall Tark, its founders, or its engineers be liable for any indirect, incidental, consequential, or punitive damages arising out of your use or inability to use the Platform. Tark’s aggregate cumulative liability for any claim arising out of or relating to these Terms shall not exceed the total amount paid by you to Tark (**₹399**).
+**6.1. Cap on Liability.** To the maximum extent permitted under applicable Indian law, in no event shall Tark, its founders, or its engineers be liable for any indirect, incidental, consequential, or punitive damages arising out of your use or inability to use the Platform. Tark’s aggregate cumulative liability for any claim arising out of or relating to these Terms shall not exceed the total amount paid by you to Tark.
 
 **6.2. Force Majeure.** Tark shall not be liable for temporary service interruptions caused by upstream cloud provider outages (Supabase, Vercel, AWS), submarine cable disruptions, or regulatory directives beyond our reasonable control.
 

@@ -2,12 +2,13 @@ import type { MouseEvent } from 'react';
 import type { CandidatePreferences } from '../types';
 import IntelligencePreview from './landing/IntelligencePreview';
 import LandingTrial from './landing/LandingTrial';
+import SupportTark from './SupportTark';
+import { SUPPORT_OPEN } from '../lib/support';
 import { buttonClass } from './ui';
 
 interface LandingProps {
   onNavigateArena: () => void;
   onNavigateTracker: () => void;
-  onNavigateProfile: () => void;
   onNavigateLibrary?: () => void;
   onNavigateHumanities?: () => void;
   onNavigateObservatory?: () => void;
@@ -32,7 +33,7 @@ const heading = 'font-serif text-4xl font-medium leading-tight tracking-tight te
 const copy = 'text-base leading-relaxed text-ink-2 md:text-lg md:leading-relaxed';
 
 export default function Landing({
-  onNavigateArena, onNavigateTracker, onNavigateProfile, onNavigateLibrary, onNavigateHumanities, onNavigateObservatory, onNavigateManifesto, onNavigateLegal, onLaunchConveyor,
+  onNavigateArena, onNavigateTracker, onNavigateLibrary, onNavigateHumanities, onNavigateObservatory, onNavigateManifesto, onNavigateLegal, onLaunchConveyor,
 }: LandingProps) {
   const places = [
     { href: '/intelligence', go: onNavigateTracker, title: 'Daily Brief', text: 'The day’s news from official sources, cut down to what matters for the exam and tied to the syllabus.' },
@@ -87,15 +88,12 @@ export default function Landing({
       </section>
 
       <section className="border-t border-line">
-        <div className={`${shell} flex flex-col gap-8 py-14 md:flex-row md:items-end md:justify-between md:py-20`}>
+        <div className={`${shell} grid items-center gap-8 py-14 md:py-20 lg:grid-cols-[1fr_26rem] lg:gap-16`}>
           <div>
-            <h2 className={heading}>₹399, once.</h2>
-            <p className={`mt-4 max-w-[46ch] ${copy}`}>One payment for lifetime membership. No subscription, and a full refund within seven days if it is not for you.</p>
+            <h2 className={heading}>Free for everyone.</h2>
+            <p className={`mt-4 max-w-[46ch] ${copy}`}>Every part of Tark is open to anyone preparing for UPSC. No ads, no paid tier.{SUPPORT_OPEN && ' If it helps you, you can help keep it running.'}</p>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <button type="button" onClick={onNavigateProfile} className={buttonClass('primary', 'lg')}>See membership</button>
-            <a href="/refund" onClick={local(onNavigateLegal && (() => onNavigateLegal('refund')))} className={buttonClass('quiet', 'lg')}>Refund terms</a>
-          </div>
+          {SUPPORT_OPEN && <SupportTark />}
         </div>
       </section>
 

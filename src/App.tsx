@@ -451,7 +451,6 @@ export default function App() {
         <Landing
           onNavigateArena={() => navigate('arena')}
           onNavigateTracker={() => navigate('tracker')}
-          onNavigateProfile={() => navigate('profile')}
           onNavigateLibrary={() => navigate('library')}
           onNavigateHumanities={() => navigate('humanities')}
           onNavigateObservatory={() => navigate('observatory')}
@@ -498,7 +497,7 @@ export default function App() {
             onOpenScorecard={openScorecard}
             onOpenArticle={(id) => openTab('tracker', undefined, `/intelligence?id=${encodeURIComponent(id)}`)}
             onOpenPassage={(thinker, position) => openTab('humanities', undefined, `/humanities?thinker=${encodeURIComponent(thinker)}&passage=${position}`)}
-            onSeeMembership={() => setShowManifesto(true)}
+            onSupport={() => setShowManifesto(true)}
           />
         );
       case 'leaderboard':
@@ -630,7 +629,6 @@ export default function App() {
                 setArenaConfig(null);
               }
             }}
-            onNavigateManifesto={() => setShowManifesto(true)}
             onTestStatusChange={reportTest}
           />
         );
@@ -740,16 +738,7 @@ export default function App() {
               className="fixed inset-0 z-50 overflow-y-auto bg-canvas"
             >
               <Manifesto
-                onNavigateArena={() => {
-                  setShowManifesto(false);
-                  navigate('arena');
-                }}
-                onNavigateSignup={() => {
-                  setShowManifesto(false);
-                  openLogin();
-                }}
                 onClose={() => setShowManifesto(false)}
-                userId={userId}
               />
             </motion.div>
           </Suspense>

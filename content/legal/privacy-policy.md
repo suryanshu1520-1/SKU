@@ -1,9 +1,9 @@
 ---
 title: "Privacy Policy & Data Governance Charter"
 slug: "/privacy"
-document_id: "TARK-LEGAL-PP-2026-V2.4"
-effective_date: "2026-10-14"
-last_updated: "2026-10-14"
+document_id: "TARK-LEGAL-PP-2026-V2.5"
+effective_date: "2026-12-27"
+last_updated: "2026-12-27"
 jurisdiction: "Republic of India"
 statutes:
   - "Digital Personal Data Protection Act, 2023 (No. 22 of 2023)"
@@ -13,9 +13,9 @@ statutes:
 
 # Privacy Policy & Data Governance Charter
 
-**EFFECTIVE DATE:** October 14, 2026  
-**LAST UPDATED:** October 14, 2026  
-**DOCUMENT ID:** `TARK-LEGAL-PP-2026-V2.4`
+**EFFECTIVE DATE:** December 27, 2026  
+**LAST UPDATED:** December 27, 2026  
+**DOCUMENT ID:** `TARK-LEGAL-PP-2026-V2.5`
 
 ---
 
@@ -37,7 +37,7 @@ statutes:
 ## 2. Definitions
 
 * **2.1. "Diagnostic Telemetry"** means granular examination interaction data generated when a user engages with the Test Arena, Exam Hall, Live Diagnostic, or Daily Brief drills, including option lock timestamps, response latency (`SRV_EVAL`), $+2.00 / -0.66$ scoring outcomes, `50:50 Ledger` elimination tags, subject accuracy matrices (`POL`, `ECO`, `HIS`, `GEO`, `ENV`, `SCI`), and assigned vulnerability identifiers (e.g., `CONST_SCHED_01`).
-* **2.2. "Data Principal"** means the natural person (aspirant, visitor, or lifetime seat holder) to whom the Personal Data relates.
+* **2.2. "Data Principal"** means the natural person (aspirant or visitor) to whom the Personal Data relates.
 * **2.3. "Personal Data"** means any data about an individual who is identifiable by or in relation to such data, as defined under Section 2(t) of the DPDP Act, 2023.
 * **2.4. "Unauthenticated Session"** means interaction with the public landing surface of `tark.live`—specifically the 5-question above-the-fold Live Diagnostic—without registering or authenticating an account.
 
@@ -45,14 +45,14 @@ statutes:
 
 ## 3. Categories of Data Collected & Lawful Purpose Matrix
 
-We adhere strictly to the principle of **Data Minimization**. We collect only the minimum data necessary to execute server-side grading, maintain your longitudinal performance record, and verify lifetime seat ownership.
+We adhere strictly to the principle of **Data Minimization**. We collect only the minimum data necessary to execute server-side grading, maintain your longitudinal performance record, and confirm payments.
 
 | Data Category | Specific Data Elements | Lawful Basis & Purpose of Processing | Retention Period |
 | :--- | :--- | :--- | :--- |
 | **A. Unauthenticated Diagnostic Data** | Ephemeral option selections (`a`, `b`, `c`, `d`), timer state, and server evaluation payload on the landing page diagnostic. | **Legitimate Use / User-Initiated Action:** Executing immediate $+2.00 / -0.66$ answer verification without requiring account registration. | Ephemeral; purged upon browser session termination unless bound to a registered account. |
-| **B. Identity & Authentication Data** | Email address, display name/handle (for Leaderboard), OAuth provider tokens, and cryptographic session JWTs. | **Explicit Consent (Sec. 6, DPDP Act):** Account provisioning, cross-device state synchronization, and seat binding. | Active account duration $+ 30$ days post-deletion request. |
+| **B. Identity & Authentication Data** | Email address, display name/handle (for Leaderboard), OAuth provider tokens, and cryptographic session JWTs. | **Explicit Consent (Sec. 6, DPDP Act):** Account provisioning, and cross-device state synchronization. | Active account duration $+ 30$ days post-deletion request. |
 | **C. Psychometric & Diagnostic Telemetry** | Question attempt history, $+2.00 / -0.66$ score logs, `50:50 Ledger` risk-calibration ratios, subject accuracy percentages, vulnerability tags, candidate dossier preferences, and bookmarked briefs. | **Contractual Performance:** Powering the 4-stage telemetry loop ($\text{Practice} \rightarrow \text{Diagnose} \rightarrow \text{Review} \rightarrow \text{Improve}$), generating corrective drills, and computing Leaderboard standings. | Retained for the lifetime of the account to preserve longitudinal study history; erasable on demand. |
-| **D. Financial & Seat Allocation Metadata** | Razorpay `order_id`, `payment_id`, cryptographic verification signature, timestamp, and Lifetime Seat allocation index ($1\text{–}500$). | **Statutory Obligation & Contract:** Verifying the one-time ₹399 settlement and maintaining statutory tax/audit records under Indian law. | $8$ years (as mandated under the Income Tax Act, 1961 and GST statutes). |
+| **D. Financial Metadata** | Razorpay `order_id`, `payment_id`, amount, cryptographic verification signature, and timestamp, if you choose to pay. | **Statutory Obligation & Contract:** Verifying the payment and maintaining statutory tax/audit records under Indian law. | $8$ years (as mandated under the Income Tax Act, 1961 and GST statutes). |
 | **E. System & Security Logs** | IP address (anonymized/truncated), TLS handshake metadata, User-Agent string, and rate-limit counters. | **Legitimate Interest / Security:** Preventing automated scraping of the $2000\text{–}2025$ PYQ vault, DDoS mitigation, and enforcing server-side grading integrity. | Rolling $90$-day window. |
 
 **3.1. Strict Exclusion of Payment Instrument Storage.** All financial transactions are processed exclusively through **Razorpay Software Private Limited** (a PCI-DSS Level 1 certified payment aggregator regulated by the Reserve Bank of India). Tark **never** collects, views, processes, or stores your raw credit/debit card numbers, CVV, net-banking credentials, or UPI PINs on its servers.
@@ -73,7 +73,7 @@ To deliver sub-$50\text{ms}$ evaluation latency and high availability, Tark enga
 
 1. **Database & Authentication Substrate (Supabase, Inc.):** Hosts encrypted PostgreSQL relational tables (storing user profiles, question attempt ledgers, and syllabus progress) with Row-Level Security (RLS) enforced at the database kernel level.
 2. **Edge Compute & Delivery (Vercel Inc.):** Provides global TLS termination, edge routing, and serverless execution for grading endpoints.
-3. **Payment Gateway (Razorpay Software Pvt. Ltd.):** Executes ₹399 checkout settlement, webhook signature verification, and refund disbursement.
+3. **Payment Gateway (Razorpay Software Pvt. Ltd.):** Executes contributions, payment verification, and refund disbursement.
 
 ---
 

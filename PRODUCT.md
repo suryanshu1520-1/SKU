@@ -16,7 +16,7 @@ Connect current-affairs reading with syllabus context and exam practice. Help re
 
 ## Capabilities and Constraints
 
-The existing React application includes Intelligence, a Test Arena, a question library, review tools, a leaderboard and account membership. The application owns navigation and authentication. Quiz scoring, payments and ingestion remain server responsibilities.
+The existing React application includes Intelligence, a Test Arena, a question library, review tools, a leaderboard and voluntary contributions. The application owns navigation and authentication. Quiz scoring, payments and ingestion remain server responsibilities.
 
 The landing page's primary destination is Intelligence, confirmed by the user on 20 October 2026. Practice is a secondary entry. The user delegated composition and motion decisions while requiring continuity with Tark's branding.
 
@@ -26,7 +26,7 @@ Preserve Tark's name, existing logo assets, navy/cream/gold/cyan colors and the 
 
 ## Evidence on Hand
 
-Existing source-linked current-affairs briefs and canonical UPSC question-bank content. Membership price is defined by the existing order service. Do not invent customer counts, live seat availability, performance claims or guarantees of complete factual verification.
+Existing source-linked current-affairs briefs and canonical UPSC question-bank content. Tark is free for everyone, with voluntary contributions through Razorpay (`src/lib/support.ts`). Do not invent customer counts, live seat availability, performance claims or guarantees of complete factual verification.
 
 ## Product Principles
 

@@ -129,7 +129,6 @@ interface UseArenaSessionProps {
   candidatePreferences?: CandidatePreferences;
   onClearTargetPillar?: () => void;
   onReturnToDashboard?: (originTab?: string) => void;
-  onNavigateManifesto?: () => void;
   onTestStatusChange?: (isActive: boolean) => void;
 }
 
@@ -141,7 +140,6 @@ export function useArenaSession({
   candidatePreferences,
   onClearTargetPillar,
   onReturnToDashboard,
-  onNavigateManifesto,
   onTestStatusChange,
 }: UseArenaSessionProps) {
   const [arenaPhase, setArenaPhase] = useState<'intro' | 'quiz'>('intro');
@@ -181,7 +179,6 @@ export function useArenaSession({
   // Bookmark states
   const [savedInsightIds, setSavedInsightIds] = useState<Set<string>>(new Set());
   const [bookmarkToggling, setBookmarkToggling] = useState<Record<string, boolean>>({});
-  const [isAIFrostedGlass, setIsAIFrostedGlass] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
 
   // Mode and Training Ground states
@@ -671,15 +668,7 @@ export function useArenaSession({
           userId,
         }),
       })
-        .then(async (res) => {
-          const data = await res.json();
-          if (res.status === 403 && (data.error === 'PAYWALL_REACHED' || data.error === 'limit_reached')) {
-            if (data.error === 'limit_reached') setIsAIFrostedGlass(true);
-            else if (onNavigateManifesto) onNavigateManifesto();
-            return null;
-          }
-          return data;
-        })
+        .then((res) => res.json())
         .then((data) => {
           if (!data) return;
           if (data.correct_option) {
@@ -697,7 +686,7 @@ export function useArenaSession({
           setLoadingExplanationMap((prev) => ({ ...prev, [currentQuestionId]: false }));
         });
     }
-  }, [arenaPhase, currentQuestionId, lockedMap, timeouts, quizSubmitted, currentQuestion, explanationCache, loadingExplanationMap, onNavigateManifesto, userId]);
+  }, [arenaPhase, currentQuestionId, lockedMap, timeouts, quizSubmitted, currentQuestion, explanationCache, loadingExplanationMap, userId]);
 
   const handleSelect = (key: string) => {
     if (!currentQuestionId) return;
@@ -1111,7 +1100,6 @@ export function useArenaSession({
     loadingExplanationMap,
     savedInsightIds,
     bookmarkToggling,
-    isAIFrostedGlass,
     toastMsg,
     isRanked,
     allSubjects,

@@ -37,7 +37,6 @@ export interface ArenaProps {
   candidatePreferences?: CandidatePreferences;
   onClearTargetPillar?: () => void;
   onReturnToDashboard?: (originTab?: string) => void;
-  onNavigateManifesto?: () => void;
   onTestStatusChange?: (isActive: boolean, kind?: 'drill' | 'exam') => void;
   initialExamLaunch?: ExamLaunch | null;
   onClearExamLaunch?: () => void;
@@ -55,7 +54,6 @@ export default function Arena({
   candidatePreferences,
   onClearTargetPillar,
   onReturnToDashboard,
-  onNavigateManifesto,
   onTestStatusChange,
   initialExamLaunch,
   onClearExamLaunch,
@@ -69,7 +67,6 @@ export default function Arena({
     candidatePreferences,
     onClearTargetPillar,
     onReturnToDashboard,
-    onNavigateManifesto,
     onTestStatusChange,
   });
 

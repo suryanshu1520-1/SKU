@@ -3,7 +3,7 @@ import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeSanitize from 'rehype-sanitize';
 import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, Flag, LayoutGrid, Loader2 } from 'lucide-react';
-import { Badge, Button, Dialog, IconButton, Notice, Skeleton } from '../ui';
+import { Badge, Button, Dialog, IconButton, Skeleton } from '../ui';
 import { ConceptInsightRenderer } from '../shared/ConceptInsightRenderer';
 import { AnswerOption } from './AnswerOption';
 import { QuestionNavigator } from './QuestionNavigator';
@@ -211,8 +211,6 @@ export function DrillScreen({ session, title }: { session: ReturnType<typeof use
                   <Skeleton className="h-4 w-11/12" />
                   <Skeleton className="h-4 w-3/4" />
                 </div>
-              ) : session.isAIFrostedGlass && !explanation && !question.conceptual_explanation ? (
-                <Notice>You've reached your limit for AI explanations.</Notice>
               ) : (
                 <ConceptInsightRenderer content={explanation} fallbackText={question.conceptual_explanation} showBadges />
               )}
