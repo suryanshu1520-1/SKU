@@ -1,49 +1,30 @@
-import { useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
-import type { StudyResource } from '../../lib/study-library';
+import type { ReactNode } from 'react';
 import type { MainsBlueprint } from '../../data/subject-pillars-data';
+import type { StudyResource } from '../../lib/study-library';
 import ConceptExplorer from './ConceptExplorer';
 import ReferenceExplorer from './ReferenceExplorer';
 
+const lead = 'max-w-[62ch] font-serif text-lg leading-relaxed text-ink';
+
+function List({ items }: { items: string[] }) {
+  return <ul className="mt-2 max-w-[65ch] list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink-2 marker:text-ink-3">{items.map((item) => <li key={item}>{item}</li>)}</ul>;
+}
+
+function Part({ title, children }: { title: string; children: ReactNode }) {
+  return <section className="mt-6"><h3 className="text-base font-semibold text-ink">{title}</h3>{children}</section>;
+}
+
 function AnswerOutline({ outline }: { outline: MainsBlueprint }) {
-  const [part, setPart] = useState<'opening' | 'arguments' | 'conclusion'>('opening');
-  const reducedMotion = useReducedMotion();
+  const { introduction, bodyArguments, balancedConclusion, statutoryAnchors } = outline.structure;
+  const text = 'mt-2 max-w-[65ch] text-sm leading-relaxed text-ink-2';
   return (
-    <div className="study-answer">
-      <p className="study-answer__context">{outline.marks}-mark writing prompt · editorial example</p>
-      <div className="study-answer__parts" role="group" aria-label="Parts of the answer outline">
-        {([
-          ['opening', 'Opening'],
-          ['arguments', 'Arguments'],
-          ['conclusion', 'Conclusion'],
-        ] as const).map(([id, label]) => (
-          <button key={id} type="button" aria-pressed={part === id} onClick={() => setPart(id)}>{label}</button>
-        ))}
-      </div>
-      <motion.div
-        key={part}
-        initial={reducedMotion ? false : { opacity: 0, y: 4 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: reducedMotion ? 0 : 0.22 }}
-        className="study-answer__body"
-      >
-        {part === 'opening' && <><h4>Set up the argument</h4><p>{outline.structure.introduction}</p></>}
-        {part === 'arguments' && outline.structure.bodyArguments.map((argument, index) => (
-          <section key={index}>
-            <h4>{argument.heading}</h4>
-            <ul>{argument.points.map((point, pointIndex) => <li key={pointIndex}>{point}</li>)}</ul>
-          </section>
-        ))}
-        {part === 'conclusion' && <><h4>Bring the argument together</h4><p>{outline.structure.balancedConclusion}</p></>}
-      </motion.div>
-      {outline.structure.statutoryAnchors.length > 0 && (
-        <details className="study-disclosure">
-          <summary>References mentioned in the outline</summary>
-          <ul>{outline.structure.statutoryAnchors.map((anchor, index) => <li key={index}>{anchor}</li>)}</ul>
-        </details>
-      )}
-      <p className="study-material-note">Use this as a possible structure for your own answer. It is not an official marking scheme.</p>
-    </div>
+    <>
+      <p className="text-sm text-ink-2">For {outline.marks} marks. One way to build the answer, not an official marking scheme.</p>
+      <Part title="Opening"><p className={text}>{introduction}</p></Part>
+      {bodyArguments.map((argument) => <Part key={argument.heading} title={argument.heading}><List items={argument.points} /></Part>)}
+      <Part title="Conclusion"><p className={text}>{balancedConclusion}</p></Part>
+      {statutoryAnchors.length > 0 && <Part title="Worth citing"><List items={statutoryAnchors} /></Part>}
+    </>
   );
 }
 
@@ -51,37 +32,26 @@ export default function StudyResourceContent({ resource }: { resource: StudyReso
   switch (resource.kind) {
     case 'note':
       return (
-        <div className="study-note">
-          <p className="study-note__overview">{resource.content.coreTheory}</p>
-          {resource.content.criticalProvisions.length > 0 && (
-            <details className="study-disclosure" open>
-              <summary>Key details <span>{resource.content.criticalProvisions.length}</span></summary>
-              <ul>{resource.content.criticalProvisions.map((provision, index) => <li key={index}>{provision}</li>)}</ul>
-            </details>
-          )}
-          {resource.content.examinerPerspective && (
-            <aside className="study-pointer">
-              <h4>Keep this distinction in mind</h4>
-              <p>{resource.content.examinerPerspective}</p>
-            </aside>
-          )}
-        </div>
+        <>
+          <p className={lead}>{resource.content.coreTheory}</p>
+          {resource.content.criticalProvisions.length > 0 && <Part title="Key details"><List items={resource.content.criticalProvisions} /></Part>}
+          {resource.content.examinerPerspective && <Part title="What gets tested"><p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-ink-2">{resource.content.examinerPerspective}</p></Part>}
+        </>
       );
     case 'exam-note':
-      return (
-        <div className="study-note">
-          <p className="study-note__overview">{resource.content.examinerTrap}</p>
-          <p className="study-material-note">An editorial study pointer. Question frequencies and examination predictions are not inferred from this note.</p>
-        </div>
-      );
+      return <p className={lead}>{resource.content.examinerTrap}</p>;
     case 'map':
       return <ConceptExplorer map={resource.content} />;
     case 'reference':
-      return <ReferenceExplorer matrix={{
-        ...resource.content,
-        title: resource.title,
-        headers: resource.content.headers.map((header) => header.replace('Ecological / High-Yield Significance', 'Ecological significance')),
-      }} />;
+      return (
+        <ReferenceExplorer
+          matrix={{
+            ...resource.content,
+            title: resource.title,
+            headers: resource.content.headers.map((header) => header.replace('Ecological / High-Yield Significance', 'Ecological significance')),
+          }}
+        />
+      );
     case 'answer':
       return <AnswerOutline outline={resource.content} />;
   }

@@ -29,7 +29,6 @@ export default defineConfig(() => {
         output: {
           manualChunks(id) {
             if (id.includes('node_modules')) {
-              if (id.includes('katex')) return 'vendor-katex';
               if (id.includes('recharts')) return 'vendor-recharts';
               if (id.includes('lucide-react')) return 'vendor-lucide';
               if (id.includes('motion')) return 'vendor-motion';

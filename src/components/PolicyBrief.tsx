@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowUpRight, Bookmark, BookOpen, ChevronDown, ExternalLink, Share2, ShieldCheck, Target, X, ShieldAlert, Flame, GitFork } from 'lucide-react';
+import { ArrowUpRight, Bookmark, ChevronDown, ExternalLink, Link2, ShieldCheck, X } from 'lucide-react';
 import { type CurrentAffairsItem, type ParsedSyllabusTag } from './CurrentAffairs';
 import { useDispatchLineage, useNodeSignal } from './radar/useRadarV2';
 import { RING_LABEL, INSTRUMENT_LABEL } from './observatory/radar-v2/labels';
@@ -67,16 +67,16 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
   const lineage = useDispatchLineage(item.id);
   const signal = useNodeSignal(item.node_id);
   const syllabusPapers = Array.from(new Set(syllabusTags.map(tag => tag.paper)));
-  const singleSyllabusTopic = syllabusTags.length === 1 ? `${syllabusTags[0].paper} · ${syllabusTags[0].topic}` : '';
+  const singleSyllabusTopic = syllabusTags.length === 1 ? `${syllabusTags[0].paper}, ${syllabusTags[0].topic}` : '';
   const syllabusOverview = singleSyllabusTopic && singleSyllabusTopic.length <= 48
     ? singleSyllabusTopic
-    : `${syllabusTags.length} ${syllabusTags.length === 1 ? 'topic' : 'topics'} · ${syllabusPapers.join(', ')}`;
+    : `${syllabusTags.length} ${syllabusTags.length === 1 ? 'topic' : 'topics'} in ${syllabusPapers.join(', ')}`;
   const articleDate = item.created_at ? new Date(item.created_at) : null;
   const validDate = articleDate && Number.isFinite(articleDate.getTime()) ? articleDate : null;
   const targets = [
-    { label: 'Key data', value: summary?.revision_targets?.data_metric },
-    { label: 'Nodal agency', value: summary?.revision_targets?.nodal_body },
-    { label: 'Statutory / legal', value: summary?.revision_targets?.statutory_legal },
+    { label: 'Key figure', value: summary?.revision_targets?.data_metric },
+    { label: 'Ministry or agency', value: summary?.revision_targets?.nodal_body },
+    { label: 'Law or rule', value: summary?.revision_targets?.statutory_legal },
   ].filter(target => target.value);
 
   useEffect(() => {
@@ -155,12 +155,12 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
         transition={{ type: 'spring', stiffness: 320, damping: 36 }}
       >
         <div className="brief-toolbar">
-          <span className="brief-toolbar-title"><BookOpen size={17} aria-hidden="true" /> Study brief</span>
+          <span className="brief-toolbar-title">Brief</span>
           <div className="brief-toolbar-actions">
             <button type="button" className="brief-action" onClick={onShare}>
-              <Share2 size={16} aria-hidden="true" /><span>Copy link</span>
+              <Link2 size={16} aria-hidden="true" /><span>Copy link</span>
             </button>
-            <button ref={closeRef} type="button" className="brief-icon-action" onClick={onClose} aria-label="Close study brief">
+            <button ref={closeRef} type="button" className="brief-icon-action" onClick={onClose} aria-label="Close brief">
               <X size={20} aria-hidden="true" />
             </button>
           </div>
@@ -172,7 +172,7 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
               {item.source?.toUpperCase().includes('HINDU') ? (
                 <span title="The Hindu"><TheHinduLogo height={15} color="var(--text-primary)" /></span>
               ) : item.source?.toUpperCase().includes('PIB') ? (
-                <span className="brief-source"><PibLogo size={18} /> PIB Official</span>
+                <span className="brief-source"><PibLogo size={18} /> PIB</span>
               ) : <span className="brief-source">{item.source}</span>}
               {validDate && <time dateTime={validDate.toISOString()}>{validDate.toLocaleDateString('en-GB', {
                 day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata',
@@ -188,7 +188,7 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
               </dl>}
               <button type="button" className="brief-evidence-access" onClick={onInspectGrounding}>
                 <ShieldCheck size={15} strokeWidth={1.6} aria-hidden="true" />
-                <span>Sources & verification</span>
+                <span>How this was checked</span>
                 <ArrowUpRight size={14} strokeWidth={1.6} aria-hidden="true" />
               </button>
             </div>
@@ -201,7 +201,6 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
                   <ChevronDown size={16} strokeWidth={1.6} aria-hidden="true" />
                 </summary>
                 <div className="brief-syllabus-full">
-                  <h4>UPSC syllabus mapping</h4>
                   <ul>{syllabusTags.map((tag, index) => <li key={index}>{tag.full}</li>)}</ul>
                 </div>
               </details>
@@ -209,22 +208,22 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
 
             <details className="brief-disclosure brief-study-connections">
               <summary>
-                <span className="brief-disclosure-label">Study connections</span>
+                <span className="brief-disclosure-label">Study notes</span>
                 <span className="brief-disclosure-preview">
                   {lineage
-                    ? 'Policy chain & study focus'
+                    ? 'What to remember, and the policy behind it'
                     : examInsights.status === 'ready'
                     ? 'What to remember'
                     : item.primary_operator
                     ? 'Exam focus'
-                    : 'Study connections'}
+                    : 'Nothing yet'}
                 </span>
                 <ChevronDown size={16} strokeWidth={1.6} aria-hidden="true" />
               </summary>
               <dl className="brief-connection-list">
                 {examInsights.status === 'ready' && examInsights.facts.length > 0 ? (
                   <div>
-                    <dt><Target size={16} strokeWidth={1.6} aria-hidden="true" />What to remember</dt>
+                    <dt>What to remember</dt>
                     <dd>
                       <ul className="brief-insights-list">
                         {examInsights.facts.map((fact) => (
@@ -243,7 +242,7 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
                   </div>
                 ) : item.primary_operator ? (
                   <div>
-                    <dt><Target size={16} strokeWidth={1.6} aria-hidden="true" />Exam focus</dt>
+                    <dt>Exam focus</dt>
                     <dd>
                       <strong>{EXAMINER_OPERATORS[item.primary_operator]?.shortLabel || item.primary_operator}</strong>
                       <p>{EXAMINER_OPERATORS[item.primary_operator]?.description}</p>
@@ -252,7 +251,7 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
                 ) : null}
                 {lineage && (
                   <div>
-                    <dt><GitFork size={16} strokeWidth={1.6} aria-hidden="true" />Policy lineage</dt>
+                    <dt>The policy behind it</dt>
                     <dd>
                       <strong>
                         {lineage.program_name} · {(INSTRUMENT_LABEL as Record<string, string>)[lineage.instrument] || lineage.instrument} ({RING_LABEL[lineage.ring] || 'Stage'})
@@ -291,13 +290,11 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
                 )}
                 {signal && signal.surging && (
                   <div>
-                    <dt><Flame size={16} strokeWidth={1.6} aria-hidden="true" />Topic resurgence</dt>
+                    <dt>In the news more than usual</dt>
                     <dd>
                       <strong>
-                        {signal.x_recent} items in the last 14 days vs {signal.expected.toFixed(1)} expected for this syllabus node
+                        {signal.x_recent} stories on this topic in two weeks, against the usual {signal.expected.toFixed(1)}
                       </strong>
-                      <p>Exam weight {signal.exam_weight.toFixed(2)} · {signal.node_id}</p>
-                      <span className="brief-connection-note">Verified false-discovery pass</span>
                     </dd>
                   </div>
                 )}
@@ -316,62 +313,61 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
               <Note title="What happened">
                 {summary?.bullets?.length ? (
                   <ul className="brief-takeaways">{summary.bullets.map((bullet, index) => <li key={index}>{bullet}</li>)}</ul>
-                ) : <p className="brief-secondary">No policy highlights are available for this brief yet. Refer to the primary source below.</p>}
+                ) : <p className="brief-secondary">There is no summary for this one yet. The original is linked at the end.</p>}
               </Note>
-              {targets.length > 0 && <Note title="Remember in one minute">
+              {targets.length > 0 && <Note title="Facts to remember">
                 <dl className="brief-facts">{targets.map(target => <div key={target.label}>
                   <dt>{target.label}</dt>
                   <dd>
                     {target.value}
-                    {target.label === 'Nodal agency' && nodalRisk && target.value?.trim().toLowerCase() === nodalRisk.agency.trim().toLowerCase() && <span className="brief-agency-check">
-                      <strong>Review agency responsibilities</strong>
-                      Based on {nodalRisk.attemptedCount} agency-role attempts (net {nodalRisk.netMarks.toFixed(2)} marks).
-                      <button type="button" className="brief-fact-source" onClick={() => jumpTo('evidence')}>Check source evidence <ArrowUpRight size={14} aria-hidden="true" /></button>
+                    {target.label === 'Ministry or agency' && nodalRisk && target.value?.trim().toLowerCase() === nodalRisk.agency.trim().toLowerCase() && <span className="brief-agency-check">
+                      <strong>You mix these up</strong>
+                      Across {nodalRisk.attemptedCount} questions about who does what, you are at {nodalRisk.netMarks.toFixed(2)} marks.
+                      <button type="button" className="brief-fact-source" onClick={() => jumpTo('evidence')}>See the source <ArrowUpRight size={14} aria-hidden="true" /></button>
                     </span>}
                   </dd>
                 </div>)}</dl>
               </Note>}
-              {summary?.prelims && <Note title="Prelims factual pointer"><p>{summary.prelims}</p></Note>}
+              {summary?.prelims && <Note title="For Prelims"><p>{summary.prelims}</p></Note>}
               {(summary?.prelims_trap_radar || historicalTwin) && <aside className="brief-pitfall" aria-labelledby="brief-pitfall-title">
                 <h4 id="brief-pitfall-title">
-                  <ShieldAlert size={17} strokeWidth={1.6} aria-hidden="true" />
-                  <span>Exam focus: {item.primary_operator ? (EXAMINER_OPERATORS[item.primary_operator]?.shortLabel || item.primary_operator) : (examInsights.distinction ? 'Key distinction' : 'Critical nuance')}</span>
+                  Where the examiner could catch you
                 </h4>
                 {summary?.prelims_trap_radar && <p>{summary.prelims_trap_radar}</p>}
                 {historicalTwin && <div className="brief-historical-example">
-                  <h5>Historical comparison · {historicalTwin.year}</h5>
+                  <h5>Asked like this in {historicalTwin.year}</h5>
                   <blockquote>{historicalTwin.stem}</blockquote>
-                  {historicalTwin.statutory_anchor && <p className="brief-historical-anchor"><strong>Anchor:</strong> {historicalTwin.statutory_anchor}</p>}
+                  {historicalTwin.statutory_anchor && <p className="brief-historical-anchor"><strong>Based on:</strong> {historicalTwin.statutory_anchor}</p>}
                 </div>}
               </aside>}
             </NoteSection>
 
             <NoteSection id="analysis" title="Mains analysis">
               {summary?.mains_analysis ? <>
-                {summary.mains_analysis.context && <Note title="Context & historical timeline"><p>{summary.mains_analysis.context}</p></Note>}
-                {summary.mains_analysis.core_implications && <Note title="Policy implications & federal dynamics"><p>{summary.mains_analysis.core_implications}</p></Note>}
-                {summary.mains_analysis.way_forward && <Note title="Way forward & reform roadmap"><p>{summary.mains_analysis.way_forward}</p></Note>}
-              </> : summary?.mains ? <Note title="Mains perspective"><p>{summary.mains}</p></Note> : (
-                <Note title="Mains analysis"><p className="brief-secondary">Structured Mains analysis is not yet available for this release. Refer to the primary source and syllabus linkages above.</p></Note>
+                {summary.mains_analysis.context && <Note title="Background"><p>{summary.mains_analysis.context}</p></Note>}
+                {summary.mains_analysis.core_implications && <Note title="What it changes"><p>{summary.mains_analysis.core_implications}</p></Note>}
+                {summary.mains_analysis.way_forward && <Note title="Way forward"><p>{summary.mains_analysis.way_forward}</p></Note>}
+              </> : summary?.mains ? <Note title="For Mains"><p>{summary.mains}</p></Note> : (
+                <p className="brief-secondary">There is no Mains analysis for this one yet.</p>
               )}
-              {summary?.mains && summary?.mains_analysis && <Note title="Analytical thesis pointer"><p className="brief-thesis">{summary.mains}</p></Note>}
+              {summary?.mains && summary?.mains_analysis && <Note title="A line you could argue"><p className="brief-thesis">{summary.mains}</p></Note>}
             </NoteSection>
 
-            <NoteSection id="connections" title="Connect to your syllabus">
-              <p className="brief-section-context">Standard textbook & syllabus anchors · NCERT / Laxmikanth alignment</p>
+            <NoteSection id="connections" title="Connections">
+              <p className="brief-section-context">Where this meets what you already study in NCERT and Laxmikanth.</p>
               {summary?.static_linkages?.length ? summary.static_linkages.map((link, index) => (
                 <Note key={index} title={link.concept}><p>{link.textbook_context}</p></Note>
-              )) : <Note title="Core General Studies alignment"><p>{classification.primary ? `Start with ${classification.primary.paper} · ${classification.primary.topic}.` : 'The syllabus connection needs editorial review.'} Refer to the primary source when making your notes.</p></Note>}
+              )) : <Note title="Start here"><p>{classification.primary ? `${classification.primary.paper}, ${classification.primary.topic}.` : 'We have not matched this to the syllabus yet.'}</p></Note>}
               {!!summary?.thematic_pillars?.length && <div className="brief-themes">
-                <h4>Key thematic dimensions</h4>
+                <h4>Themes</h4>
                 {summary.thematic_pillars.map((pillar, index) => <Note key={index} title={pillar.title}><p>{pillar.description}</p></Note>)}
               </div>}
             </NoteSection>
 
-            <NoteSection id="evidence" title="Evidence & sources">
+            <NoteSection id="evidence" title="Evidence">
               <div className="brief-evidence-intro">
-                <p className="brief-section-context">Span-anchored evidence ledger</p>
-                {typeof summary?.grounding === 'number' && <span className="brief-verified">{summary.grounding}% facts verified</span>}
+                <p className="brief-section-context">Each line, with the sentence it came from.</p>
+                {typeof summary?.grounding === 'number' && <span className="brief-verified">{summary.grounding}% of the draft held up</span>}
               </div>
               <ol className="brief-evidence-list">{summary?.bullets?.map((bullet, index) => {
                 const claim = (summary.claims || []).find(candidate => candidate.text?.trim() === bullet?.trim()) || summary.claims?.[index];
@@ -379,16 +375,15 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
               })}</ol>
               <ContestedCard contested={summary?.contested} />
               <dl className="brief-source-record">
-                <div><dt>Primary source</dt><dd>{item.source}</dd></div>
+                <div><dt>Source</dt><dd>{item.source}</dd></div>
                 <div><dt>Coverage</dt><dd>{classification.coverage.label}. {classification.coverage.reason}</dd></div>
-                <div><dt>Filed under</dt><dd>{classification.primary ? `${classification.primary.paper} · ${classification.primary.topic}` : 'Topic under review'}</dd></div>
+                <div><dt>Filed under</dt><dd>{classification.primary ? `${classification.primary.paper}, ${classification.primary.topic}` : 'Not matched yet'}</dd></div>
                 {summary?.india_posture && (
-                  <div><dt>India Posture</dt><dd className="tabular-nums text-warn font-semibold">{summary.india_posture.replace(/_/g, ' ')}</dd></div>
+                  <div><dt>India’s position</dt><dd>{summary.india_posture.replace(/_/g, ' ')}</dd></div>
                 )}
-                <div><dt>Verification protocol</dt><dd className="brief-protocol">{summary?.verification_method || 'live_cite_or_drop_v1'}</dd></div>
               </dl>
               {item.url && <a className="brief-source-link" href={item.url} target="_blank" rel="noopener noreferrer">
-                Read the primary source <ExternalLink size={16} aria-hidden="true" />
+                Read the original <ExternalLink size={16} aria-hidden="true" />
               </a>}
               <div className="brief-share-links" aria-label="Share this brief">
                 <span>Share this brief</span>
@@ -402,14 +397,14 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
         <footer className="brief-footer">
           <button type="button" className={`brief-save ${saved ? 'is-saved' : ''}`} onClick={onSave} disabled={saving} aria-pressed={saved}>
             <Bookmark size={17} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
-            {saving ? 'Saving…' : saved ? 'Brief saved' : 'Save brief'}
+            {saving ? 'Saving…' : saved ? 'Saved' : 'Save'}
           </button>
           <div className="brief-practice-actions">
             {onPractice && <button type="button" className={`brief-practice${onLaunchConveyor ? ' brief-practice--secondary' : ''}`} onClick={onPractice}>
-              <Target size={17} strokeWidth={1.6} aria-hidden="true" />Practice MCQs
+              Practise this topic
             </button>}
             {onLaunchConveyor && <button type="button" className="brief-practice" title="Correct answer: +2 marks. Incorrect answer: −0.66 marks." onClick={onLaunchConveyor}>
-              <ShieldAlert size={17} strokeWidth={1.6} aria-hidden="true" />Try examiner drill
+              Eight-minute trap drill
             </button>}
           </div>
         </footer>

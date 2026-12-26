@@ -1,181 +1,113 @@
 ---
 name: Tark
-description: Academic clarity with a navy canvas, editorial type and precise evidence graphics.
+description: One quiet navy interface with a serif reading voice, shared by every page outside the exam hall.
 colors:
-  void: "#050b1a"
-  ground: "#071630"
-  cream: "#f4ecd8"
+  canvas: "#050b1a"
+  well: "#041228"
+  panel: "#071630"
+  raised: "#0a2148"
+  ink: "#f4ecd8"
+  ink-2: "#b5c1d1"
+  ink-3: "#8fa2bd"
   gold: "#e0d0ab"
-  slate-body: "#b5c1d1"
-  cyan: "#0194a8"
-  divider: "rgba(224, 208, 171, 0.16)"
+  on-gold: "#071630"
+  cyan: "#6cc9d8"
+  teal: "#0194a8"
+  iris: "#b7a8f0"
+  good: "#34d399"
+  bad: "#f87171"
+  warn: "#fbbf24"
+  line: "rgba(224, 208, 171, 0.13)"
+  line-strong: "rgba(224, 208, 171, 0.28)"
+  scrim: "rgb(0 0 0 / 24%)"
 typography:
-  display:
-    fontFamily: '"Bricolage Grotesque", system-ui, sans-serif'
-    fontSize: "clamp(56px, 6.8vw, 96px)"
-    fontWeight: 650
-    lineHeight: 1.07
-    letterSpacing: "-0.04em"
-  headline:
-    fontFamily: '"Bricolage Grotesque", system-ui, sans-serif'
-    fontSize: "clamp(35px, 3.6vw, 52px)"
-    fontWeight: 550
-    lineHeight: 1.13
-    letterSpacing: "-0.035em"
-  editorial:
-    fontFamily: '"Newsreader", Georgia, serif'
-    fontSize: "20px"
-    fontWeight: 400
-    lineHeight: 1.6
-  interface:
-    fontFamily: '"Bricolage Grotesque", system-ui, sans-serif'
-    fontSize: "14px"
-    fontWeight: 500
-    lineHeight: 1.4
-  notation:
-    fontFamily: '"JetBrains Mono", ui-monospace, monospace'
-    fontSize: "11px"
+  hero: { fontFamily: '"Newsreader", Georgia, serif', fontSize: "72px", fontWeight: 500, lineHeight: 1.0 }
+  page-title: { fontFamily: '"Newsreader", Georgia, serif', fontSize: "36px", fontWeight: 500, lineHeight: 1.25 }
+  page-title-phone: { fontFamily: '"Newsreader", Georgia, serif', fontSize: "28px", fontWeight: 500, lineHeight: 1.25 }
+  article-title: { fontFamily: '"Newsreader", Georgia, serif', fontSize: "clamp(28px, 3.3vw, 38px)", fontWeight: 500 }
+  article-title-phone: { fontFamily: '"Newsreader", Georgia, serif', fontSize: "30px", fontWeight: 500 }
+  card-title: { fontFamily: '"Newsreader", Georgia, serif', fontSize: "21px", fontWeight: 500 }
+  reading: { fontFamily: '"Newsreader", Georgia, serif', fontSize: "18px", fontWeight: 400, lineHeight: 1.65 }
+  section-title: { fontFamily: '"Bricolage Grotesque", system-ui, sans-serif', fontSize: "18px", fontWeight: 600 }
+  body: { fontFamily: '"Bricolage Grotesque", system-ui, sans-serif', fontSize: "14px", fontWeight: 400, lineHeight: 1.6 }
+  ui: { fontFamily: '"Bricolage Grotesque", system-ui, sans-serif', fontSize: "13px", fontWeight: 500, lineHeight: 1.54 }
+  note: { fontFamily: '"Bricolage Grotesque", system-ui, sans-serif', fontSize: "12px", fontWeight: 400 }
 rounded:
-  action: "7px"
-  paper: "0px"
+  control: "6px"
+  panel: "8px"
 spacing:
-  compact: "12px"
-  standard: "20px"
-  wide: "28px"
+  gutter-phone: "16px"
+  gutter: "32px"
+  section: "40px"
 components:
-  button-primary:
-    backgroundColor: "{colors.gold}"
-    textColor: "{colors.void}"
-    rounded: "{rounded.action}"
-    padding: "15px 22px"
-  button-primary-hover:
-    backgroundColor: "{colors.cream}"
-    textColor: "{colors.void}"
-    rounded: "{rounded.action}"
-  link-quiet:
-    textColor: "{colors.slate-body}"
-    padding: "4px 0"
-  paper-panel:
-    backgroundColor: "{colors.ground}"
-    textColor: "{colors.cream}"
-    rounded: "{rounded.paper}"
+  button-primary: { backgroundColor: "{colors.gold}", textColor: "{colors.on-gold}", rounded: "{rounded.control}" }
+  button-primary-hover: { backgroundColor: "{colors.ink}", textColor: "{colors.on-gold}" }
+  panel: { backgroundColor: "{colors.panel}", textColor: "{colors.ink}", rounded: "{rounded.panel}" }
 ---
 
 # Design System: Tark
 
 ## Overview
 
-**Creative North Star: "The Annotated Reading Desk"**
+Tark is a study desk: dark, quiet, and set in type that is comfortable to read for hours. Every page uses the same parts in the same places, so moving between them feels like turning a page, not changing apps.
 
-Tark pairs an academic reading voice with an analytical interface. A dark field gives cream text room to breathe; gold establishes emphasis and cyan explains connections. The existing wordmark and three font families carry its identity.
+Two places keep their own look on purpose. The **exam hall** (`src/components/exam/`) copies a real paper and answer sheet. The **Earth Systems globe** is a full-screen instrument. Nothing here applies inside them, and changes to shared tokens must not reach them.
 
-This record captures the completed landing page. Its display sizes, generous spacing and persuasive rhythm belong to that surface. They do not replace the denser layouts, state colors or interaction patterns of Intelligence, the Test Arena or other operating screens. The landing sequence is recorded separately in its surface brief.
-
-The Study library is an additional operating and reading surface within the same identity. Its compact subject navigation, resource index and single reader have a separate surface brief and the component guidance below. The landing frontmatter and composition remain scoped to the landing; the library retains its own observed interface sizes, cream ink and responsive workspace behavior.
-
-**Key Characteristics:**
-
-- Clear editorial hierarchy before interface decoration.
-- Flat navy surfaces with fine, warm boundaries.
-- Motion that clarifies a state change.
-- Actual article substance and source access, with honest sample labels where applicable.
+The kit lives in `src/components/ui/index.tsx`. Tokens live in `@theme` in `src/index.css`. Reach for those before writing a class string or a hex value.
 
 ## Colors
 
-Gold supplies the main action; cyan describes information and connections. The navy and cream pair carries most of the composition.
-
-### Primary
-
-- **Chamber gold** (`gold`): primary actions, selected underlines and restrained editorial emphasis.
-
-### Secondary
-
-- **Evidence cyan** (`cyan`): evidence accents and the practice result boundary. It supports the gold hierarchy.
-
-### Neutral
-
-- **Midnight field** (`void`): the landing canvas and text on filled gold actions.
-- **Reading navy** (`ground`): the practice section and framed interactive examples.
-- **Warm cream** (`cream`): headings, active text and the brightest interactive feedback.
-- **Slate body** (`slate-body`): supporting prose, quiet links and interface descriptions.
-- **Warm divider** (`divider`): section rules and low-emphasis boundaries. Example panels use slightly stronger translucent gold borders.
-
-**The Evidence Accent Rule.** Color in an explanatory graphic should describe its subject or current selection. Do not turn every annotation into a competing status badge.
+- **Gold** marks the one main action on a view, the current place, and a chosen option. If two things on a page are gold and filled, one of them is wrong.
+- **Cyan** is for links and information.
+- **Good, bad and warn** report results and problems. They never decorate.
+- **Ink, ink-2, ink-3** run from strongest to quietest. All three pass 4.5:1 on every ground.
+- Grounds go canvas, well, panel, raised, from back to front.
 
 ## Typography
 
-**Display and interface:** Bricolage Grotesque with system sans fallbacks.
-
-**Editorial reading:** Newsreader with Georgia and serif fallbacks.
-
-**Reference notation:** JetBrains Mono with system monospace fallbacks.
-
-Large sans headings establish the argument; selective serif italics provide editorial emphasis. Newsreader carries reading passages and example questions. Mono stays with reference numbers and answer notation.
-
-The frontmatter records the desktop landing hierarchy. Display lettering contracts to a smaller mobile size; at the narrowest breakpoint it is 56px. Body copy ranges from 18–22px in reading sections. The article preview reuses the feed's serif headline and 14px sans summary, with quieter source, date and topic text. These are distinct roles, not a mandate to enlarge operating screens.
-
-**The Quiet Notation Rule.** Reserve mono for information that benefits from notation. Full sentences, product promises and ordinary controls use the reading or interface face.
+- **Newsreader** is the reading voice: page titles, headlines, questions, passages.
+- **Bricolage Grotesque** is everything else: controls, section titles, labels, figures.
+- **There is no monospaced role.** Figures that must line up use `tabular-nums`. `scripts/tests/ui-consistency.test.ts` fails if a mono font appears outside the exam hall.
+- Sentence case everywhere. No labels in capitals, no small heading above a heading.
+- Nothing is smaller than 12px.
 
 ## Layout
 
-The landing shell caps at 1440px, with fluid horizontal padding. Desktop pairs a reading column with an actual article preview, using a slightly wider second column. The editorial overview repeats that alignment; the practice passage changes the ground tone. Membership finishes with a compact side note rather than a seat inventory visualization.
+- Pages sit in `max-w-5xl` and start with `PageHeader`: title, one sentence, at most one line of facts, and the page's action.
+- Sections start with `SectionHeading`. Gaps between sections are about 40px.
+- Use `Panel` for a group that belongs together. Do not put panels inside panels.
+- Lists are rows divided by hairlines, not stacks of cards.
 
-At 800px and below, the same component tree becomes one column: promise and action, then article preview. The mobile shell uses 26px gutters, reduced to 20px at 400px. Practice and membership also stack. Do not duplicate previews for separate desktop and mobile trees.
+## Navigation
 
-Reading paragraphs have deliberate measures, usually 35–48 characters. Larger gaps separate sections; smaller gaps join headings, explanations and actions. The app retains ownership of its global navigation.
+The dock stays on the left on a computer. It opens on hover or focus, can be pinned open, and can be moved to the top. A phone has a short header and a bar with the four most used pages and More.
 
-## Elevation & Depth
+Each tab inside a page has its own address, so Back and shared links work.
 
-Depth comes from navy tonal changes, fine borders and whitespace. The article preview shares the feed's flat reading-card treatment. Buttons respond through a small positional shift and color change; there is no general glass or glowing-panel treatment on this surface.
+## Phones
 
-## Shapes
+Phones are designed for, not shrunk to.
 
-Article panels and answer choices have square corners and fine strokes. The main gold action is gently rounded through the `action` token. Circular answer letters are notation within a rectangular choice. Light rules carry structure without an ornamental frame around every passage.
+- Anything you tap is at least 44px in reach. Small controls grow an invisible target (`TOUCH_AREA`, or `.tap` for text links).
+- Fields use 16px text, so the browser does not zoom in.
+- A page's action sits beside its title. When there are two, they share a row under it (`actionsBelow`).
+- Filters wait behind a button (`SearchFilters`), so results are on the first screen.
+- The main action of a task stays above the page bar, in reach of a thumb: starting a test, checking an answer, going to the next question.
+- Dialogs rise from the bottom and keep their buttons in view.
+- Respect `env(safe-area-inset-bottom)` on anything fixed to the bottom.
 
-## Components
+## Motion
 
-### Actions and links
+150 to 250ms, `ease-out-quint`, and only to explain a change. Pages fade and rise a few pixels (`.page-enter`). `prefers-reduced-motion` turns it all off.
 
-The primary action uses gold, dark text, a small arrow and a minimum 46px height. Hover lightens the fill and lifts the action by 2px. Quiet links use slate or gold text, adding an underline on hover. Focus is a visible gold outline with space around it. Navigation actions retain real destination URLs and native modified-click behavior.
+## Words
 
-### Intelligence article preview
-
-A read-only excerpt uses the feed's own card styles and a real recent article: stored headline, source, valid feed date, up to two unchanged summary bullets and up to three nonempty topic tags. Its headline and Read brief link open the actual article; the original source opens in a new tab. The landing does not add a teaching method, inferred exam context, bookmark action or verification guarantee.
-
-A bounded public-feed request excludes digest and PRS rows. Loading uses a static skeleton; errors offer retry and direct Intelligence access; no usable rows produce an honest empty state. A loaded article appears with a 320ms opacity and 8px position reveal, disabled by reduced motion. No fabricated article substitutes for unavailable data.
-
-### Practice preview
-
-One canonical question uses native radio controls inside a fieldset. Selection, correctness and a mistaken answer have distinct styles; text and accessible announcements explain the result. Checking reveals the explanation over 400ms, and retry reverses that state. The preview does not write a scored attempt. Its source and Arena destination remain accessible as links.
-
-### Membership and footer
-
-Membership is a quiet aside with price, account action and refund link. The footer keeps the existing wordmark and direct legal links. Availability and purchase state belong to the account flow; the landing does not simulate live seat counts.
-
-### Study library
-
-The library organises the existing editorial collection into six subjects and three available activity groups: Study notes, Compare & recall, and Answer writing. Desktop pairs compact subject and resource navigation with a single reader. Gold selected states, navy tonal changes and fine warm rules establish hierarchy. At narrower container widths the subject navigation becomes a labelled native select, then the resource index becomes a disclosure above the reader. These workspace patterns do not replace the landing composition.
-
-The reading voice uses Newsreader at approximately 18–20px with a generous line height and a clear 30px resource title. Bricolage carries the compact controls and labels; mono stays with numerical notation. Visible gold focus, native links and controls, at least 44px interaction heights and bounded Previous/Next navigation are part of this surface's working character.
-
-Global local search opens real resources across subjects, including table cells and existing worked examples. Concept explorers select actual categories or ordered steps without implying completion. Reference tables offer a keyboard-accessible comparison region and an optional Recall view: reveal the existing details, then move to another entry. Answer outlines offer Opening, Arguments and Conclusion rather than a wall of simultaneous text. Source information stays available through a quiet disclosure, and editorial outlines are distinguished from official marking schemes.
-
-State changes stay brief: a new resource reveals over 200ms, an outline part over 220ms, a concept choice over 260ms and recall details over 240ms. Reduced motion removes transitions. Selection and recall do not record mastery or progress. This surface does not display the former hardcoded volcano indicators, trap percentages or unsupported examination forecasts; backend evidence and reviewed sources remain a separate integration responsibility.
-
-The library masthead follows the Daily Brief's Newsreader hierarchy. Controls use shared semantic text/surface/border tokens, 4px framed corners and explicit interface font sizes; parent resets must not overwrite child sizing. Activity, reference-view, answer-part and category selectors share restrained underline states. Category choices wrap above full-width reading, and mobile compresses repeated context before the material. A visible Examiner’s Psyche action retains the analysis modal; its presentation follows these same rules rather than a separate glowing dashboard style.
+Say what a thing does, in the words a student would use. No codes, no slogans, no numbers we did not measure. If a figure is an average from past papers and not the reader's own, say so. Never show a quotation or a past question that we do not hold a source for.
 
 ## Do's and Don'ts
 
-### Do:
-
-- **Do** preserve the existing logo, navy/cream/gold/cyan identity and three font families.
-- **Do** use restrained state-change motion and respect reduced-motion preferences.
-- **Do** keep source links, keyboard focus and native navigation behavior visible and usable.
-- **Do** showcase supported product behavior, label practice samples and keep claims within the available evidence.
-
-### Don't:
-
-- **Don't** carry the landing's large type and section spacing into operating screens by default.
-- **Don't** replace useful explanation with decorative telemetry or repeated badge stacks.
-- **Don't** invent live availability, customer counts or complete-verification guarantees.
-- **Don't** conceal essential content behind animation or create separate responsive copies of interactive examples.
+- **Do** keep one icon family (Lucide), and pair an icon with a label unless the meaning is universal.
+- **Do** show a real loading, empty and failed state for everything that is fetched.
+- **Do** keep the visible gold focus outline, and native links and form controls.
+- **Don't** use gradients on text or buttons, frosted glass, glows, or coloured stripes down the side of a card.
+- **Don't** add a second style of button, tab, chip or dialog. Extend the kit.

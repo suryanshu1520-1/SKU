@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect, useId, useRef } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Loader2, X } from 'lucide-react';
+import { Eye, EyeOff, Loader2, SlidersHorizontal, X } from 'lucide-react';
 
 /**
  * The shared interface kit. Every page outside the exam hall builds from these,
@@ -17,6 +17,9 @@ const cx = (...parts: Array<string | false | null | undefined>) => parts.filter(
 export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
+/** Extends what a finger can hit without changing how big the control looks. */
+const TOUCH_AREA = 'max-md:after:absolute max-md:after:-inset-1 max-md:after:content-[""]';
+
 const BUTTON_BASE =
   'inline-flex items-center justify-center whitespace-nowrap rounded-md font-sans font-medium transition-colors duration-150 cursor-pointer select-none disabled:cursor-not-allowed disabled:opacity-45';
 
@@ -28,8 +31,8 @@ const BUTTON_VARIANT: Record<ButtonVariant, string> = {
 };
 
 const BUTTON_SIZE: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 gap-1.5 text-ui',
-  md: 'h-10 px-4 gap-2 text-sm',
+  sm: `h-9 md:h-8 px-3 gap-1.5 text-ui relative ${TOUCH_AREA}`,
+  md: 'h-11 md:h-10 px-4 gap-2 text-sm',
   lg: 'h-12 px-5 gap-2 text-base',
 };
 
@@ -74,6 +77,9 @@ export function IconButton({ label, icon: Icon, pressed, className, type = 'butt
       title={label}
       className={cx(
         'inline-flex size-9 shrink-0 items-center justify-center rounded-md transition-colors duration-150 cursor-pointer disabled:cursor-not-allowed disabled:opacity-45',
+        // A caller that places the button itself (inside a field, say) keeps its own position.
+        !className?.includes('absolute') && 'relative',
+        TOUCH_AREA,
         pressed ? 'bg-gold/10 text-gold' : 'text-ink-3 hover:bg-raised/60 hover:text-ink',
         className
       )}
@@ -92,23 +98,29 @@ interface PageHeaderProps {
   /** One quiet line of facts under the description. */
   meta?: React.ReactNode;
   actions?: React.ReactNode;
+  /** A phone keeps one short action beside the title. Set this when they need a row of their own. */
+  actionsBelow?: boolean;
   className?: string;
 }
 
-export function PageHeader({ title, description, meta, actions, className }: PageHeaderProps) {
+export function PageHeader({ title, description, meta, actions, actionsBelow, className }: PageHeaderProps) {
   return (
-    <header className={cx('mb-6 flex flex-col gap-4 md:mb-8 md:flex-row md:items-end md:justify-between', className)}>
-      <div className="min-w-0">
-        <h1 className="font-serif text-3xl font-medium leading-tight tracking-tight text-ink text-balance md:text-4xl">{title}</h1>
-        {description && <p className="mt-2 max-w-[62ch] text-sm leading-relaxed text-ink-2 md:text-base">{description}</p>}
-        {meta && <div className="mt-2 text-ui text-ink-3">{meta}</div>}
-      </div>
-      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+    <header className={cx('mb-5 grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 md:mb-8', className)}>
+      <h1 className={cx('self-center font-serif text-[1.75rem] font-medium leading-tight tracking-tight text-ink text-balance md:text-4xl', (!actions || actionsBelow) && 'max-md:col-span-2')}>{title}</h1>
+      {(description || meta) && (
+        <div className="max-md:col-span-2 max-md:row-start-2 md:col-start-1">
+          {description && <p className="mt-2 max-w-[62ch] text-pretty text-sm leading-relaxed text-ink-2 md:text-base">{description}</p>}
+          {meta && <div className="mt-2 text-ui text-ink-3">{meta}</div>}
+        </div>
+      )}
+      {actions && (
+        <div className={cx('flex items-center gap-2 md:col-start-2 md:row-span-2 md:row-start-1 md:self-end', actionsBelow && 'max-md:col-span-2 max-md:row-start-3 max-md:mt-4 max-md:*:flex-1')}>{actions}</div>
+      )}
     </header>
   );
 }
 
-export function SectionHeading({ title, description, actions, className }: Omit<PageHeaderProps, 'meta'>) {
+export function SectionHeading({ title, description, actions, className }: Omit<PageHeaderProps, 'meta' | 'actionsBelow'>) {
   return (
     <div className={cx('mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2', className)}>
       <div className="min-w-0">
@@ -203,8 +215,15 @@ function useRovingKeys<T extends string>(ids: T[], value: T, onChange: (id: T) =
 
 export function Tabs<T extends string>({ items, value, onChange, label, className }: TabsProps<T>) {
   const { onKeyDown, setRef } = useRovingKeys(items.map((item) => item.id), value, onChange);
+  const listRef = useRef<HTMLDivElement>(null);
+  // On a phone the row scrolls sideways, so bring the chosen tab into it without moving the page.
+  useEffect(() => {
+    const list = listRef.current;
+    const tab = list?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (list && tab) list.scrollLeft = tab.offsetLeft - list.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2;
+  }, [value]);
   return (
-    <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className={cx('no-scrollbar flex gap-6 overflow-x-auto border-b border-line', className)}>
+    <div ref={listRef} role="tablist" aria-label={label} onKeyDown={onKeyDown} className={cx('no-scrollbar flex gap-6 overflow-x-auto border-b border-line', className)}>
       {items.map(({ id, label: text, icon: Icon, count }) => {
         const selected = id === value;
         return (
@@ -247,7 +266,7 @@ export function Segmented<T extends string>({ items, value, onChange, label, cla
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(id)}
             className={cx(
-              'inline-flex h-8 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[5px] px-3 text-ui font-medium transition-colors duration-150 cursor-pointer',
+              'inline-flex h-10 md:h-8 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[5px] px-3 text-ui font-medium transition-colors duration-150 cursor-pointer',
               selected ? 'bg-raised text-ink' : 'text-ink-3 hover:text-ink'
             )}
           >
@@ -264,7 +283,8 @@ export function Segmented<T extends string>({ items, value, onChange, label, cla
 /* ── Fields ──────────────────────────────────────────────────────────── */
 
 export const fieldClass =
-  'h-10 w-full rounded-md border border-line-strong bg-well px-3 font-sans text-sm text-ink placeholder:text-ink-3 transition-colors duration-150 hover:border-gold/40 focus:border-gold focus:outline-none disabled:opacity-50';
+  // Phones zoom the page when a field's text is under 16px.
+  'h-11 md:h-10 w-full rounded-md border border-line-strong bg-well px-3 font-sans text-base md:text-sm text-ink placeholder:text-ink-3 transition-colors duration-150 hover:border-gold/40 focus:border-gold focus:outline-none disabled:opacity-50';
 
 export function Field({ label, hint, action, children }: { label: string; hint?: React.ReactNode; action?: React.ReactNode; children: (id: string) => React.ReactNode }) {
   const id = useId();
@@ -277,6 +297,57 @@ export function Field({ label, hint, action, children }: { label: string; hint?:
       {children(id)}
       {hint && <p className="mt-1.5 text-xs text-ink-3">{hint}</p>}
     </div>
+  );
+}
+
+/** A search box with its filters. A phone tucks the filters behind a button so the results stay in view. */
+export function SearchFilters({ search, active, children, className }: { search: React.ReactNode; active: number; children: React.ReactNode; className?: string }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <div className={className}>
+      <div className="flex gap-2">
+        <div className="min-w-0 flex-1">{search}</div>
+        <Button className="md:hidden" icon={SlidersHorizontal} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+          Filters{active > 0 ? ` (${active})` : ''}
+        </Button>
+      </div>
+      <div id={id} className={cx('mt-4 grid grid-cols-2 gap-3 md:grid-cols-3', !open && 'max-md:hidden')}>{children}</div>
+    </div>
+  );
+}
+
+interface PasswordFieldProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  autoComplete: 'current-password' | 'new-password';
+  hint?: string;
+  action?: React.ReactNode;
+  disabled?: boolean;
+}
+
+export function PasswordField({ label, value, onChange, autoComplete, hint, action, disabled }: PasswordFieldProps) {
+  const [shown, setShown] = useState(false);
+  return (
+    <Field label={label} hint={hint} action={action}>
+      {(id) => (
+        <div className="relative">
+          <input
+            id={id}
+            type={shown ? 'text' : 'password'}
+            required
+            minLength={6}
+            autoComplete={autoComplete}
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+            disabled={disabled}
+            className={cx(fieldClass, 'pr-11')}
+          />
+          <IconButton label={shown ? 'Hide password' : 'Show password'} icon={shown ? EyeOff : Eye} onClick={() => setShown((v) => !v)} className="absolute right-0.5 top-0.5" />
+        </div>
+      )}
+    </Field>
   );
 }
 
@@ -343,11 +414,16 @@ interface DialogProps {
   footer?: React.ReactNode;
   children?: React.ReactNode;
   size?: 'sm' | 'md' | 'lg' | 'xl';
+  /** Extra buttons beside Close. */
+  actions?: React.ReactNode;
+  className?: string;
+  /** When this changes, the content scrolls back to the top. */
+  scrollKey?: string | number;
 }
 
 const DIALOG_SIZE = { sm: 'max-w-md', md: 'max-w-xl', lg: 'max-w-3xl', xl: 'max-w-5xl' };
 
-export function Dialog({ isOpen, onClose, title, description, footer, children, size = 'sm' }: DialogProps) {
+export function Dialog({ isOpen, onClose, title, description, footer, children, size = 'sm', actions, className, scrollKey }: DialogProps) {
   const ref = useOverlay(isOpen, onClose);
   const reduced = useReducedMotion();
   const id = useId();
@@ -377,7 +453,8 @@ export function Dialog({ isOpen, onClose, title, description, footer, children, 
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             className={cx(
               'relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-lg border border-line-strong bg-panel text-ink shadow-pop outline-none sm:max-h-[86dvh] sm:rounded-lg',
-              DIALOG_SIZE[size]
+              DIALOG_SIZE[size],
+              className
             )}
           >
             <div className="flex items-start justify-between gap-4 px-5 pt-5 sm:px-6">
@@ -385,9 +462,12 @@ export function Dialog({ isOpen, onClose, title, description, footer, children, 
                 <h2 id={`${id}-title`} className="text-lg font-semibold leading-snug text-ink">{title}</h2>
                 {description && <p id={`${id}-description`} className="mt-1 text-sm leading-relaxed text-ink-2">{description}</p>}
               </div>
-              <IconButton label="Close" icon={X} onClick={onClose} className="-mr-2 -mt-1.5" />
+              <div className="-mr-2 -mt-1.5 flex shrink-0 items-center">
+                {actions}
+                <IconButton label="Close" icon={X} onClick={onClose} />
+              </div>
             </div>
-            {children && <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto px-5 py-4 sm:px-6">{children}</div>}
+            {children && <div key={scrollKey} className="custom-scrollbar min-h-0 flex-1 overflow-y-auto px-5 py-4 sm:px-6">{children}</div>}
             {footer && <div className="flex flex-col-reverse gap-2 px-5 pb-5 pt-2 sm:flex-row sm:justify-end sm:px-6">{footer}</div>}
           </motion.div>
         </div>

@@ -1,161 +1,65 @@
-import { useId, useState, type FormEvent } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowRight, Check, ExternalLink, RotateCcw } from 'lucide-react';
-import './LandingTrial.css';
+import { useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
+import { AnswerOption } from '../arena/AnswerOption';
+import { Button, Panel } from '../ui';
 
-interface LandingTrialProps {
-  onNavigateArena: () => void;
-}
+// Text and key: CSE-2024-GS1-A-Q08 in tark_pyq_handoff/data/cse2024_gs1_seriesA_questions.csv.
+// Checked against verified_pyqs_15yr.json, db_62bd80c9-9e61-4038-b3a1-98ca7972f7cb.
+// Nothing here is scored or saved.
+const COUNTRIES = ['Finland', 'Germany', 'Norway', 'Russia'];
+const ANSWERS = ['Only one', 'Only two', 'Only three', 'All four'];
+const CORRECT = 'B';
+const SOURCE = 'https://upsc.gov.in/sites/default/files/QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf#page=5';
 
-// Canonical text and key: CSE-2024-GS1-A-Q08 in
-// tark_pyq_handoff/data/cse2024_gs1_seriesA_questions.csv.
-// Explanation cross-check: verified_pyqs_15yr.json,
-// db_62bd80c9-9e61-4038-b3a1-98ca7972f7cb.
-// This isolated preview never creates a scored attempt or persists an answer.
-const SAMPLE = {
-  countries: ['Finland', 'Germany', 'Norway', 'Russia'],
-  answers: ['Only one', 'Only two', 'Only three', 'All four'],
-  correctIndex: 1,
-  sourceUrl: 'https://upsc.gov.in/sites/default/files/QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf#page=5',
-};
-
-export default function LandingTrial({ onNavigateArena }: LandingTrialProps) {
-  const instanceId = useId();
-  const [selected, setSelected] = useState<number | null>(null);
-  const [submitted, setSubmitted] = useState(false);
-  const reduceMotion = useReducedMotion();
-  const isCorrect = selected === SAMPLE.correctIndex;
-  const questionId = `${instanceId}-question`;
-  const promptId = `${instanceId}-prompt`;
-  const duration = reduceMotion ? 0 : 0.4;
-
-  function checkAnswer(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (selected !== null && !submitted) setSubmitted(true);
-  }
-
-  function retry() {
-    setSubmitted(false);
-    setSelected(null);
-  }
-
+export default function LandingTrial({ onNavigateArena }: { onNavigateArena: () => void }) {
+  const [answer, setAnswer] = useState<string | null>(null);
+  const [struck, setStruck] = useState<string[]>([]);
+  const reset = () => {
+    setAnswer(null);
+    setStruck([]);
+  };
   return (
-    <section className="landing-trial" aria-labelledby={questionId}>
-      <header className="landing-trial__header">
-        <span className="landing-trial__eyebrow">Practice preview</span>
-        <a href={SAMPLE.sourceUrl} target="_blank" rel="noopener noreferrer">
-          UPSC Prelims 2024 · Q08 <ExternalLink size={12} aria-hidden="true" />
-          <span className="landing-trial__sr-only"> — original paper, opens in a new tab</span>
-        </a>
-      </header>
-
-      <div className="landing-trial__paper">
-        <h3 className="landing-trial__question" id={questionId}>Consider the following countries:</h3>
-        <ol className="landing-trial__countries">
-          {SAMPLE.countries.map((country, index) => {
-            const bordersNorthSea = index === 1 || index === 2;
-            return (
-              <li
-                key={country}
-                className={submitted && bordersNorthSea ? 'landing-trial__country is-evidence' : 'landing-trial__country'}
-              >
-                <span className="landing-trial__country-number" aria-hidden="true">{index + 1}.</span>
-                <span>{country}</span>
-                {submitted && bordersNorthSea && <Check size={14} aria-label="Borders the North Sea" />}
-              </li>
-            );
-          })}
+    <Panel className="bg-canvas p-5 md:p-7">
+      <a href={SOURCE} target="_blank" rel="noopener noreferrer" className="tap inline-flex items-center gap-1 text-ui text-ink-3 hover:text-ink hover:underline">
+        UPSC Prelims 2024, question 8 <ArrowUpRight className="size-3.5" />
+      </a>
+      <div className="mt-3 font-serif text-xl leading-relaxed text-ink">
+        <p id="trial-question">Consider the following countries:</p>
+        <ol className="my-2 grid grid-cols-2 gap-x-6 pl-6">
+          {COUNTRIES.map((country) => <li key={country} className="list-decimal marker:text-ink-3">{country}</li>)}
         </ol>
-        <p id={promptId} className="landing-trial__prompt">
-          How many of the above countries have a border with the North Sea?
-        </p>
-
-        <form onSubmit={checkAnswer}>
-          <fieldset className="landing-trial__options" disabled={submitted} aria-describedby={promptId}>
-            <legend className="landing-trial__sr-only">Choose one answer</legend>
-            {SAMPLE.answers.map((answer, index) => {
-              const correct = submitted && index === SAMPLE.correctIndex;
-              const incorrect = submitted && selected === index && !correct;
-              const optionClass = [
-                'landing-trial__option',
-                selected === index ? 'is-selected' : '',
-                correct ? 'is-correct' : '',
-                incorrect ? 'is-incorrect' : '',
-              ].filter(Boolean).join(' ');
-
-              return (
-                <label className={optionClass} key={answer}>
-                  <input
-                    type="radio"
-                    name={`${instanceId}-answer`}
-                    value={index}
-                    checked={selected === index}
-                    onChange={() => setSelected(index)}
-                  />
-                  <span className="landing-trial__option-letter" aria-hidden="true">
-                    {correct ? <Check size={13} /> : String.fromCharCode(97 + index)}
-                  </span>
-                  <span>{answer}</span>
-                  {correct && <span className="landing-trial__sr-only"> — correct answer</span>}
-                  {incorrect && <span className="landing-trial__sr-only"> — your answer, incorrect</span>}
-                </label>
-              );
-            })}
-          </fieldset>
-
-          <div className="landing-trial__sr-only" role="status" aria-live="polite" aria-atomic="true">
-            {submitted ? `${isCorrect ? 'Correct.' : 'The correct answer is B: Only two.'} Germany and Norway border the North Sea. Finland and Russia do not.` : ''}
-          </div>
-
-          <AnimatePresence initial={false}>
-            {submitted && (
-              <motion.div
-                key="evidence"
-                className="landing-trial__result-frame"
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <div className="landing-trial__result">
-                  <p className="landing-trial__result-title">
-                    {isCorrect ? 'Exactly. Germany and Norway.' : 'Two countries. Germany and Norway.'}
-                  </p>
-                  <p>
-                    Finland meets the Baltic Sea. Russia has Baltic and Arctic coastlines,
-                    but no North Sea coast. The distinction is the sea, not the region.
-                  </p>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          <footer className="landing-trial__actions">
-            <button
-              className="landing-trial__check"
-              type={submitted ? 'button' : 'submit'}
-              disabled={!submitted && selected === null}
-              onClick={submitted ? retry : undefined}
-            >
-              {submitted && <RotateCcw size={14} aria-hidden="true" />}
-              {submitted ? 'Try again' : 'Check answer'}
-              {!submitted && <ArrowRight size={15} aria-hidden="true" />}
-            </button>
-            <a
-              className="landing-trial__arena"
-              href="/arena"
-              onClick={(event) => {
-                if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                event.preventDefault();
-                onNavigateArena();
-              }}
-            >
-              Open Test Arena <ArrowRight size={15} aria-hidden="true" />
-            </a>
-          </footer>
-        </form>
+        <p>How many of the above countries have a border with the North Sea?</p>
       </div>
-      <p className="landing-trial__note">A sample question. Your practice record stays untouched.</p>
-    </section>
+      <div role="radiogroup" aria-labelledby="trial-question" className="mt-5 grid gap-2 sm:grid-cols-2">
+        {ANSWERS.map((label, index) => {
+          const letter = 'ABCD'[index];
+          return (
+            <AnswerOption
+              key={letter}
+              optionKey={letter}
+              optionVal={label}
+              isSelected={answer === letter}
+              isQuestionLocked={answer !== null}
+              isOptionCorrect={letter === CORRECT}
+              isStruck={struck.includes(letter)}
+              onSelect={setAnswer}
+              onToggleStrike={(key) => setStruck((previous) => (previous.includes(key) ? previous.filter((item) => item !== key) : [...previous, key]))}
+            />
+          );
+        })}
+      </div>
+      <div role="status">
+        {answer && (
+          <div className="page-enter mt-5 border-t border-line pt-5">
+            <p className={`text-base font-semibold ${answer === CORRECT ? 'text-good' : 'text-bad'}`}>{answer === CORRECT ? 'Right. Germany and Norway.' : 'Not this one. It is two: Germany and Norway.'}</p>
+            <p className="mt-1 text-sm leading-relaxed text-ink-2">Finland is on the Baltic Sea. Russia has Baltic and Arctic coasts, but none on the North Sea.</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Button variant="primary" onClick={onNavigateArena}>Try more in the Test Arena</Button>
+              <Button variant="quiet" onClick={reset}>Start again</Button>
+            </div>
+          </div>
+        )}
+      </div>
+    </Panel>
   );
 }

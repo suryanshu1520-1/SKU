@@ -1,28 +1,17 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
 import { fetchWithAuth } from '../lib/api';
-import { motion, AnimatePresence, LayoutGroup, useReducedMotion, useMotionValue, useTransform, animate, type PanInfo } from 'motion/react';
-import {
-  Inbox,
-  RefreshCw,
-  X,
-  Sun,
-  Moon,
-  Clock,
-  ChevronRight,
-  ChevronLeft,
-  AlertCircle,
-  Scale,
-} from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { AlertCircle, Bookmark, Newspaper } from 'lucide-react';
 import { RadarCardExtras } from './radar/RadarCardExtras';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import rehypeSanitize from 'rehype-sanitize';
 import DailyEdition from './DailyEdition';
 import PolicyBrief from './PolicyBrief';
 import NewsSignalCard from './NewsSignalCard';
 import NewsSignalGrid from './NewsSignalGrid';
-import DailyBriefHeader, { DailyBriefFilters } from './DailyBriefHeader';
+import DailyBriefHeader, { DailyBriefFilters, type BriefTimePreset, type BriefTrustFilter, type BriefView } from './DailyBriefHeader';
+import PibDigestDialog from './PibDigestDialog';
+import { EmptyState } from './shared';
+import { Button, Notice, Skeleton } from './ui';
 import { getStoredVulnerabilityIndex } from '../lib/vulnerabilityIndex';
 import { EXAMINER_OPERATORS, type ExaminerOperatorType } from '../types';
 import { resolveArticleExamInsights } from '../lib/article-exam-insights';
@@ -43,7 +32,6 @@ import {
   type VerifiedClaim,
   type ContestedClaim,
 } from './TrustUI';
-import { PibLogo } from './SourceLogos';
 import { GroundingExplainerModal } from './GroundingExplainerModal';
 
 interface RevisionTargets {
@@ -145,16 +133,6 @@ export function getDispatchOperator(item: CurrentAffairsItem): ExaminerOperatorT
   return 'PSY_04_CAUSAL_INV';
 }
 
-interface PibDigestItem {
-  id: string;
-  title: string;
-  date: string;
-  content: string;
-  url: string;
-  created_at: string;
-}
-
-
 interface CurrentAffairsProps {
   userId: string;
   candidatePreferences?: CandidatePreferences;
@@ -162,26 +140,52 @@ interface CurrentAffairsProps {
   onLaunchConveyor?: () => void;
 }
 
-// Slide-and-fade variants for the PIB edition carousel, keyed by swipe/nav direction.
-// Standard Framer Motion carousel pattern: each exiting child keeps the `custom` value
-// it was rendered with, so it exits toward the side it came from.
-const editionVariants = {
-  enter: (direction: number) => ({ x: direction >= 0 ? 48 : -48, opacity: 0 }),
-  center: { x: 0, opacity: 1 },
-  exit: (direction: number) => ({ x: direction >= 0 ? -48 : 48, opacity: 0 }),
+const TOPICS: { id: string; label: string; subjectIds?: string[] }[] = [
+  { id: 'ALL', label: 'All topics' },
+  { id: 'Governance', label: 'Polity and governance', subjectIds: ['polity', 'governance', 'ethics'] },
+  { id: 'Economy', label: 'Economy', subjectIds: ['banking', 'trade', 'economy', 'infrastructure'] },
+  { id: 'SciTech', label: 'Science and defence', subjectIds: ['space', 'technology', 'security'] },
+  { id: 'Environment', label: 'Environment and geography', subjectIds: ['environment', 'energy', 'agriculture', 'disaster', 'geography'] },
+  { id: 'Social', label: 'Health, education and welfare', subjectIds: ['health', 'education', 'welfare'] },
+];
+
+const VIEW_PATH: Record<BriefView, string> = {
+  latest: '/intelligence',
+  track: '/intelligence',
+  saved: '/intelligence',
+  edition: '/daily-edition',
+  international: '/intelligence/international',
+  prs: '/prs',
 };
 
-const CATEGORY_TABS = [
-  { id: 'ALL', label: 'All Signals' },
-  { id: 'International', label: '🌐 International & IR' },
-  { id: 'Governance', label: 'Polity & Cabinet', subjectIds: ['polity', 'governance', 'ethics'] },
-  { id: 'Economy', label: 'Economy & RBI', subjectIds: ['banking', 'trade', 'economy', 'infrastructure'] },
-  { id: 'SciTech', label: 'Science & Defence', subjectIds: ['space', 'technology', 'security'] },
-  { id: 'Environment', label: 'Climate & Ecology', subjectIds: ['environment', 'energy', 'agriculture', 'disaster', 'geography'] },
-  { id: 'Social', label: 'Social & Health', subjectIds: ['health', 'education', 'welfare'] },
-  { id: 'PRS', label: '⚖️ PRS Legislative Vault', isVault: true },
-  { id: 'SAVED', label: '⭐ Saved Signals' },
-];
+const VIEW_META: Record<BriefView, string> = {
+  latest: 'tracker', track: 'tracker', saved: 'tracker', edition: 'edition', international: 'international', prs: 'prs',
+};
+
+/** The dock names its tools after the actions, not the views. */
+const DOCK_TOOL: Record<BriefView, string> = {
+  latest: 'signals', track: 'signals', saved: 'saved', edition: 'edition', international: 'international', prs: 'prs',
+};
+
+const VIEW_KEY = 'tark_brief_view_mode';
+
+function viewFromPath(path: string): BriefView | null {
+  if (path.startsWith('/daily-edition')) return 'edition';
+  if (path.startsWith('/prs')) return 'prs';
+  if (/^\/(intelligence|news)\/international/.test(path)) return 'international';
+  return null;
+}
+
+/** The topic and search words behind the paper and ministry landing pages. */
+function filtersFromPath(path: string): { topic?: string; search?: string } {
+  if (/\/gs-(2|ii)(\/|$)/.test(path)) return { topic: 'Governance' };
+  if (/\/gs-(3|iii)(\/|$)/.test(path)) return { topic: 'Economy' };
+  if (/\/gs-(4|iv)(\/|$)/.test(path)) return { search: 'Ethics' };
+  if (/\/gs-(1|i)(\/|$)/.test(path)) return { search: 'GS-1' };
+  const ministry = path.split('/ministry/')[1];
+  const word = ministry?.split('-').find((part) => !['ministry', 'of', 'and', 'the', 'for'].includes(part));
+  return word ? { search: word } : {};
+}
 
 const TOP_MINISTRIES = [
   'Ministry of Finance',
@@ -272,24 +276,29 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
   const [items, setItems] = useState<CurrentAffairsItem[]>([]);
   const vulnerabilityIndex = useMemo(() => getStoredVulnerabilityIndex(), []);
   const [loading, setLoading] = useState(true);
-  const [syncing, setSyncing] = useState(false);
-  const [syncSuccess, setSyncSuccess] = useState<boolean | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
-  const [syncCooldown, setSyncCooldown] = useState(0);
 
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
   const PAGE_SIZE = 45;
 
-  // Search & Filter State
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeCategoryTab, setActiveCategoryTab] = useState('ALL');
+  const [view, setView] = useState<BriefView>(() => {
+    const fromPath = viewFromPath(window.location.pathname);
+    if (fromPath) return fromPath;
+    try {
+      return window.location.pathname === '/intelligence' && localStorage.getItem(VIEW_KEY) === 'edition' ? 'edition' : 'latest';
+    } catch {
+      return 'latest';
+    }
+  });
+  const [searchQuery, setSearchQuery] = useState(() => filtersFromPath(window.location.pathname).search ?? '');
+  const [topic, setTopic] = useState(() => filtersFromPath(window.location.pathname).topic ?? 'ALL');
   const [selectedMinistry, setSelectedMinistry] = useState<string>('ALL');
   const [selectedSource, setSelectedSource] = useState<string>('ALL');
   const [startDate, setStartDate] = useState<string>('');
   const [endDate, setEndDate] = useState<string>('');
-  const [timePreset, setTimePreset] = useState<'ALL' | 'TODAY' | 'WEEK' | 'MONTH' | 'CUSTOM'>('ALL');
-  const [trustFilter, setTrustFilter] = useState<'ALL' | 'HIGH_GROUNDING' | 'CONTESTED'>('ALL');
+  const [timePreset, setTimePreset] = useState<BriefTimePreset>('ALL');
+  const [trustFilter, setTrustFilter] = useState<BriefTrustFilter>('ALL');
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
   const [expandedContextIds, setExpandedContextIds] = useState<Set<string>>(() => new Set());
   interface UserTelemetrySummary {
@@ -328,27 +337,28 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
     Boolean(operator) &&
     userTelemetry?.worstBleedOperator === operator;
 
-  // View Mode: 'signals' (Signal Deck) vs 'edition' (Daily Edition)
-  type BriefViewMode = 'signals' | 'edition';
-  const [briefViewMode, setBriefViewMode] = useState<BriefViewMode>(() => {
+  // Remember whether they prefer the day's edition, and tell the dock which view is showing.
+  useEffect(() => {
     try {
-      return (localStorage.getItem('tark_brief_view_mode') as BriefViewMode) || 'signals';
+      if (view === 'edition' || view === 'latest') localStorage.setItem(VIEW_KEY, view === 'edition' ? 'edition' : 'signals');
     } catch {
-      return 'signals';
+      /* private browsing */
     }
-  });
-  const [showDailyEditionInline, setShowDailyEditionInline] = useState(false);
+    window.dispatchEvent(new CustomEvent('tark:brief-state', { detail: DOCK_TOOL[view] }));
+  }, [view]);
+  useEffect(() => () => {
+    window.dispatchEvent(new CustomEvent('tark:brief-state', { detail: null }));
+  }, []);
 
-  const handleSelectViewMode = (mode: BriefViewMode) => {
-    setBriefViewMode(mode);
-    try {
-      localStorage.setItem('tark_brief_view_mode', mode);
-    } catch {
-      /* ignore */
-    }
-  };
+  const showView = useCallback((next: BriefView) => {
+    if (window.location.pathname !== VIEW_PATH[next]) window.history.pushState(null, '', VIEW_PATH[next]);
+    updateDocumentMeta(ROUTE_META_DEFAULTS[VIEW_META[next]]);
+    setSelectedDossier(null);
+    setPage(0);
+    setView(next);
+  }, []);
 
-  const applyTimePreset = (preset: 'ALL' | 'TODAY' | 'WEEK' | 'MONTH' | 'CUSTOM') => {
+  const applyTimePreset = (preset: BriefTimePreset) => {
     setTimePreset(preset);
     const now = new Date();
     if (preset === 'ALL') {
@@ -377,57 +387,33 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
   const [savedArticleIds, setSavedArticleIds] = useState<Set<string>>(new Set());
   const [savingArticleIds, setSavingArticleIds] = useState<Set<string>>(new Set());
   const [toastMsg, setToastMsg] = useState('');
-  const [showBackgroundToast, setShowBackgroundToast] = useState(false);
 
   // Active Dossier Modal
   const [selectedDossier, setSelectedDossier] = useState<CurrentAffairsItem | null>(null);
   const hasInitialMounted = useRef(false);
 
-  // Deep-link inspection on mount & direct route synchronization
+  // The Back button moves between views, and out of an open brief.
+  useEffect(() => {
+    const onPopState = () => {
+      const { pathname, search } = window.location;
+      if (!/^\/(intelligence|news|daily-edition|prs)/.test(pathname)) return;
+      const params = new URLSearchParams(search);
+      const isBrief = params.has('id') || /^\/prs\/./.test(pathname) || /^\/(intelligence|news)\/(?!international|gs-|ministry\/)./.test(pathname);
+      if (isBrief) return;
+      setSelectedDossier(null);
+      setView(viewFromPath(pathname) ?? 'latest');
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // Open the brief named in the address
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
       const pathname = window.location.pathname;
       const params = new URLSearchParams(window.location.search);
       const targetId = params.get('id') || params.get('article');
-
-      if (pathname.includes('/daily-edition')) {
-        setBriefViewMode('edition');
-        if (pathname === '/daily-edition') {
-          updateDocumentMeta(ROUTE_META_DEFAULTS.edition);
-        }
-      } else if (pathname.includes('/prs')) {
-        setActiveCategoryTab('PRS');
-        setSelectedSource('PRS');
-        if (pathname === '/prs') {
-          updateDocumentMeta(ROUTE_META_DEFAULTS.prs);
-        }
-      } else if (pathname.startsWith('/intelligence/international') || pathname.startsWith('/news/international')) {
-        setActiveCategoryTab('International');
-        updateDocumentMeta(ROUTE_META_DEFAULTS.international || ROUTE_META_DEFAULTS.tracker);
-      } else if (pathname.includes('/gs-1') || pathname.includes('/gs-i')) {
-        setActiveCategoryTab('ALL');
-        setSearchQuery('GS-1');
-        updateDocumentMeta(ROUTE_META_DEFAULTS.gs1);
-      } else if (pathname.includes('/gs-2') || pathname.includes('/gs-ii')) {
-        setActiveCategoryTab('Governance');
-        updateDocumentMeta(ROUTE_META_DEFAULTS.gs2);
-      } else if (pathname.includes('/gs-3') || pathname.includes('/gs-iii')) {
-        setActiveCategoryTab('Economy');
-        updateDocumentMeta(ROUTE_META_DEFAULTS.gs3);
-      } else if (pathname.includes('/gs-4') || pathname.includes('/gs-iv')) {
-        setActiveCategoryTab('ALL');
-        setSearchQuery('Ethics');
-        updateDocumentMeta(ROUTE_META_DEFAULTS.gs4);
-      } else if (pathname.includes('/ministry/')) {
-        const mSlug = pathname.split('/ministry/')[1]?.split('?')[0];
-        if (mSlug) {
-          const rawWords = mSlug.split('-').filter(w => !['ministry', 'of', 'and', 'the', 'for'].includes(w));
-          if (rawWords[0]) {
-            setSearchQuery(rawWords[0]);
-          }
-        }
-      }
 
       let resolvedId = targetId;
       if (!resolvedId && pathname.startsWith('/prs/')) {
@@ -528,10 +514,9 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
                          window.location.pathname.startsWith('/daily-edition');
       if (isSubRoute) return;
 
-      const fallbackPath = activeCategoryTab === 'PRS' ? '/prs' : activeCategoryTab === 'International' ? '/intelligence/international' : '/intelligence';
       if (window.location.pathname.startsWith('/intelligence/') || window.location.pathname.startsWith('/prs/')) {
-        window.history.pushState(null, '', fallbackPath);
-        updateDocumentMeta(activeCategoryTab === 'PRS' ? ROUTE_META_DEFAULTS.prs : activeCategoryTab === 'International' ? (ROUTE_META_DEFAULTS.international || ROUTE_META_DEFAULTS.tracker) : ROUTE_META_DEFAULTS.tracker);
+        window.history.pushState(null, '', VIEW_PATH[view]);
+        updateDocumentMeta(ROUTE_META_DEFAULTS[VIEW_META[view]]);
       }
     }
   }, [selectedDossier?.id]);
@@ -544,8 +529,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
     if (navigator.clipboard) {
       try {
         await navigator.clipboard.writeText(shareUrl);
-        setToastMsg('Link copied to clipboard! Share on Telegram or WhatsApp.');
-        setTimeout(() => setToastMsg(''), 4000);
+        setToastMsg('Link copied');
       } catch {
         // fallback
       }
@@ -564,124 +548,16 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
     }
   };
 
-  // Grounding Explainer Modal State
-  const [groundingExplainerData, setGroundingExplainerData] = useState<{
-    isOpen: boolean;
-    grounding?: number;
-    headline?: string;
-    source?: string;
-    sourceUrl?: string;
-    claims?: VerifiedClaim[];
-  }>({
-    isOpen: false,
-  });
+  const [showGrounding, setShowGrounding] = useState(false);
 
-  // PIB Digest Modal State
   const [showPibModal, setShowPibModal] = useState(false);
-  const [pibDigests, setPibDigests] = useState<PibDigestItem[]>([]);
-  const [activeDigestIndex, setActiveDigestIndex] = useState(0);
-  const [isLightMode, setIsLightMode] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [dragDirection, setDragDirection] = useState(0); // -1 prev, 1 next, drives peek direction
-  const editionDragX = useMotionValue(0);
-  const readerBodyRef = useRef<HTMLDivElement>(null);
-
-  const prefersReducedMotion = useReducedMotion();
-
-  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
-    const target = e.currentTarget;
-    const scrollHeight = target.scrollHeight;
-    const clientHeight = target.clientHeight;
-    const maxScroll = scrollHeight - clientHeight;
-    const progress = maxScroll > 0 ? (target.scrollTop / maxScroll) * 100 : 0;
-    setScrollProgress(progress);
-  };
-
-  // Navigate to a specific PIB edition with directional awareness (drives the peek-card lean)
-  // and reset the reading-progress + scroll position of the new edition's body.
-  const goToEdition = useCallback((nextIndex: number) => {
-    setActiveDigestIndex((prev) => {
-      const clamped = Math.max(0, Math.min(pibDigests.length - 1, nextIndex));
-      if (clamped === prev) return prev;
-      setDragDirection(clamped > prev ? 1 : -1);
-      return clamped;
-    });
-    setScrollProgress(0);
-    requestAnimationFrame(() => {
-      readerBodyRef.current?.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-    });
-  }, [pibDigests.length]);
-
-  // Committed on drag release: a fast flick or a long-enough drag both count as a page turn.
-  const handleEditionDragEnd = (_e: unknown, info: PanInfo) => {
-    const SWIPE_DISTANCE = 90;
-    const SWIPE_VELOCITY = 500;
-    if (info.offset.x < -SWIPE_DISTANCE || info.velocity.x < -SWIPE_VELOCITY) {
-      goToEdition(activeDigestIndex + 1);
-    } else if (info.offset.x > SWIPE_DISTANCE || info.velocity.x > SWIPE_VELOCITY) {
-      goToEdition(activeDigestIndex - 1);
-    } else {
-      // Not enough commitment — spring back to center.
-      animate(editionDragX, 0, { type: 'spring', stiffness: 400, damping: 40 });
-    }
-  };
-
-  // Rough reading-time estimate for the active digest — reinforces "return on time" in-product.
-  const activeDigestReadMinutes = useMemo(() => {
-    const content = pibDigests[activeDigestIndex]?.content || '';
-    const words = content.trim().split(/\s+/).filter(Boolean).length;
-    return Math.max(1, Math.round(words / 200));
-  }, [pibDigests, activeDigestIndex]);
-
-  // Keyboard arrow navigation for the digest reader (desktop/accessibility —
-  // the drag gesture above only serves touch/mouse-drag).
-  useEffect(() => {
-    if (!showPibModal) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight') goToEdition(activeDigestIndex + 1);
-      else if (e.key === 'ArrowLeft') goToEdition(activeDigestIndex - 1);
-      else if (e.key === 'Escape') setShowPibModal(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showPibModal, activeDigestIndex, goToEdition]);
-
-  // Fetch PIB digests
-  useEffect(() => {
-    if (!showPibModal) return;
-    (async () => {
-      const { data } = await supabase
-        .from('pib_digests')
-        .select('*')
-        .order('date', { ascending: false });
-      if (data) {
-        setPibDigests(data);
-        setActiveDigestIndex(0);
-      }
-    })();
-  }, [showPibModal]);
 
   // Toast Auto-dismiss
   useEffect(() => {
     if (!toastMsg) return;
-    const t = setTimeout(() => setToastMsg(''), 4000);
+    const t = setTimeout(() => setToastMsg(''), 3000);
     return () => clearTimeout(t);
   }, [toastMsg]);
-
-  useEffect(() => {
-    if (!showBackgroundToast) return;
-    const t = setTimeout(() => setShowBackgroundToast(false), 5000);
-    return () => clearTimeout(t);
-  }, [showBackgroundToast]);
-
-  // Cooldown countdown
-  useEffect(() => {
-    if (syncCooldown <= 0) return;
-    const interval = setInterval(() => {
-      setSyncCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [syncCooldown]);
 
   // Fetch saved bookmarks
   useEffect(() => {
@@ -702,16 +578,18 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
     })();
   }, [userId]);
 
-  // Primary Data Fetcher
+  // The feed has three sources of rows: everything but PRS, PRS alone, and international stories.
+  const scope = view === 'prs' || view === 'international' ? view : 'feed';
+  const latestRequest = useRef(0);
   const fetchPolicyData = async (
     showSkeleton = true,
     filterStartDate?: string,
     filterEndDate?: string,
     pageIndex = 0,
     filterMinistry = 'ALL',
-    filterSource = 'ALL',
-    categoryTab = activeCategoryTab
+    filterSource = 'ALL'
   ) => {
+    const request = ++latestRequest.current;
     if (showSkeleton && pageIndex === 0) setLoading(true);
     setErrorMsg('');
     try {
@@ -721,10 +599,10 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
           .select('*')
           .neq('source', 'PIB_Digest');
 
-        if (categoryTab === 'PRS' || filterSource === 'PRS') {
+        if (scope === 'prs') {
           // Strictly fetch PRS Legislative Research items only
           query = query.eq('source', 'PRS');
-        } else if (categoryTab === 'International') {
+        } else if (scope === 'international') {
           if (filterSource !== 'ALL') query = query.eq('source', filterSource);
         } else {
           // Daily current affairs feed NEVER contains PRS
@@ -754,7 +632,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
 
       let data: CurrentAffairsItem[];
       let more: boolean;
-      if (categoryTab === 'International') {
+      if (scope === 'international') {
         const page = await selectClassifiedPage<CurrentAffairsItem>({
           scope: 'international', offset: from, limit: PAGE_SIZE,
           fetchBatch: async (offset, size) => {
@@ -772,9 +650,11 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
         more = data.length === PAGE_SIZE;
       }
 
+      if (request !== latestRequest.current) return;
+
       if (data) {
         let finalData = data;
-        if ((categoryTab === 'PRS' || filterSource === 'PRS') && pageIndex === 0) {
+        if (scope === 'prs' && pageIndex === 0) {
           const liveUrls = new Set(data.map((d: any) => d.url));
           const supplementary = (prsVaultDossiers as unknown as CurrentAffairsItem[]).filter(
             (item) => !liveUrls.has(item.url)
@@ -803,69 +683,21 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
       }
     } catch (err: any) {
       console.error('Error fetching current affairs:', err);
-      setErrorMsg(err.message || 'Failed to load policy tracking feed.');
+      if (request === latestRequest.current) setErrorMsg('The briefs did not load. Check your connection and try again.');
     } finally {
-      if (pageIndex === 0 || showSkeleton) setLoading(false);
+      if (request === latestRequest.current && (pageIndex === 0 || showSkeleton)) setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchPolicyData(true, startDate || undefined, endDate || undefined, page, selectedMinistry, selectedSource, activeCategoryTab);
-  }, [startDate, endDate, page, selectedMinistry, selectedSource, activeCategoryTab]);
-
-  // Sync Feed Handler
-  const handleSyncFeed = async () => {
-    if (syncCooldown > 0 || syncing) return;
-    if (!userId || userId === 'guest') {
-      setErrorMsg('Please sign in to trigger live intelligence ingestion.');
-      return;
-    }
-    setSyncing(true);
-    setSyncSuccess(null);
-    setErrorMsg('');
-    try {
-      const response = await fetchWithAuth('/api/sync-feed', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-      });
-      const data = await response.json();
-
-      if (response.status === 401) {
-        setErrorMsg('Please sign in to trigger live intelligence ingestion.');
-        return;
-      }
-      if (response.status === 429) {
-        setSyncCooldown(data.remaining || 300);
-        setErrorMsg(data.message || 'Sync cooldown active.');
-        return;
-      }
-      if (response.status === 202) {
-        setShowBackgroundToast(true);
-        setSyncSuccess(true);
-        setTimeout(() => {
-          void fetchPolicyData(false);
-        }, 10000);
-        setTimeout(() => setSyncSuccess(null), 5000);
-        return;
-      }
-      if (!response.ok) throw new Error(data.error || 'Sync error.');
-
-      setSyncSuccess(true);
-      await fetchPolicyData(false);
-      setTimeout(() => setSyncSuccess(null), 5000);
-    } catch (err: any) {
-      console.error('Manual sync error:', err);
-      setErrorMsg(err.message || 'Scraper unreachable.');
-    } finally {
-      setSyncing(false);
-    }
-  };
+    fetchPolicyData(true, startDate || undefined, endDate || undefined, page, selectedMinistry, selectedSource);
+  }, [startDate, endDate, page, selectedMinistry, selectedSource, scope]);
 
   // Toggle Bookmark
   const toggleBookmark = async (articleId: string) => {
     if (!articleId) return;
     if (!userId || userId === 'guest') {
-      setToastMsg('Please sign in to save intelligence briefs to your profile.');
+      setToastMsg('Sign in to save briefs.');
       return;
     }
 
@@ -899,7 +731,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
         await supabase
           .from('saved_articles')
           .insert({ user_id: resolvedUserId, article_id: articleId });
-        setToastMsg('Saved to your Profile Ledger.');
+        setToastMsg('Saved. Find it in your profile.');
       }
     } catch (err) {
       console.error('Bookmark error:', err);
@@ -922,32 +754,28 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
   const displayedItems = useMemo(() => {
     let list = items;
 
-    // 1. Category Tab / Saved Signals / PRS Vault Filtering
-    if (activeCategoryTab === 'SAVED') {
+    if (view === 'saved') {
       list = list.filter((item) => item.id && savedArticleIds.has(item.id));
-    } else if (activeCategoryTab === 'PRS') {
+    } else if (view === 'prs') {
       list = list.filter((item) => item.source === 'PRS');
-    } else if (activeCategoryTab === 'TRACK' && candidatePreferences) {
+    } else if (view === 'international') {
+      list = list.filter(isInternationalArticle);
+    } else if (view === 'track' && candidatePreferences) {
       list = list.filter((item) => {
-        // 1. Check if matches candidate's optional subject
         const syn = matchOptionalRelevance(item.headline, item.summary?.bullets, candidatePreferences.optionalSubject);
         if (syn.matches) return true;
-
-        // 2. Check if matches candidate's focus pillars
         const papers: Record<string, 'gs1' | 'gs2' | 'gs3' | 'gs4'> = { 'GS-I': 'gs1', 'GS-II': 'gs2', 'GS-III': 'gs3', 'GS-IV': 'gs4' };
         const classification = classifyArticle(item);
         return [classification.primary, ...classification.secondary].some(subject => subject && candidatePreferences.focusPillars?.includes(papers[subject.paper]));
       });
-    } else if (activeCategoryTab !== 'ALL') {
-      const tab = CATEGORY_TABS.find((t) => t.id === activeCategoryTab);
-      if (activeCategoryTab === 'International') {
-        list = list.filter(isInternationalArticle);
-      } else if (tab?.subjectIds) {
-        list = list.filter(item => {
-          const classification = classifyArticle(item);
-          return [classification.primary, ...classification.secondary].some(subject => subject && tab.subjectIds.includes(subject.id));
-        });
-      }
+    }
+
+    const subjectIds = TOPICS.find((option) => option.id === topic)?.subjectIds;
+    if (subjectIds) {
+      list = list.filter((item) => {
+        const classification = classifyArticle(item);
+        return [classification.primary, ...classification.secondary].some((subject) => subject && subjectIds.includes(subject.id));
+      });
     }
 
     // 2. Trust / Grounding Filter
@@ -958,7 +786,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
     }
 
     // 3. Source Filter
-    if (selectedSource !== 'ALL') {
+    if (view !== 'prs' && selectedSource !== 'ALL') {
       list = list.filter((item) => item.source?.toUpperCase() === selectedSource.toUpperCase());
     }
 
@@ -980,20 +808,10 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
     }
 
     return list;
-  }, [items, activeCategoryTab, searchQuery, trustFilter, selectedSource, selectedMinistry, savedArticleIds]);
+  }, [items, view, topic, candidatePreferences, searchQuery, trustFilter, selectedSource, selectedMinistry, savedArticleIds]);
 
   const leadItem = displayedItems[0] || null;
   const standardItems = displayedItems.slice(1);
-
-  const categoryTabs = useMemo(() => {
-    if (!candidatePreferences) return CATEGORY_TABS;
-    const yearStr = candidatePreferences.targetYear === 'state-psc' ? 'PSC' : `'${candidatePreferences.targetYear.slice(2)}`;
-    const trackTab = {
-      id: 'TRACK',
-      label: `🎯 For Your Track (${yearStr})`
-    };
-    return [CATEGORY_TABS[0], trackTab, ...CATEGORY_TABS.slice(1)];
-  }, [candidatePreferences]);
 
   const resetAllFilters = () => {
     setSelectedMinistry('ALL');
@@ -1002,60 +820,26 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
     setTrustFilter('ALL');
     setStartDate('');
     setEndDate('');
-    setActiveCategoryTab('ALL');
+    setTopic('ALL');
     setSearchQuery('');
     setPage(0);
   };
 
-  // Listen to Contextual Navigation Action Events dispatched from Vertical Nav Rail
+  // The dock's Daily Brief tools
   useEffect(() => {
-    const handleBriefAction = (e: Event) => {
-      const customEvent = e as CustomEvent<string>;
-      const action = customEvent.detail;
-      if (action === 'prs') {
-        setBriefViewMode('signals');
-        setActiveCategoryTab('PRS');
-        setSelectedSource('PRS');
-      } else if (action === 'international') {
-        setBriefViewMode('signals');
-        setActiveCategoryTab('International');
-        setSelectedSource('ALL');
-        if (typeof window !== 'undefined') {
-          window.history.pushState(null, '', '/intelligence/international');
-          updateDocumentMeta(ROUTE_META_DEFAULTS.international || ROUTE_META_DEFAULTS.tracker);
-        }
-      } else if (action === 'pib') {
-        setShowPibModal(true);
-      } else if (action === 'signals') {
-        setBriefViewMode('signals');
-        if (activeCategoryTab === 'PRS' || activeCategoryTab === 'International') {
-          setActiveCategoryTab('ALL');
-          setSelectedSource('ALL');
-        }
-        try {
-          localStorage.setItem('tark_brief_view_mode', 'signals');
-        } catch {
-          /* ignore */
-        }
-      } else if (action === 'edition') {
-        setBriefViewMode('edition');
-        try {
-          localStorage.setItem('tark_brief_view_mode', 'edition');
-        } catch {
-          /* ignore */
-        }
-      } else if (action === 'filters') {
-        setBriefViewMode('signals');
-        setIsFilterDrawerOpen((prev) => !prev);
-      } else if (action === 'saved') {
-        setBriefViewMode('signals');
-        setActiveCategoryTab((prev) => (prev === 'SAVED' ? 'ALL' : 'SAVED'));
-      }
+    const handleBriefAction = (event: Event) => {
+      const action = (event as CustomEvent<string>).detail;
+      if (action === 'pib') setShowPibModal(true);
+      else if (action === 'signals') showView('latest');
+      else if (action === 'filters') {
+        if (view === 'edition') showView('latest');
+        setSelectedDossier(null);
+        setIsFilterDrawerOpen((open) => !open);
+      } else if (action in VIEW_PATH) showView(action as BriefView);
     };
-
     window.addEventListener('tark:brief-action', handleBriefAction);
     return () => window.removeEventListener('tark:brief-action', handleBriefAction);
-  }, []);
+  }, [showView, view]);
 
   const renderSignalCard = (item: CurrentAffairsItem, articleId: string, lead = false) => {
     const operator = getDispatchOperator(item);
@@ -1085,14 +869,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
         onOpen={() => setSelectedDossier(item)}
         onSave={() => { void toggleBookmark(item.id || ''); }}
         onShare={(event) => { void handleShareArticle(item, event); }}
-        onGrounding={() => setGroundingExplainerData({
-          isOpen: true,
-          grounding: item.summary?.grounding,
-          headline: item.headline,
-          source: item.source,
-          sourceUrl: item.url,
-          claims: item.summary?.claims || [],
-        })}
+        onGrounding={() => setShowGrounding(true)}
         examContext={(
           <div className="news-signal__exam-details">
             <dl className="news-signal__facts">
@@ -1110,7 +887,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
                               className="news-signal__evidence-tag"
                               title={`Source excerpt: "${fact.evidence[0].quote}"`}
                             >
-                              · Source verified
+                              In the source
                             </span>
                           )}
                         </li>
@@ -1127,18 +904,18 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
                 <div>
                   <dt>Exam focus</dt>
                   <dd>
-                    <strong>{operatorMeta.label}</strong>{isPersonalBlindSpot(operator) && <strong> · Your blind spot</strong>}
+                    <strong>{operatorMeta.label}</strong>{isPersonalBlindSpot(operator) && <>. You lose the most marks here.</>}
                   </dd>
                 </div>
               ) : null}
-              {optional?.matches && <div><dt>Optional subject</dt><dd>{optional.optionalName} · Paper 2 anchor</dd></div>}
+              {optional?.matches && <div><dt>Optional subject</dt><dd>{optional.optionalName}, Paper 2</dd></div>}
             </dl>
             <RadarCardExtras dispatchId={item.id} nodeId={item.node_id} variant="signal" />
             {twin && (
               <section className="news-signal__historical">
-                <h4>Historical twin · Prelims {twin.year}</h4>
+                <h4>Asked like this in Prelims {twin.year}</h4>
                 <blockquote>{twin.stem}</blockquote>
-                {statutoryAnchor && <p><strong>Anchor:</strong> {statutoryAnchor}</p>}
+                {statutoryAnchor && <p><strong>Based on:</strong> {statutoryAnchor}</p>}
               </section>
             )}
           </div>
@@ -1147,58 +924,36 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
     );
   };
 
+  const filtered = topic !== 'ALL' || selectedMinistry !== 'ALL' || selectedSource !== 'ALL' || timePreset !== 'ALL' || trustFilter !== 'ALL' || searchQuery.trim() !== '';
+
   return (
-    <div className="w-full min-h-screen text-ink font-sans pb-24 md:pl-6">
-      
+    <div className="w-full">
       <DailyBriefHeader
-        count={items.length}
+        view={view}
+        showTrack={Boolean(candidatePreferences)}
         metrics={vulnerabilityIndex}
-        onInspectGrounding={() => setGroundingExplainerData({
-          isOpen: true,
-          grounding: leadItem?.summary?.grounding || 0.67,
-          headline: leadItem?.headline || 'Government Policy Gazette',
-          source: leadItem?.source || 'Official Wire',
-          claims: leadItem?.summary?.claims || [],
-        })}
+        onView={showView}
+        onInspectGrounding={() => setShowGrounding(true)}
+        onOpenPib={() => setShowPibModal(true)}
         onLaunchPractice={onLaunchPractice ? () => onLaunchPractice('CURRENT_AFFAIRS') : undefined}
         onLaunchConveyor={onLaunchConveyor}
       />
-      {/* ── Error Banner ── */}
-      {errorMsg && (
-        <div className="mb-6 p-4 bg-bad/10 border border-bad/25 text-bad text-xs rounded-md flex items-start gap-3 font-sans">
-          <AlertCircle className="w-4 h-4 text-bad mt-0.5 shrink-0" />
-          <div>
-            <h5 className="font-semibold">Sync Advisory</h5>
-            <p className="opacity-90">{errorMsg}</p>
-          </div>
-        </div>
-      )}
 
-      {/* ── MODE 1: FULL DAILY EDITION READER (When selected from sidebar) ── */}
-      {briefViewMode === 'edition' && (
-        <div className="max-w-4xl mx-auto pt-2">
-          <DailyEdition 
-            userId={userId} 
-            compactModeDefault={false} 
-            onOpenArenaQuiz={() => onLaunchPractice?.('CURRENT_AFFAIRS')}
-          />
-        </div>
-      )}
-
-      {/* ── MODE 2: SIGNAL DECK & POLICY EXPLORER ── */}
-      {briefViewMode === 'signals' && (
+      {view === 'edition' ? (
+        <DailyEdition userId={userId} onOpenArenaQuiz={() => onLaunchPractice?.('CURRENT_AFFAIRS')} onBrowse={() => showView('latest')} />
+      ) : (
         <>
           <DailyBriefFilters
-            categories={categoryTabs}
+            topics={TOPICS}
             ministries={[...TOP_MINISTRIES, ...ministries]}
             ministryCounts={items.reduce<Record<string, number>>((counts, item) => {
               counts[item.ministry] = (counts[item.ministry] || 0) + 1;
               return counts;
             }, {})}
-            indexedCount={items.length}
             sources={sources}
-            category={activeCategoryTab}
+            topic={topic}
             source={selectedSource}
+            fixedSource={view === 'prs'}
             ministry={selectedMinistry}
             time={timePreset}
             trust={trustFilter}
@@ -1208,22 +963,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
             open={isFilterDrawerOpen}
             resultCount={displayedItems.length}
             loading={loading}
-            onCategory={(value) => {
-              setActiveCategoryTab(value);
-              setPage(0);
-              if (typeof window !== 'undefined') {
-                if (value === 'International') {
-                  window.history.pushState(null, '', '/intelligence/international');
-                  updateDocumentMeta(ROUTE_META_DEFAULTS.international || ROUTE_META_DEFAULTS.tracker);
-                } else if (value === 'PRS') {
-                  window.history.pushState(null, '', '/prs');
-                  updateDocumentMeta(ROUTE_META_DEFAULTS.prs);
-                } else if (window.location.pathname.startsWith('/intelligence/international') || window.location.pathname.startsWith('/prs')) {
-                  window.history.pushState(null, '', '/intelligence');
-                  updateDocumentMeta(ROUTE_META_DEFAULTS.tracker);
-                }
-              }
-            }}
+            onTopic={(value) => { setTopic(value); setPage(0); }}
             onSource={(value) => { setSelectedSource(value); setPage(0); }}
             onMinistry={(value) => { setSelectedMinistry(value); setPage(0); }}
             onTime={(value) => { applyTimePreset(value); setPage(0); }}
@@ -1234,118 +974,57 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
             onToggle={() => setIsFilterDrawerOpen(!isFilterDrawerOpen)}
             onReset={resetAllFilters}
           />
-      {/* ── Loading Skeleton ── */}
-      {loading ? (
-        <div className="space-y-6">
-          {/* Hero skeleton */}
-          <div className="p-8 bg-raised/30 border border-line rounded-md animate-pulse space-y-4">
-            <div className="h-4 w-32 bg-raised rounded-md" />
-            <div className="h-8 w-3/4 bg-raised rounded-md" />
-            <div className="space-y-2 pt-2">
-              <div className="h-3.5 w-full bg-raised rounded-md" />
-              <div className="h-3.5 w-5/6 bg-raised rounded-md" />
+
+          {errorMsg && (
+            <Notice tone="bad" icon={AlertCircle} role="alert" className="mb-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                {errorMsg}
+                <Button size="sm" onClick={() => fetchPolicyData(true, startDate || undefined, endDate || undefined, 0, selectedMinistry, selectedSource)}>Try again</Button>
+              </div>
+            </Notice>
+          )}
+
+          {loading ? (
+            <div className="space-y-5" aria-label="Loading briefs">
+              <Skeleton className="h-56 w-full rounded-lg" />
+              <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                {[0, 1, 2].map((n) => <Skeleton key={n} className="h-52 rounded-lg" />)}
+              </div>
             </div>
-          </div>
-          {/* List skeleton */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {[1, 2, 3, 4].map((n) => (
-              <div key={n} className="p-5 bg-raised/30 border border-line rounded-md animate-pulse space-y-3">
-                <div className="h-3.5 w-24 bg-raised rounded-md" />
-                <div className="h-5 w-4/5 bg-raised rounded-md" />
-                <div className="h-3 w-full bg-raised/60 rounded-md" />
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : displayedItems.length === 0 ? (
-        /* ── Empty State ── */
-        <div className="flex flex-col items-center justify-center p-16 border border-dashed border-line rounded-md bg-raised/30 text-center font-sans">
-          <Inbox className="w-10 h-10 text-ink-3 mb-3" />
-          <h3 className="font-sans text-sm font-semibold tracking-tight text-ink mb-1">
-            {activeCategoryTab === 'SAVED' ? 'No saved briefs yet' : 'No briefs match these filters'}
-          </h3>
-          <p className="text-ink-2 text-sm max-w-md mx-auto mb-4">
-            {activeCategoryTab === 'SAVED'
-              ? 'Save a brief while reading to keep it in your reading list.'
-              : 'Try another search, choose a different topic in Filters, or reset your date range.'}
-          </p>
-          <button
-            onClick={resetAllFilters}
-            className="px-4 py-2 bg-raised border border-line text-gold text-xs font-sans rounded-md hover:border-gold transition-all cursor-pointer"
-          >
-            {activeCategoryTab === 'SAVED' ? 'Browse latest briefs' : 'Reset all filters'}
-          </button>
-        </div>
-      ) : !selectedDossier ? (
-        /* ── Editorial Content Stream ── */
-        <div className="news-signal-stream">
-          {/* PRS Legislative Research Vault Banner */}
-          {(activeCategoryTab === 'PRS' || selectedSource === 'PRS') && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="p-5 bg-gradient-to-r from-well/80 via-well/80 to-panel/80 border border-iris/40 rounded-md flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-sans shadow-pop"
-            >
-              <div className="flex items-start sm:items-center gap-3.5">
-                <div className="p-2.5 rounded-md bg-iris/15 border border-iris/40 text-iris shrink-0">
-                  <Scale className="w-5 h-5" />
+          ) : displayedItems.length === 0 ? (
+            !errorMsg && (
+              <EmptyState
+                icon={view === 'saved' && !filtered ? Bookmark : Newspaper}
+                title={filtered ? 'Nothing matches' : view === 'saved' ? 'Nothing saved yet' : 'No briefs yet'}
+                description={
+                  filtered
+                    ? 'Try a different search, or clear the filters.'
+                    : view === 'saved'
+                      ? 'Use the bookmark on any brief to keep it here.'
+                      : view === 'track'
+                        ? 'None of the recent stories touch your papers. New ones arrive through the day.'
+                        : 'New stories arrive through the day.'
+                }
+                actionText={filtered ? 'Clear the filters' : view === 'latest' ? undefined : 'See the latest briefs'}
+                onAction={filtered ? resetAllFilters : () => showView('latest')}
+              />
+            )
+          ) : (
+            <div className="news-signal-stream">
+              {leadItem && renderSignalCard(leadItem, leadItem.id || leadItem.url || 'lead', true)}
+              {standardItems.length > 0 && (
+                <NewsSignalGrid>
+                  {standardItems.map((item, index) => renderSignalCard(item, item.id || item.url || `item-${index}`))}
+                </NewsSignalGrid>
+              )}
+              {hasMore && (
+                <div className="flex justify-center pt-4">
+                  <Button onClick={() => setPage((prev) => prev + 1)}>Show older briefs</Button>
                 </div>
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs tabular-nums font-semibold px-2 py-0.5 rounded-md bg-gold text-on-gold">
-                      PRS LEGISLATIVE RESEARCH VAULT
-                    </span>
-                    <span className="text-xs tabular-nums text-gold">
-                      {displayedItems.length} Parliamentary & Statutory Dossiers
-                    </span>
-                  </div>
-                  <p className="text-xs text-ink-2 mt-1 leading-relaxed">
-                    Dedicated statutory and policy intelligence archive. Contains deep analytical breakdowns of Parliamentary Bills, Acts, Standing Committee reports, and constitutional doctrines, isolated from the daily breaking news feed.
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => {
-                  setActiveCategoryTab('ALL');
-                  setSelectedSource('ALL');
-                }}
-                className="px-3.5 py-1.5 rounded-md bg-panel hover:bg-raised border border-line hover:border-gold text-gold text-xs tabular-nums whitespace-nowrap cursor-pointer transition-colors shrink-0"
-              >
-                Daily Signals [×]
-              </button>
-            </motion.div>
-          )}
-
-          {leadItem && renderSignalCard(leadItem, leadItem.id || leadItem.url || 'lead', true)}
-
-          {standardItems.length > 0 && (
-            <section aria-labelledby="latest-briefs-heading">
-              <div className="news-signal-feed-heading">
-                <h2 id="latest-briefs-heading">More briefs <span>({standardItems.length})</span></h2>
-                <span>Latest first</span>
-              </div>
-              <NewsSignalGrid>
-                {standardItems.map((item, index) =>
-                  renderSignalCard(item, item.id || item.url || `item-${index}`)
-                )}
-              </NewsSignalGrid>
-            </section>
-          )}
-
-          {/* ── Pagination ── */}
-          {hasMore && (
-            <div className="flex justify-center pt-8 font-sans">
-              <button
-                onClick={() => setPage((prev) => prev + 1)}
-                className="px-8 py-3 bg-raised border border-line hover:border-gold text-ink hover:text-gold text-xs font-sans font-semibold rounded-md transition-all shadow-pop cursor-pointer"
-              >
-                [ Retrieve Older Dispatches ]
-              </button>
+              )}
             </div>
           )}
-        </div>
-      ) : null}
-      </>
+        </>
       )}
 
       {/* Full brief: a continuous, navigable study note. */}
@@ -1360,11 +1039,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
             })()}
             saved={savedArticleIds.has(selectedDossier.id || '')}
             saving={savingArticleIds.has(selectedDossier.id || '')}
-            onClose={() => {
-              setSelectedDossier(null);
-              const cleanPath = typeof window !== 'undefined' && window.location.pathname.startsWith('/prs') ? '/prs' : '/intelligence';
-              window.history.pushState({}, '', cleanPath);
-            }}
+            onClose={() => setSelectedDossier(null)}
             onSave={() => toggleBookmark(selectedDossier.id || '')}
             onShare={() => handleShareArticle(selectedDossier, undefined, true)}
             onPractice={onLaunchPractice ? () => {
@@ -1376,279 +1051,31 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
               setSelectedDossier(null);
               onLaunchConveyor();
             } : undefined}
-            onInspectGrounding={() => setGroundingExplainerData({
-              isOpen: true,
-              grounding: selectedDossier.summary?.grounding,
-              headline: selectedDossier.headline,
-              source: selectedDossier.source,
-              claims: selectedDossier.summary?.claims || [],
-            })}
+            onInspectGrounding={() => setShowGrounding(true)}
           />
         )}
       </AnimatePresence>
-      {/* ── PIB Digest Newspaper Modal ── */}
-      <AnimatePresence>
-        {showPibModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setShowPibModal(false)}
-            className="fixed inset-0 z-[600] flex items-center justify-center bg-canvas/80 p-4 font-sans"
-          >
-            <motion.div
-              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.96 }}
-              transition={{ type: 'spring', stiffness: 320, damping: 30 }}
-              onClick={(e) => e.stopPropagation()}
-              className={`relative w-full max-w-4xl max-h-[90vh] flex flex-col bg-panel text-ink rounded-md shadow-pop overflow-hidden ${
-                isLightMode ? 'light-theme' : ''
-              }`}
-            >
-              {/* Masthead Bar */}
-              <div className="flex-shrink-0 flex flex-col border-b border-line-strong bg-panel relative">
-                <div className="flex items-center justify-between px-6 py-3.5 font-sans">
-                  <div className="flex items-center gap-2.5">
-                    <PibLogo size={26} animated={true} />
-                    <div className="flex flex-col">
-                      <span className="font-sans text-sm font-semibold tracking-tight text-ink leading-none">
-                        PIB Intelligence Digest
-                      </span>
-                      <span className="text-xs tabular-nums text-gold mt-0.5">
-                        Press Information Bureau &bull; Government of India
-                      </span>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-4 font-sans">
-                    {pibDigests.length > 0 && (
-                      <span className="text-xs text-gold hidden sm:inline-flex items-center gap-2">
-                        <span className="tabular-nums">{activeDigestIndex + 1} / {pibDigests.length}</span>
-                        <span className="w-1 h-1 rounded-full bg-gold/40" />
-                        <span className="inline-flex items-center gap-1 font-sans">
-                          <Clock className="w-3 h-3" />
-                          <span className="tabular-nums">{activeDigestReadMinutes}</span> min read
-                        </span>
-                      </span>
-                    )}
-                    <motion.button
-                      whileTap={prefersReducedMotion ? undefined : { scale: 0.85, rotate: 25 }}
-                      onClick={() => setIsLightMode(!isLightMode)}
-                      className="text-gold hover:text-ink transition-colors cursor-pointer"
-                      title="Toggle Light / Dark reading mode"
-                    >
-                      <AnimatePresence mode="wait" initial={false}>
-                        <motion.span
-                          key={isLightMode ? 'moon' : 'sun'}
-                          initial={prefersReducedMotion ? undefined : { rotate: -90, opacity: 0 }}
-                          animate={{ rotate: 0, opacity: 1 }}
-                          exit={prefersReducedMotion ? undefined : { rotate: 90, opacity: 0 }}
-                          transition={{ duration: 0.2 }}
-                          className="inline-flex"
-                        >
-                          {isLightMode ? <Moon size={16} /> : <Sun size={16} />}
-                        </motion.span>
-                      </AnimatePresence>
-                    </motion.button>
-                    <motion.button
-                      whileTap={prefersReducedMotion ? undefined : { scale: 0.85 }}
-                      onClick={() => setShowPibModal(false)}
-                      className="font-sans text-xs font-semibold text-gold hover:text-ink transition-colors cursor-pointer"
-                    >
-                      ✕
-                    </motion.button>
-                  </div>
-                </div>
-                {/* Reading Progress */}
-                <div className="absolute bottom-0 left-0 w-full h-[2px] bg-gold/10">
-                  <div
-                    className="h-full bg-gold transition-all duration-150 ease-out"
-                    style={{ width: `${scrollProgress}%` }}
-                  />
-                </div>
-              </div>
-
-              {/* Scrollable, swipeable Newspaper Body — drag left/right (touch or mouse) to turn
-                  editions, exactly like turning through a physical brief; arrow keys and the
-                  PREV/NEXT dock below cover keyboard and desktop-pointer users. */}
-              <div
-                ref={readerBodyRef}
-                className="overflow-y-auto overflow-x-hidden flex-1 custom-scrollbar relative"
-                onScroll={handleScroll}
-              >
-                {pibDigests.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center p-16 text-center">
-                    <Inbox className="w-8 h-8 text-gold/40 mb-4" />
-                    <p className="text-gold font-sans text-sm">
-                      No PIB digests ingested yet.
-                    </p>
-                  </div>
-                ) : (
-                  <AnimatePresence mode="popLayout" custom={dragDirection} initial={false}>
-                    <motion.div
-                      key={activeDigestIndex}
-                      custom={dragDirection}
-                      variants={prefersReducedMotion ? undefined : editionVariants}
-                      initial="enter"
-                      animate="center"
-                      exit="exit"
-                      transition={{ x: { type: 'spring', stiffness: 320, damping: 34 }, opacity: { duration: 0.15 } }}
-                      drag={pibDigests.length > 1 ? 'x' : false}
-                      dragDirectionLock
-                      dragConstraints={{ left: 0, right: 0 }}
-                      dragElastic={0.55}
-                      style={{ x: editionDragX }}
-                      onDragEnd={handleEditionDragEnd}
-                      className="cursor-grab active:cursor-grabbing font-sans"
-                    >
-                      <div className="px-8 pt-10 pb-6 text-center border-b border-line">
-                        <p className="font-sans text-xs font-medium text-gold mb-3">
-                          Press Information Bureau &bull; Government of India
-                          {pibDigests[activeDigestIndex]?.date && (
-                            <>
-                              {' | '}
-                              <span className="tabular-nums">
-                                {new Date(pibDigests[activeDigestIndex].date).toLocaleDateString('en-GB', {
-                                  day: '2-digit',
-                                  month: 'short',
-                                  year: 'numeric',
-                                }).toUpperCase()}
-                              </span>
-                            </>
-                          )}
-                        </p>
-                        <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-medium leading-tight text-ink mb-6 max-w-3xl mx-auto">
-                          {pibDigests[activeDigestIndex]?.title || 'Daily PIB Digest'}
-                        </h2>
-                        <div className="h-[2px] w-full max-w-md mx-auto bg-gold/40 mb-1" />
-                      </div>
-
-                      <div className="px-8 py-10 w-full">
-                        <div className="multi-column text-ink-2 first-p-drop-cap">
-                          <ReactMarkdown
-                            remarkPlugins={[remarkGfm]}
-                            rehypePlugins={[rehypeSanitize]}
-                            components={{
-                              p: ({ node, ...props }) => <p className="font-serif text-base leading-[1.7] mb-5 text-justify" {...props} />,
-                              h1: ({ node, ...props }) => <h1 className="font-serif text-2xl font-medium text-ink border-b border-line-strong pb-2 mb-4 mt-6 break-inside-avoid" {...props} />,
-                              h2: ({ node, ...props }) => <h2 className="font-sans text-lg font-semibold text-ink border-b border-line-strong pb-2 mb-4 mt-5 break-inside-avoid" {...props} />,
-                              h3: ({ node, ...props }) => <h3 className="font-sans text-base font-semibold text-ink mb-2 mt-4 break-inside-avoid" {...props} />,
-                              ul: ({ node, ...props }) => <ul className="font-serif list-square pl-5 mb-5 mt-2 text-sm leading-[1.7]" {...props} />,
-                              ol: ({ node, ...props }) => <ol className="font-serif list-decimal pl-5 mb-5 mt-2 text-sm leading-[1.7]" {...props} />,
-                              li: ({ node, ...props }) => <li className="mb-2 pl-1" {...props} />,
-                              strong: ({ node, ...props }) => <strong className="text-ink font-semibold" {...props} />,
-                              blockquote: ({ node, ...props }) => <blockquote className="font-serif border-l-[3px] border-gold/60 pl-4 py-1 italic my-5 text-ink-2 break-inside-avoid" {...props} />,
-                              table: ({ node, ...props }) => <div className="overflow-x-auto w-full mb-6 border border-line-strong break-inside-avoid"><table className="w-full tabular-nums text-xs border-collapse bg-panel/60" {...props} /></div>,
-                              thead: ({ node, ...props }) => <thead className="bg-raised font-sans" {...props} />,
-                              th: ({ node, ...props }) => <th className="font-sans text-gold font-semibold border border-line-strong p-2.5 text-left text-xs" {...props} />,
-                              td: ({ node, ...props }) => <td className="tabular-nums border border-line-strong p-2.5" {...props} />,
-                            }}
-                          >
-                            {pibDigests[activeDigestIndex]?.content || 'No content available.'}
-                          </ReactMarkdown>
-                        </div>
-                      </div>
-                    </motion.div>
-                  </AnimatePresence>
-                )}
-              </div>
-
-              {/* Edition dot navigator — animated active pill, tap to jump directly to an edition.
-                  Capped to a reasonable count so a deep archive doesn't produce an unbounded row. */}
-              {pibDigests.length > 1 && pibDigests.length <= 12 && (
-                <LayoutGroup id="pib-edition-dots">
-                  <div className="flex-shrink-0 flex items-center justify-center gap-1.5 px-4 py-2.5 border-t border-line bg-panel font-sans">
-                    {pibDigests.map((d, i) => (
-                      <button
-                        key={d.id}
-                        onClick={() => goToEdition(i)}
-                        aria-label={`Go to edition ${i + 1}`}
-                        className="relative w-6 h-3 flex items-center justify-center cursor-pointer"
-                      >
-                        {i === activeDigestIndex ? (
-                          <motion.span
-                            layoutId="pib-edition-active-dot"
-                            className="absolute inset-x-0 h-1.5 rounded-full bg-gold"
-                            transition={prefersReducedMotion ? { duration: 0 } : { type: 'spring', bounce: 0.3, duration: 0.4 }}
-                          />
-                        ) : (
-                          <span className="w-1.5 h-1.5 rounded-full bg-gold/40 hover:bg-gold/60 transition-colors" />
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </LayoutGroup>
-              )}
-
-              {/* Navigation Dock */}
-              <div className="flex-shrink-0 flex items-center justify-between px-8 py-3.5 border-t border-line-strong bg-panel font-sans">
-                <motion.button
-                  whileTap={prefersReducedMotion || activeDigestIndex === 0 ? undefined : { scale: 0.94, x: -2 }}
-                  onClick={() => goToEdition(activeDigestIndex - 1)}
-                  disabled={activeDigestIndex === 0}
-                  className="font-sans text-xs font-semibold text-gold hover:text-ink transition-colors disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer inline-flex items-center gap-1"
-                >
-                  <ChevronLeft className="w-3 h-3" />
-                  PREVIOUS EDITION
-                </motion.button>
-                <div className="font-sans text-xs text-gold">
-                  EDITION <span className="tabular-nums">{activeDigestIndex + 1}</span> OF <span className="tabular-nums">{pibDigests.length}</span>
-                </div>
-                <motion.button
-                  whileTap={prefersReducedMotion || activeDigestIndex === pibDigests.length - 1 ? undefined : { scale: 0.94, x: 2 }}
-                  onClick={() => goToEdition(activeDigestIndex + 1)}
-                  disabled={activeDigestIndex === pibDigests.length - 1}
-                  className="font-sans text-xs font-semibold text-gold hover:text-ink transition-colors disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer inline-flex items-center gap-1"
-                >
-                  NEXT EDITION
-                  <ChevronRight className="w-3 h-3" />
-                </motion.button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <PibDigestDialog isOpen={showPibModal} onClose={() => setShowPibModal(false)} />
 
       {/* ── Toast Notifications ── */}
       <AnimatePresence>
         {toastMsg && (
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ duration: 0.18 }}
             role="status"
-            className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[700] w-max max-w-[calc(100vw-2rem)] px-6 py-3 bg-raised border border-line rounded-md shadow-pop"
+            className="fixed inset-x-0 bottom-24 z-[700] mx-auto w-max max-w-[calc(100vw-2rem)] rounded-md border border-line-strong bg-raised px-4 py-2.5 text-sm text-ink shadow-pop md:bottom-8"
           >
-            <p className="text-xs text-ink font-sans leading-relaxed">{toastMsg}</p>
+            {toastMsg}
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Background Sync Toast */}
-      <AnimatePresence>
-        {showBackgroundToast && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            className="fixed bottom-20 left-1/2 -translate-x-1/2 z-[700] px-6 py-3 bg-raised border border-good/25 rounded-md shadow-pop"
-          >
-            <p className="text-xs text-good font-sans whitespace-nowrap flex items-center gap-2">
-              <RefreshCw className="w-3.5 h-3.5 animate-spin text-good" />
-              <span>Scraper dispatched. New intelligence signals will populate momentarily.</span>
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* ── Grounding Protocol & Verification Explainer Modal ── */}
       <GroundingExplainerModal
-        isOpen={groundingExplainerData.isOpen}
-        onClose={() => setGroundingExplainerData((prev) => ({ ...prev, isOpen: false }))}
-        grounding={groundingExplainerData.grounding}
-        headline={groundingExplainerData.headline}
-        source={groundingExplainerData.source}
-        claims={groundingExplainerData.claims}
+        isOpen={showGrounding}
+        onClose={() => setShowGrounding(false)}
       />
 
     </div>

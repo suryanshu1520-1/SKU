@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeSanitize from 'rehype-sanitize';
@@ -84,6 +84,17 @@ export function DrillScreen({ session, title }: { session: ReturnType<typeof use
   const left = total - done;
   const requestFinish = () => (left > 0 ? setConfirmFinish(true) : session.finishTest());
 
+  // On a phone the explanation opens under the button bar, so slide it into view next to the answers.
+  const explanationRef = useRef<HTMLElement>(null);
+  const seen = useRef({ id, locked });
+  useEffect(() => {
+    const justLocked = locked && seen.current.id === id && !seen.current.locked;
+    seen.current = { id, locked };
+    if (!justLocked || !window.matchMedia('(width < 48rem)').matches) return;
+    const below = (explanationRef.current?.getBoundingClientRect().top ?? 0) - window.innerHeight * 0.55;
+    if (below > 0) window.scrollBy({ top: below, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  }, [id, locked]);
+
   const navigator = (onPick?: () => void) => (
     <QuestionNavigator
       questions={session.questions}
@@ -154,7 +165,7 @@ export function DrillScreen({ session, title }: { session: ReturnType<typeof use
           </article>
 
           <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t border-line bg-well px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:static md:mt-6 md:border-0 md:bg-transparent md:p-0">
-            <IconButton label="Previous question" icon={ArrowLeft} disabled={index === 0} onClick={session.handlePrevious} className="size-10 border border-line-strong" />
+            <IconButton label="Previous question" icon={ArrowLeft} disabled={index === 0} onClick={session.handlePrevious} className="size-11 border md:size-10 border-line-strong" />
             <Button
               variant="secondary"
               icon={Flag}
@@ -177,7 +188,7 @@ export function DrillScreen({ session, title }: { session: ReturnType<typeof use
           </div>
 
           {locked && (
-            <section aria-label="Explanation" className="page-enter mt-8 border-t border-line pt-6">
+            <section ref={explanationRef} aria-label="Explanation" className="page-enter mt-8 border-t border-line pt-6">
               <div className="mb-3 flex items-center justify-between gap-3">
                 <h2 className="text-lg font-semibold text-ink">
                   {timedOut && !session.userAnswers[id] ? 'Time ran out' : !correct ? 'Explanation' : chosen === correct ? 'Right' : 'Not this time'}

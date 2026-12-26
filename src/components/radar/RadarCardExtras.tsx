@@ -7,7 +7,7 @@
  */
 
 import React from "react";
-import { GitFork, Flame, ArrowUpRight } from "lucide-react";
+import { Badge } from "../ui/index.tsx";
 import { useDispatchLineage, useNodeSignal } from "./useRadarV2.ts";
 import { RING_LABEL, INSTRUMENT_LABEL } from "../observatory/radar-v2/labels.ts";
 import { sourceHref, sourceLabel } from "../observatory/radar-v2/sourceLink.ts";
@@ -43,100 +43,57 @@ export function RadarCardExtras({
 
   if (variant === "edition") {
     return (
-      <div className="flex flex-wrap items-center gap-2 pt-1">
-        {/* Surge pill for DailyEdition */}
+      <>
         {hasSurge && signal && (
-          <span
-            className="inline-flex items-center gap-1 px-2 py-0.5 bg-bad/15 text-bad text-xs tabular-nums font-semibold rounded-md border border-bad/40"
-            title={`${signal.x_recent} items in the last 14 days vs ${signal.expected.toFixed(1)} expected for this syllabus node`}
-          >
-            <Flame className="w-2.5 h-2.5 text-bad" />
-            TOPIC RESURGENCE // {signal.x_recent} ITEMS / 14D (EXP {signal.expected.toFixed(1)}) · EXAM WEIGHT {signal.exam_weight.toFixed(2)}
-          </span>
+          <Badge tone="warn"><span title={`${signal.x_recent} stories in two weeks, against the usual ${signal.expected.toFixed(1)}`}>In the news a lot</span></Badge>
         )}
-
-        {/* Lineage pill for DailyEdition */}
         {hasLineage && lineage && (
           <a
             href={`/observatory?tab=ripple&program=${encodeURIComponent(lineage.program_slug)}`}
             onClick={(e) => navigateToRadar(e, lineage.program_slug)}
-            className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-teal/25 text-cyan hover:bg-teal/40 hover:text-ink border border-cyan/60 text-xs tabular-nums font-semibold rounded-md transition-colors cursor-pointer"
-            title={`View policy lineage: ${lineage.program_name}`}
           >
-            <GitFork className="w-2.5 h-2.5 text-cyan" />
-            <span>
-              [LINEAGE r{lineage.ring} // {lineage.program_name.toUpperCase()} → VIEW RADAR]
-            </span>
+            Part of {lineage.program_name}
           </a>
         )}
-      </div>
+      </>
     );
   }
 
-  // Variant === "signal" (for CurrentAffairs card)
-  const instName = lineage
-    ? (INSTRUMENT_LABEL as Record<string, string>)[lineage.instrument] ||
-      lineage.instrument
+  const instrument = lineage
+    ? (INSTRUMENT_LABEL as Record<string, string>)[lineage.instrument] || lineage.instrument
     : "";
-  const ringName = lineage ? RING_LABEL[lineage.ring] || "Stage" : "";
-  const sHref = lineage ? sourceHref(lineage.evidence) : "";
-  const sHost = lineage ? sourceLabel(lineage.evidence.source_url) : "";
+  const stage = lineage ? RING_LABEL[lineage.ring] : "";
+  const source = lineage ? sourceHref(lineage.evidence) : "";
 
   return (
-    <div className="space-y-2 pt-2 border-t border-line text-xs">
-      {/* Topic Resurgence */}
+    <div className="space-y-4 border-t border-line pt-4 text-sm">
       {hasSurge && signal && (
-        <div className="flex items-start gap-2 text-bad tabular-nums text-xs">
-          <Flame className="w-3.5 h-3.5 text-bad shrink-0 mt-0.5" />
-          <div>
-            <div className="font-semibold text-bad">
-              Topic resurgence
-            </div>
-            <div className="text-xs text-ink-2">
-              {signal.x_recent} items in the last 14 days vs{" "}
-              {signal.expected.toFixed(1)} expected for this syllabus node · Exam
-              weight {signal.exam_weight.toFixed(2)}
-            </div>
-          </div>
+        <div>
+          <p className="font-semibold text-ink">In the news more than usual</p>
+          <p className="mt-0.5 text-ink-2">
+            {signal.x_recent} stories on this topic in two weeks, against the usual {signal.expected.toFixed(1)}.
+          </p>
         </div>
       )}
-
-      {/* Policy Lineage */}
       {hasLineage && lineage && (
-        <div className="space-y-1 bg-well p-2.5 rounded-md border border-cyan/25">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-semibold text-gold text-xs">
-              {lineage.program_name} · {instName} ({ringName})
-            </span>
+        <div>
+          <p className="font-semibold text-ink">The policy behind it</p>
+          <p className="mt-0.5 text-ink-2">
+            {lineage.program_name}: {instrument}{stage ? `, ${stage.toLowerCase()}` : ""}.{lineage.gap_sentence ? ` ${lineage.gap_sentence}` : ""}
+          </p>
+          <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-ui">
             <a
               href={`/observatory?tab=ripple&program=${encodeURIComponent(lineage.program_slug)}`}
               onClick={(e) => navigateToRadar(e, lineage.program_slug)}
-              className="inline-flex items-center gap-1 text-xs tabular-nums text-cyan hover:underline"
             >
-              Open in Policy Radar <ArrowUpRight className="w-3 h-3" />
+              Open in Policy Radar
             </a>
-          </div>
-
-          {lineage.gap_sentence && (
-            <p className="text-xs text-ink-2 italic">
-              {lineage.gap_sentence}
-            </p>
-          )}
-
-          {sHref && (
-            <div className="pt-0.5">
-              <a
-                href={sHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Open source: ${sHost}`}
-                className="inline-flex items-center gap-1 text-xs tabular-nums text-cyan hover:underline"
-              >
-                <span>Source: {sHost}</span>
-                <span aria-hidden="true">↗</span>
+            {source && (
+              <a href={source} target="_blank" rel="noopener noreferrer">
+                Source: {sourceLabel(lineage.evidence.source_url)}
               </a>
-            </div>
-          )}
+            )}
+          </p>
         </div>
       )}
     </div>
