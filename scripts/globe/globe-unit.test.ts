@@ -35,7 +35,7 @@ import {
 import { renderHubSeoHtml } from '../../server-lib/seo/bot-renderer.ts';
 import { seoRouter } from '../../server-lib/seo/routes.ts';
 import { generateMainSitemap } from '../../server-lib/seo/sitemap.ts';
-import { RIVER_TRACE_CONFIG } from '../../src/components/globe/GlobeControlDock.tsx';
+import { RIVER_TRACE_CONFIG } from '../../src/components/globe/globeView.ts';
 
 const ROOT = process.cwd();
 const GEODATA_PATH = path.join(ROOT, 'public', 'assets', 'globe', 'globe_geodata.json');

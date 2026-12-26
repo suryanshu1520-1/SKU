@@ -1,7 +1,6 @@
 import React from 'react';
 import { X } from 'lucide-react';
 import type { OrographicProfile } from './geoMath';
-import type { SpatialFeature } from '../../types/earthSystems';
 import { LinkedText } from './conceptLinks';
 
 export type OrographicBarrierKey = 'himalayas' | 'western_ghats' | 'andes' | 'cascades';
@@ -16,7 +15,6 @@ export const BARRIER_FEATURE_IDS: Record<OrographicBarrierKey, string> = {
 interface OrographicCrossSectionProps {
   activeBarrier: OrographicBarrierKey;
   profiles: Record<string, OrographicProfile> | undefined;
-  feature?: SpatialFeature;
   onSelectBarrier: (key: OrographicBarrierKey) => void;
   onClose: () => void;
   /** Opens a glossary explainer (adiabatic, rain shadow…) from the text below the chart. */
@@ -49,7 +47,6 @@ const BARRIER_LABELS: Record<OrographicBarrierKey, { short: string; wind: string
 export default function OrographicCrossSection({
   activeBarrier,
   profiles,
-  feature,
   onSelectBarrier,
   onClose,
   onOpenConcept,
@@ -60,10 +57,10 @@ export default function OrographicCrossSection({
 
   // SVG coordinate space
   const width = 460;
-  const height = 164;
+  const height = 176;
   const padL = 42;
   const padR = 16;
-  const padT = 24;
+  const padT = 36;
   const padB = 26;
   const plotW = width - padL - padR;
   const plotH = height - padT - padB;
@@ -97,20 +94,12 @@ export default function OrographicCrossSection({
   return (
     <section
       data-testid="orographic-cross-section"
-      aria-label="Orographic cross-section"
-      className="w-full bg-[#071630] border border-[rgba(224,208,171,0.18)] px-4 md:px-5 pt-3.5 pb-3.5 text-[#f4ecd8]"
+      aria-label="Slice through a rain shadow"
+      className="w-full rounded-[12px] bg-[#071630] border border-[rgba(224,208,171,0.2)] px-4 md:px-5 pt-3 pb-3.5 max-md:pb-3 text-[#f4ecd8]"
     >
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-3">
-        <div className="min-w-0">
-          <h3 className="font-serif font-medium text-[19px] leading-tight">
-            {profile?.name || meta.short} cross-section
-          </h3>
-          <p className="font-sans text-[11px] text-[#8fa0b8] mt-0.5">
-            {meta.wind} → {meta.shadow}
-          </p>
-        </div>
-        <span className="flex-1" />
-        <div role="tablist" aria-label="Mountain barrier" className="flex border-b border-[rgba(224,208,171,0.14)] overflow-x-auto">
+      <div className="flex items-center gap-x-3 mb-2">
+        <h3 className="max-md:sr-only flex-1 min-w-0 font-serif text-[19px] leading-tight truncate">A slice through the {profile?.name || meta.short}</h3>
+        <div role="tablist" aria-label="Mountain barrier" className="max-md:flex-1 min-w-0 flex border-b border-[rgba(224,208,171,0.14)] overflow-x-auto">
           {(Object.keys(BARRIER_LABELS) as OrographicBarrierKey[]).map((key) => {
             const active = key === activeBarrier;
             return (
@@ -120,10 +109,10 @@ export default function OrographicCrossSection({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onSelectBarrier(key)}
-                className={`shrink-0 h-9 max-md:h-11 px-2.5 text-[13px] cursor-pointer motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-[#e0d0ab] ${
+                className={`shrink-0 h-11 px-2.5 font-sans text-[13px] cursor-pointer motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-[#e0d0ab] ${
                   active
                     ? 'text-[#f4ecd8] shadow-[inset_0_-2px_0_#e0d0ab]'
-                    : 'text-[#8fa0b8] hover:text-[#f4ecd8]'
+                    : 'text-[#a3b1c4] hover:text-[#f4ecd8]'
                 }`}
               >
                 {BARRIER_LABELS[key].short}
@@ -135,7 +124,7 @@ export default function OrographicCrossSection({
           type="button"
           onClick={onClose}
           aria-label="Close cross-section"
-          className="w-9 h-9 -mr-1.5 shrink-0 rounded-[7px] text-[#b5c1d1] hover:text-[#f4ecd8] hover:bg-[rgba(224,208,171,0.06)] inline-flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-[#e0d0ab]"
+          className="w-11 h-11 -mr-2.5 shrink-0 rounded-[7px] text-[#b5c1d1] hover:text-[#f4ecd8] hover:bg-[rgba(224,208,171,0.06)] inline-flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-[#e0d0ab]"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -159,7 +148,7 @@ export default function OrographicCrossSection({
             return (
               <g key={frac}>
                 <line x1={padL} y1={gy} x2={width - padR} y2={gy} stroke="rgba(224,208,171,0.1)" strokeDasharray="3 3" />
-                <text x={padL - 5} y={gy + 3} textAnchor="end" fill="#6e7d94" fontSize="9">
+                <text x={padL - 5} y={gy + 3} textAnchor="end" fill="#a3b1c4" fontSize="10">
                   {elevVal}m
                 </text>
               </g>
@@ -183,8 +172,8 @@ export default function OrographicCrossSection({
             strokeWidth="1.6"
             strokeDasharray="4 2"
           />
-          <text x={padL + 10} y={padT + 12} fill="#34d399" fontSize="9">
-            WINDWARD LIFT (~6.0°C/km)
+          <text x={padL} y={13} fill="#34d399" fontSize="11">
+            Windward: rises and rains
           </text>
 
           {/* Leeward dry descent arrow + rain shadow label */}
@@ -195,57 +184,51 @@ export default function OrographicCrossSection({
             strokeWidth="1.6"
             strokeDasharray="4 2"
           />
-          <text x={width - padR - 4} y={padT + 12} textAnchor="end" fill="#f87171" fontSize="9">
-            LEEWARD DESCENT (~9.8°C/km)
+          <text x={width - padR} y={13} textAnchor="end" fill="#f87171" fontSize="11">
+            Leeward: sinks and dries
           </text>
 
           {/* Crest Peak Marker */}
           {peakSample && (
             <g>
               <circle cx={peakX} cy={peakY} r="3.5" fill="#e0d0ab" stroke="#050b1a" strokeWidth="1.5" />
-              <text x={peakX} y={Math.max(padT + 12, peakY - 7)} textAnchor="middle" fill="#e0d0ab" fontSize="9" fontWeight="bold">
-                {peakSample.elev_m}m
+              <text x={peakX} y={peakY - 8} textAnchor="middle" fill="#e0d0ab" fontSize="11" fontWeight="bold">
+                {peakSample.elev_m.toLocaleString('en-IN')} m
               </text>
             </g>
           )}
 
           {/* Bottom distance axis */}
-          <text x={padL} y={height - 7} fill="#6e7d94" fontSize="9">
-            0 km ({meta.wind})
+          <text x={padL} y={height - 7} fill="#a3b1c4" fontSize="10">
+            {meta.wind}
           </text>
-          <text x={width - padR} y={height - 7} textAnchor="end" fill="#6e7d94" fontSize="9">
-            {Math.round(maxDist)} km ({meta.shadow})
+          <text x={width - padR} y={height - 7} textAnchor="end" fill="#a3b1c4" fontSize="10">
+            {meta.shadow}, {Math.round(maxDist)} km on
           </text>
         </svg>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 mt-3">
+      <div className="max-md:hidden grid grid-cols-2 gap-x-6 gap-y-2.5 mt-3">
         <div>
-          <div className="font-sans text-[12px] text-[#34d399]">Windward condensation</div>
+          <div className="font-sans text-[12px] text-[#34d399]">The windward side</div>
           <p className="font-serif text-[14px] leading-[1.45] text-[#b5c1d1] mt-0.5">
             <LinkedText
-              text={`Moist adiabatic cooling (~6.0°C/km) reaches dew point on the ${meta.wind} slope, releasing heavy orographic rain.`}
+              text={`Air pushed up the slope cools by about 6°C a kilometre until it can hold no more water, and it rains.`}
               onOpen={onOpenConcept}
             />
           </p>
         </div>
         <div>
-          <div className="font-sans text-[12px] text-[#f87171]">Leeward rain shadow</div>
+          <div className="font-sans text-[12px] text-[#f87171]">The leeward side</div>
           <p className="font-serif text-[14px] leading-[1.45] text-[#b5c1d1] mt-0.5">
             <LinkedText
-              text={`Dried air subsides and warms at the dry adiabatic rate (~9.8°C/km), leaving ${meta.shadow} in rain shadow.`}
+              text={`The dried air sinks and warms by about 10°C a kilometre, so ${meta.shadow} lies in a rain shadow.`}
               onOpen={onOpenConcept}
             />
           </p>
         </div>
       </div>
 
-      {feature && (
-        <p className="max-md:hidden mt-3 pt-3 border-t border-[rgba(224,208,171,0.1)] font-serif text-[14px] leading-[1.45] text-[#b5c1d1]">
-          <span className="font-sans text-[12px] text-[#e0d0ab] mr-2">Consequence</span>
-          <LinkedText text={feature.causal_chain.consequence} onOpen={onOpenConcept} />
-        </p>
-      )}
     </section>
   );
 }

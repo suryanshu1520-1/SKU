@@ -22,6 +22,8 @@ import {
 } from './globeLenses';
 
 interface CausalDossierPanelProps {
+  /** Closes the reading: a question about this place. */
+  question?: React.ReactNode;
   selectedFeature: SpatialFeature | null;
   selectedAnchor: HistoricalAnchor | null;
   selectedCountry: CountryCausalDossier | null;
@@ -192,6 +194,7 @@ function FactGrid({ rows }: { rows: { label: string; items: string[] }[] }) {
 }
 
 export default function CausalDossierPanel({
+  question,
   selectedFeature,
   selectedAnchor,
   selectedCountry,
@@ -302,6 +305,8 @@ export default function CausalDossierPanel({
             <CountryLinks codes={linkedCountries} onSelectCountry={onSelectCountry} />
           </section>
         )}
+
+        {activeNodeId && question}
 
         {selectedCountry && !activeNodeId && (
           <>

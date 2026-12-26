@@ -231,6 +231,10 @@ uniform sampler2D uPolLut;
 uniform float uHasIds;
 uniform float uPolMix;
 uniform float uHiOn;
+float tarkCountry(vec2 uv) {
+  vec2 v = floor(texture2D(uCountryIds, uv).rg * 255.0 + 0.5);
+  return v.r + 256.0 * v.g;
+}
 `;
 
 /** Runs after the base colour (and the detail patch) is known; before lighting. */
@@ -238,8 +242,26 @@ export const POLITICAL_GLSL_BODY = /* glsl */ `
 if (uHasIds > 0.5 && (uPolMix * uFlat > 0.001 || uHiOn > 0.5)) {
   vec3 pg = normalize(vGlobePos);
   vec2 puv = vec2(atan(-pg.z, pg.x) / (2.0 * PI) + 0.5, 0.5 + asin(clamp(pg.y, -1.0, 1.0)) / PI);
-  vec2 idv = texture2D(uCountryIds, puv).rg;
-  float cid = floor(idv.r * 255.0 + 0.5) + 256.0 * floor(idv.g * 255.0 + 0.5);
+  // Of the four nearest cells, the country with the most weight here wins: edges run smoothly
+  // between cells instead of showing them as steps
+  const vec2 idSize = vec2(4096.0, 2048.0);
+  vec2 pc = puv * idSize - 0.5;
+  vec2 pb = floor(pc);
+  vec2 pf = pc - pb;
+  vec4 ids;
+  ids.x = tarkCountry((pb + vec2(0.5, 0.5)) / idSize);
+  ids.y = tarkCountry((pb + vec2(1.5, 0.5)) / idSize);
+  ids.z = tarkCountry((pb + vec2(0.5, 1.5)) / idSize);
+  ids.w = tarkCountry((pb + vec2(1.5, 1.5)) / idSize);
+  vec4 iw = vec4((1.0 - pf.x) * (1.0 - pf.y), pf.x * (1.0 - pf.y), (1.0 - pf.x) * pf.y, pf.x * pf.y);
+  vec4 votes = vec4(
+    dot(iw, vec4(equal(ids, ids.xxxx))),
+    dot(iw, vec4(equal(ids, ids.yyyy))),
+    dot(iw, vec4(equal(ids, ids.zzzz))),
+    dot(iw, vec4(equal(ids, ids.wwww)))
+  );
+  float best = max(max(votes.x, votes.y), max(votes.z, votes.w));
+  float cid = votes.x == best ? ids.x : votes.y == best ? ids.y : votes.z == best ? ids.z : ids.w;
   float lx = (cid + 0.5) / 512.0;
   vec4 pol = texture2D(uPolLut, vec2(lx, 0.25));
   vec4 hi = texture2D(uPolLut, vec2(lx, 0.75));

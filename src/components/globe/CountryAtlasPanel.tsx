@@ -1,11 +1,16 @@
 import { useState } from 'react';
 import { ArrowUpRight, MapPin, X } from 'lucide-react';
 import { ATLAS_DRAFT_NOTE, type AtlasPlace, type CountryAtlas } from '../../data/earth-systems/country-atlas';
+import { TRADE_SOURCE_ID, fmtBillions, fmtShare, type CountryEconomy } from '../../data/earth-systems/countryEconomy';
+import { SOURCES } from '../../data/earth-systems/sources';
 
 type Tab = 'glance' | 'land' | 'grows' | 'mines' | 'trade' | 'india' | 'exam';
 
 export interface CountryAtlasPanelProps {
   dossier: CountryAtlas;
+  /** Published trade figures. Until they load, the atlas's own list of partners stands in. */
+  economy?: CountryEconomy;
+  tradeYear?: number;
   nameOf: (iso3: string) => string;
   activePinKey: string | null;
   onShowPlaces: (key: string, places: AtlasPlace[]) => void;
@@ -85,7 +90,10 @@ export default function CountryAtlasPanel(props: CountryAtlasPanelProps) {
     );
   };
 
-  const partners = props.trade === 'buys' ? d.buysFrom : d.sellsTo;
+  const side = props.trade ?? 'sells';
+  const figures = props.economy?.[side];
+  const partners: [string, number | null][] = figures?.with ?? (side === 'buys' ? d.buysFrom : d.sellsTo).map((iso) => [iso, null]);
+  const tradeSource = SOURCES[TRADE_SOURCE_ID];
 
   return (
     <aside
@@ -245,16 +253,29 @@ export default function CountryAtlasPanel(props: CountryAtlasPanelProps) {
             </p>
             {partners.length > 0 && (
               <ol className="mt-2 flex flex-wrap gap-1.5">
-                {partners.map((iso, i) => (
+                {partners.map(([iso, share]) => (
                   <li key={iso} className="h-7 px-2.5 rounded-full bg-[#0a2148] font-sans text-[13px] text-[#f4ecd8] inline-flex items-center gap-1.5">
-                    <span className="text-[#8fa0b8]">{i + 1}</span>
                     {props.nameOf(iso)}
+                    {share !== null && <span className="text-[#8fa0b8] tabular-nums">{fmtShare(share)}</span>}
                   </li>
                 ))}
               </ol>
             )}
             <section className="mt-6">
               <h3 className={heading}>{props.trade === 'buys' ? 'What it buys' : 'What it sells'}</h3>
+              {figures && (
+                <div data-testid="atlas-trade-figures" className="mt-2 pb-3 mb-3 border-b border-[rgba(224,208,171,0.1)]">
+                  <p className="font-serif text-[16px] leading-[1.45]">
+                    {fmtBillions(figures.bn)} of goods in {props.tradeYear}. Biggest: {figures.goods.slice(0, 5).map(([k, v]) => `${k} ${fmtShare(v)}`).join(', ')}.
+                  </p>
+                  <p className="mt-1 font-sans text-[12px] leading-snug text-[#8fa0b8]">
+                    <a href={tradeSource.url} target="_blank" rel="noopener noreferrer" className={`text-[#7fd6e4] hover:underline ${focusRing}`}>
+                      {tradeSource.publisher}
+                    </a>
+                    . Services are not counted. The list below is our own reading of what stands out.
+                  </p>
+                </div>
+              )}
               <ul className="mt-2 space-y-2.5">
                 {(props.trade === 'buys' ? d.imports : d.exports).map((t) => (
                   <li key={t.item} className="font-serif text-[16px] leading-[1.4]">

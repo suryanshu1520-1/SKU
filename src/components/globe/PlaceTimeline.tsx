@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronLeft, ChevronRight, History, Pause, Play } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { HISTORICAL_EVIDENCE_LAYERS } from '../../data/earth-systems/historicalEvidence';
 import { SOURCES } from '../../data/earth-systems/sources';
 import { erasAt, formatSpan, formatYear, loadPlaceHistory, tToYear, wikipediaUrl, yearToT, type PlaceEra, type PlaceHistory } from './globeHistory';
@@ -104,18 +104,14 @@ export default function PlaceTimeline({ lat, lon }: { lat: number; lon: number }
     if (target !== undefined) setYear(Math.min(NOW, target));
   };
 
-  if (failed) return null;
+  if (failed) return <p className="font-serif text-[15px] text-[#b5c1d1]">The historical record did not load.</p>;
 
   return (
-    <section data-testid="place-timeline" className="mb-6">
-      <h3 className="font-sans text-[13px] font-semibold text-[#e0d0ab] flex items-center gap-1.5">
-        <History className="w-3.5 h-3.5 text-[#5fc4d4]" aria-hidden="true" />
-        Through time
-      </h3>
-      {!history && <p className="mt-2 font-serif text-[15px] text-[#8fa0b8]">Reading the historical record…</p>}
+    <section data-testid="place-timeline">
+      {!history && <p className="font-serif text-[15px] text-[#a3b1c4]">Reading the historical record…</p>}
       {history && (
         <>
-          <div className="mt-2 flex items-baseline justify-between gap-3">
+          <div className="flex items-center justify-between gap-3">
             <p data-testid="place-timeline-year" aria-live="polite" className="font-serif text-[26px] leading-none tabular-nums text-[#f4ecd8]">
               {year >= NOW ? 'Today' : formatYear(year)}
             </p>
@@ -124,7 +120,7 @@ export default function PlaceTimeline({ lat, lon }: { lat: number; lon: number }
                 type="button"
                 aria-label="Previous change of ruler"
                 onClick={() => jump(-1)}
-                className={`w-8 h-8 rounded-full inline-flex items-center justify-center text-[#b5c1d1] hover:text-[#f4ecd8] hover:bg-[rgba(224,208,171,0.08)] cursor-pointer ${focusRing}`}
+                className={`w-11 h-11 rounded-full inline-flex items-center justify-center text-[#b5c1d1] hover:text-[#f4ecd8] hover:bg-[rgba(224,208,171,0.08)] cursor-pointer ${focusRing}`}
               >
                 <ChevronLeft className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -134,7 +130,7 @@ export default function PlaceTimeline({ lat, lon }: { lat: number; lon: number }
                 aria-label={playing ? 'Pause' : 'Play through time'}
                 disabled={first === null}
                 onClick={() => setPlaying((p) => !p)}
-                className={`w-8 h-8 rounded-full inline-flex items-center justify-center bg-[rgba(95,196,212,0.12)] text-[#a6e3ee] hover:bg-[rgba(95,196,212,0.22)] disabled:opacity-40 cursor-pointer ${focusRing}`}
+                className={`w-11 h-11 rounded-full inline-flex items-center justify-center bg-[rgba(95,196,212,0.12)] text-[#a6e3ee] hover:bg-[rgba(95,196,212,0.22)] disabled:opacity-40 cursor-pointer ${focusRing}`}
               >
                 {playing ? <Pause className="w-3.5 h-3.5" aria-hidden="true" /> : <Play className="w-3.5 h-3.5" aria-hidden="true" />}
               </button>
@@ -142,7 +138,7 @@ export default function PlaceTimeline({ lat, lon }: { lat: number; lon: number }
                 type="button"
                 aria-label="Next change of ruler"
                 onClick={() => jump(1)}
-                className={`w-8 h-8 rounded-full inline-flex items-center justify-center text-[#b5c1d1] hover:text-[#f4ecd8] hover:bg-[rgba(224,208,171,0.08)] cursor-pointer ${focusRing}`}
+                className={`w-11 h-11 rounded-full inline-flex items-center justify-center text-[#b5c1d1] hover:text-[#f4ecd8] hover:bg-[rgba(224,208,171,0.08)] cursor-pointer ${focusRing}`}
               >
                 <ChevronRight className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -151,7 +147,7 @@ export default function PlaceTimeline({ lat, lon }: { lat: number; lon: number }
 
           {/* The ribbon: every state on record here, with the slider laid over it */}
           <div className="relative mt-3 select-none">
-            <div className="relative rounded-[6px] bg-[#050b1a] border border-[rgba(224,208,171,0.12)] overflow-hidden" style={{ height: lanes * 9 + 10 }}>
+            <div className="relative rounded-[6px] bg-[#050b1a] border border-[rgba(224,208,171,0.12)] overflow-hidden" style={{ height: Math.max(24, lanes * 9 + 10) }}>
               {placed.map((e, i) => {
                 const x0 = yearToT(e.from) * 100;
                 const x1 = yearToT(Math.min(NOW, e.to + 1)) * 100;
@@ -206,7 +202,7 @@ export default function PlaceTimeline({ lat, lon }: { lat: number; lon: number }
               {TICKS.map((t) => (
                 <span
                   key={t}
-                  className="absolute -translate-x-1/2 font-sans text-[11px] text-[#6e7d94] tabular-nums whitespace-nowrap first:translate-x-0 last:-translate-x-full"
+                  className="absolute -translate-x-1/2 font-sans text-[11px] text-[#8fa0b8] tabular-nums whitespace-nowrap first:translate-x-0 last:-translate-x-full"
                   style={{ left: `${yearToT(t) * 100}%` }}
                 >
                   {t === 2024 ? 'Now' : t === 0 ? '1 CE' : t < 0 ? `${-t} BCE` : t}
@@ -271,7 +267,7 @@ export default function PlaceTimeline({ lat, lon }: { lat: number; lon: number }
                         setPlaying(false);
                         setYear(ev.year);
                       }}
-                      className={`text-left font-sans text-[13px] text-[#a6e3ee] hover:text-[#d8f1ff] cursor-pointer rounded-[2px] ${focusRing}`}
+                      className={`min-h-11 text-left font-sans text-[13px] text-[#a6e3ee] hover:text-[#d8f1ff] cursor-pointer rounded-[2px] ${focusRing}`}
                     >
                       {ev.era} · {ev.name}
                     </button>
@@ -296,7 +292,7 @@ export default function PlaceTimeline({ lat, lon }: { lat: number; lon: number }
 
           {eras.length > 0 && (
             <details className="mt-3 group">
-              <summary className={`cursor-pointer list-none font-sans text-[13px] text-[#7fd6e4] hover:text-[#b5eef6] rounded-[4px] ${focusRing}`}>
+              <summary className={`min-h-11 flex items-center cursor-pointer list-none font-sans text-[13px] text-[#7fd6e4] hover:text-[#b5eef6] rounded-[4px] ${focusRing}`}>
                 <span className="group-open:hidden">All {eras.length} states on record here</span>
                 <span className="hidden group-open:inline">Hide the list</span>
               </summary>
@@ -309,7 +305,7 @@ export default function PlaceTimeline({ lat, lon }: { lat: number; lon: number }
                         setPlaying(false);
                         setYear(e.from);
                       }}
-                      className={`w-full min-h-8 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-left hover:bg-[rgba(224,208,171,0.06)] cursor-pointer ${focusRing}`}
+                      className={`w-full min-h-11 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-left hover:bg-[rgba(224,208,171,0.06)] cursor-pointer ${focusRing}`}
                     >
                       <span aria-hidden="true" className="w-2 h-2 rounded-full shrink-0" style={{ background: eraColour(e.name) }} />
                       <span className="flex-1 font-sans text-[13px] text-[#f4ecd8]">{e.name}</span>
@@ -321,7 +317,7 @@ export default function PlaceTimeline({ lat, lon }: { lat: number; lon: number }
             </details>
           )}
 
-          <p className="mt-3 font-sans text-[11.5px] leading-[1.45] text-[#6e7d94]">
+          <p className="mt-3 font-sans text-[11.5px] leading-[1.45] text-[#8fa0b8]">
             Borders from{' '}
             <a href={history.source.url} target="_blank" rel="noopener noreferrer" className={`underline underline-offset-2 hover:text-[#b5c1d1] ${focusRing}`}>
               Cliopatria
