@@ -273,11 +273,11 @@ export function getItczLatitude(lonDeg: number, month: number): number {
   const baseLat = 3.0 + seasonal * 8.0;
 
   // Regional land-sea thermal asymmetry bumps:
-  // South/East Asia (55E..120E) pulls ITCZ dramatically north in summer (up to +26N)
+  // South/East Asia (55E..120E) pulls ITCZ dramatically north in summer (to about 25N, over the Ganga plain, in July)
   const asiaDist = Math.abs(lonDeg - 82);
   const asiaBump =
     asiaDist < 42 && seasonal > -0.2
-      ? Math.cos((asiaDist / 42) * (Math.PI / 2)) * Math.max(0, seasonal + 0.15) * 16.5
+      ? Math.cos((asiaDist / 42) * (Math.PI / 2)) * Math.max(0, seasonal + 0.15) * 12.2
       : 0;
 
   // West/Central Africa (15W..45E) pulls ITCZ up to ~18N in JJA and ~10S in DJF

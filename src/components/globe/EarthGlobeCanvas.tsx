@@ -1,4 +1,5 @@
 import DeepTimeLayer from './DeepTimeLayer';
+import DistrictOutline from './DistrictOutline';
 import SailLayer from './SailLayer';
 import OscillationLayer from './OscillationLayer';
 import type { IodPhase } from '../../data/earth-systems/oscillations';
@@ -43,13 +44,12 @@ import {
   type ElevGrid,
   type GlobeGeodata,
 } from './geoMath';
-import type { EnsoPhase, RiverTraceKey } from './GlobeControlDock';
-import { RIVER_TRACE_CONFIG } from './GlobeControlDock';
+import type { EnsoPhase, RiverTraceKey } from './globeView';
+import { RIVER_TRACE_CONFIG } from './globeView';
 import type { OrographicBarrierKey } from './OrographicCrossSection';
 import { BARRIER_FEATURE_IDS } from './OrographicCrossSection';
 import type { GlobeLabel } from './globeLenses';
 import type { Atlas, MapLayerKey } from './globeAtlas';
-import { DEFAULT_MAP_LAYERS } from './globeAtlas';
 import {
   flatState,
   flatUniforms,
@@ -75,6 +75,7 @@ import {
   type PoliticalColourBy,
   type PoliticalData,
 } from './globePolitical';
+import { SatelliteTiles } from './globeTiles';
 import { DetailPatchLoader,
   Atmosphere,
   CloudLayer,
@@ -108,7 +109,27 @@ export interface StoryPin {
   active: boolean;
 }
 
+/** What the zoom buttons and the arrow keys drive. */
+/** Ranges raised by collisions that ended long ago. */
+const OLD_BELTS = new Set(['feat_ural_mountains', 'feat_appalachians_barrier', 'feat_eastern_ghats']);
+
+export interface GlobeApi {
+  /** Turn the globe (or slide the map) by a share of what is on screen: +x east, +y north. */
+  turn: (x: number, y: number) => void;
+  /** Under 1 comes closer, over 1 stands back. */
+  zoom: (factor: number) => void;
+  /** The place in the middle of the view. */
+  centre: () => [number, number] | null;
+  /** Where the camera has settled, in the terms a fly-to takes; null while it is still travelling. */
+  settled: () => { at: [number, number]; dist: number } | null;
+}
+
 interface EarthGlobeCanvasProps {
+  apiRef?: React.MutableRefObject<GlobeApi | null>;
+  /** Share of the height a panel covers from below (phones): the view centres in what is left. */
+  coveredBelow?: number;
+  /** The share of the view a side panel hides on the right */
+  coveredRight?: number;
   geodata: GlobeGeodata | null;
   layerVisibility: Record<EarthSystemLayer, boolean>;
   morphInfluence: number;
@@ -133,7 +154,7 @@ interface EarthGlobeCanvasProps {
   labels?: GlobeLabel[];
   /** Reference map data (borders, cities, states...). */
   atlas?: Atlas | null;
-  mapLayers?: Record<MapLayerKey, boolean>;
+  mapLayers: Record<MapLayerKey, boolean>;
   /** Pinned place being read, if any. */
   placePin?: [number, number] | null;
   /** Click on bare ground or sea: read that place. */
@@ -165,6 +186,8 @@ interface EarthGlobeCanvasProps {
   lessonLine?: { drawn: LatLon[]; truth: LatLon[] | null } | null;
   /** Deep Time: which reconstruction (millions of years ago) to draw, or null for none. */
   deepTimeMa?: number | null;
+  /** A point whose Indian district gets outlined. */
+  districtSpot?: LatLon | null;
   /** Physical (relief) or political (country fills) map; political shows once the map is flat. */
   mapStyle?: MapStyle;
   colourBy?: PoliticalColourBy;
@@ -330,7 +353,9 @@ function LabelProjector({
     const flat = getFlat();
     // Nothing moved since the last pass: the labels are already right
     const e = camera.matrixWorld.elements;
-    const key = `${e[12].toFixed(5)},${e[13].toFixed(5)},${e[14].toFixed(5)},${e[0].toFixed(5)},${e[5].toFixed(5)},${e[10].toFixed(5)},${e[1].toFixed(5)},${flat.toFixed(4)},${size.width},${size.height},${(camera as THREE.PerspectiveCamera).zoom}`;
+    // How far a panel has slid the picture aside
+    const slid = camera.projectionMatrix.elements;
+    const key = `${slid[8].toFixed(5)},${slid[9].toFixed(5)},${e[12].toFixed(5)},${e[13].toFixed(5)},${e[14].toFixed(5)},${e[0].toFixed(5)},${e[5].toFixed(5)},${e[10].toFixed(5)},${e[1].toFixed(5)},${flat.toFixed(4)},${size.width},${size.height},${(camera as THREE.PerspectiveCamera).zoom}`;
     if (key === state.key) return;
     state.key = key;
 
@@ -453,7 +478,7 @@ const GlobeLabelLayer = memo(function GlobeLabelLayer({
   onOpenConcept?: (id: string) => void;
 }) {
   return (
-    <div ref={layerRef} className="pointer-events-none absolute inset-0 z-10 overflow-hidden [contain:strict]" aria-label="Map labels">
+    <div ref={layerRef} className="pointer-events-none absolute inset-0 z-10 overflow-hidden [contain:strict]" role="group" aria-label="Map labels">
       {labels.map((l) => {
         const base = 'absolute left-0 top-0 whitespace-nowrap [visibility:hidden]';
         if (l.kind === 'city') {
@@ -494,7 +519,7 @@ const GlobeLabelLayer = memo(function GlobeLabelLayer({
               key={l.key}
               type="button"
               onClick={() => onSelectRiver(l.riverId as string)}
-              className={`${base} pointer-events-auto px-1 rounded-[4px] cursor-pointer ${LABEL_CLASS.river} hover:text-[#d8f1ff] hover:bg-[rgba(7,22,48,0.7)] focus-visible:outline-2 focus-visible:outline-[#8fd0f0] ${
+              className={`${base} pointer-events-auto min-h-6 px-1 rounded-[4px] cursor-pointer ${LABEL_CLASS.river} hover:text-[#d8f1ff] hover:bg-[rgba(7,22,48,0.7)] focus-visible:outline-2 focus-visible:outline-[#8fd0f0] ${
                 l.state === 'selected' ? 'text-[#e8f7ff] font-semibold bg-[rgba(7,22,48,0.85)]' : ''
               } [text-shadow:0_0_4px_#050b1a,0_0_10px_#050b1a]`}
             >
@@ -970,12 +995,17 @@ interface GlobeSceneProps {
   mapLayers: Record<MapLayerKey, boolean>;
   placePin: [number, number] | null;
   pickRef: React.MutableRefObject<((ndcX: number, ndcY: number) => [number, number] | null) | null>;
+  coveredBelow?: number;
+  /** The share of the view a side panel hides on the right */
+  coveredRight?: number;
+  apiRef?: React.MutableRefObject<GlobeApi | null>;
   viewMode: ViewMode;
   mapProjection: MapProjection;
   dayNight: { on: boolean; hourUtc: number };
   measurePoints: LatLon[];
   lessonLine: { drawn: LatLon[]; truth: LatLon[] | null } | null;
   deepTimeMa: number | null;
+  districtSpot: LatLon | null;
   mapStyle: MapStyle;
   colourBy: PoliticalColourBy;
   bloc: string;
@@ -1013,12 +1043,16 @@ function GlobeScene({
   mapLayers,
   placePin,
   pickRef,
+  apiRef,
+  coveredBelow = 0,
+  coveredRight = 0,
   viewMode,
   mapProjection,
   dayNight,
   measurePoints,
   lessonLine,
   deepTimeMa,
+  districtSpot,
   mapStyle,
   colourBy,
   bloc,
@@ -1083,11 +1117,17 @@ function GlobeScene({
     distTo: 1.5,
     maxDist: 4,
     mapFly: null as null | { target: THREE.Vector3; dist: number },
+    /** A flight under way when the map was asked for: finished once the map has opened. */
+    flyNext: null as null | { lat: number; lon: number; dist: number },
   });
 
   // Trigger fly-to whenever cameraTargetLatLon or flyNonce changes
+  const lastFly = useRef<{ to: [number, number] | null; nonce: number | undefined }>({ to: null, nonce: undefined });
   useEffect(() => {
     if (!cameraTargetLatLon) return;
+    // Clearing a selection also clears its distance; that alone must not fly back to an old target
+    if (lastFly.current.to === cameraTargetLatLon && lastFly.current.nonce === flyNonce) return;
+    lastFly.current = { to: cameraTargetLatLon, nonce: flyNonce };
     const [lat, lon] = cameraTargetLatLon;
     const v = viewRef.current;
     if (v.mode === 'map' && !v.moving && controlsRef.current) {
@@ -1139,6 +1179,8 @@ function GlobeScene({
     (toMap: boolean) => {
       const v = viewRef.current;
       const controls = controlsRef.current;
+      const going = toMap && !v.moving && flyStateRef.current.active ? lastFly.current.to : null;
+      v.flyNext = going ? { lat: going[0], lon: going[1], dist: (flyStateRef.current.targetDist / (isPortrait ? 1.3 : 1) - 1) * 1.5 } : null;
       flyStateRef.current.active = false;
       v.mapFly = null;
       const now = performance.now() / 1000;
@@ -1188,7 +1230,7 @@ function GlobeScene({
       v.mode = toMap ? 'map' : 'globe';
       setControlsMode('moving');
     },
-    [camera, mapProjection, prefersReducedMotion, scratch]
+    [camera, mapProjection, prefersReducedMotion, scratch, isPortrait]
   );
 
   useEffect(() => {
@@ -1285,6 +1327,81 @@ function GlobeScene({
       pickRef.current = null;
     };
   }, [camera, unitSphere, pickRef]);
+  // Whatever a panel or the strip covers, the picture slides so its middle stays in sight
+  const coveredRef = useRef({ below: 0, right: 0 });
+  useFrame((_, dt) => {
+    const now = coveredRef.current;
+    if (now.below === coveredBelow && now.right === coveredRight) return;
+    const k = 1 - Math.exp(-dt * 9);
+    const toward = (from: number, to: number) => (prefersReducedMotion || Math.abs(to - from) < 0.002 ? to : from + (to - from) * k);
+    now.below = toward(now.below, coveredBelow);
+    now.right = toward(now.right, coveredRight);
+    const cam = camera as THREE.PerspectiveCamera;
+    if (now.below === 0 && now.right === 0) cam.clearViewOffset();
+    else cam.setViewOffset(size.width, size.height, (now.right * size.width) / 2, (now.below * size.height) / 2, size.width, size.height);
+  });
+
+  // Buttons and arrow keys glide through the same fly-to the rest of the page uses
+  useEffect(() => {
+    if (!apiRef) return;
+    const mapFly = () => {
+      const v = viewRef.current;
+      const t = controlsRef.current!.target;
+      v.mapFly ??= { target: t.clone(), dist: camera.position.distanceTo(t) };
+      return v.mapFly;
+    };
+    const globeFly = () => {
+      const fly = flyStateRef.current;
+      if (!fly.active) {
+        scratch.flyDir.copy(camera.position).normalize();
+        fly.targetDist = camera.position.length();
+        fly.active = true;
+      }
+      return fly;
+    };
+    apiRef.current = {
+      turn: (x, y) => {
+        const v = viewRef.current;
+        if (v.moving || !controlsRef.current) return;
+        if (v.mode === 'map') {
+          const f = mapFly();
+          const step = f.dist * fovHalfTan * 2;
+          f.target.addScaledVector(flatUniforms.uFlatE.value, x * step);
+          f.target.y += y * step;
+          return;
+        }
+        const fly = globeFly();
+        const { lat, lon } = vector3ToLatLon(scratch.flyDir.x, scratch.flyDir.y, scratch.flyDir.z);
+        const deg = Math.min(100, (fly.targetDist - 1) * fovHalfTan * 2 * (180 / Math.PI));
+        const nextLat = THREE.MathUtils.clamp(lat + y * deg, -80, 80);
+        const nextLon = lon + (x * deg) / Math.max(0.35, Math.cos(nextLat * DEG));
+        scratch.flyDir.set(...latLonToVector3(nextLat, nextLon, 1)).normalize();
+      },
+      zoom: (factor) => {
+        const v = viewRef.current;
+        if (v.moving || !controlsRef.current) return;
+        if (v.mode === 'map') {
+          const f = mapFly();
+          f.dist = THREE.MathUtils.clamp(f.dist * factor, 0.12, v.maxDist);
+          return;
+        }
+        const fly = globeFly();
+        fly.targetDist = THREE.MathUtils.clamp(1 + (fly.targetDist - 1) * factor, 1.35, 4.8);
+      },
+      centre: () => pickRef.current?.(-coveredRef.current.right, coveredRef.current.below) ?? null,
+      settled: () => {
+        const v = viewRef.current;
+        const at = pickRef.current?.(-coveredRef.current.right, coveredRef.current.below);
+        if (!at || v.moving || v.mapFly || v.flyNext || flyStateRef.current.active || !controlsRef.current) return null;
+        const dist = v.mode === 'map' ? 1 + camera.position.distanceTo(controlsRef.current.target) / 1.5 : camera.position.length() / (isPortrait ? 1.3 : 1);
+        return { at, dist };
+      },
+    };
+    return () => {
+      apiRef.current = null;
+    };
+  }, [apiRef, camera, scratch, fovHalfTan, pickRef, isPortrait]);
+
   // Rivers of order 3 and up as a fine reference layer (the Rivers lens draws its own traced ones)
   const referenceRivers = useMemo(
     () => (geodata?.rivers ?? []).filter((r) => r.strahler_order >= 3).map((r) => r.coords_mouth_to_source),
@@ -1826,6 +1943,11 @@ function GlobeScene({
           camera.lookAt(0, 0, 0);
         } else {
           flatUniforms.uFlat.value = 1;
+          if (v.flyNext) {
+            const { lat, lon, dist } = v.flyNext;
+            v.mapFly = { target: planePointFor(new THREE.Vector3(), lat, lon, 0), dist: THREE.MathUtils.clamp(dist, 0.35, v.maxDist) };
+            v.flyNext = null;
+          }
         }
         setControlsMode(v.mode);
       }
@@ -1865,9 +1987,9 @@ function GlobeScene({
         tx += k;
       }
       flatUniforms.uFlatShift.value = tx;
-      // Keep the map in the frame vertically
+      // Keep the map in the frame vertically, the frame being what the strip and the top bar leave
       const dist = camera.position.distanceTo(t);
-      const lim = Math.max(0, projY(Math.PI / 2) - dist * fovHalfTan * 0.92);
+      const lim = Math.max(0, projY(Math.PI / 2) - dist * fovHalfTan * (0.92 * (1 - coveredRef.current.below) - 0.18));
       const ty = THREE.MathUtils.clamp(t.y, -lim, lim);
       if (ty !== t.y) {
         camera.position.y += ty - t.y;
@@ -2047,9 +2169,11 @@ function GlobeScene({
       <OscillationLayer ensoPhase={ensoPhase} iodPhase={iodPhase} on />
       <SailLayer />
       <DeepTimeLayer ma={deepTimeMa} />
+      <DistrictOutline at={districtSpot} morphInfluence={morphInfluence} elevGrid={elevGrid} />
       <StoryMarkers pins={storyPins} morphInfluence={morphInfluence} elevGrid={elevGrid} />
       <PoliticalLayer atlas={atlas} mapStyle={mapStyle} colourBy={colourBy} bloc={bloc} highlight={highlight} />
       <DetailPatchLoader />
+      <SatelliteTiles pickRef={pickRef} enabled={!(viewMode === 'map' && mapStyle === 'political')} />
       <Atmosphere />
 
       {/* Layer 2: Interactive Tectonic Boundaries & Volcanoes */}
@@ -2061,6 +2185,8 @@ function GlobeScene({
           dimmed={isCausalIsolated}
         />
         {tectonicLines.map(({ feat, points }) => {
+          // An old belt inside a plate is not a plate edge: drawn only while it is being read about
+          if (OLD_BELTS.has(feat.id) && selectedNodeId !== feat.id && !(isCausalIsolated && illuminatedIds.has(feat.id))) return null;
           const illuminated = !isCausalIsolated || illuminatedIds.has(feat.id);
           const selected = selectedNodeId === feat.id;
           const isDiv = feat.physical_metrics?.boundary_type === 'divergent';
@@ -2515,18 +2641,13 @@ function GlobeScene({
               const ang = (a / 48) * Math.PI * 2;
               ring.push([zone.lat + Math.sin(ang) * zone.radius_deg, zone.lon + (Math.cos(ang) * zone.radius_deg) / Math.max(0.35, Math.cos((zone.lat * Math.PI) / 180))]);
             }
+            const points = generateCoupledCurvePoints(ring, morphInfluence, LAYER_OFFSETS.historical_chokepoints + 0.004, elevGrid, 2);
+            // A dark edge under the sand line, so it reads over pale land as well as over the sea
             return (
-              <Line
-                key={`${historicalEvidence.id}-reach-${zi}`}
-                points={generateCoupledCurvePoints(ring, morphInfluence, LAYER_OFFSETS.historical_chokepoints + 0.004, elevGrid, 2)}
-                color="#e0d0ab"
-                lineWidth={1.6}
-                dashed
-                dashSize={0.02}
-                gapSize={0.018}
-                transparent
-                opacity={0.4}
-              />
+              <group key={`${historicalEvidence.id}-reach-${zi}`}>
+                <Line points={points} color="#050b1a" lineWidth={4.4} dashed dashSize={0.02} gapSize={0.018} transparent opacity={0.55} renderOrder={5} />
+                <Line points={points} color="#f0dfb6" lineWidth={2.2} dashed dashSize={0.02} gapSize={0.018} transparent opacity={0.95} renderOrder={6} />
+              </group>
             );
           })}
           {historicalEvidence.treaty_polylines?.map((line, li) => (
@@ -2567,6 +2688,25 @@ export default function EarthGlobeCanvas(props: EarthGlobeCanvasProps) {
   const labels = props.labels ?? NO_LABELS;
   const { onPickPlace } = props;
   const downAt = useRef<[number, number] | null>(null);
+  const localApi = useRef<GlobeApi | null>(null);
+  const apiRef = props.apiRef ?? localApi;
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const api = apiRef.current;
+    if (!api || e.ctrlKey || e.metaKey || e.altKey) return;
+    const step = e.shiftKey ? 0.3 : 0.12;
+    if (e.key === 'ArrowLeft') api.turn(-step, 0);
+    else if (e.key === 'ArrowRight') api.turn(step, 0);
+    else if (e.key === 'ArrowUp') api.turn(0, step);
+    else if (e.key === 'ArrowDown') api.turn(0, -step);
+    else if (e.key === '+' || e.key === '=') api.zoom(0.75);
+    else if (e.key === '-' || e.key === '_') api.zoom(1.33);
+    else if (e.key === 'Enter' || e.key === ' ') {
+      const c = api.centre();
+      if (c && onPickPlace) onPickPlace(c[0], c[1]);
+    } else return;
+    e.preventDefault();
+  };
 
   // Start already facing the opening region instead of flying in from the North Atlantic
   const initialCameraPosition = useMemo<[number, number, number]>(() => {
@@ -2667,74 +2807,100 @@ export default function EarthGlobeCanvas(props: EarthGlobeCanvasProps) {
       }}
       className="relative w-full h-full overflow-hidden select-none bg-[radial-gradient(ellipse_at_50%_45%,#0b1d3d_0%,#071630_38%,#050b1a_72%)]"
     >
-      <WebGLErrorBoundary onError={props.onWebGLError} fallback={props.fallbackUI}>
-        <Canvas
-          dpr={[1, 2]}
-          camera={{ position: initialCameraPosition, fov: 42, near: 0.05, far: 50 }}
-          gl={{ antialias: true, powerPreference: 'high-performance', alpha: true }}
-          onPointerMissed={(e) => {
-            // A click that hit no interactive line or marker: read the ground under it
-            if (props.pickEveryClick || !onPickPlace || !pickRef.current || !wrapperRef.current) return;
-            const rect = wrapperRef.current.getBoundingClientRect();
-            const x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-            const y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-            const hit = pickRef.current(x, y);
-            if (hit) onPickPlace(hit[0], hit[1]);
-          }}
-          onCreated={({ gl }) => {
-            gl.setClearColor(0x000000, 0);
-            if (!gl.getContext()) {
-              props.onWebGLError('WebGL rendering context could not be initialized.');
-            }
-          }}
-        >
-          <Suspense fallback={null}>
-            <GlobeScene
-              geodata={props.geodata}
-              layerVisibility={props.layerVisibility}
-              morphInfluence={props.morphInfluence}
-              activeMonth={props.activeMonth}
-              ensoPhase={props.ensoPhase}
-              iodPhase={props.iodPhase ?? 'neutral'}
-              activeOrographicBarrier={props.activeOrographicBarrier}
-              activeRiverKey={props.activeRiverKey}
-              selectedNodeId={props.selectedNodeId}
-              illuminatedIds={props.illuminatedIds}
-              cameraTargetLatLon={props.cameraTargetLatLon}
-              cameraDistance={props.cameraDistance ?? null}
-              flyNonce={props.flyNonce}
-              onSelectNode={props.onSelectNode}
-              onSelectOrographic={props.onSelectOrographic}
-              onGlbLoaded={props.onGlbLoaded}
-              onHover={setHoverInfo}
-              atlas={props.atlas ?? null}
-              mapLayers={props.mapLayers ?? DEFAULT_MAP_LAYERS}
-              placePin={props.placePin ?? null}
-              pickRef={pickRef}
-              viewMode={props.viewMode ?? 'globe'}
-              mapProjection={props.mapProjection ?? 'equirect'}
-              dayNight={props.dayNight ?? NO_DAY_NIGHT}
-              measurePoints={props.measurePoints ?? NO_POINTS}
-              lessonLine={props.lessonLine ?? null}
-              deepTimeMa={props.deepTimeMa ?? null}
-              mapStyle={props.mapStyle ?? 'physical'}
-              colourBy={props.colourBy ?? 'countries'}
-              bloc={props.bloc ?? 'asean'}
-              highlight={props.highlight ?? NO_HIGHLIGHT}
-              arcs={props.arcs ?? NO_ARCS}
-              riverNet={props.riverNet ?? null}
-              riverFocus={props.riverFocus ?? null}
-              biomesOn={props.biomesOn ?? false}
-              biomeFocus={props.biomeFocus ?? 0}
-              soilsOn={props.soilsOn ?? false}
-              storyPins={props.storyPins ?? EMPTY_STORY}
-              seaLevelM={props.seaLevelM ?? 0}
-              historicalEvidence={props.historicalEvidence ?? null}
-            />
-          </Suspense>
-          <LabelProjector labels={labels} layerRef={labelLayerRef} />
-        </Canvas>
-      </WebGLErrorBoundary>
+      <div
+        id="globe-view"
+        data-testid="globe-view"
+        role="application"
+        tabIndex={0}
+        aria-label={props.viewMode === 'map' ? 'World map' : 'Globe'}
+        aria-describedby="globe-view-keys"
+        onKeyDown={handleKeyDown}
+        className="group absolute inset-0 outline-none"
+      >
+        <WebGLErrorBoundary onError={props.onWebGLError} fallback={props.fallbackUI}>
+          <Canvas
+            dpr={[1, 2]}
+            camera={{ position: initialCameraPosition, fov: 42, near: 0.05, far: 50 }}
+            gl={{ antialias: true, powerPreference: 'high-performance', alpha: true }}
+            onPointerMissed={(e) => {
+              // A click that hit no interactive line or marker: read the ground under it
+              if (props.pickEveryClick || !onPickPlace || !pickRef.current || !wrapperRef.current) return;
+              const rect = wrapperRef.current.getBoundingClientRect();
+              const x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+              const y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+              const hit = pickRef.current(x, y);
+              if (hit) onPickPlace(hit[0], hit[1]);
+            }}
+            onCreated={({ gl }) => {
+              gl.setClearColor(0x000000, 0);
+              if (!gl.getContext()) {
+                props.onWebGLError('WebGL rendering context could not be initialized.');
+              }
+            }}
+          >
+            <Suspense fallback={null}>
+              <GlobeScene
+                geodata={props.geodata}
+                layerVisibility={props.layerVisibility}
+                morphInfluence={props.morphInfluence}
+                activeMonth={props.activeMonth}
+                ensoPhase={props.ensoPhase}
+                iodPhase={props.iodPhase ?? 'neutral'}
+                activeOrographicBarrier={props.activeOrographicBarrier}
+                activeRiverKey={props.activeRiverKey}
+                selectedNodeId={props.selectedNodeId}
+                illuminatedIds={props.illuminatedIds}
+                cameraTargetLatLon={props.cameraTargetLatLon}
+                cameraDistance={props.cameraDistance ?? null}
+                flyNonce={props.flyNonce}
+                onSelectNode={props.onSelectNode}
+                onSelectOrographic={props.onSelectOrographic}
+                onGlbLoaded={props.onGlbLoaded}
+                onHover={setHoverInfo}
+                atlas={props.atlas ?? null}
+                mapLayers={props.mapLayers}
+                placePin={props.placePin ?? null}
+                pickRef={pickRef}
+              apiRef={apiRef}
+              coveredBelow={props.coveredBelow}
+              coveredRight={props.coveredRight}
+                viewMode={props.viewMode ?? 'globe'}
+                mapProjection={props.mapProjection ?? 'equirect'}
+                dayNight={props.dayNight ?? NO_DAY_NIGHT}
+                measurePoints={props.measurePoints ?? NO_POINTS}
+                lessonLine={props.lessonLine ?? null}
+                deepTimeMa={props.deepTimeMa ?? null}
+                districtSpot={props.districtSpot ?? null}
+                mapStyle={props.mapStyle ?? 'physical'}
+                colourBy={props.colourBy ?? 'countries'}
+                bloc={props.bloc ?? 'asean'}
+                highlight={props.highlight ?? NO_HIGHLIGHT}
+                arcs={props.arcs ?? NO_ARCS}
+                riverNet={props.riverNet ?? null}
+                riverFocus={props.riverFocus ?? null}
+                biomesOn={props.biomesOn ?? false}
+                biomeFocus={props.biomeFocus ?? 0}
+                soilsOn={props.soilsOn ?? false}
+                storyPins={props.storyPins ?? EMPTY_STORY}
+                seaLevelM={props.seaLevelM ?? 0}
+                historicalEvidence={props.historicalEvidence ?? null}
+              />
+            </Suspense>
+            <LabelProjector labels={labels} layerRef={labelLayerRef} />
+          </Canvas>
+        </WebGLErrorBoundary>
+        {/* Keyboard use: a ring round the view, and a cross on the spot Enter will read */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden group-focus-visible:block">
+          <div className="absolute inset-[3px] rounded-[10px] border-2 border-[#e0d0ab]" />
+          <svg viewBox="0 0 40 40" style={{ top: `${50 - (props.coveredBelow ?? 0) * 50}%`, left: `${50 - (props.coveredRight ?? 0) * 50}%` }} className="absolute w-10 h-10 -translate-x-1/2 -translate-y-1/2" fill="none">
+            <path d="M20 3v11M20 26v11M3 20h11M26 20h11" stroke="#050b1a" strokeWidth="5" strokeLinecap="round" />
+            <path d="M20 3v11M20 26v11M3 20h11M26 20h11" stroke="#e0d0ab" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        </div>
+      </div>
+      <p id="globe-view-keys" className="sr-only">
+        Arrow keys turn it, plus and minus zoom, and Enter reads the place under the cross in the middle.
+      </p>
 
       <GlobeLabelLayer labels={labels} layerRef={labelLayerRef} onSelectNode={props.onSelectNode} onSelectRiver={props.onSelectRiver} onOpenConcept={props.onOpenConcept} />
 

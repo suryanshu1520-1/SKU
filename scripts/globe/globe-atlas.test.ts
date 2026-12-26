@@ -5,7 +5,7 @@ import path from 'node:path';
 
 import type { GlobeGeodata } from '../../src/components/globe/geoMath.ts';
 import {
-  DEFAULT_MAP_LAYERS,
+  DEFAULT_NAMES,
   buildAtlasLabels,
   readPlace,
   type Atlas,
@@ -60,7 +60,7 @@ test('place reader: central Sahara sits under the subtropical high, far from the
 });
 
 test('atlas labels: unique keys and zoom-banded cities', () => {
-  const labels = buildAtlasLabels(atlas, { ...DEFAULT_MAP_LAYERS, graticule: true });
+  const labels = buildAtlasLabels(atlas, { ...DEFAULT_NAMES, graticule: true });
   const keys = new Set(labels.map((l) => l.key));
   assert.equal(keys.size, labels.length, 'label keys must be unique');
   const delhi = labels.find((l) => l.kind === 'city' && l.text === 'New Delhi');

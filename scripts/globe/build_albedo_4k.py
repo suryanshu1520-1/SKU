@@ -1,111 +1,60 @@
 """
-Build public/assets/globe/earth_albedo_4k.jpg: the globe's colour map at 4096x2048.
+Build public/assets/globe/earth_albedo_4k.jpg: the globe's base picture at 4096x2048.
 
-The GLB's packed albedo is 2048x1024 (~20 km a pixel), painted from a 1:110m land outline and
-an elevation colour ramp that turns lowland plains navy, so land and sea read alike up close.
-This map keeps the GLB untouched and is swapped in at runtime. It uses:
-  * true land colour from the 4K Blue Marble (deserts tan, forests green, snow on high peaks),
-    gently toned so it sits with Tark's navy ocean;
-  * 4K relief shading from elev_bump_4k;
-  * a crisp coastline cut from Natural Earth 1:10m countries (India point of view) and big lakes;
-  * the existing Tark bathymetry ramp for the oceans.
+Source: NASA Blue Marble Next Generation with shaded relief and bathymetry (public domain), level 3
+of NASA GIBS' EPSG:4326 500 m tile set: 10 x 5 tiles of 512 px, kept in scripts/globe/raw/nasa_gibs/z3/.
+
+The toning here is the same as `tarkTone` in src/components/globe/globeTiles.tsx. The page streams
+finer tiles of the same picture up close, so the two must match or their edges will show.
 
 Run: python scripts/globe/build_albedo_4k.py
 """
 
-import json
-import math
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-RAW = ROOT / "scripts" / "globe" / "raw"
+TILES = ROOT / "scripts" / "globe" / "raw" / "nasa_gibs" / "z3"
 OUT = ROOT / "public" / "assets" / "globe" / "earth_albedo_4k.jpg"
-W, H = 4096, 2048
-SS = 2  # supersample the land mask for anti-aliased coasts
+URL = "https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/BlueMarble_ShadedRelief_Bathymetry/default/500m/3/{y}/{x}.jpeg"
+
+SEA_AT = [0.0, 0.058, 0.160, 0.256, 0.344, 0.430]
+SEA = np.array(
+    [[0.003, 0.020, 0.055], [0.005, 0.037, 0.088], [0.014, 0.065, 0.149], [0.025, 0.087, 0.186], [0.047, 0.144, 0.262], [0.089, 0.278, 0.434]]
+)
 
 
-def land_mask() -> np.ndarray:
-    img = Image.new("L", (W * SS, H * SS), 0)
-    draw = ImageDraw.Draw(img)
+def tile(xy):
+    x, y = xy
+    f = TILES / f"{y}_{x}.jpg"
+    if not f.exists():
+        f.write_bytes(urllib.request.urlopen(URL.format(x=x, y=y), timeout=30).read())
+    return xy, Image.open(f).convert("RGB")
 
-    def px(lon, lat):
-        return ((lon + 180.0) / 360.0 * W * SS, (90.0 - lat) / 180.0 * H * SS)
 
-    def polys(geom):
-        if geom["type"] == "Polygon":
-            return [geom["coordinates"]]
-        if geom["type"] == "MultiPolygon":
-            return geom["coordinates"]
-        return []
-
-    countries = json.loads((RAW / "naturalearth" / "ne_10m_admin_0_countries_ind.geojson").read_text(encoding="utf-8"))
-    for f in countries["features"]:
-        for poly in polys(f["geometry"]):
-            draw.polygon([px(x, y) for x, y in poly[0]], fill=255)
-            for hole in poly[1:]:
-                draw.polygon([px(x, y) for x, y in hole], fill=0)
-    lakes = json.loads((RAW / "naturalearth" / "ne_50m_lakes.geojson").read_text(encoding="utf-8"))
-    for f in lakes["features"]:
-        if (f["properties"].get("scalerank") or 9) > 4:
-            continue
-        for poly in polys(f["geometry"]):
-            draw.polygon([px(x, y) for x, y in poly[0]], fill=0)
-    img = img.resize((W, H), Image.Resampling.LANCZOS)
-    return np.asarray(img, dtype=np.float32) / 255.0
+def tone(c: np.ndarray) -> np.ndarray:
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    lum = (0.299 * r + 0.587 * g + 0.114 * b)[..., None]
+    land = np.clip(lum + (c - lum) * 0.82, 0, 1) ** 0.9
+    s = 0.35 * g + 0.65 * b
+    sea = np.stack([np.interp(s, SEA_AT, SEA[:, k]) for k in range(3)], axis=-1)
+    w = np.clip(((b - r) / (b + 0.02) - 0.3) / 0.3, 0, 1)
+    w = (w * w * (3 - 2 * w))[..., None]
+    return land * (1 - w) + sea * w
 
 
 def main():
-    bm = np.asarray(Image.open(RAW / "earth_blue_marble.jpg").convert("RGB").resize((W, H), Image.Resampling.LANCZOS), dtype=np.float32) / 255.0
-    bump = np.asarray(Image.open(RAW / "elev_bump_4k.jpg").convert("L").resize((W, H), Image.Resampling.LANCZOS), dtype=np.float32) / 255.0
-    topo = np.asarray(Image.open(RAW / "earth_topology.png").convert("L").resize((W, H), Image.Resampling.BICUBIC), dtype=np.float32) / 255.0
-
-    land = land_mask()
-    hard = land > 0.5
-
-    # ── Relief shading (4K) ──────────────────────────────────────────────
-    elev = 0.6 * bump + 0.4 * topo
-    elev = np.asarray(Image.fromarray((elev * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8)), dtype=np.float32) / 255.0
-    dy, dx = np.gradient(elev)
-    slope = np.hypot(dx, dy) * 38.0
-    aspect = np.arctan2(-dy, dx)
-    zen, az = math.radians(50.0), math.radians(315.0)
-    hs = math.cos(zen) / np.sqrt(1 + slope**2) + math.sin(zen) * slope / np.sqrt(1 + slope**2) * np.cos(az - aspect)
-    hs = np.clip(hs, 0.35, 1.25)
-
-    # ── Land: true colour, toned ─────────────────────────────────────────
-    lum = (0.299 * bm[..., 0] + 0.587 * bm[..., 1] + 0.114 * bm[..., 2])[..., None]
-    sat = 0.82
-    land_rgb = lum + (bm - lum) * sat
-    land_rgb = np.power(np.clip(land_rgb, 0, 1), 0.9) * 1.06  # lift the dark Blue Marble land a touch
-    # Warm the highlands slightly so plateaus read as rock, not plastic
-    high = np.clip((elev - 0.45) / 0.4, 0, 1)[..., None]
-    land_rgb = land_rgb * (1 - 0.25 * high) + np.array([0.62, 0.56, 0.47]) * 0.25 * high
-    land_rgb = land_rgb * (0.7 + 0.32 * hs[..., None])
-
-    # ── Ocean: Tark bathymetry ramp ──────────────────────────────────────
-    bathy = 0.35 * bm[..., 1] + 0.65 * bm[..., 2]
-    bathy = np.where(bm[..., 0] > 0.45, 0.22, bathy)
-    sig = 0.78 * bathy + 0.22 * topo
-    ov = sig[~hard]
-    lo, hi = np.percentile(ov, 0.3), np.percentile(ov, 96.5)
-    t = np.clip((sig - lo) / max(1e-4, hi - lo), 0, 1)
-    stops = np.array([0.0, 0.30, 0.58, 0.82, 0.96, 1.0])
-    cols = np.array([[2, 9, 22], [4, 18, 40], [7, 22, 48], [11, 36, 68], [16, 54, 92], [24, 76, 118]], dtype=np.float32) / 255.0
-    ocean_rgb = np.stack([np.interp(t, stops, cols[:, c]) for c in range(3)], axis=-1)
-    ocean_rgb = ocean_rgb * (0.86 + 0.18 * hs[..., None])
-
-    a = land[..., None]
-    rgb = land_rgb * a + ocean_rgb * (1 - a)
-
-    # A fine, quiet shoreline: one pixel of shelf colour just offshore
-    edge = np.asarray(Image.fromarray((land * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)), dtype=np.float32) / 255.0 - land
-    shore = np.clip(edge, 0, 1)[..., None]
-    rgb = rgb * (1 - 0.35 * shore) + np.array([0.13, 0.42, 0.52]) * 0.35 * shore
-
-    out = Image.fromarray(np.clip(rgb * 255, 0, 255).astype(np.uint8), mode="RGB")
+    TILES.mkdir(parents=True, exist_ok=True)
+    world = Image.new("RGB", (5120, 2560))
+    with ThreadPoolExecutor(6) as ex:
+        for (x, y), im in ex.map(tile, [(x, y) for y in range(5) for x in range(10)]):
+            world.paste(im, (x * 512, y * 512))
+    rgb = tone(np.asarray(world, dtype=np.float32) / 255.0)
+    out = Image.fromarray(np.clip(rgb * 255 + 0.5, 0, 255).astype(np.uint8)).resize((4096, 2048), Image.Resampling.LANCZOS)
     out.save(OUT, quality=88, optimize=True, progressive=True)
     print(f"[build_albedo_4k] wrote {OUT} ({OUT.stat().st_size // 1024} KB)")
 
