@@ -63,9 +63,9 @@ const DPDP_BILL: PolicySource = {
   label: 'PRS bill page',
   url: 'https://prsindia.org/billtrack/digital-personal-data-protection-bill-2023',
 };
-const DPDP_RULES: PolicySource = {
-  label: 'PIB on the Rules',
-  url: 'https://pib.gov.in/PressReleasePage.aspx?PRID=2190655',
+const RTI_ACT: PolicySource = {
+  label: 'RTI Act, as passed in 2005',
+  url: 'https://www.heavyindustries.gov.in/sites/default/files/2023-10/rti_act_2005.pdf',
 };
 const DPDP_REPLY: PolicySource = {
   label: 'Lok Sabha reply, 12 Aug 2026',
@@ -87,6 +87,10 @@ const NGHM_REPLY: PolicySource = {
 const NGHM_PORTAL: PolicySource = {
   label: 'PIB, 17 Jun 2026',
   url: 'https://pib.gov.in/PressReleasePage.aspx?PRID=2274212',
+};
+const NGHM_DEC_REPLY: PolicySource = {
+  label: 'PSU Watch on the Rajya Sabha reply, Dec 2026',
+  url: 'https://psuwatch.com/newsupdates/12-green-hydrogen-projects-of-6000-tpa-commissioned-since-april-2025-shripad-naik',
 };
 const NGHM_EXPLAINER: PolicySource = {
   label: 'PIB explainer, 28 Oct 2026',
@@ -122,7 +126,7 @@ export const POLICY_FILES: PolicyFile[] = [
       { date: '2023-08-03', text: 'Bill introduced in the Lok Sabha.', source: DPDP_BILL },
       { date: '2023-08-09', text: 'Passed by the Rajya Sabha, two days after the Lok Sabha.', source: DPDP_BILL },
       { date: '2023-08-11', text: 'President’s assent. The Act is law, but not yet in force.', source: DPDP_ACT },
-      { date: '2025-11-13', text: 'Rules notified and the Board established. Compliance is phased over 18 months.', source: DPDP_RULES },
+      { date: '2025-11-13', text: 'Rules notified, with compliance phased over 18 months. Setting up the Board is the first phase. One PIB note gives the date as 14 November.', source: DPDP_REPLY },
       { date: '2026-06-06', text: 'Posts of Chairperson and four Members advertised.', source: DPDP_REPLY },
       { date: '2026-11-13', text: 'Consent managers can register with the Board. They must be Indian companies with a net worth of at least ₹2 crore.', source: DPDP_CONSENT },
     ],
@@ -135,8 +139,8 @@ export const POLICY_FILES: PolicyFile[] = [
         what: 'Personal information under the RTI Act, section 8(1)(j)',
         before: 'Could be refused if it had no link to public activity or invaded privacy, unless the larger public interest justified giving it',
         after: 'Any “information which relates to personal information” can be refused',
-        note: 'Changed by section 44(3) of this Act.',
-        sources: [DPDP_ACT],
+        note: 'Changed by section 44(3) of this Act. Section 8(2) of the RTI Act was not changed: an authority may still give information when the public interest outweighs the harm.',
+        sources: [DPDP_ACT, RTI_ACT],
       },
     ],
     question: {
@@ -182,10 +186,10 @@ export const POLICY_FILES: PolicyFile[] = [
       {
         what: 'Production capacity awarded, tonnes a year',
         before: '8,62,000 (PIB, June and October 2026)',
-        after: '7,56,100 (Lok Sabha reply, August 2026)',
-        note: 'We did not find an explanation, so quote either one with its source.',
+        after: '7,45,600 (Rajya Sabha reply, December 2026, as reported)',
+        note: 'We did not find an official explanation, so quote either one with its date and source.',
         conflict: true,
-        sources: [NGHM_PORTAL, NGHM_EXPLAINER, NGHM_REPLY],
+        sources: [NGHM_PORTAL, NGHM_EXPLAINER, NGHM_DEC_REPLY],
       },
     ],
     question: {
