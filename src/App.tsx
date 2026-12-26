@@ -44,6 +44,7 @@ const LegalPage = lazy(() => import('./components/LegalModal'));
 const WebsiteTour = lazy(() => import('./components/WebsiteTour').then((m) => ({ default: m.WebsiteTour })));
 const Onboarding = lazy(() => import('./components/Onboarding'));
 const DailyChallenge = lazy(() => import('./components/conveyor/DailyChallenge'));
+import type { DailyChallengeBriefContext } from './components/conveyor/DailyChallenge';
 
 const preloadPage = (tab: NavTab) => void PAGES[tab]().catch(() => {});
 
@@ -154,6 +155,11 @@ export default function App() {
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [showTour, setShowTour] = useState(false);
   const [showChallenge, setShowChallenge] = useState(false);
+  const [challengeBrief, setChallengeBrief] = useState<DailyChallengeBriefContext | null>(null);
+  const launchChallenge = useCallback((brief?: DailyChallengeBriefContext) => {
+    setChallengeBrief(brief ?? null);
+    setShowChallenge(true);
+  }, []);
 
   // Where the navigation sits
   const [navOnTop, setNavOnTop] = useState(() => stored('tark_nav_orientation') === 'horizontal');
@@ -457,7 +463,7 @@ export default function App() {
           onNavigateLeaderboard={() => navigate('leaderboard')}
           onNavigateManifesto={() => setShowManifesto(true)}
           onNavigateLegal={openLegal}
-          onLaunchConveyor={() => setShowChallenge(true)}
+          onLaunchConveyor={() => launchChallenge()}
           candidatePreferences={preferences}
         />
       );
@@ -524,7 +530,7 @@ export default function App() {
                 { id: 'CURRENT_AFFAIRS', title: 'Daily Current Affairs' }
               )
             }
-            onLaunchConveyor={() => setShowChallenge(true)}
+            onLaunchConveyor={(brief) => launchChallenge(brief)}
           />
         );
       case 'observatory':
@@ -747,7 +753,20 @@ export default function App() {
 
       {showChallenge && (
         <Suspense fallback={null}>
-          <DailyChallenge onExit={() => setShowChallenge(false)} />
+          <DailyChallenge
+            brief={challengeBrief}
+            signedIn={signedIn}
+            userId={userId}
+            onRequestLogin={() => {
+              setShowChallenge(false);
+              setChallengeBrief(null);
+              openLogin();
+            }}
+            onExit={() => {
+              setShowChallenge(false);
+              setChallengeBrief(null);
+            }}
+          />
         </Suspense>
       )}
 

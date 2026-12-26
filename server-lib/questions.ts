@@ -13,6 +13,9 @@ function cleanEnvValue(val: any): string {
   return cleaned.trim();
 }
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const CA_PUBLIC_COLUMNS = 'id, affair_url, headline, question, options, explanation, subject, edition_date, created_at';
+
 let _supabaseAnon: ReturnType<typeof createClient> | null = null;
 function getSupabaseAnon() {
   if (!_supabaseAnon) {
@@ -24,6 +27,281 @@ function getSupabaseAnon() {
     _supabaseAnon = createClient(cleanEnvValue(rawSupabaseUrl), cleanEnvValue(rawSupabaseAnonKey));
   }
   return _supabaseAnon;
+}
+
+let _supabaseService: ReturnType<typeof createClient> | null = null;
+function getSupabaseService() {
+  if (!_supabaseService) {
+    const rawSupabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
+    const rawServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!rawSupabaseUrl || !rawServiceKey) {
+      return null;
+    }
+    _supabaseService = createClient(cleanEnvValue(rawSupabaseUrl), cleanEnvValue(rawServiceKey));
+  }
+  return _supabaseService;
+}
+
+export interface CurrentAffairsMcqRow {
+  id: string;
+  affair_url?: string | null;
+  headline?: string | null;
+  question: string;
+  options: string[] | Record<string, string>;
+  explanation?: string | null;
+  subject?: string | null;
+  edition_date?: string | null;
+  created_at?: string | null;
+}
+
+export interface FormattedCurrentAffairsQuestion {
+  id: string;
+  exam_origin_tag: string;
+  subject_category: string;
+  difficulty_level: string;
+  question_text: string;
+  options_matrix: Record<string, string>;
+  conceptual_explanation: string | null;
+  ai_insights: string | null;
+  is_generated: boolean;
+  created_at: string | null;
+  headline: string | null;
+  affair_url: string | null;
+  edition_date: string | null;
+  matches_brief: boolean;
+}
+
+export function formatCurrentAffairsQuestion(
+  row: CurrentAffairsMcqRow,
+  matchesBrief = false
+): FormattedCurrentAffairsQuestion {
+  const matrix: Record<string, string> = {};
+  if (Array.isArray(row.options)) {
+    const keys = ['A', 'B', 'C', 'D'];
+    row.options.forEach((opt: string, idx: number) => {
+      if (keys[idx]) matrix[keys[idx]] = opt;
+    });
+  } else if (row.options && typeof row.options === 'object') {
+    Object.assign(matrix, row.options);
+  }
+
+  return {
+    id: `ca_${row.id}`,
+    exam_origin_tag: row.headline
+      ? `Daily Intelligence (${row.edition_date || 'Today'})`
+      : `Daily Current Affairs (${row.edition_date || 'Today'})`,
+    subject_category: row.subject || 'Current Affairs',
+    difficulty_level: 'intermediate',
+    question_text: row.question,
+    options_matrix: matrix,
+    conceptual_explanation: row.explanation ?? null,
+    ai_insights: row.explanation ?? null,
+    is_generated: true,
+    created_at: row.created_at ?? null,
+    headline: row.headline ?? null,
+    affair_url: row.affair_url ?? null,
+    edition_date: row.edition_date ?? null,
+    matches_brief: matchesBrief,
+  };
+}
+
+export function assembleCurrentAffairsSet(params: {
+  matchedRow: CurrentAffairsMcqRow | null;
+  recentRows: CurrentAffairsMcqRow[];
+  count: number;
+  requestedBrief: boolean;
+}) {
+  const { matchedRow, recentRows, count, requestedBrief } = params;
+  const seen = new Set<string>();
+  const ordered: FormattedCurrentAffairsQuestion[] = [];
+
+  if (matchedRow?.id) {
+    seen.add(String(matchedRow.id));
+    ordered.push(formatCurrentAffairsQuestion(matchedRow, true));
+  }
+
+  for (const row of recentRows) {
+    if (ordered.length >= count) break;
+    const rowId = String(row.id);
+    if (seen.has(rowId)) continue;
+    seen.add(rowId);
+    ordered.push(formatCurrentAffairsQuestion(row, false));
+  }
+
+  const editionDate =
+    recentRows.find((r) => r.edition_date)?.edition_date ||
+    matchedRow?.edition_date ||
+    null;
+
+  return {
+    questions: ordered.slice(0, count),
+    meta: {
+      requestedBrief,
+      matchedBrief: Boolean(matchedRow),
+      matchedQuestionId: matchedRow ? `ca_${matchedRow.id}` : null,
+      editionDate,
+      fallbackToDailyEdition: requestedBrief && !matchedRow,
+    },
+  };
+}
+
+function escapeIlikePattern(value: string): string {
+  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}
+
+export async function resolveBriefMcq(
+  supabase: any,
+  params: { articleId?: string; articleUrl?: string; headline?: string }
+): Promise<CurrentAffairsMcqRow | null> {
+  const articleId = params.articleId?.trim() || '';
+  let targetUrl = params.articleUrl?.trim() || '';
+  let targetHeadline = params.headline?.trim() || '';
+
+  if (articleId && UUID_REGEX.test(articleId)) {
+    const { data: articleRow } = await supabase
+      .from('current_affairs')
+      .select('id, url, headline')
+      .eq('id', articleId)
+      .maybeSingle();
+
+    if (articleRow) {
+      if (!targetUrl && articleRow.url) targetUrl = String(articleRow.url).trim();
+      if (!targetHeadline && articleRow.headline) targetHeadline = String(articleRow.headline).trim();
+    }
+  }
+
+  if (targetUrl) {
+    const { data: urlMatch } = await supabase
+      .from('current_affairs_mcqs')
+      .select(CA_PUBLIC_COLUMNS)
+      .eq('affair_url', targetUrl)
+      .limit(1)
+      .maybeSingle();
+
+    if (urlMatch) {
+      return urlMatch as CurrentAffairsMcqRow;
+    }
+  }
+
+  if (targetHeadline) {
+    const { data: exactHeadlineMatch } = await supabase
+      .from('current_affairs_mcqs')
+      .select(CA_PUBLIC_COLUMNS)
+      .eq('headline', targetHeadline)
+      .limit(1)
+      .maybeSingle();
+
+    if (exactHeadlineMatch) {
+      return exactHeadlineMatch as CurrentAffairsMcqRow;
+    }
+
+    const { data: ilikeHeadlineMatch } = await supabase
+      .from('current_affairs_mcqs')
+      .select(CA_PUBLIC_COLUMNS)
+      .ilike('headline', escapeIlikePattern(targetHeadline))
+      .limit(1)
+      .maybeSingle();
+
+    if (ilikeHeadlineMatch) {
+      return ilikeHeadlineMatch as CurrentAffairsMcqRow;
+    }
+  }
+
+  return null;
+}
+
+export async function evaluateCurrentAffairsAnswer(
+  supabase: any,
+  params: { questionId: string; selectedOption: string | null }
+): Promise<
+  | {
+      status: 200;
+      body: {
+        questionId: string;
+        correctOption: string;
+        isCorrect: boolean | null;
+        marksDelta: number;
+        explanation: string;
+      };
+    }
+  | { status: 400 | 404 | 500; body: { error: string } }
+> {
+  const questionId = typeof params.questionId === 'string' ? params.questionId.trim() : '';
+  if (!questionId.startsWith('ca_')) {
+    return { status: 400, body: { error: 'Only current affairs questions (ca_*) are supported.' } };
+  }
+
+  const rawId = questionId.slice(3);
+  if (!UUID_REGEX.test(rawId)) {
+    return { status: 400, body: { error: 'Invalid question identifier.' } };
+  }
+
+  const normalizedSelection =
+    typeof params.selectedOption === 'string' && params.selectedOption.trim()
+      ? params.selectedOption.trim().toUpperCase()
+      : null;
+
+  if (normalizedSelection !== null && !['A', 'B', 'C', 'D'].includes(normalizedSelection)) {
+    return { status: 400, body: { error: 'Selected option must be A, B, C, or D.' } };
+  }
+
+  const { data: row, error } = await supabase
+    .from('current_affairs_mcqs')
+    .select('id, correct_index, explanation')
+    .eq('id', rawId)
+    .maybeSingle();
+
+  if (error) {
+    console.error('Error evaluating current affairs MCQ:', error);
+    return { status: 500, body: { error: 'Failed to evaluate answer.' } };
+  }
+
+  if (!row) {
+    return { status: 404, body: { error: 'Question not found.' } };
+  }
+
+  const keys = ['A', 'B', 'C', 'D'];
+  const correctOption = keys[row.correct_index] || 'A';
+  const isCorrect = normalizedSelection === null ? null : normalizedSelection === correctOption;
+  const marksDelta = normalizedSelection === null ? 0 : isCorrect ? 2 : -0.66;
+
+  return {
+    status: 200,
+    body: {
+      questionId,
+      correctOption,
+      isCorrect,
+      marksDelta,
+      explanation: row.explanation || 'Daily current affairs factual and conceptual distillation.',
+    },
+  };
+}
+
+export async function checkQuestionAnswerHandler(req: any, res: any) {
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
+
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  const supabase = getSupabaseService();
+  if (!supabase) {
+    return res.status(503).json({ error: 'Evaluation service unavailable.' });
+  }
+
+  try {
+    const { questionId, selectedOption = null } = req.body || {};
+    const result = await evaluateCurrentAffairsAnswer(supabase, {
+      questionId: typeof questionId === 'string' ? questionId : '',
+      selectedOption: typeof selectedOption === 'string' ? selectedOption : null,
+    });
+    return res.status(result.status).json(result.body);
+  } catch (err: any) {
+    console.error('Question check exception:', err);
+    return res.status(500).json({ error: err?.message || 'Failed to evaluate answer.' });
+  }
 }
 
 export default async function handler(req: any, res: any) {
@@ -41,47 +319,49 @@ export default async function handler(req: any, res: any) {
     const examTrack = (req.query.examTrack as string || 'upsc').toLowerCase();
     const pillarUpper = (req.query.pillar as string || '').toUpperCase();
     const rawTarget = ((req.query.subject as string) || (req.query.pillar as string) || '').trim();
+    const articleId = typeof req.query.articleId === 'string' ? req.query.articleId.trim() : '';
+    const articleUrl =
+      typeof req.query.articleUrl === 'string'
+        ? req.query.articleUrl.trim()
+        : typeof req.query.affairUrl === 'string'
+          ? req.query.affairUrl.trim()
+          : '';
+    const headline = typeof req.query.headline === 'string' ? req.query.headline.trim() : '';
+    const requestedBrief = Boolean(articleId || articleUrl || headline);
     const count = Math.min(100, Math.max(1, parseInt((req.query.count as string) || (req.query.limit as string)) || 25));
 
     // ─── Current Affairs MCQ Integration ─────────────────────
-    if (pillarUpper === 'CURRENT_AFFAIRS' || rawTarget.toLowerCase().includes('current_affairs') || rawTarget.toLowerCase().includes('current affairs')) {
-      const { data: caData, error: caError } = await getSupabaseAnon()
+    if (
+      pillarUpper === 'CURRENT_AFFAIRS' ||
+      rawTarget.toLowerCase().includes('current_affairs') ||
+      rawTarget.toLowerCase().includes('current affairs') ||
+      requestedBrief
+    ) {
+      const supabase = getSupabaseAnon();
+      const matchedRow = requestedBrief
+        ? await resolveBriefMcq(supabase, { articleId, articleUrl, headline })
+        : null;
+
+      const { data: caData, error: caError } = await supabase
         .from('current_affairs_mcqs')
-        .select('id, headline, question, options, explanation, subject, edition_date, created_at')
+        .select(CA_PUBLIC_COLUMNS)
+        .order('edition_date', { ascending: false, nullsFirst: false })
         .order('created_at', { ascending: false })
-        .limit(Math.max(count, 10));
+        .limit(Math.max(count + 2, 12));
 
       if (caError) {
         console.error("Error fetching current affairs mcqs:", caError);
         return res.status(500).json({ error: caError.message });
       }
 
-      const formattedQuestions = (caData || []).map((row: any) => {
-        const matrix: Record<string, string> = {};
-        if (Array.isArray(row.options)) {
-          const keys = ['A', 'B', 'C', 'D'];
-          row.options.forEach((opt: string, idx: number) => {
-            if (keys[idx]) matrix[keys[idx]] = opt;
-          });
-        } else if (row.options && typeof row.options === 'object') {
-          Object.assign(matrix, row.options);
-        }
-
-        return {
-          id: `ca_${row.id}`,
-          exam_origin_tag: row.headline ? `Daily Intelligence (${row.edition_date || 'Today'})` : `Daily Current Affairs (${row.edition_date || 'Today'})`,
-          subject_category: row.subject || 'Current Affairs',
-          difficulty_level: 'intermediate',
-          question_text: row.question,
-          options_matrix: matrix,
-          conceptual_explanation: row.explanation,
-          ai_insights: row.explanation,
-          is_generated: true,
-          created_at: row.created_at
-        };
+      const assembled = assembleCurrentAffairsSet({
+        matchedRow,
+        recentRows: (caData || []) as CurrentAffairsMcqRow[],
+        count,
+        requestedBrief,
       });
 
-      return res.json({ questions: formattedQuestions.slice(0, count) });
+      return res.json(assembled);
     }
 
     let query = getSupabaseAnon().from('static_questions').select('id, exam_origin_tag, subject_category, difficulty_level, question_text, options_matrix, ai_insights, conceptual_explanation, is_generated, created_at');

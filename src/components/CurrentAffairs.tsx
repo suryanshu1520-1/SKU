@@ -6,6 +6,7 @@ import { AlertCircle, Bookmark, Newspaper } from 'lucide-react';
 import { PolicyStoryLink } from './policy-story/PolicyStory';
 import DailyEdition from './DailyEdition';
 import PolicyBrief from './PolicyBrief';
+import type { DailyChallengeBriefContext } from './conveyor/DailyChallenge';
 import NewsSignalCard from './NewsSignalCard';
 import NewsSignalGrid from './NewsSignalGrid';
 import DailyBriefHeader, { DailyBriefFilters, type BriefTimePreset, type BriefTrustFilter, type BriefView } from './DailyBriefHeader';
@@ -137,7 +138,7 @@ interface CurrentAffairsProps {
   userId: string;
   candidatePreferences?: CandidatePreferences;
   onLaunchPractice?: (pillarOrSubject: string) => void;
-  onLaunchConveyor?: () => void;
+  onLaunchConveyor?: (brief?: DailyChallengeBriefContext) => void;
 }
 
 const TOPICS: { id: string; label: string; subjectIds?: string[] }[] = [
@@ -936,7 +937,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
         onInspectGrounding={() => setShowGrounding(true)}
         onOpenPib={() => setShowPibModal(true)}
         onLaunchPractice={onLaunchPractice ? () => onLaunchPractice('CURRENT_AFFAIRS') : undefined}
-        onLaunchConveyor={onLaunchConveyor}
+        onLaunchConveyor={onLaunchConveyor ? () => onLaunchConveyor() : undefined}
       />
 
       {view === 'edition' ? (
@@ -1048,8 +1049,26 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
               onLaunchPractice(tag);
             } : undefined}
             onLaunchConveyor={onLaunchConveyor ? () => {
+              const briefContext: DailyChallengeBriefContext = {
+                articleId: selectedDossier.id,
+                url: selectedDossier.url,
+                headline: selectedDossier.headline,
+                source: selectedDossier.source,
+                ministry: selectedDossier.ministry,
+                agency: selectedDossier.summary?.revision_targets?.nodal_body || selectedDossier.ministry,
+                law: selectedDossier.summary?.revision_targets?.statutory_legal,
+                story: selectedDossier.summary?.prelims || selectedDossier.summary?.bullets?.slice(0, 2).join(' '),
+                bullets: selectedDossier.summary?.bullets,
+                editionDate: selectedDossier.summary?.edition_date,
+                historicalTwin: selectedDossier.historical_twin
+                  ? {
+                      year: selectedDossier.historical_twin.year,
+                      text: selectedDossier.historical_twin.stem,
+                    }
+                  : undefined,
+              };
               setSelectedDossier(null);
-              onLaunchConveyor();
+              onLaunchConveyor(briefContext);
             } : undefined}
             onInspectGrounding={() => setShowGrounding(true)}
           />

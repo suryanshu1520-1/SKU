@@ -143,10 +143,19 @@ export default async function handler(req: any, res: any) {
 
     let caQuestions: any[] = [];
     if (caQuestionIds.length > 0) {
-      const { data: cData, error: caError } = await supabase
+      let { data: cData, error: caError } = await supabase
         .from('current_affairs_mcqs')
-        .select('id, correct_index, subject')
+        .select('id, correct_index, subject, primary_operator, node_id')
         .in('id', caQuestionIds);
+
+      if (caError && (caError.code === '42703' || /column .* does not exist/i.test(caError.message || ''))) {
+        const fallbackRes = await supabase
+          .from('current_affairs_mcqs')
+          .select('id, correct_index, subject')
+          .in('id', caQuestionIds);
+        cData = fallbackRes.data;
+        caError = fallbackRes.error;
+      }
 
       if (caError) {
         console.error("DB Error fetching current affairs mcqs:", caError);
@@ -155,7 +164,7 @@ export default async function handler(req: any, res: any) {
       caQuestions = cData || [];
     }
 
-    const questionMap = new Map<string, { correct_option: string; subject_category: string; primary_operator?: string }>();
+    const questionMap = new Map<string, { correct_option: string; subject_category: string; primary_operator?: string; node_id?: string }>();
 
     for (const q of dbQuestions) {
       questionMap.set(String(q.id), {
@@ -168,14 +177,14 @@ export default async function handler(req: any, res: any) {
     const optionKeys = ['A', 'B', 'C', 'D'];
     for (const q of caQuestions) {
       const correctOpt = optionKeys[q.correct_index] || 'A';
-      questionMap.set(`ca_${q.id}`, {
+      const entry = {
         correct_option: correctOpt,
-        subject_category: q.subject || 'Current Affairs'
-      });
-      questionMap.set(String(q.id), {
-        correct_option: correctOpt,
-        subject_category: q.subject || 'Current Affairs'
-      });
+        subject_category: q.subject || 'Current Affairs',
+        primary_operator: q.primary_operator || undefined,
+        node_id: q.node_id || undefined,
+      };
+      questionMap.set(`ca_${q.id}`, entry);
+      questionMap.set(String(q.id), entry);
     }
 
     for (const rawPyqId of pyqQuestionIds) {
@@ -366,7 +375,7 @@ export default async function handler(req: any, res: any) {
         psycheRows.push({
           user_id: payload.userId,
           question_id: qId,
-          node_id: 'NODE-GS2-001',
+          node_id: dbQ.node_id || 'NODE-GS2-001',
           operator_tested: dbQ.primary_operator,
           selected_option: selected.toLowerCase(),
           official_key: correctOpt.toLowerCase() || 'a',
@@ -391,6 +400,7 @@ export default async function handler(req: any, res: any) {
     }
 
     // 5. Return success
+    const netMarks = Number((correctCount * 2 - incorrectCount * 0.66).toFixed(2));
     return res.status(200).json({
       sessionId,
       percentile: computedPercentile,
@@ -398,6 +408,7 @@ export default async function handler(req: any, res: any) {
         correct: correctCount,
         incorrect: incorrectCount,
         unattempted: unattemptedCount,
+        marks: netMarks,
         totalTimeSeconds: computedTotalTime,
         subjectStats: computedSubjectStats,
       },

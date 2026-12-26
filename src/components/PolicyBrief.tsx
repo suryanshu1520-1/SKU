@@ -360,10 +360,10 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
           </button>
           <div className="brief-practice-actions">
             {onPractice && <button type="button" className={`brief-practice${onLaunchConveyor ? ' brief-practice--secondary' : ''}`} onClick={onPractice}>
-              Practise this topic
+              {onLaunchConveyor ? 'Practise broader topic' : 'Practise this topic'}
             </button>}
             {onLaunchConveyor && <button type="button" className="brief-practice" title="Correct answer: +2 marks. Incorrect answer: −0.66 marks." onClick={onLaunchConveyor}>
-              Eight-minute trap drill
+              Trap drill on this brief
             </button>}
           </div>
         </footer>

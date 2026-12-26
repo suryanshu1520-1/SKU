@@ -14,7 +14,7 @@ import createRazorpayOrderHandler from "./server-lib/create-razorpay-order.js";
 import verifyPaymentHandler from "./server-lib/verify-payment.js";
 import userLimitsHandler from "./server-lib/user-limits.js";
 import explanationHandler from "./server-lib/explanation.js";
-import questionsHandler from "./server-lib/questions.js";
+import questionsHandler, { checkQuestionAnswerHandler } from "./server-lib/questions.js";
 import submitQuizHandler from "./server-lib/submit-quiz.js";
 import bookmarkHandler from "./server-lib/bookmark.js";
 import { handleGetRebase, handlePostRebaseAck } from "./server-lib/rebase.js";
@@ -189,6 +189,7 @@ async function startServer() {
   app.use("/api/intelligence", intelligenceRouter);
   app.get("/api/me/syllabus-progress", handleUserSyllabusProgress);
   app.get("/api/questions", questionsHandler);
+  app.post("/api/questions/check", checkQuestionAnswerHandler);
   app.post("/api/submit-quiz", submitQuizHandler);
   app.all("/api/bookmark", bookmarkHandler);
   app.get("/api/policy-radar", policyRadarHandler);
