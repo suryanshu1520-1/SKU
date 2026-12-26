@@ -1,156 +1,89 @@
-import { useId, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import type { StaticFactMatrix } from '../../data/subject-pillars-data';
-import './ReferenceExplorer.css';
+import { Button, IconButton, Segmented, fieldClass } from '../ui';
 
-interface ReferenceExplorerProps {
-  matrix: StaticFactMatrix;
+type Mode = 'table' | 'recall';
+
+/** One reference table, to compare entries or to test yourself on them. */
+export default function ReferenceExplorer({ matrix }: { matrix: StaticFactMatrix }) {
+  return <Explorer key={matrix.id} matrix={matrix} />;
 }
 
-/** Two ways to use the same reference: compare entries or recall their details. */
-export function ReferenceExplorer({ matrix }: ReferenceExplorerProps) {
-  return <ReferenceExplorerBody key={matrix.id} matrix={matrix} />;
-}
-
-function ReferenceExplorerBody({ matrix }: ReferenceExplorerProps) {
-  const id = useId();
-  const [view, setView] = useState<'table' | 'recall'>('table');
+function Explorer({ matrix }: { matrix: StaticFactMatrix }) {
+  const [mode, setMode] = useState<Mode>('table');
   const [query, setQuery] = useState('');
   const [position, setPosition] = useState(0);
   const [revealed, setRevealed] = useState(false);
-  const filteredRows = useMemo(() => {
-    const term = query.trim().toLocaleLowerCase();
-    return matrix.rows
-      .map((cells, originalIndex) => ({ cells, originalIndex }))
-      .filter(({ cells }) => !term || cells.some(cell => cell.toLocaleLowerCase().includes(term)));
+  const rows = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    return term ? matrix.rows.filter((row) => row.some((cell) => cell.toLowerCase().includes(term))) : matrix.rows;
   }, [matrix.rows, query]);
-  const columnCount = Math.max(matrix.headers.length, ...matrix.rows.map(row => row.length), 0);
-  const headers = Array.from({ length: columnCount }, (_, index) => matrix.headers[index] || `Column ${index + 1}`);
-  const safePosition = Math.min(position, Math.max(filteredRows.length - 1, 0));
-  const currentRow = filteredRows[safePosition]?.cells;
-  const total = matrix.rows.length;
-
-  function updateQuery(value: string) {
-    setQuery(value);
-    setPosition(0);
-    setRevealed(false);
-  }
-
-  function changeView(next: 'table' | 'recall') {
-    setView(next);
-    setRevealed(false);
-  }
-
-  function moveTo(next: number) {
+  const [first, ...rest] = matrix.headers;
+  const at = Math.min(position, Math.max(rows.length - 1, 0));
+  const moveTo = (next: number) => {
     setPosition(next);
     setRevealed(false);
-  }
+  };
+  const search = (value: string) => {
+    setQuery(value);
+    moveTo(0);
+  };
 
   return (
-    <section className="study-reference" aria-label={`${matrix.title} reference`}>
-      <div className="study-reference-tools">
-        <div className="study-reference-view" role="group" aria-label="Reference view">
-          <button type="button" aria-pressed={view === 'table'} onClick={() => changeView('table')}>Table</button>
-          <button type="button" aria-pressed={view === 'recall'} onClick={() => changeView('recall')}>Recall</button>
-        </div>
-        <p className="study-reference-count" role="status" aria-live="polite" aria-atomic="true">
-          <span>{filteredRows.length}</span> of <span>{total}</span> {total === 1 ? 'entry' : 'entries'}
-        </p>
-      </div>
-
-      <div className="study-reference-search">
-        <label htmlFor={`${id}-search`}>Find an entry</label>
-        <div className="study-reference-search-field">
-          <input
-            id={`${id}-search`}
-            type="search"
-            autoComplete="off"
-            value={query}
-            onChange={event => updateQuery(event.target.value)}
-            placeholder="Search every column"
-            aria-controls={`${id}-results`}
-          />
-          {query && <button type="button" onClick={() => updateQuery('')}>Clear</button>}
+    <div>
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <Segmented<Mode> label="How to use this" value={mode} onChange={(next) => { setMode(next); setRevealed(false); }} items={[{ id: 'table', label: 'Compare' }, { id: 'recall', label: 'Test yourself' }]} />
+        <div className="relative min-w-[12rem] flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" />
+          <input type="search" aria-label={`Search ${matrix.title}`} placeholder="Find an entry" autoComplete="off" value={query} onChange={(event) => search(event.target.value)} className={`${fieldClass} pl-9`} />
         </div>
       </div>
 
-      <div id={`${id}-results`}>
-        {filteredRows.length === 0 ? (
-          <div className="study-reference-empty">
-            <p>{total === 0 ? 'There are no entries in this reference yet.' : 'No entries match your search.'}</p>
-            {query && <button type="button" onClick={() => updateQuery('')}>Show all entries</button>}
+      {rows.length === 0 ? (
+        <div className="py-8 text-center text-sm text-ink-2">
+          <p>No entry matches “{query}”.</p>
+          <Button size="sm" className="mt-3" onClick={() => search('')}>Show all {matrix.rows.length}</Button>
+        </div>
+      ) : mode === 'table' ? (
+        <div role="region" tabIndex={0} aria-label={`${matrix.title}, table`} className="custom-scrollbar -mx-5 overflow-x-auto px-5 md:-mx-8 md:px-8">
+          <table className="w-full min-w-[38rem] border-collapse text-left text-sm leading-relaxed">
+            <thead>
+              <tr className="border-b border-line-strong">{matrix.headers.map((header) => <th key={header} scope="col" className="py-2 pr-5 align-bottom text-ui font-medium text-ink-3 last:pr-0">{header}</th>)}</tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.join('|')} className="border-b border-line align-top last:border-0">
+                  <th scope="row" className="py-3 pr-5 font-semibold text-ink">{row[0] || '–'}</th>
+                  {rest.map((header, index) => <td key={header} className="py-3 pr-5 text-ink-2 last:pr-0">{row[index + 1] || '–'}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div>
+          <p className="text-ui text-ink-3">{first}</p>
+          <p className="mt-1 font-serif text-3xl font-medium leading-snug text-ink">{rows[at][0]}</p>
+          <div className="mt-5 min-h-[9rem]" aria-live="polite">
+            {revealed ? (
+              <dl className="page-enter space-y-3 text-sm leading-relaxed">
+                {rest.map((header, index) => <div key={header}><dt className="text-ui text-ink-3">{header}</dt><dd className="max-w-[62ch] text-ink">{rows[at][index + 1] || '–'}</dd></div>)}
+              </dl>
+            ) : (
+              <>
+                <p className="mb-4 text-sm text-ink-2">Say what you remember, then check it.</p>
+                <Button variant="primary" onClick={() => setRevealed(true)}>Show the details</Button>
+              </>
+            )}
           </div>
-        ) : view === 'table' ? (
-          <>
-            <p id={`${id}-table-help`} className="study-reference-scroll-help">Scroll across to compare every column.</p>
-            <div
-              className="study-reference-table-region"
-              role="region"
-              tabIndex={0}
-              aria-label={`${matrix.title} comparison table`}
-              aria-describedby={`${id}-table-help`}
-            >
-              <table className="study-reference-table">
-                <caption className="study-reference-sr-only">{matrix.title}: {filteredRows.length} {filteredRows.length === 1 ? 'entry' : 'entries'}</caption>
-                <thead>
-                  <tr>{headers.map((header, index) => <th key={index} scope="col">{header}</th>)}</tr>
-                </thead>
-                <tbody>
-                  {filteredRows.map(({ cells, originalIndex }) => (
-                    <tr key={originalIndex}>
-                      <th scope="row">{cells[0] || '—'}</th>
-                      {headers.slice(1).map((_, index) => <td key={index}>{cells[index + 1] || '—'}</td>)}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </>
-        ) : currentRow ? (
-          <div className="study-reference-recall">
-            <p className="study-reference-recall-instruction">Recall the details, then reveal them to compare.</p>
-            <div className="study-reference-prompt" aria-live="polite" aria-atomic="true">
-              <p>{headers[0]}</p>
-              <h4>{currentRow[0] || '—'}</h4>
-            </div>
-            <button
-              type="button"
-              className="study-reference-reveal"
-              aria-expanded={revealed}
-              aria-controls={`${id}-details`}
-              onClick={() => setRevealed(previous => !previous)}
-            >
-              {revealed ? 'Hide details' : 'Reveal details'}
-            </button>
-            <div
-              key={filteredRows[safePosition].originalIndex}
-              id={`${id}-details`}
-              className={`study-reference-details${revealed ? ' is-revealed' : ''}`}
-              aria-hidden={!revealed}
-              inert={!revealed}
-            >
-              <div className="study-reference-details-clip">
-                <dl>
-                  {headers.slice(1).map((header, index) => (
-                    <div key={index}>
-                      <dt>{header}</dt>
-                      <dd>{currentRow[index + 1] || '—'}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            </div>
-            <div className="study-reference-pagination">
-              <button type="button" disabled={safePosition === 0} onClick={() => moveTo(safePosition - 1)}>Previous</button>
-              <p role="status" aria-live="polite" aria-atomic="true">
-                <span>{safePosition + 1}</span> of <span>{filteredRows.length}</span>
-              </p>
-              <button type="button" disabled={safePosition >= filteredRows.length - 1} onClick={() => moveTo(safePosition + 1)}>Next</button>
-            </div>
+          <div className="mt-6 flex items-center gap-1">
+            <IconButton label="Previous entry" icon={ChevronLeft} disabled={at === 0} onClick={() => moveTo(at - 1)} />
+            <span className="px-1 text-ui tabular-nums text-ink-3">{at + 1} of {rows.length}</span>
+            <IconButton label="Next entry" icon={ChevronRight} disabled={at === rows.length - 1} onClick={() => moveTo(at + 1)} />
           </div>
-        ) : null}
-      </div>
-    </section>
+        </div>
+      )}
+    </div>
   );
 }
-
-export default ReferenceExplorer;

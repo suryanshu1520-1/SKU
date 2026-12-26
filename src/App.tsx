@@ -6,7 +6,7 @@ import TopBar from './components/shell/TopBar';
 import TabBar from './components/shell/TabBar';
 import { Button, Dialog, Skeleton } from './components/ui';
 import { supabase } from './lib/supabase';
-import { NAV_ITEMS, NAV_LETTER_KEYS, type NavItem, type NavTab } from './lib/navItems';
+import { NAV_ITEMS, NAV_LETTER_KEYS, runBriefTool, type NavItem, type NavTab } from './lib/navItems';
 import { resolveRoute, type LegalRoute } from './lib/routes';
 import { updateDocumentMeta, ROUTE_META_DEFAULTS } from './lib/seo';
 import { loadStoredPreferences, readLocalPreferences, DEFAULT_PREFERENCES } from './lib/candidatePreferences';
@@ -43,9 +43,7 @@ const PasswordReset = lazy(() => import('./components/PasswordReset'));
 const LegalPage = lazy(() => import('./components/LegalModal'));
 const WebsiteTour = lazy(() => import('./components/WebsiteTour').then((m) => ({ default: m.WebsiteTour })));
 const Onboarding = lazy(() => import('./components/Onboarding'));
-const AdversarialConveyorBelt = lazy(() =>
-  import('./components/conveyor/AdversarialConveyorBelt').then((m) => ({ default: m.AdversarialConveyorBelt }))
-);
+const DailyChallenge = lazy(() => import('./components/conveyor/DailyChallenge'));
 
 const preloadPage = (tab: NavTab) => void PAGES[tab]().catch(() => {});
 
@@ -142,6 +140,12 @@ export default function App() {
   const [results, setResults] = useState(first.results ?? { stats: NO_STATS, percentile: 0 });
   const [hallOpen, setHallOpen] = useState(Boolean(first.route.scorecardId));
   const [activeTest, setActiveTest] = useState<'drill' | 'exam' | null>(null);
+  const reportTest = useCallback((active: boolean, kind?: 'drill' | 'exam') => setActiveTest(active ? kind ?? 'drill' : null), []);
+  // The arena watches these two in effects, so they must stay the same between renders.
+  const showResults = useCallback((stats: typeof results.stats, percentile: number) => {
+    setResults({ stats, percentile });
+    startTransition(() => setScreen('results'));
+  }, []);
   const [pendingLeave, setPendingLeave] = useState<(() => void) | null>(null);
 
   // Overlays
@@ -184,13 +188,13 @@ export default function App() {
   useEffect(() => setHeadingTo(null), [pageKey, tab, screen]);
 
   const openTab = useCallback(
-    (next: NavTab, launch?: { pillar: { id: string; title: string } | null; config: ArenaLaunchConfig | null }) => {
+    (next: NavTab, launch?: { pillar: { id: string; title: string } | null; config: ArenaLaunchConfig | null }, path?: string) => {
       const cached = next === 'arena' && !launch ? readResults() : null;
       if (launch) store(RESULTS_KEY, null);
       setHeadingTo(next);
       const meta = ROUTE_META_DEFAULTS[next] ?? ROUTE_META_DEFAULTS.tracker;
       updateDocumentMeta(meta);
-      pushPath(meta.canonicalPath || '/');
+      pushPath(path ?? (meta.canonicalPath || '/'));
       startTransition(() => {
         setTargetPillar(launch?.pillar ?? null);
         setArenaConfig(launch?.config ?? null);
@@ -248,10 +252,17 @@ export default function App() {
     if (id === 'home') return guard(openHome);
     if (id === 'profile' && !signedIn) return guard(() => openLogin('profile'));
     if (id === 'arena' && activeTest) return;
+    // Choosing the Daily Brief while reading it goes back to the latest stories.
+    if (id === 'tracker' && tab === 'tracker' && screen === 'app' && !legal) return runBriefTool('signals');
     guard(() => openTab(id));
   };
 
   const startDrill = (config: ArenaLaunchConfig, pillar: { id: string; title: string } | null) => openTab('arena', { pillar, config });
+
+  const openScorecard = (attemptId: string) => {
+    setExamLaunch({ kind: 'result', attemptId });
+    openTab('arena', { pillar: null, config: null });
+  };
 
   const leaveTest = () => {
     if (activeTest !== 'exam') {
@@ -460,12 +471,38 @@ export default function App() {
             userId={userId}
             userName={userName}
             candidatePreferences={preferences}
-            onRecalibrateTrack={() => setShowOnboarding(true)}
+            onRename={(name) => {
+              setUserName(name);
+              store('tark_session_name', name);
+            }}
+            onChangePlan={() => setShowOnboarding(true)}
             onLogout={handleLogout}
+            onPractise={(subject) =>
+              startDrill(
+                {
+                  mode: 'topic_drill',
+                  title: `${subject} drill`,
+                  subtitle: '10 questions from past papers',
+                  targetId: subject,
+                  questionCount: 10,
+                  isRanked: false,
+                  timePerQuestionSeconds: 60,
+                  autoStart: true,
+                  contextTag: `${subject} Practice`,
+                  originTab: 'profile',
+                },
+                { id: subject, title: subject }
+              )
+            }
+            onOpenArena={() => openTab('arena', { pillar: null, config: null })}
+            onOpenScorecard={openScorecard}
+            onOpenArticle={(id) => openTab('tracker', undefined, `/intelligence?id=${encodeURIComponent(id)}`)}
+            onOpenPassage={(thinker, position) => openTab('humanities', undefined, `/humanities?thinker=${encodeURIComponent(thinker)}&passage=${position}`)}
+            onSeeMembership={() => setShowManifesto(true)}
           />
         );
       case 'leaderboard':
-        return <Leaderboard onAnalystClick={setViewingAnalystId} />;
+        return <Leaderboard onAnalystClick={setViewingAnalystId} currentUserId={userId} onTakeTest={() => openTab('arena', { pillar: null, config: null })} />;
       case 'tracker':
         return (
           <CurrentAffairs
@@ -570,10 +607,7 @@ export default function App() {
           />
         ) : (
           <Arena
-            onComplete={(stats, percentile) => {
-              setResults({ stats, percentile });
-              startTransition(() => setScreen('results'));
-            }}
+            onComplete={showResults}
             userId={userId || 'guest'}
             candidateName={userEmail ? userEmail.split('@')[0] : null}
             onRequestLogin={() => openLogin()}
@@ -597,7 +631,7 @@ export default function App() {
               }
             }}
             onNavigateManifesto={() => setShowManifesto(true)}
-            onTestStatusChange={(active, kind) => setActiveTest(active ? kind ?? 'drill' : null)}
+            onTestStatusChange={reportTest}
           />
         );
     }
@@ -675,8 +709,7 @@ export default function App() {
               }}
               onViewScorecard={(attemptId) => {
                 setViewingAnalystId(null);
-                setExamLaunch({ kind: 'result', attemptId });
-                openTab('arena', { pillar: null, config: null });
+                openScorecard(attemptId);
               }}
             />
           </Suspense>
@@ -725,7 +758,7 @@ export default function App() {
 
       {showChallenge && (
         <Suspense fallback={null}>
-          <AdversarialConveyorBelt onExit={() => setShowChallenge(false)} />
+          <DailyChallenge onExit={() => setShowChallenge(false)} />
         </Suspense>
       )}
 

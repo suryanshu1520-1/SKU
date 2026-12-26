@@ -652,7 +652,9 @@ export function useArenaSession({
 
     if (questionIsLocked) {
       if (currentQuestion?.ai_insights) {
-        setExplanationCache((prev) => ({ ...prev, [currentQuestionId]: currentQuestion.ai_insights }));
+        const insights = currentQuestion.ai_insights;
+        // Hand back the same object when nothing changed, or this effect sets itself off again forever.
+        setExplanationCache((prev) => (prev[currentQuestionId] === insights ? prev : { ...prev, [currentQuestionId]: insights }));
         return;
       }
 

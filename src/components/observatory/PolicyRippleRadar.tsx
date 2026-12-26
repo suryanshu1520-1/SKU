@@ -7,7 +7,6 @@ import {
   XCircle,
   RotateCcw,
   BookOpen,
-  GitFork,
   X,
   Target,
   Crosshair,
@@ -25,6 +24,7 @@ import {
 } from '../../lib/policy-ripple-radar-shared';
 import { computeCalibrated5050EV } from '../../lib/examiner_psyche';
 import RadarV2Panel from './radar-v2/RadarV2Panel';
+import { SectionHeading, Segmented } from '../ui';
 import './PolicyRippleRadar.css';
 
 export const RING_META: Record<number, { label: string; desc: string }> = {
@@ -283,75 +283,23 @@ export default function PolicyRippleRadar() {
       {/* ══════════════════════════════════════════════════════════════════
           HERO & SUB-NAV: RADAR VS LEGAL TIERS
           ══════════════════════════════════════════════════════════════════ */}
-      <div className="flex flex-wrap justify-between items-start gap-4 pb-5 border-b border-line">
-        <div className="space-y-1.5 max-w-2xl">
-          <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded-md bg-gold/10 text-gold border border-line-strong text-xs tabular-nums font-semibold">
-              Sovereign Knowledge Web
-            </span>
-            {chains.length > 0 && (
-              <span className="text-xs text-ink-3 tabular-nums">
-                {chains.length} Chains
-              </span>
-            )}
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-serif font-medium text-gold tracking-tight">
-            Policy Ripple Radar
-          </h2>
-          <p className="text-xs sm:text-sm text-ink-2 leading-relaxed max-w-2xl">
-            Trace how a single Union policy trigger cascades across collaborating ministries, and verify the exact constitutional parentage of every authority behind the action.
-          </p>
-        </div>
-
-        {/* View Switcher: Radar vs Legal Tiers vs Lineage */}
-        <div className="flex items-center gap-1.5 bg-well p-1 rounded-md border border-line shrink-0 flex-wrap">
-          <button
-            type="button"
-            onClick={() => handleViewChange('ripple')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-all duration-150 ${
-              view === 'ripple'
-                ? 'bg-gold text-on-gold'
-                : 'text-ink-3 hover:text-ink'
-            }`}
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="10" />
-              <circle cx="12" cy="12" r="6" />
-              <circle cx="12" cy="12" r="2" />
-            </svg>
-            <span>Ripple Radar</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => handleViewChange('entities')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-all duration-150 ${
-              view === 'entities'
-                ? 'bg-gold text-on-gold'
-                : 'text-ink-3 hover:text-ink'
-            }`}
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
-              <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
-              <path d="M7 21h10" />
-              <path d="M12 3v18" />
-              <path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" />
-            </svg>
-            <span>5 Legal Tiers</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => handleViewChange('lineage')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-all duration-150 ${
-              view === 'lineage'
-                ? 'bg-gold text-on-gold'
-                : 'text-ink-3 hover:text-ink'
-            }`}
-          >
-            <GitFork className="w-3.5 h-3.5" />
-            <span>Lineage Lanes</span>
-          </button>
-        </div>
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <SectionHeading
+          className="!mb-0 max-w-2xl"
+          title="Policy Radar"
+          description="Follow one Union policy from ministry to ministry, and see which law gives each of them the power to act."
+        />
+        <Segmented<'ripple' | 'entities' | 'lineage'>
+          label="How to look at it"
+          className="w-full lg:w-auto"
+          value={view}
+          onChange={handleViewChange}
+          items={[
+            { id: 'ripple', label: 'Ripples' },
+            { id: 'entities', label: 'Legal tiers' },
+            { id: 'lineage', label: 'Lineage' },
+          ]}
+        />
       </div>
 
       {/* ══════════════════════════════════════════════════════════════════
@@ -360,12 +308,12 @@ export default function PolicyRippleRadar() {
       {view === 'ripple' && (
         radarStatus === 'loading' ? (
           <div className="p-12 text-center rounded-md bg-well border border-line text-ink-3">
-            <p className="text-sm tabular-nums text-gold">Loading policy radar...</p>
+            <p className="text-sm tabular-nums text-gold">Loading the radar…</p>
           </div>
         ) : !currentChain || chains.length === 0 ? (
           <div className="p-12 text-center rounded-md bg-well border border-line text-ink-3">
-            <p className="text-sm tabular-nums text-gold">No source-backed policy chains yet</p>
-            <p className="text-xs text-ink-3 mt-1">Observed policy dispatches will appear here once verified.</p>
+            <p className="text-sm tabular-nums text-gold">No policies to follow yet</p>
+            <p className="text-xs text-ink-3 mt-1">They appear here once their sources are checked.</p>
           </div>
         ) : (
           <div className="space-y-6">
@@ -373,7 +321,7 @@ export default function PolicyRippleRadar() {
           <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-md bg-well border border-line">
             <div className="flex items-center gap-3 flex-1 min-w-[240px]">
               <label htmlFor="chain-selector" className="text-xs tabular-nums text-gold font-semibold shrink-0">
-                Policy Chain:
+                Policy
               </label>
               <select
                 id="chain-selector"
@@ -430,9 +378,9 @@ export default function PolicyRippleRadar() {
                 </span>
               )}
               {currentChain.has_sync_debt && (
-                <span className="px-2 py-0.5 rounded-md bg-warn/15 text-warn border border-warn/40 text-xs tabular-nums font-semibold flex items-center gap-1" title="Downstream fact mutation / Sync debt detected">
+                <span className="px-2 py-0.5 rounded-md bg-warn/15 text-warn border border-warn/40 text-xs tabular-nums font-semibold flex items-center gap-1" title="A later step changed a fact in this chain">
                   <span className="w-1.5 h-1.5 rounded-full bg-warn animate-pulse" />
-                  Sync Debt Active
+                  A fact changed later
                 </span>
               )}
               {currentChain.historical_twin_pyq_id && (
@@ -441,7 +389,7 @@ export default function PolicyRippleRadar() {
                 </span>
               )}
               <span className="text-xs text-ink-3">
-                {steps.length} sequential checkpoints
+                {steps.length} steps
               </span>
             </div>
           </div>
@@ -455,11 +403,11 @@ export default function PolicyRippleRadar() {
                 <div className="flex items-center gap-4 flex-wrap text-xs">
                   <span className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-gold" />
-                    <span>Origin Trigger</span>
+                    <span>Where it starts</span>
                   </span>
                   <span className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-ink-2" />
-                    <span>Propagation Vector</span>
+                    <span>Where it spreads</span>
                   </span>
                 </div>
                 <div className="flex items-center gap-2 tabular-nums text-xs text-gold">
@@ -469,7 +417,7 @@ export default function PolicyRippleRadar() {
                     }`}
                   />
                   <span>
-                    {tracing ? 'Tracing Active' : `${n - 1} Downstream Ripples`}
+                    {tracing ? 'Playing' : `${n - 1} steps after it`}
                   </span>
                 </div>
               </div>
@@ -534,7 +482,7 @@ export default function PolicyRippleRadar() {
                     />
                   )}
 
-                  {/* Propagation Vector Lines & Arrowheads */}
+                  {/* Where it spreads Lines & Arrowheads */}
                   {geometry.links.map((l, i) => {
                     const isTraced = i < currentStepIndex;
                     return (
@@ -668,7 +616,7 @@ export default function PolicyRippleRadar() {
               {/* Sub-radar explanatory footer */}
               <div className="flex justify-between items-center text-xs text-ink-3 pt-2 border-t border-line">
                 <span>4 concentric rings: Hub (R0 Sovereign) → Inner (R1 Regulatory) → Middle (R2 Inter-Ministerial) → Outer (R3 Rollout)</span>
-                <span className="tabular-nums">Tark 2026 Executive Intelligence</span>
+                <span className="tabular-nums">Tark</span>
               </div>
             </div>
 
@@ -710,7 +658,7 @@ export default function PolicyRippleRadar() {
                 <div className="p-4 rounded-md bg-well border border-line-strong space-y-2.5">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <span className="text-xs tabular-nums text-cyan font-semibold block">
-                      Executing Authority / Ministry
+                      Who acts
                     </span>
                     {typeof currentStep.ring_depth === 'number' && (
                       <span className="px-1.5 py-0.5 rounded-md bg-gold/10 border border-line-strong text-xs tabular-nums text-gold font-semibold">
@@ -726,13 +674,13 @@ export default function PolicyRippleRadar() {
                   </p>
                   {currentStep.mutates_prior_fact && (
                     <div className="p-2 rounded-md bg-warn/10 border border-warn/40 text-xs text-warn flex items-center gap-1.5">
-                      <span className="text-warn font-semibold">⚠️ Sync Debt:</span>
-                      <span>This step mutates an earlier baseline fact or target in the chain.</span>
+                      <span className="text-warn font-semibold">Changed later:</span>
+                      <span>This step changes a fact or target set earlier in the chain.</span>
                     </div>
                   )}
                   {currentStep.examiner_operator && (
                     <div className="text-xs tabular-nums text-ink-3 pt-1">
-                      Examiner Trap: <span className="text-gold">{currentStep.examiner_operator}</span>
+                      Likely trap: <span className="text-gold">{currentStep.examiner_operator}</span>
                     </div>
                   )}
                 </div>
@@ -757,7 +705,7 @@ export default function PolicyRippleRadar() {
                     onClick={() => handleSelectStep(currentStepIndex + 1)}
                     className="p-2.5 rounded-md bg-well border border-line-strong text-right hover:border-gold disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-all"
                   >
-                    <span className="block text-xs text-ink-3 tabular-nums">Next Ripple →</span>
+                    <span className="block text-xs text-ink-3 tabular-nums">Next →</span>
                     <strong className="block text-xs text-gold truncate">
                       {currentStepIndex < n - 1 ? steps[currentStepIndex + 1].ministry : 'Terminal'}
                     </strong>
@@ -777,7 +725,7 @@ export default function PolicyRippleRadar() {
                           <rect x="6" y="4" width="4" height="16" />
                           <rect x="14" y="4" width="4" height="16" />
                         </svg>
-                        <span>Pause Trace</span>
+                        <span>Pause</span>
                       </>
                     ) : (
                       <>
@@ -827,7 +775,7 @@ export default function PolicyRippleRadar() {
                       setBossSelectedOption(null);
                       setBossStruckOptions(new Set());
                     }}
-                    className="w-full py-2.5 px-4 rounded-md bg-gradient-to-r from-gold via-ink to-gold hover:brightness-110 active:scale-[0.99] text-on-gold tabular-nums font-semibold text-xs transition-all duration-150 shadow-pop flex items-center justify-center gap-2 cursor-pointer border border-gold"
+                    className="w-full py-2.5 px-4 rounded-md bg-gold hover:bg-ink text-on-gold tabular-nums font-semibold text-xs transition-all duration-150 shadow-pop flex items-center justify-center gap-2 cursor-pointer border border-gold"
                   >
                     <Swords className="w-4 h-4 text-on-gold" />
                     <span>[FIGHT FULL-CHAIN BOSS MCQ (+2.00 / −0.66)]</span>
@@ -881,7 +829,7 @@ export default function PolicyRippleRadar() {
                 {/* Stem & Statements */}
                 <div className="space-y-3 font-serif text-ink text-sm sm:text-base leading-relaxed">
                   <p className="font-semibold">{boss.stem}</p>
-                  <div className="space-y-2.5 pl-2 sm:pl-4 border-l-2 border-cyan/40">
+                  <div className="space-y-2.5 pl-2 sm:pl-4 border-l border-line-strong">
                     {boss.statements.map((stmt, sIdx) => (
                       <p key={sIdx} className="text-sm text-ink leading-relaxed">
                         {stmt}
@@ -967,7 +915,7 @@ export default function PolicyRippleRadar() {
                   <div className="text-xs tabular-nums text-ink-3">
                     {bossStruckOptions.size === 2 ? (
                       <span className="text-iris font-semibold">
-                        ★ 50:50 PROTOCOL ACTIVE (2 Options Eliminated)
+                        Two options removed
                       </span>
                     ) : (
                       <span>Tip: Strike out 2 options to compute your Calibrated 50:50 EV</span>
@@ -1013,7 +961,7 @@ export default function PolicyRippleRadar() {
                             {isCorrect ? 'FULL-CHAIN SYNTHESIS VALIDATED' : 'TRAPPED IN MULTI-RING DECEPTION'}
                           </span>
                           <span className="text-xs tabular-nums text-ink-3">
-                            Official Key: <strong>({boss.official_key})</strong> • Primary Operator: <strong>{boss.primary_operator}</strong>
+                            Answer: <strong>({boss.official_key})</strong> • Trap used: <strong>{boss.primary_operator}</strong>
                           </span>
                         </div>
                       </div>
@@ -1096,7 +1044,7 @@ export default function PolicyRippleRadar() {
               className="w-full p-4 flex items-center justify-between text-left text-xs sm:text-sm font-semibold text-gold hover:bg-panel cursor-pointer transition-colors"
             >
               <span className="flex items-center gap-2">
-                <span>View Full Chronological Propagation Vector</span>
+                <span>See every step in order</span>
                 <span className="text-xs tabular-nums px-2 py-0.5 rounded-md bg-gold/10 text-gold border border-line-strong">
                   {steps.length} Steps
                 </span>
@@ -1153,7 +1101,7 @@ export default function PolicyRippleRadar() {
               className="w-full p-4 flex items-center justify-between text-left text-xs sm:text-sm font-semibold text-gold hover:bg-panel cursor-pointer transition-colors"
             >
               <span className="flex items-center gap-2">
-                <span>Associated PIB Compendium Dossiers</span>
+                <span>Related PIB releases</span>
                 <span className="text-xs tabular-nums px-2 py-0.5 rounded-md bg-teal/15 text-cyan border border-cyan/40">
                   {currentChain.linked_dispatches.length} Sources
                 </span>
@@ -1202,7 +1150,7 @@ export default function PolicyRippleRadar() {
           {/* Header intro */}
           <div className="space-y-1">
             <h3 className="text-xl sm:text-2xl font-serif font-medium text-ink">
-              Know the Authority Behind the Action
+              Who has the power to act
             </h3>
             <p className="text-xs sm:text-sm text-ink-2 leading-relaxed max-w-3xl">
               UPSC Prelims repeatedly tests whether an entity is a <strong>Constitutional organ</strong>, a <strong>Statutory regulator</strong>, an <strong>Executive division</strong>, or a <strong>Registered society</strong>. Use this matrix to instantly eliminate institutional swap traps.
@@ -1227,7 +1175,7 @@ export default function PolicyRippleRadar() {
                 onChange={(e) => setTierFilter(e.target.value)}
                 className="w-full py-2.5 px-3 rounded-md bg-panel border border-line-strong text-xs sm:text-sm text-ink focus:outline-none focus:border-gold cursor-pointer"
               >
-                <option value="all">All 5 Legal Tiers</option>
+                <option value="all">All five legal tiers</option>
                 {TIERS.map((t, i) => (
                   <option key={i} value={String(i + 1)}>
                     Tier {i + 1} · {t}
@@ -1257,7 +1205,7 @@ export default function PolicyRippleRadar() {
               {/* Left Column: Authority Selector List (Cols 1-5) */}
               <div className="lg:col-span-5 space-y-2 max-h-[580px] overflow-y-auto pr-1">
                 <span className="text-xs tabular-nums text-ink-3 block pb-1">
-                  Showing {filteredEntities.length} Authorities
+                  Showing {filteredEntities.length} authorities
                 </span>
                 {filteredEntities.map((ent) => {
                   const isSelected = selectedEntity?.authority === ent.authority;
@@ -1297,7 +1245,7 @@ export default function PolicyRippleRadar() {
                       Tier {selectedEntity.tier_number} · {selectedEntity.tier_name}
                     </span>
                     <span className="text-xs tabular-nums text-ink-3">
-                      {selectedEntity.appearances_count} Compendium Mentions
+                      {selectedEntity.appearances_count} mentions
                     </span>
                   </div>
                   <h3 className="text-xl sm:text-2xl font-serif font-medium text-ink pt-1">
@@ -1319,7 +1267,7 @@ export default function PolicyRippleRadar() {
                           key={tNum}
                           className={`flex items-center gap-3 p-2 rounded-md transition-all ${
                             isCurrentTier
-                              ? 'bg-gold/15 border-l-2 border-gold'
+                              ? 'bg-gold/15'
                               : 'opacity-50'
                           }`}
                         >
@@ -1344,7 +1292,7 @@ export default function PolicyRippleRadar() {
                           </span>
                           {isCurrentTier && (
                             <span className="ml-auto text-xs tabular-nums text-gold font-semibold">
-                              ← ACTIVE
+                              This one
                             </span>
                           )}
                         </div>
@@ -1358,13 +1306,13 @@ export default function PolicyRippleRadar() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                     {selectedEntity.parent_ministry && (
                       <div className="p-2.5 rounded-md bg-panel border border-line">
-                        <span className="text-xs tabular-nums text-ink-3 block">Nodal Ministry</span>
+                        <span className="text-xs tabular-nums text-ink-3 block">Lead ministry</span>
                         <span className="text-ink font-medium">{selectedEntity.parent_ministry}</span>
                       </div>
                     )}
                     {selectedEntity.parent_statute_or_article && (
                       <div className="p-2.5 rounded-md bg-panel border border-line">
-                        <span className="text-xs tabular-nums text-ink-3 block">Parent Statute / Article</span>
+                        <span className="text-xs tabular-nums text-ink-3 block">Law it comes from</span>
                         <span className="text-gold tabular-nums font-semibold">{selectedEntity.parent_statute_or_article}</span>
                       </div>
                     )}

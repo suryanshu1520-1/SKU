@@ -138,7 +138,7 @@ export interface ArenaLaunchConfig {
   timePerQuestionSeconds?: number;
   autoStart?: boolean;
   contextTag?: string;
-  originTab?: 'arena' | 'tracker' | 'syllabus' | 'observatory' | 'library';
+  originTab?: 'arena' | 'tracker' | 'syllabus' | 'observatory' | 'library' | 'profile';
 }
 
 // ---------------------------------------------------------------------------
@@ -271,4 +271,4 @@ export interface UserPsycheAutopsy {
 }
 
 
-
+

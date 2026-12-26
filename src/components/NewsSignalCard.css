@@ -15,54 +15,33 @@
   row-gap: 0;
 }
 
-.news-signal-feed-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 10px 0 18px;
-  color: #e8e0cf;
-  font-family: var(--font-serif, 'Newsreader', Georgia, serif);
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 1.3;
-}
-
-.news-signal-feed-heading span {
-  color: #9aaec7;
-  font-family: var(--font-sans, 'Bricolage Grotesque', sans-serif);
-  font-size: 12px;
-  font-weight: 400;
-}
-
 .news-signal {
-  --signal-surface: #071630;
-  --signal-context: #041936;
-  --signal-heading: #e8e0cf;
-  --signal-accent: #e0d0ab;
-  --signal-body: #b5c1d1;
-  --signal-muted: #9aaec7;
-  --signal-border: rgba(224, 208, 171, 0.18);
-  --signal-cyan: #0194a8;
+  --signal-surface: var(--color-panel);
+  --signal-context: var(--color-well);
+  --signal-heading: var(--color-ink);
+  --signal-accent: var(--color-gold);
+  --signal-body: var(--color-ink-2);
+  --signal-muted: var(--color-ink-3);
+  --signal-border: var(--color-line);
+  --signal-cyan: var(--color-cyan);
   min-width: 0;
   display: flex;
   flex-direction: column;
   padding: 20px 24px 0;
   background: var(--signal-surface);
   border: 1px solid var(--signal-border);
+  border-radius: 8px;
   color: var(--signal-body);
-  font-family: var(--font-sans, 'Bricolage Grotesque', sans-serif);
+  font-family: var(--font-sans);
 }
 
 .news-signal--lead {
   padding: 26px 36px 0;
-  background: var(--signal-context);
 }
 
 .news-signal ::selection {
   background: var(--signal-accent);
-  color: #041936;
+  color: var(--color-on-gold);
 }
 
 .news-signal button,
@@ -120,8 +99,8 @@
   flex-wrap: wrap;
   gap: 4px 0;
   margin: 0 0 12px;
-  color: var(--signal-accent);
-  font-size: 12px;
+  color: var(--signal-muted);
+  font-size: 13px;
   line-height: 1.6;
 }
 
@@ -130,8 +109,8 @@
 }
 
 .news-signal__classification span + span::before {
-  content: '·';
-  margin-inline: 8px;
+  content: ',';
+  margin-inline-end: 4px;
 }
 
 .news-signal__tag-explanation {
@@ -169,8 +148,6 @@
 
 .news-signal__classification-review {
   margin: 16px 0 0;
-  padding-inline-start: 12px;
-  border-inline-start: 1px solid var(--signal-muted);
   color: var(--signal-body);
   font-size: 12px;
   line-height: 1.6;
@@ -205,9 +182,9 @@
 .news-signal__headline {
   max-width: 34ch;
   margin: 0 0 17px;
-  font-family: var(--font-serif, 'Newsreader', Georgia, serif);
-  font-size: 20px;
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 500;
   line-height: 1.25;
   letter-spacing: -0.012em;
   text-wrap: pretty;
@@ -350,7 +327,6 @@
 
 .news-signal--lead .news-signal__context {
   padding-inline: 36px;
-  background: var(--signal-surface);
 }
 
 .news-signal__provenance {
@@ -488,15 +464,15 @@
   display: inline-block;
   margin-left: 6px;
   color: var(--signal-muted);
-  font-size: 11px;
+  font-size: 12px;
   cursor: help;
 }
 
 .news-signal__insight-distinction {
   margin-top: 10px;
   padding: 8px 12px;
-  border-left: 2px solid var(--signal-accent);
-  background: rgba(224, 208, 171, 0.05);
+  border-radius: 6px;
+  background: var(--color-raised);
   font-size: 13px;
   line-height: 1.5;
   color: var(--signal-body);
@@ -540,7 +516,7 @@
 .news-signal__historical blockquote {
   margin: 0 0 12px;
   color: var(--signal-body);
-  font-family: var(--font-serif, 'Newsreader', Georgia, serif);
+  font-family: var(--font-serif);
   font-size: 17px;
   font-style: italic;
   line-height: 1.6;
@@ -551,30 +527,6 @@
   color: var(--signal-muted);
   font-size: 13px;
   line-height: 1.7;
-}
-
-.light-theme .news-signal {
-  --signal-surface: #f9f5ee;
-  --signal-context: #f1ebdf;
-  --signal-heading: #041936;
-  --signal-accent: #674e23;
-  --signal-body: #33465e;
-  --signal-muted: #53647a;
-  --signal-border: rgba(4, 25, 54, 0.18);
-  --signal-cyan: #007284;
-}
-
-.light-theme .news-signal ::selection {
-  background: #e0d0ab;
-  color: #041936;
-}
-
-.light-theme .news-signal-feed-heading {
-  color: #041936;
-}
-
-.light-theme .news-signal-feed-heading span {
-  color: #53647a;
 }
 
 @media (max-width: 639px) {

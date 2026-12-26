@@ -1,52 +1,11 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import {
-  Brain,
-  Shield,
-  Sparkles,
-  ArrowRight,
-  CheckCircle2,
-  Calendar,
-  Layers,
-  Swords,
-  BookOpen,
-  Check,
-  Target,
-  Flame,
-  Award,
-  Clock,
-  Search,
-  Zap,
-  Briefcase,
-  GraduationCap,
-  Scale,
-  Compass,
-  FileCheck2,
-  ChevronRight
-} from 'lucide-react';
+import { useState } from 'react';
+import { Check } from 'lucide-react';
 import type {
-  CandidatePreferences,
-  CandidateProfile,
-  TargetYear,
-  AttemptStage,
-  AspirantPersona,
-  OptionalSubjectId,
-  GsPillarId,
-  DailyMcqTarget,
-  DailyReadingMins
+  AspirantPersona, AttemptStage, CandidatePreferences, CandidateProfile, DailyMcqTarget, DailyReadingMins, GsPillarId, OptionalSubjectId, TargetYear,
 } from '../types';
-import {
-  OPTIONAL_SUBJECTS,
-  OPTIONAL_PREP_STAGES,
-  TARGET_YEARS_CONFIG,
-  GS_PILLARS_CONFIG,
-  getOptionalSubject
-} from '../data/optional-subjects';
-import {
-  calculateExamCountdown,
-  savePreferences,
-  DEFAULT_PREFERENCES
-} from '../lib/candidatePreferences';
+import { GS_PILLARS_CONFIG, OPTIONAL_SUBJECTS, TARGET_YEARS_CONFIG, getOptionalSubject } from '../data/optional-subjects';
+import { DEFAULT_PREFERENCES, calculateExamCountdown, savePreferences } from '../lib/candidatePreferences';
+import { Button, Dialog, Field, fieldClass } from './ui';
 
 interface OnboardingProps {
   userName: string;
@@ -54,794 +13,155 @@ interface OnboardingProps {
   userId?: string;
   initialPreferences?: CandidatePreferences;
   onComplete: (profileData: CandidateProfile) => void;
-  onSkip?: () => void;
+  onSkip: () => void;
 }
 
-export default function Onboarding({
-  userName,
-  userEmail,
-  userId,
-  initialPreferences,
-  onComplete,
-  onSkip
-}: OnboardingProps) {
-  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5 | 6>(1);
+interface Choice<T> {
+  value: T;
+  label: string;
+  note?: string;
+}
 
-  // Form State
+const PERSONAS: Array<Choice<AspirantPersona>> = [
+  { value: 'full_time', label: 'Full time' },
+  { value: 'working_pro', label: 'Alongside a job' },
+  { value: 'undergrad', label: 'While in college' },
+];
+const ATTEMPTS: Array<Choice<AttemptStage>> = [
+  { value: 'foundation', label: 'First' },
+  { value: 'intermediate', label: 'Second or third' },
+  { value: 'veteran', label: 'Reached the interview' },
+];
+const OPTIONAL_STAGES: Array<Choice<CandidatePreferences['optionalStage']>> = [
+  { value: 'exploring', label: 'Still choosing' },
+  { value: 'foundation', label: 'Building the basics' },
+  { value: 'notes_pyq', label: 'Notes and past papers' },
+  { value: 'answer_writing', label: 'Writing answers' },
+];
+const QUESTIONS: Array<Choice<DailyMcqTarget>> = [
+  { value: 10, label: '10 questions', note: 'About 12 minutes' },
+  { value: 25, label: '25 questions', note: 'About 30 minutes' },
+  { value: 50, label: '50 questions', note: 'About an hour' },
+];
+const READING: Array<Choice<DailyReadingMins>> = [
+  { value: 4, label: '4 minutes', note: 'The headlines' },
+  { value: 7, label: '7 minutes', note: 'The full brief' },
+  { value: 15, label: '15 minutes', note: 'The brief and its sources' },
+];
+const STEPS = ['About you', 'Your exam', 'Your day'];
+const MAX_PAPERS = 4;
+
+const choiceClass = (on: boolean) =>
+  `min-h-11 rounded-md border px-3.5 py-2.5 text-left text-sm leading-snug transition-colors duration-150 cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 ${on ? 'border-gold bg-gold/10 text-ink' : 'border-line-strong text-ink-2 hover:border-gold/50 hover:text-ink'}`;
+
+function Choices<T extends string | number>({ legend, options, value, onChange, columns = 3 }: { legend: string; options: Array<Choice<T>>; value: T; onChange: (value: T) => void; columns?: 2 | 3 }) {
+  return (
+    <fieldset>
+      <legend className="mb-1.5 text-ui font-medium text-ink-2">{legend}</legend>
+      <div className={`grid gap-2 ${columns === 3 ? 'sm:grid-cols-3' : 'grid-cols-2'}`}>
+        {options.map((option) => (
+          <button key={option.value} type="button" aria-pressed={option.value === value} onClick={() => onChange(option.value)} className={`${choiceClass(option.value === value)} ${columns === 3 ? 'flex items-baseline justify-between gap-3 sm:block' : ''}`}>
+            <span className="block font-medium">{option.label}</span>
+            {option.note && <span className="block text-ui text-ink-3 sm:mt-0.5">{option.note}</span>}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/** Exam years still to come, plus whichever one the person already has. */
+function yearsToOffer(): Array<Choice<TargetYear>> {
+  return TARGET_YEARS_CONFIG
+    .filter((year) => year.id === 'state-psc' || new Date(year.targetDate).getTime() > Date.now())
+    .map((year) => ({ value: year.id, label: year.label.replace('CSE ', 'UPSC '), note: new Date(year.targetDate).getTime() > Date.now() ? `${calculateExamCountdown(year.id).daysRemaining} days to go` : undefined }));
+}
+
+export default function Onboarding({ userName, userEmail, userId, initialPreferences, onComplete, onSkip }: OnboardingProps) {
+  const [years] = useState(yearsToOffer);
+  const [step, setStep] = useState(0);
+  const [saving, setSaving] = useState(false);
   const [name, setName] = useState(userName || userEmail.split('@')[0]);
-  const [persona, setPersona] = useState<AspirantPersona>(
-    initialPreferences?.aspirantPersona || 'full_time'
-  );
-  const [targetYear, setTargetYear] = useState<TargetYear>(
-    initialPreferences?.targetYear || '2026'
-  );
-  const [attemptStage, setAttemptStage] = useState<AttemptStage>(
-    initialPreferences?.attemptStage || 'foundation'
-  );
-  const [optionalSubject, setOptionalSubject] = useState<OptionalSubjectId>(
-    initialPreferences?.optionalSubject || 'psir'
-  );
-  const [optionalStage, setOptionalStage] = useState<'exploring' | 'foundation' | 'notes_pyq' | 'answer_writing'>(
-    initialPreferences?.optionalStage || 'foundation'
-  );
-  const [focusPillars, setFocusPillars] = useState<GsPillarId[]>(
-    initialPreferences?.focusPillars || ['gs2', 'gs3']
-  );
-  const [dailyMcqTarget, setDailyMcqTarget] = useState<DailyMcqTarget>(
-    initialPreferences?.dailyMcqTarget || 10
-  );
-  const [dailyReadingMins, setDailyReadingMins] = useState<DailyReadingMins>(
-    initialPreferences?.dailyReadingMins || 7
-  );
-  const [difficultyPreference, setDifficultyPreference] = useState<'standard' | 'crucible'>(
-    initialPreferences?.difficultyPreference || 'standard'
-  );
-  const [pledged, setPledged] = useState(initialPreferences?.inductionPledged || false);
-  const [searchOptional, setSearchOptional] = useState('');
+  const [draft, setDraft] = useState<CandidatePreferences>(() => {
+    const start = { ...DEFAULT_PREFERENCES, ...initialPreferences };
+    return years.some((year) => year.value === start.targetYear) ? start : { ...start, targetYear: years[0].value };
+  });
+  const set = <K extends keyof CandidatePreferences>(key: K) => (value: CandidatePreferences[K]) => setDraft((previous) => ({ ...previous, [key]: value }));
+  const optional = getOptionalSubject(draft.optionalSubject);
 
-  // Dynamic countdown calculation
-  const countdown = calculateExamCountdown(targetYear);
-  const selectedOptional = getOptionalSubject(optionalSubject);
-
-  const togglePillar = (id: GsPillarId) => {
-    if (focusPillars.includes(id)) {
-      if (focusPillars.length > 1) {
-        setFocusPillars(focusPillars.filter((p) => p !== id));
-      }
-    } else {
-      if (focusPillars.length < 4) {
-        setFocusPillars([...focusPillars, id]);
-      }
-    }
+  const togglePaper = (id: GsPillarId) => {
+    const papers = draft.focusPillars;
+    if (!papers.includes(id)) set('focusPillars')([...papers, id]);
+    else if (papers.length > 1) set('focusPillars')(papers.filter((paper) => paper !== id));
   };
 
-  const filteredOptionals = OPTIONAL_SUBJECTS.filter(
-    (opt) =>
-      opt.name.toLowerCase().includes(searchOptional.toLowerCase()) ||
-      opt.shortName.toLowerCase().includes(searchOptional.toLowerCase()) ||
-      opt.description.toLowerCase().includes(searchOptional.toLowerCase())
-  );
-
-  const handleFinish = async () => {
-    const preferences: CandidatePreferences = {
-      targetYear,
-      attemptStage,
-      aspirantPersona: persona,
-      optionalSubject,
-      optionalStage,
-      focusPillars,
-      dailyMcqTarget,
-      dailyReadingMins,
-      difficultyPreference,
-      onboardingCompleted: true,
-      inductionPledged: pledged,
-      updatedAt: new Date().toISOString()
-    };
-
+  const finish = async () => {
+    setSaving(true);
+    const preferences: CandidatePreferences = { ...draft, onboardingCompleted: true, updatedAt: new Date().toISOString() };
     const finalName = name.trim() || userName || 'Candidate';
-
     await savePreferences(preferences, userId, finalName);
-
-    const fullProfile: CandidateProfile = {
-      name: finalName,
-      email: userEmail,
-      userId,
-      preferences
-    };
-
-    onComplete(fullProfile);
+    onComplete({ name: finalName, email: userEmail, userId, preferences });
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-panel flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto font-sans text-ink selection:bg-gold selection:text-on-gold">
-      <div className="w-full max-w-2xl bg-panel border border-gold/40 rounded-md shadow-pop p-5 sm:p-7 md:p-8 relative overflow-hidden my-auto">
-        
-        {/* Subtle decorative grid background */}
-        <div className="absolute inset-0 pointer-events-none opacity-5 bg-[radial-gradient(#e0d0ab_1px,transparent_1px)] [background-size:16px_16px]" />
-
-        {/* ── Top Stepper Ribbon ── */}
-        <div className="flex items-center justify-between gap-3 mb-6 pb-4 border-b border-line relative z-10">
-          <div className="flex items-center gap-2.5">
-            <div className="w-2 h-2 rounded-full bg-cyan animate-pulse" />
-            <span className="tabular-nums text-xs text-gold">
-              Induction Calibration &bull; Step {step} of 6
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            {[1, 2, 3, 4, 5, 6].map((s) => (
-              <div
-                key={s}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  s === step
-                    ? 'w-6 bg-gold'
-                    : s < step
-                    ? 'w-2.5 bg-cyan'
-                    : 'w-2 bg-raised'
-                }`}
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* Dynamic Multi-Step Body */}
-        <div className="relative z-10 min-h-[380px] flex flex-col justify-between">
-          <AnimatePresence mode="wait">
-
-            {/* ═════════════════════════════════════════════════════════════ */}
-            {/* ── STEP 1: IDENTITY & ASPIRANT PERSONA ── */}
-            {/* ═════════════════════════════════════════════════════════════ */}
-            {step === 1 && (
-              <motion.div
-                key="step-1"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                transition={{ duration: 0.25 }}
-                className="space-y-5"
-              >
-                <div className="space-y-1">
-                  <h2 className="font-serif text-2xl font-medium text-gold tracking-tight">
-                    Welcome to Tark. Identify Your Profile.
-                  </h2>
-                  <p className="text-xs sm:text-sm text-ink-2">
-                    Tark is a sterile, zero-noise analytical engine. Let us calibrate your intelligence dossier.
-                  </p>
-                </div>
-
-                {/* Candidate Call-Sign / Name */}
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-sans text-ink-3 font-medium">
-                    Candidate Call-Sign / Name
-                  </label>
-                  <input
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Aspirant Arjun, Candidate Miller"
-                    className="w-full px-3.5 py-2.5 rounded-md bg-raised border border-line focus:border-gold focus:outline-none text-sm text-ink transition-all"
-                  />
-                </div>
-
-                {/* Preparation Persona Selection */}
-                <div className="space-y-2">
-                  <label className="block text-xs font-sans text-ink-3 font-medium">
-                    Preparation Commitment & Persona
-                  </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    {[
-                      {
-                        id: 'full_time' as const,
-                        label: 'Full-Time Aspirant',
-                        sub: 'Dual-session daily rigor & maximum depth',
-                        icon: Flame
-                      },
-                      {
-                        id: 'working_pro' as const,
-                        label: 'Working Professional',
-                        sub: 'High-yield, time-constrained micro-sprints',
-                        icon: Briefcase
-                      },
-                      {
-                        id: 'undergrad' as const,
-                        label: 'Undergrad / Early Starter',
-                        sub: 'Structured multi-year foundational architecture',
-                        icon: GraduationCap
-                      }
-                    ].map((item) => {
-                      const active = persona === item.id;
-                      const Icon = item.icon;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => setPersona(item.id)}
-                          className={`p-3 rounded-md border text-left flex flex-col justify-between transition-all cursor-pointer ${
-                            active
-                              ? 'bg-gold/15 border-gold text-ink'
-                              : 'bg-raised/40 border-line text-ink-2 hover:border-line-strong'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2 mb-2">
-                            <div className={`p-1.5 rounded-md ${active ? 'bg-gold text-on-gold' : 'bg-panel text-ink-3'}`}>
-                              <Icon className="w-3.5 h-3.5" />
-                            </div>
-                            <span className="font-sans text-xs font-semibold leading-tight">{item.label}</span>
-                          </div>
-                          <p className="text-xs text-ink-3 leading-snug">{item.sub}</p>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Step 1 Actions */}
-                <div className="flex items-center justify-between pt-4 border-t border-line">
-                  {onSkip && (
-                    <button
-                      type="button"
-                      onClick={onSkip}
-                      className="text-xs text-ink-3 hover:text-gold transition-colors cursor-pointer"
-                    >
-                      Skip induction
+    <Dialog
+      isOpen
+      onClose={onSkip}
+      size="md"
+      title={STEPS[step]}
+      description={<span className="tabular-nums">Step {step + 1} of {STEPS.length}. You can change all of this later from your profile.</span>}
+      scrollKey={step}
+      footer={
+        <>
+          {step === 0 ? <Button variant="quiet" onClick={onSkip}>Skip for now</Button> : <Button variant="quiet" onClick={() => setStep(step - 1)}>Back</Button>}
+          {step < STEPS.length - 1
+            ? <Button variant="primary" onClick={() => setStep(step + 1)}>Next</Button>
+            : <Button variant="primary" loading={saving} onClick={finish}>Save my plan</Button>}
+        </>
+      }
+    >
+      <div className="page-enter space-y-5">
+        {step === 0 && (
+          <>
+            <Field label="Your name">{(id) => <input id={id} type="text" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} className={fieldClass} />}</Field>
+            <Choices legend="How are you preparing?" options={PERSONAS} value={draft.aspirantPersona ?? 'full_time'} onChange={set('aspirantPersona')} />
+            <Choices legend="Which attempt is this?" options={ATTEMPTS} value={draft.attemptStage} onChange={set('attemptStage')} />
+          </>
+        )}
+        {step === 1 && (
+          <>
+            <Choices legend="Which exam are you aiming for?" options={years} value={draft.targetYear} onChange={set('targetYear')} columns={2} />
+            <Field label="Optional subject" hint={optional.description}>
+              {(id) => (
+                <select id={id} value={draft.optionalSubject} onChange={(event) => set('optionalSubject')(event.target.value as OptionalSubjectId)} className={fieldClass}>
+                  {OPTIONAL_SUBJECTS.map((subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
+                </select>
+              )}
+            </Field>
+            <Choices legend="Where are you with it?" options={OPTIONAL_STAGES} value={draft.optionalStage} onChange={set('optionalStage')} columns={2} />
+          </>
+        )}
+        {step === 2 && (
+          <>
+            <fieldset>
+              <legend className="mb-1.5 text-ui font-medium text-ink-2">Papers to put first, up to {MAX_PAPERS}</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {GS_PILLARS_CONFIG.map((paper) => {
+                  const on = draft.focusPillars.includes(paper.id);
+                  return (
+                    <button key={paper.id} type="button" aria-pressed={on} disabled={!on && draft.focusPillars.length >= MAX_PAPERS} onClick={() => togglePaper(paper.id)} className={`flex items-start justify-between gap-2 ${choiceClass(on)}`}>
+                      <span><span className="block font-medium">{paper.label}</span><span className="block text-ui text-ink-3">{paper.code}</span></span>
+                      {on && <Check className="mt-0.5 size-4 shrink-0 text-gold" />}
                     </button>
-                  )}
-                  <motion.button
-                    type="button"
-                    onClick={() => setStep(2)}
-                    whileHover={{ scale: 1.02, y: -1 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="ml-auto inline-flex items-center gap-2 px-5 py-2.5 bg-gold hover:bg-ink text-on-gold text-xs font-sans font-semibold rounded-md transition-colors cursor-pointer shadow-pop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
-                  >
-                    <span>Proceed to Target Cycle</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </motion.button>
-                </div>
-              </motion.div>
-            )}
-
-            {/* ═════════════════════════════════════════════════════════════ */}
-            {/* ── STEP 2: TARGET EXAM CYCLE & COUNTDOWN ── */}
-            {/* ═════════════════════════════════════════════════════════════ */}
-            {step === 2 && (
-              <motion.div
-                key="step-2"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                transition={{ duration: 0.25 }}
-                className="space-y-5"
-              >
-                <div className="space-y-1">
-                  <h2 className="font-serif text-2xl font-medium text-gold tracking-tight">
-                    Target Exam Cycle & Countdown Clock
-                  </h2>
-                  <p className="text-xs sm:text-sm text-ink-2">
-                    Tark replaces manufactured gamification streaks with an authentic, unwavering exam countdown.
-                  </p>
-                </div>
-
-                {/* Target Year Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {TARGET_YEARS_CONFIG.map((y) => {
-                    const active = targetYear === y.id;
-                    return (
-                      <button
-                        key={y.id}
-                        type="button"
-                        onClick={() => setTargetYear(y.id as TargetYear)}
-                        className={`p-3 rounded-md border text-left flex items-start gap-3 transition-all cursor-pointer ${
-                          active
-                            ? 'bg-gold/15 border-gold text-ink'
-                            : 'bg-raised/40 border-line text-ink-2 hover:border-line-strong'
-                        }`}
-                      >
-                        <div className={`p-2 rounded-md shrink-0 ${active ? 'bg-gold text-on-gold' : 'bg-panel text-ink-3'}`}>
-                          <Calendar className="w-4 h-4" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-sans text-xs font-semibold text-ink">{y.label}</p>
-                          <p className="text-xs text-ink-3 truncate mt-0.5">{y.desc}</p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Live Countdown Calibration Box */}
-                <div className="p-3.5 rounded-md bg-panel border border-line flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <Clock className="w-5 h-5 text-cyan shrink-0" />
-                    <div>
-                      <p className="tabular-nums text-xs font-semibold text-gold">
-                        {countdown.daysRemaining} Days Remaining
-                      </p>
-                      <p className="text-xs text-ink-3">
-                        Projected Prelims: {countdown.dateFormatted} ({countdown.label})
-                      </p>
-                    </div>
-                  </div>
-                  <span className="tabular-nums text-xs px-2 py-0.5 rounded-md bg-raised border border-line text-cyan">
-                    LIVE CLOCK ACTIVE
-                  </span>
-                </div>
-
-                {/* Attempt Maturity */}
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-sans text-ink-3 font-medium">
-                    Candidate Attempt Maturity
-                  </label>
-                  <div className="grid grid-cols-3 gap-2">
-                    {[
-                      { id: 'foundation' as const, label: '1st Attempt', sub: 'Fresh Foundation' },
-                      { id: 'intermediate' as const, label: '2nd / 3rd Attempt', sub: 'Score Gap Rectification' },
-                      { id: 'veteran' as const, label: 'Interview Veteran', sub: 'High-Precision Polish' }
-                    ].map((st) => (
-                      <button
-                        key={st.id}
-                        type="button"
-                        onClick={() => setAttemptStage(st.id)}
-                        className={`p-2.5 rounded-md border text-center transition-all cursor-pointer ${
-                          attemptStage === st.id
-                            ? 'bg-gold/15 border-gold text-ink'
-                            : 'bg-raised/40 border-line text-ink-2 hover:border-line-strong'
-                        }`}
-                      >
-                        <p className="font-sans text-xs font-semibold">{st.label}</p>
-                        <p className="text-xs text-ink-3 mt-0.5">{st.sub}</p>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Step 2 Actions */}
-                <div className="flex items-center justify-between pt-4 border-t border-line">
-                  <button
-                    type="button"
-                    onClick={() => setStep(1)}
-                    className="text-xs text-ink-3 hover:text-gold transition-colors cursor-pointer"
-                  >
-                    &larr; Back
-                  </button>
-                  <motion.button
-                    type="button"
-                    onClick={() => setStep(3)}
-                    whileHover={{ scale: 1.02, y: -1 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-gold hover:bg-ink text-on-gold text-xs font-sans font-semibold rounded-md transition-colors cursor-pointer shadow-pop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
-                  >
-                    <span>Select Optional Subject</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </motion.button>
-                </div>
-              </motion.div>
-            )}
-
-            {/* ═════════════════════════════════════════════════════════════ */}
-            {/* ── STEP 3: OPTIONAL SUBJECT (500-MARK ANCHOR) ── */}
-            {/* ═════════════════════════════════════════════════════════════ */}
-            {step === 3 && (
-              <motion.div
-                key="step-3"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                transition={{ duration: 0.25 }}
-                className="space-y-4"
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <h2 className="font-serif text-2xl font-medium text-gold tracking-tight">
-                      The Optional Subject Selection
-                    </h2>
-                    <span className="text-xs tabular-nums px-2 py-0.5 rounded-md bg-gold/15 text-gold border border-gold/40">
-                      500 MARKS
-                    </span>
-                  </div>
-                  <p className="text-xs text-ink-2">
-                    Your optional subject accounts for ~29% of Mains written marks. Tark dynamically maps syllabus synergies.
-                  </p>
-                </div>
-
-                {/* Optional Subject Search */}
-                <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-ink-3 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="text"
-                    value={searchOptional}
-                    onChange={(e) => setSearchOptional(e.target.value)}
-                    placeholder="Filter optional subjects (e.g. PSIR, Sociology, Geography, History)..."
-                    className="w-full pl-9 pr-3 py-2 rounded-md bg-raised/40 border border-line focus:border-gold focus:outline-none text-xs text-ink"
-                  />
-                </div>
-
-                {/* Optionals Scrollable Matrix */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto pr-1 border border-line rounded-md p-1.5 bg-panel/60">
-                  {filteredOptionals.map((opt) => {
-                    const active = optionalSubject === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setOptionalSubject(opt.id as OptionalSubjectId)}
-                        className={`p-2 rounded-md border text-left transition-all cursor-pointer ${
-                          active
-                            ? 'bg-gold/25 border-gold text-ink'
-                            : 'bg-raised/40 border-line text-ink-2 hover:border-line-strong'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-1 mb-1">
-                          <span className="font-sans text-xs font-semibold truncate">{opt.shortName}</span>
-                          {active && <Check className="w-3 h-3 text-gold stroke-[3]" />}
-                        </div>
-                        <p className="text-xs text-ink-3 line-clamp-1">{opt.name}</p>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Selected Optional Live Synergy Card */}
-                {selectedOptional && (
-                  <div className="p-3 rounded-md bg-panel border border-line-strong space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="font-sans text-xs font-semibold text-gold">
-                        {selectedOptional.name} &bull; Synergy Profile
-                      </span>
-                      <span className="text-xs tabular-nums text-cyan">
-                        Paper 1 & 2 (500 Marks)
-                      </span>
-                    </div>
-                    <p className="text-xs text-ink-2 leading-tight">
-                      {selectedOptional.description}
-                    </p>
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {selectedOptional.gsSynergies.map((syn, idx) => (
-                        <span
-                          key={idx}
-                          className="text-xs tabular-nums px-1.5 py-0.5 rounded-md bg-raised text-cyan border border-line"
-                        >
-                          +{syn.paper}: {syn.domain.split(',')[0]}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Optional Preparation Stage */}
-                <div className="space-y-1">
-                  <label className="block text-xs font-sans text-ink-3 font-medium">
-                    Optional Preparation Stage
-                  </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                    {OPTIONAL_PREP_STAGES.map((st) => (
-                      <button
-                        key={st.id}
-                        type="button"
-                        onClick={() => setOptionalStage(st.id as any)}
-                        className={`p-2 rounded-md border text-center transition-all cursor-pointer ${
-                          optionalStage === st.id
-                            ? 'bg-gold/15 border-gold text-ink'
-                            : 'bg-raised/40 border-line text-ink-2'
-                        }`}
-                      >
-                        <p className="font-sans text-xs font-semibold">{st.label}</p>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Step 3 Actions */}
-                <div className="flex items-center justify-between pt-3 border-t border-line">
-                  <button
-                    type="button"
-                    onClick={() => setStep(2)}
-                    className="text-xs text-ink-3 hover:text-gold transition-colors cursor-pointer"
-                  >
-                    &larr; Back
-                  </button>
-                  <motion.button
-                    type="button"
-                    onClick={() => setStep(4)}
-                    whileHover={{ scale: 1.02, y: -1 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-gold hover:bg-ink text-on-gold text-xs font-sans font-semibold rounded-md transition-colors cursor-pointer shadow-pop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
-                  >
-                    <span>Calibrate GS Pillars</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </motion.button>
-                </div>
-              </motion.div>
-            )}
-
-            {/* ═════════════════════════════════════════════════════════════ */}
-            {/* ── STEP 4: GENERAL STUDIES FOCUS PILLARS ── */}
-            {/* ═════════════════════════════════════════════════════════════ */}
-            {step === 4 && (
-              <motion.div
-                key="step-4"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                transition={{ duration: 0.25 }}
-                className="space-y-5"
-              >
-                <div className="space-y-1">
-                  <h2 className="font-serif text-2xl font-medium text-gold tracking-tight">
-                    Select Focus GS Pillars
-                  </h2>
-                  <p className="text-xs sm:text-sm text-ink-2">
-                    Choose 1 to 4 priority domains to weight your Daily Brief signal deck and Arena practice sets.
-                  </p>
-                </div>
-
-                {/* Pillars Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {GS_PILLARS_CONFIG.map((p) => {
-                    const selected = focusPillars.includes(p.id as GsPillarId);
-                    return (
-                      <button
-                        key={p.id}
-                        type="button"
-                        onClick={() => togglePillar(p.id as GsPillarId)}
-                        className={`p-3 rounded-md border text-left flex items-start gap-2.5 transition-all cursor-pointer ${
-                          selected
-                            ? 'bg-gold/15 border-gold text-ink'
-                            : 'bg-raised/40 border-line text-ink-2 hover:border-line-strong'
-                        }`}
-                      >
-                        <span
-                          className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 mt-0.5 text-xs ${
-                            selected
-                              ? 'bg-gold text-on-gold border-gold'
-                              : 'border-line'
-                          }`}
-                        >
-                          {selected && <Check className="w-3 h-3 stroke-[3]" />}
-                        </span>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <p className="font-sans text-xs font-semibold text-ink">{p.label}</p>
-                            <span className="text-xs tabular-nums text-cyan">{p.code}</span>
-                          </div>
-                          <p className="text-xs text-ink-3 leading-tight mt-0.5">{p.desc}</p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Step 4 Actions */}
-                <div className="flex items-center justify-between pt-4 border-t border-line">
-                  <button
-                    type="button"
-                    onClick={() => setStep(3)}
-                    className="text-xs text-ink-3 hover:text-gold transition-colors cursor-pointer"
-                  >
-                    &larr; Back
-                  </button>
-                  <motion.button
-                    type="button"
-                    onClick={() => setStep(5)}
-                    whileHover={{ scale: 1.02, y: -1 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-gold hover:bg-ink text-on-gold text-xs font-sans font-semibold rounded-md transition-colors cursor-pointer shadow-pop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
-                  >
-                    <span>Configure Daily Cadence</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </motion.button>
-                </div>
-              </motion.div>
-            )}
-
-            {/* ═════════════════════════════════════════════════════════════ */}
-            {/* ── STEP 5: DAILY OPERATING CADENCE ── */}
-            {/* ═════════════════════════════════════════════════════════════ */}
-            {step === 5 && (
-              <motion.div
-                key="step-5"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                transition={{ duration: 0.25 }}
-                className="space-y-5"
-              >
-                <div className="space-y-1">
-                  <h2 className="font-serif text-2xl font-medium text-gold tracking-tight">
-                    Daily Operating Cadence
-                  </h2>
-                  <p className="text-xs sm:text-sm text-ink-2">
-                    Calibrate your daily MCQ recall volume and reading depth. Discipline over guilt mechanics.
-                  </p>
-                </div>
-
-                {/* Daily MCQ Target */}
-                <div className="space-y-2">
-                  <label className="block text-xs font-sans text-ink-3 font-medium">
-                    Daily Question Recall Volume
-                  </label>
-                  <div className="grid grid-cols-3 gap-2.5">
-                    {[
-                      { target: 10 as const, label: '10 MCQs', sub: 'Sprint Protocol (~12m)', desc: 'Concise daily calibration' },
-                      { target: 25 as const, label: '25 MCQs', sub: 'Crucible Protocol (~30m)', desc: 'Standard aspirant cadence' },
-                      { target: 50 as const, label: '50 MCQs', sub: 'Full Mock (~60m)', desc: 'High-intensity prelims drill' }
-                    ].map((m) => {
-                      const active = dailyMcqTarget === m.target;
-                      return (
-                        <button
-                          key={m.target}
-                          type="button"
-                          onClick={() => setDailyMcqTarget(m.target)}
-                          className={`p-3 rounded-md border text-left transition-all cursor-pointer ${
-                            active
-                              ? 'bg-gold/15 border-gold text-ink'
-                              : 'bg-raised/40 border-line text-ink-2'
-                          }`}
-                        >
-                          <p className="font-sans text-xs font-semibold text-ink">{m.label}</p>
-                          <p className="text-xs tabular-nums text-cyan mt-0.5">{m.sub}</p>
-                          <p className="text-xs text-ink-3 mt-1 leading-tight">{m.desc}</p>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Daily Reading Commitment */}
-                <div className="space-y-2">
-                  <label className="block text-xs font-sans text-ink-3 font-medium">
-                    Daily Intelligence Reading Bandwidth
-                  </label>
-                  <div className="grid grid-cols-3 gap-2.5">
-                    {[
-                      { mins: 4 as const, label: '4-Min Quick Signal', desc: 'Core Cabinet decisions & policy metrics' },
-                      { mins: 7 as const, label: '7-Min Standard Brief', desc: '10 distilled dispatches with prelims anchors' },
-                      { mins: 15 as const, label: '15-Min Forensic Study', desc: 'Verbatim primary citations & mains framing' }
-                    ].map((r) => {
-                      const active = dailyReadingMins === r.mins;
-                      return (
-                        <button
-                          key={r.mins}
-                          type="button"
-                          onClick={() => setDailyReadingMins(r.mins)}
-                          className={`p-3 rounded-md border text-left transition-all cursor-pointer ${
-                            active
-                              ? 'bg-gold/15 border-gold text-ink'
-                              : 'bg-raised/40 border-line text-ink-2'
-                          }`}
-                        >
-                          <p className="font-sans text-xs font-semibold text-ink">{r.label}</p>
-                          <p className="text-xs text-ink-3 mt-1 leading-tight">{r.desc}</p>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Step 5 Actions */}
-                <div className="flex items-center justify-between pt-4 border-t border-line">
-                  <button
-                    type="button"
-                    onClick={() => setStep(4)}
-                    className="text-xs text-ink-3 hover:text-gold transition-colors cursor-pointer"
-                  >
-                    &larr; Back
-                  </button>
-                  <motion.button
-                    type="button"
-                    onClick={() => setStep(6)}
-                    whileHover={{ scale: 1.02, y: -1 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-gold hover:bg-ink text-on-gold text-xs font-sans font-semibold rounded-md transition-colors cursor-pointer shadow-pop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
-                  >
-                    <span>Proceed to Protocol Oath</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </motion.button>
-                </div>
-              </motion.div>
-            )}
-
-            {/* ═════════════════════════════════════════════════════════════ */}
-            {/* ── STEP 6: FOUNDATIONAL PROTOCOL OATH ── */}
-            {/* ═════════════════════════════════════════════════════════════ */}
-            {step === 6 && (
-              <motion.div
-                key="step-6"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                transition={{ duration: 0.25 }}
-                className="space-y-4"
-              >
-                <div className="space-y-1">
-                  <h2 className="font-serif text-2xl font-medium text-gold tracking-tight">
-                    The Tark Protocol Induction
-                  </h2>
-                  <p className="text-xs sm:text-sm text-ink-2">
-                    Tark is a sterile, zero-noise analytical instrument. We ask for your operational commitment:
-                  </p>
-                </div>
-
-                {/* Covenant Cards */}
-                <div className="space-y-2.5 bg-panel border border-line rounded-md p-3.5 text-xs font-sans">
-                  <div className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-cyan shrink-0 mt-0.5" />
-                    <div>
-                      <span className="font-semibold text-ink">Zero Fluff &bull; Verbatim Primary Sources</span>
-                      <p className="text-ink-2 text-xs mt-0.5">
-                        I will prioritize primary government notifications and canonical empirical texts over coaching summaries.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-cyan shrink-0 mt-0.5" />
-                    <div>
-                      <span className="font-semibold text-ink">Zero-Trust Server Evaluation (+2.00 / -0.66)</span>
-                      <p className="text-ink-2 text-xs mt-0.5">
-                        I will test my retention under timed conditions and use AI autopsies to isolate cognitive traps.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-cyan shrink-0 mt-0.5" />
-                    <div>
-                      <span className="font-semibold text-ink">
-                        Daily Analytical Cadence ({dailyMcqTarget} MCQs &bull; {selectedOptional.shortName} Track)
-                      </span>
-                      <p className="text-ink-2 text-xs mt-0.5">
-                        I will hold myself to consistent daily calibration for the {countdown.label} cycle ({countdown.daysRemaining} days remaining).
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Pledge Checkbox */}
-                <label
-                  onClick={() => setPledged(!pledged)}
-                  className="flex items-center gap-3 p-3 rounded-md bg-raised border border-line cursor-pointer select-none"
-                >
-                  <div
-                    className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
-                      pledged
-                        ? 'bg-gold border-gold text-on-gold'
-                        : 'border-line'
-                    }`}
-                  >
-                    {pledged && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                  </div>
-                  <span className="text-xs text-ink font-medium">
-                    I accept the Tark Candidate Protocol and am prepared to enter the testing arena.
-                  </span>
-                </label>
-
-                {/* Step 6 Actions */}
-                <div className="flex items-center justify-between pt-3 border-t border-line">
-                  <button
-                    type="button"
-                    onClick={() => setStep(5)}
-                    className="text-xs text-ink-3 hover:text-gold transition-colors cursor-pointer"
-                  >
-                    &larr; Back
-                  </button>
-                  <motion.button
-                    type="button"
-                    onClick={handleFinish}
-                    whileHover={{ scale: 1.02, y: -1 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="inline-flex items-center gap-2 px-6 py-2.5 bg-gold hover:bg-ink text-on-gold text-xs font-sans font-semibold rounded-md transition-colors cursor-pointer shadow-pop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
-                  >
-                    <span>Seal Protocol &amp; Enter Chamber</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </motion.button>
-                </div>
-              </motion.div>
-            )}
-
-          </AnimatePresence>
-        </div>
-
+                  );
+                })}
+              </div>
+            </fieldset>
+            <Choices legend="Questions a day" options={QUESTIONS} value={draft.dailyMcqTarget} onChange={set('dailyMcqTarget')} />
+            <Choices legend="Reading a day" options={READING} value={draft.dailyReadingMins} onChange={set('dailyReadingMins')} />
+          </>
+        )}
       </div>
-    </div>
+    </Dialog>
   );
 }

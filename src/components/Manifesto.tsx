@@ -1,8 +1,8 @@
 import { fetchWithAuth } from '../lib/api';
 import { useState, useEffect } from 'react';
-import { motion } from 'motion/react';
-import { Shield, ArrowRight, X, Sparkles, Loader2, CheckCircle2 } from 'lucide-react';
+import { X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { Button, IconButton, Notice, PageHeader, Panel } from './ui';
 
 interface ManifestoProps {
   onNavigateArena: () => void;
@@ -50,7 +50,7 @@ export default function Manifesto({ onNavigateArena, onNavigateSignup, onClose, 
   // Auto-dismiss toast
   useEffect(() => {
     if (!toastMsg) return;
-    const t = setTimeout(() => setToastMsg(''), 4000);
+    const t = setTimeout(() => setToastMsg(''), 8000);
     return () => clearTimeout(t);
   }, [toastMsg]);
 
@@ -64,7 +64,7 @@ export default function Manifesto({ onNavigateArena, onNavigateSignup, onClose, 
       const currentUserId = session?.user?.id || userId;
 
       if (!currentUserId) {
-        setToastMsg('Please sign in first to join the Founders Club.');
+        setToastMsg('Sign in first, then join the Founders Club.');
         setProcessingPayment(false);
         return;
       }
@@ -87,7 +87,7 @@ export default function Manifesto({ onNavigateArena, onNavigateSignup, onClose, 
 
       // Handle already premium
       if (orderData.alreadyPremium) {
-        setToastMsg('You are already a Founders Club member!');
+        setToastMsg('You are already a member.');
         setProcessingPayment(false);
         return;
       }
@@ -100,7 +100,7 @@ export default function Manifesto({ onNavigateArena, onNavigateSignup, onClose, 
 
       // Step 2: Check if Razorpay is loaded
       if (!(window as any).Razorpay) {
-        setToastMsg('Payment gateway is loading. Please try again in a moment.');
+        setToastMsg('The payment window is still loading. Try again in a moment.');
         setProcessingPayment(false);
         return;
       }
@@ -137,7 +137,7 @@ export default function Manifesto({ onNavigateArena, onNavigateSignup, onClose, 
             const verifyData = await verifyRes.json();
 
             if (verifyData.success) {
-              setToastMsg('Welcome to the Founders Club! Lifetime access unlocked.');
+              setToastMsg('Welcome to the Founders Club. You now have lifetime access.');
               setProcessingPayment(false);
               setTimeout(() => onNavigateArena(), 2000);
             } else {
@@ -171,211 +171,48 @@ export default function Manifesto({ onNavigateArena, onNavigateSignup, onClose, 
     }
   };
 
+  const seats = seatData && Number.isFinite(seatData.claimed_seats) && Number.isFinite(seatData.max_capacity) ? seatData : null;
+  const text = 'mt-3 text-base leading-relaxed text-ink-2 md:text-lg md:leading-relaxed';
+
   return (
-    <div className="min-h-screen flex flex-col items-center justify-start p-6 pt-24 md:pt-28 bg-panel text-ink font-sans relative overflow-hidden">
-      {/* Background grid overlay */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#1f1f23_1px,transparent_1px),linear-gradient(to_bottom,#1f1f23_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] opacity-25 pointer-events-none" />
+    <div className="mx-auto w-full max-w-3xl px-5 pb-16 pt-6 md:pt-10">
+      <div className="flex justify-end"><IconButton label="Close" icon={X} onClick={onClose} /></div>
+      <PageHeader title="Why Tark" className="mt-2" />
 
-      <div className="w-full max-w-2xl z-10 relative">
-        {/* Close button */}
-        <button
-          onClick={onClose}
-          className="absolute top-0 right-0 p-2 rounded-md text-ink-3 hover:text-gold hover:bg-raised transition-all border border-transparent hover:border-line-strong cursor-pointer"
-          title="Close Manifesto"
-        >
-          <X className="w-5 h-5" />
-        </button>
+      <article className="space-y-10">
+        <section>
+          <h2 className="font-serif text-2xl font-medium leading-snug text-gold md:text-3xl">“I lost Prelims by 1.32 marks because I read the PIB release on Green Hydrogen, and still fell for the ministry swap.”</h2>
+          <p className={text}>Like every serious repeater, I spent two hours each morning highlighting 120-page monthly compilations. I knew the SIGHT programme inside out. I knew the outlays.</p>
+          <p className={text}>Then, in the hall, two 50:50 guesses went the wrong way. The examiner had swapped the Ministry of New and Renewable Energy for the Ministry of Petroleum and Natural Gas, and slipped in an absolute mandate. Two wrong bubbles on an OMR sheet, and another year was gone.</p>
+        </section>
+        <section>
+          <h2 className="font-serif text-2xl font-medium leading-snug text-ink">Reading the news and spotting a trap are different skills</h2>
+          <p className={text}>A 100-page booklet feels like progress. So we went through 25 years of Prelims papers, from 2000 to 2025, to see what the exam rewards.</p>
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-base leading-relaxed text-ink-2 marker:text-gold md:text-lg">
+            <li><strong className="font-semibold text-ink">70%</strong> of what the magazines print never maps to a testable part of the syllabus.</li>
+            <li><strong className="font-semibold text-ink">78.4%</strong> of statements built on “only”, “all”, “never” or “solely” are traps.</li>
+            <li><strong className="font-semibold text-ink">64%</strong> of lost marks come from swapped ministries and unchecked thresholds.</li>
+          </ul>
+          <p className={text}>Marks are rarely lost because you didn’t read enough. They are lost because nobody trained you against the trap.</p>
+        </section>
+        <section>
+          <h2 className="font-serif text-2xl font-medium leading-snug text-ink">So Tark trains you against it</h2>
+          <p className={text}>Read a story from an official source, and a timed question on it follows, marked +2 and −0.66 as in the exam. Get it wrong, and you see exactly which words were changed. It takes eight minutes a day.</p>
+        </section>
+        <section>
+          <h2 className="font-serif text-2xl font-medium leading-snug text-ink">No ads, and no more than 500 members</h2>
+          <p className={text}>We don’t sell your attention or your data. Members pay for Tark, so we keep the Founders Club to 500 people we can support properly. One payment, lifetime access, no subscription.</p>
+        </section>
+      </article>
 
-        {/* Title */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-          className="mb-12"
-        >
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-raised border border-line rounded-md text-xs font-sans font-medium text-ink-2 mb-4 select-none">
-            <span className="w-1.5 h-1.5 rounded-full bg-good animate-pulse" />
-            CORE PHILOSOPHY
-          </div>
-
-          <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-medium tracking-tight text-gold drop-shadow-[0_0_15px_rgba(224,208,171,0.25)] mb-3 select-none">
-            THE TARK MANIFESTO
-          </h1>
-
-          <p className="text-xs text-ink-2 font-sans">
-            The War on Noise &bull; Return on Time
-          </p>
-        </motion.div>
-
-        {/* Live Scarcity Callout */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.1 }}
-          className="mb-10 p-4 bg-raised/60 border border-line-strong rounded-md flex items-center justify-between gap-4"
-        >
-          <div className="space-y-0.5">
-            <p className="text-xs font-sans text-gold font-semibold">
-              Founders Club &bull; Strictly Capped Capacity
-            </p>
-            <p className="text-xs text-ink font-sans">
-              {seatData ? `${seatData.claimed_seats} of ${seatData.max_capacity} lifetime seats claimed.` : 'Capped strictly at 500 members.'}
-            </p>
-          </div>
-          <div className="shrink-0 tabular-nums text-xs px-2.5 py-1 bg-raised text-good border border-line rounded-md">
-            {seatData ? `${seatData.remaining_seats} remaining` : '500 seats max'}
-          </div>
-        </motion.div>
-
-        {/* Manifesto Content */}
-        <div className="space-y-8">
-          
-          {/* Act 1: The Bleed */}
-          <motion.section
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="bg-raised/60 border border-bad/40 p-6 md:p-8 rounded-md relative overflow-hidden"
-          >
-            <div className="flex items-center gap-2 text-bad tabular-nums text-xs font-semibold mb-2">
-              <span className="w-2 h-2 rounded-full bg-bad animate-pulse" />
-              ACT I: THE BLEED // THE 1.32-MARK AUTOPSY
-            </div>
-            <h2 className="font-serif text-xl md:text-2xl font-medium text-ink mb-3 leading-snug">
-              "I lost Prelims by 1.32 marks because I read the PIB release on Green Hydrogen—and still fell for the nodal ministry swap."
-            </h2>
-            <p className="text-sm md:text-base text-ink-2 leading-relaxed font-sans mb-3">
-              Like every serious repeater, I spent two hours every morning highlighting 120-page monthly compilation PDFs. I knew the SIGHT programme inside out. I knew the financial outlays.
-            </p>
-            <p className="text-sm md:text-base text-ink-2 leading-relaxed font-sans">
-              Yet in the exam hall, two 50:50 guesses flipped negative (<span className="text-bad font-semibold tabular-nums">−1.32 marks</span>). The examiner quietly swapped the Ministry of New and Renewable Energy (MNRE) with the Ministry of Petroleum and Natural Gas (MoPNG) and slipped in an absolute statutory mandate. Two clicks on an OMR sheet, and another year was gone.
-            </p>
-          </motion.section>
-
-          {/* Act 2: The Realization */}
-          <motion.section
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="p-6 md:p-8 bg-raised/30 border border-line rounded-md"
-          >
-            <div className="flex items-center gap-2 text-gold tabular-nums text-xs font-semibold mb-2">
-              <Sparkles className="w-3.5 h-3.5 text-gold" />
-              ACT II: THE REALIZATION // TWO DIFFERENT COGNITIVE SKILLS
-            </div>
-            <h2 className="font-sans text-xl font-semibold text-gold mb-3">
-              Reading current affairs and surviving an examiner trap have nothing in common.
-            </h2>
-            <p className="text-sm text-ink-2 leading-relaxed font-sans mb-3">
-              EdTech companies profit by selling you passive reading materials. They give you 100-page booklets that give the illusion of progress. But when we digitized and autopsied 25 years of UPSC Prelims papers (2000–2025), the data was brutal:
-            </p>
-            <ul className="text-sm text-ink space-y-2 tabular-nums list-disc list-inside bg-canvas/40 p-4 rounded-md border border-line mb-3">
-              <li><strong className="text-gold">70% of magazine bloat</strong> never maps to the 130 testable syllabus nodes.</li>
-              <li><strong className="text-bad">78.4% of extreme absolute qualifiers</strong> ('only', 'all', 'never', 'solely') are intentional examiner traps.</li>
-              <li><strong className="text-warn">64% of candidate mark bleed</strong> happens on inter-ministerial jurisdiction swaps and unverified statutory thresholds.</li>
-            </ul>
-            <p className="text-sm text-ink-2 leading-relaxed font-sans">
-              You do not lose marks because you didn't read enough. You lose marks because you were never trained under adversarial pressure.
-            </p>
-          </motion.section>
-
-          {/* Act 3: The Weapon */}
-          <motion.section
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-            className="p-6 md:p-8 bg-raised/30 border border-good/40 rounded-md"
-          >
-            <div className="flex items-center gap-2 text-good tabular-nums text-xs font-semibold mb-2">
-              <Shield className="w-3.5 h-3.5 text-good" />
-              ACT III: THE WEAPON // THE ADVERSARIAL CONVEYOR BELT
-            </div>
-            <h2 className="font-sans text-xl font-semibold text-ink mb-3">
-              Turning mark-bleed telemetry into structural immunity.
-            </h2>
-            <p className="text-sm text-ink-2 leading-relaxed font-sans mb-3">
-              Tark is built as an adversarial sparring partner. Instead of letting you passively browse six different rooms, our <span className="text-gold font-semibold">Adversarial Conveyor Belt</span> fuses your daily routine into a single 8-minute crucible:
-            </p>
-            <p className="text-sm text-ink-2 leading-relaxed font-sans">
-              Reading a wire-verified PIB dispatch immediately triggers an authentic timed <span className="text-good tabular-nums font-semibold">+2.00 / −0.66</span> trap question. If you fall for it, our engine instantly auto-opens the exact historical PYQ twin from 2000–2025 and a primary constitutional quote from Ambedkar or Kant on the same screen. You never bleed marks to the same structural trick twice.
-            </p>
-          </motion.section>
-
-          {/* Act 4: The Sanctuary & Scarcity Guarantee */}
-          <motion.section
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.5 }}
-            className="p-6 md:p-8 bg-raised/30 border border-line rounded-md"
-          >
-            <div className="flex items-center gap-2 text-cyan tabular-nums text-xs font-semibold mb-2">
-              <CheckCircle2 className="w-3.5 h-3.5 text-cyan" />
-              ACT IV: THE COVENANT // STRICT SCARCITY & ZERO NOISE
-            </div>
-            <h2 className="font-sans text-xl font-semibold text-gold mb-3">
-              No ads. No video playlists. Strictly capped at 500 members.
-            </h2>
-            <p className="text-sm text-ink-2 leading-relaxed font-sans">
-              Because we refuse to monetize attention or sell candidate data, Tark is funded purely by its members. To guarantee zero server latencies, immediate AI diagnostic generations, and direct support, Founders Club memberships are hard-capped at 500 members. No recurring subscriptions. One payment, lifetime access.
-            </p>
-          </motion.section>
-
-          <motion.section
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.6 }}
-            className="bg-raised/60 border border-line-strong p-6 rounded-md text-center"
-          >
-            <p className="font-sans text-lg sm:text-xl text-gold font-semibold">
-              Enter the crucible. Defuse the traps. Never bleed to the same trick twice.
-            </p>
-          </motion.section>
-
-          {/* Action Buttons */}
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.7 }}
-            className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2 pb-12"
-          >
-            <button
-              onClick={handleJoinFoundersClub}
-              disabled={processingPayment}
-              className="w-full sm:w-auto group inline-flex items-center justify-center gap-2.5 py-3.5 px-8 bg-gold text-on-gold font-sans text-xs font-semibold rounded-md hover:bg-gold transition-all shadow-pop disabled:opacity-50 cursor-pointer"
-            >
-              {processingPayment ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Shield className="w-4 h-4" />
-              )}
-              {processingPayment ? 'PROCESSING RESERVATION...' : 'JOIN THE FOUNDERS CLUB'}
-              {!processingPayment && <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />}
-            </button>
-
-            <button
-              onClick={onClose}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 py-3.5 px-6 border border-line text-ink font-sans text-xs font-semibold rounded-md hover:bg-raised hover:text-gold transition-all cursor-pointer"
-            >
-              Back to Overview
-            </button>
-          </motion.div>
-
+      <Panel className="mt-10 flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-lg font-semibold text-ink">Founders Club</h2>
+          <p className="mt-0.5 text-sm tabular-nums text-ink-2">{seats ? `${seats.claimed_seats} of ${seats.max_capacity} seats taken` : 'Limited to 500 members'}</p>
         </div>
-      </div>
-
-      {/* Toast Notification */}
-      {toastMsg && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 20 }}
-          className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[300] px-6 py-3 bg-raised border border-line rounded-md shadow-pop"
-        >
-          <p className="text-xs text-ink font-sans whitespace-nowrap">
-            {toastMsg}
-          </p>
-        </motion.div>
-      )}
+        <Button variant="primary" size="lg" loading={processingPayment} onClick={handleJoinFoundersClub}>{processingPayment ? 'Opening payment' : 'Join the Founders Club'}</Button>
+      </Panel>
+      <div role="status" className="mt-3">{toastMsg && <Notice>{toastMsg}{!userId && <> <button type="button" onClick={onNavigateSignup} className="font-medium text-cyan hover:underline cursor-pointer">Sign in</button></>}</Notice>}</div>
     </div>
   );
 }

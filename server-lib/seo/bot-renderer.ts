@@ -321,7 +321,7 @@ function renderMcqHtml(mcq: McqRecord): string {
     const letter = letters[idx] || String(idx + 1);
     return `
       <li class="flex items-start gap-2.5 p-2 rounded bg-slate-900/60 border border-slate-800 text-slate-200">
-        <span class="font-mono text-xs font-bold text-amber-300 w-5 text-right">[${letter}]</span>
+        <span class="text-xs font-bold text-amber-300 w-5 text-right">[${letter}]</span>
         <span class="text-xs sm:text-sm">${escapeXml(opt)}</span>
       </li>
     `;
@@ -332,11 +332,11 @@ function renderMcqHtml(mcq: McqRecord): string {
       <div class="flex items-center justify-between mb-3 border-b border-slate-800 pb-2">
         <div class="flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <h2 class="text-xs font-mono uppercase tracking-wider text-amber-300 font-bold">
+          <h2 class="text-xs text-amber-300 font-bold">
             🎯 UPSC Prelims Practice Drill
           </h2>
         </div>
-        <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+        <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
           ${escapeXml(mcq.subject || 'General Studies')}
         </span>
       </div>
@@ -350,11 +350,11 @@ function renderMcqHtml(mcq: McqRecord): string {
       </ul>
 
       <details class="bg-slate-950/90 border border-slate-800 rounded p-3 mb-4 text-xs text-slate-300">
-        <summary class="cursor-pointer font-mono text-amber-300 font-semibold select-none hover:text-amber-200">
+        <summary class="cursor-pointer text-amber-300 font-semibold select-none hover:text-amber-200">
           ▶ Reveal Official Answer & Analytical Explanation
         </summary>
         <div class="mt-3 pt-3 border-t border-slate-800/80 leading-relaxed text-slate-200">
-          <div class="font-mono text-xs text-emerald-400 font-bold mb-1">
+          <div class="text-xs text-emerald-400 font-bold mb-1">
             ✓ Correct Option: [${letters[correctIdx] || 'A'}] ${escapeXml(options[correctIdx] || '')}
           </div>
           <p class="text-slate-300 text-xs sm:text-sm mt-1 leading-relaxed">
@@ -363,7 +363,7 @@ function renderMcqHtml(mcq: McqRecord): string {
         </div>
       </details>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/60 text-xs font-mono">
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/60 text-xs">
         <span class="text-slate-400">Tark High-Yield Question Bank</span>
         <a href="/arena" class="inline-flex items-center gap-1 px-3 py-1.5 bg-amber-500/10 border border-amber-500/40 text-amber-300 rounded hover:bg-amber-500/20 hover:text-amber-200 transition-colors">
           ⚡ Practice Full Test in Testing Arena ↗
@@ -384,11 +384,11 @@ function renderHistoricalTwinHtml(article: ArticleRecord): string {
       <div class="flex items-center justify-between mb-3 border-b border-slate-800 pb-2">
         <div class="flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
-          <h2 class="text-xs font-mono uppercase tracking-wider text-cyan-300 font-bold">
+          <h2 class="text-xs text-cyan-300 font-bold">
             🏛️ Historical Twin PYQ Anchor (${twin.year})
           </h2>
         </div>
-        <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">
+        <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">
           UPSC Prelims ${twin.year}
         </span>
       </div>
@@ -398,8 +398,8 @@ function renderHistoricalTwinHtml(article: ArticleRecord): string {
       </p>
 
       <div class="bg-slate-950/80 border border-slate-800/80 rounded p-3 text-xs text-slate-300 space-y-1.5">
-        <div><strong class="text-amber-300 font-mono">Forensic Anchor:</strong> ${escapeXml(twin.anchor)}</div>
-        <div><strong class="text-emerald-400 font-mono">Examiner Trap Takeaway:</strong> ${escapeXml(twin.takeaway)}</div>
+        <div><strong class="text-amber-300">Forensic Anchor:</strong> ${escapeXml(twin.anchor)}</div>
+        <div><strong class="text-emerald-400">Examiner Trap Takeaway:</strong> ${escapeXml(twin.takeaway)}</div>
       </div>
     </section>
   `;
@@ -506,7 +506,7 @@ export function renderSeoHtml(article: ArticleRecord, reqUrl: string): string {
   const semanticArticleHtml = `
     <article class="max-w-4xl mx-auto px-4 py-8 text-neutral-100 font-sans" data-ssr="true">
       <header class="border-b border-slate-800 pb-5 mb-6">
-        <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#e0d0ab] mb-2">
+        <div class="flex items-center gap-2 text-xs text-[#e0d0ab] mb-2">
           <span>${escapeXml(article.source || 'WIRE')}</span>
           <span>·</span>
           <span>${escapeXml(article.ministry || 'General Policy')}</span>
@@ -519,7 +519,7 @@ export function renderSeoHtml(article: ArticleRecord, reqUrl: string): string {
       </header>
 
       <section class="summary mb-8">
-        <h2 class="text-sm font-mono uppercase tracking-wider text-slate-400 mb-3">Distilled Policy Brief</h2>
+        <h2 class="text-sm text-slate-400 mb-3">Distilled Policy Brief</h2>
         <ul class="space-y-2.5 text-sm sm:text-base text-slate-200 leading-relaxed list-disc list-inside">
           ${bullets.map((b) => `<li>${escapeXml(b)}</li>`).join('\n')}
         </ul>
@@ -527,7 +527,7 @@ export function renderSeoHtml(article: ArticleRecord, reqUrl: string): string {
 
       ${article.summary?.prelims ? `
       <section class="prelims-hook bg-slate-900/80 border border-slate-700/80 rounded p-4 sm:p-5 mb-6">
-        <h2 class="text-xs font-mono uppercase tracking-wider text-amber-300 font-bold mb-2">
+        <h2 class="text-xs text-amber-300 font-bold mb-2">
           🎯 Prelims High-Yield Examination Points
         </h2>
         <p class="text-sm text-slate-300 leading-relaxed">${escapeXml(article.summary.prelims)}</p>
@@ -535,7 +535,7 @@ export function renderSeoHtml(article: ArticleRecord, reqUrl: string): string {
 
       ${article.summary?.mains ? `
       <section class="mains-hook bg-slate-900/80 border border-slate-700/80 rounded p-4 sm:p-5 mb-6">
-        <h2 class="text-xs font-mono uppercase tracking-wider text-cyan-300 font-bold mb-2">
+        <h2 class="text-xs text-cyan-300 font-bold mb-2">
           ⚖️ Mains Analytical & Syllabus Linkages
         </h2>
         <p class="text-sm text-slate-300 leading-relaxed">${escapeXml(article.summary.mains)}</p>
@@ -547,7 +547,7 @@ export function renderSeoHtml(article: ArticleRecord, reqUrl: string): string {
 
       ${article.summary?.static_linkages && article.summary.static_linkages.length > 0 ? `
       <section class="static-linkages bg-slate-900/60 border border-slate-800 rounded p-4 mb-6">
-        <h2 class="text-xs font-mono uppercase tracking-wider text-purple-300 font-bold mb-2">
+        <h2 class="text-xs text-purple-300 font-bold mb-2">
           📚 Static Syllabus & Constitutional Linkages
         </h2>
         <div class="space-y-2">
@@ -559,14 +559,14 @@ export function renderSeoHtml(article: ArticleRecord, reqUrl: string): string {
         </div>
       </section>` : ''}
 
-      <footer class="pt-4 border-t border-slate-800 text-xs text-slate-500 font-mono flex items-center justify-between">
+      <footer class="pt-4 border-t border-slate-800 text-xs text-slate-500 flex items-center justify-between">
         <span>Verified by Tark Intelligence Bureau</span>
         <a href="${escapeXml(article.url || 'https://www.tark.live')}" rel="nofollow noopener" target="_blank" class="text-[#e0d0ab] hover:underline">
           Original Wire Source ↗
         </a>
       </footer>
 
-      <nav class="pt-4 mt-4 border-t border-slate-800/60 text-xs font-mono text-slate-400 flex flex-wrap gap-4">
+      <nav class="pt-4 mt-4 border-t border-slate-800/60 text-xs text-slate-400 flex flex-wrap gap-4">
         <a href="/intelligence" class="text-[#e0d0ab] hover:underline">← All Policy Signals</a>
         <a href="/intelligence/gs-1" class="hover:text-slate-200 hover:underline">GS-1 Hub</a>
         <a href="/intelligence/gs-2" class="hover:text-slate-200 hover:underline">GS-2 Hub</a>
@@ -866,7 +866,7 @@ export async function renderGsHubSeoHtml(rawPaper: string): Promise<string> {
     const bullets = Array.isArray(art.summary?.bullets) ? art.summary.bullets.slice(0, 2) : [];
     return `
       <li class="p-4 bg-slate-900/60 border border-slate-800 rounded-lg hover:border-slate-700 transition-colors">
-        <div class="flex items-center gap-2 text-xs font-mono uppercase text-[#e0d0ab] mb-1.5">
+        <div class="flex items-center gap-2 text-xs text-[#e0d0ab] mb-1.5">
           <span>${escapeXml(art.source || 'WIRE')}</span>
           <span>·</span>
           <span>${escapeXml(art.ministry || 'Policy')}</span>
@@ -879,7 +879,7 @@ export async function renderGsHubSeoHtml(rawPaper: string): Promise<string> {
             ${bullets.map((b: string) => `<li>${escapeXml(b)}</li>`).join('')}
           </ul>
         ` : ''}
-        <div class="flex items-center justify-between text-xs font-mono text-slate-400 pt-2 border-t border-slate-800/80">
+        <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-800/80">
           <a href="${artUrl}" class="text-amber-300 hover:underline font-semibold">Read High-Yield Brief & Pointers →</a>
           <a href="/arena" class="hover:text-slate-200">Practice in Arena ↗</a>
         </div>
@@ -896,7 +896,7 @@ export async function renderGsHubSeoHtml(rawPaper: string): Promise<string> {
 
   const mcqsHtml = mcqs.length > 0 ? `
     <div class="mb-8">
-      <h2 class="text-sm font-mono uppercase tracking-wider text-amber-300 font-bold mb-3">
+      <h2 class="text-sm text-amber-300 font-bold mb-3">
         ⚡ High-Yield Practice Questions (${meta.roman})
       </h2>
       ${mcqs.map((m) => renderMcqHtml(m)).join('')}
@@ -906,7 +906,7 @@ export async function renderGsHubSeoHtml(rawPaper: string): Promise<string> {
   const semanticHtml = `
     <main class="max-w-4xl mx-auto px-4 py-8 text-neutral-100 font-sans" data-ssr="true">
       <header class="border-b border-slate-800 pb-5 mb-6">
-        <nav class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-2">
+        <nav class="text-xs text-slate-400 mb-2 flex items-center gap-2">
           <a href="/" class="hover:text-slate-200">Home</a>
           <span>/</span>
           <a href="/intelligence" class="hover:text-slate-200">Intelligence</a>
@@ -921,7 +921,7 @@ export async function renderGsHubSeoHtml(rawPaper: string): Promise<string> {
         </p>
 
         <div class="mt-4 pt-4 border-t border-slate-800">
-          <h2 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Core Syllabus Dimensions Covered:</h2>
+          <h2 class="text-xs text-slate-400 mb-2">Core Syllabus Dimensions Covered:</h2>
           <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             ${syllabusHtml}
           </ul>
@@ -933,14 +933,14 @@ export async function renderGsHubSeoHtml(rawPaper: string): Promise<string> {
       <section>
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-lg font-serif font-bold text-white">Recent ${meta.roman} Current Affairs & Policy Briefs</h2>
-          <span class="text-xs font-mono text-slate-400">${articles.length} Dossiers</span>
+          <span class="text-xs text-slate-400">${articles.length} Dossiers</span>
         </div>
         <ul class="space-y-4">
           ${articlesHtml || '<li class="text-sm text-slate-400">Loading verified policy signals...</li>'}
         </ul>
       </section>
 
-      <nav class="pt-8 mt-8 border-t border-slate-800 text-xs font-mono text-slate-400 flex flex-wrap gap-4">
+      <nav class="pt-8 mt-8 border-t border-slate-800 text-xs text-slate-400 flex flex-wrap gap-4">
         <a href="/intelligence" class="text-amber-300 hover:underline">← All Intelligence</a>
         <a href="/intelligence/gs-1" class="${paperKey === 'gs-1' ? 'text-amber-300 font-bold' : 'hover:text-slate-200'}">GS-1 Hub</a>
         <a href="/intelligence/gs-2" class="${paperKey === 'gs-2' ? 'text-amber-300 font-bold' : 'hover:text-slate-200'}">GS-2 Hub</a>
@@ -1093,7 +1093,7 @@ export async function renderMinistryHubSeoHtml(slug: string): Promise<string> {
     const bullets = Array.isArray(art.summary?.bullets) ? art.summary.bullets.slice(0, 2) : [];
     return `
       <li class="p-4 bg-slate-900/60 border border-slate-800 rounded-lg">
-        <span class="text-xs font-mono uppercase text-[#e0d0ab]">${escapeXml(art.source || 'PIB')}</span>
+        <span class="text-xs text-[#e0d0ab]">${escapeXml(art.source || 'PIB')}</span>
         <h2 class="text-base sm:text-lg font-serif font-bold text-white my-1">
           <a href="${artUrl}" class="hover:text-amber-300 hover:underline">${escapeXml(art.headline)}</a>
         </h2>
@@ -1102,7 +1102,7 @@ export async function renderMinistryHubSeoHtml(slug: string): Promise<string> {
             ${bullets.map((b: string) => `<li>${escapeXml(b)}</li>`).join('')}
           </ul>
         ` : ''}
-        <div class="flex items-center justify-between text-xs font-mono text-slate-400 pt-2 border-t border-slate-800/80">
+        <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-800/80">
           <a href="${artUrl}" class="text-amber-300 hover:underline">Read Analysis & Prelims Pointers →</a>
           <a href="/arena" class="hover:text-slate-200">Practice in Arena ↗</a>
         </div>
@@ -1112,7 +1112,7 @@ export async function renderMinistryHubSeoHtml(slug: string): Promise<string> {
 
   const mcqsHtml = mcqs.length > 0 ? `
     <div class="mb-8">
-      <h2 class="text-sm font-mono uppercase tracking-wider text-amber-300 font-bold mb-3">
+      <h2 class="text-sm text-amber-300 font-bold mb-3">
         🎯 ${escapeXml(formattedName)} UPSC Practice Questions
       </h2>
       ${mcqs.map((m) => renderMcqHtml(m)).join('')}
@@ -1122,7 +1122,7 @@ export async function renderMinistryHubSeoHtml(slug: string): Promise<string> {
   const semanticHtml = `
     <main class="max-w-4xl mx-auto px-4 py-8 text-neutral-100 font-sans" data-ssr="true">
       <header class="border-b border-slate-800 pb-5 mb-6">
-        <nav class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-2">
+        <nav class="text-xs text-slate-400 mb-2 flex items-center gap-2">
           <a href="/" class="hover:text-slate-200">Home</a>
           <span>/</span>
           <a href="/intelligence" class="hover:text-slate-200">Intelligence</a>
@@ -1142,14 +1142,14 @@ export async function renderMinistryHubSeoHtml(slug: string): Promise<string> {
       <section>
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-lg font-serif font-bold text-white">Official Policy Notifications & Dossiers</h2>
-          <span class="text-xs font-mono text-slate-400">${articles.length} Briefs</span>
+          <span class="text-xs text-slate-400">${articles.length} Briefs</span>
         </div>
         <ul class="space-y-4">
           ${articlesHtml || '<li class="text-sm text-slate-400">No policy briefs found for this ministry yet.</li>'}
         </ul>
       </section>
 
-      <nav class="pt-8 mt-8 border-t border-slate-800 text-xs font-mono text-slate-400 flex flex-wrap gap-4">
+      <nav class="pt-8 mt-8 border-t border-slate-800 text-xs text-slate-400 flex flex-wrap gap-4">
         <a href="/intelligence" class="text-amber-300 hover:underline">← All Policy Signals</a>
         <a href="/daily-edition" class="hover:text-slate-200">Daily PIB Edition</a>
         <a href="/prs" class="hover:text-slate-200">PRS Legislative Vault</a>
@@ -1325,7 +1325,7 @@ export async function renderDailyEditionSeoHtml(dateStr?: string): Promise<strin
   const digestContent = digest?.content || 'Verified daily policy briefing being synthesized.';
   const mcqsHtml = mcqs.length > 0 ? `
     <div class="mb-8">
-      <h2 class="text-sm font-mono uppercase tracking-wider text-amber-300 font-bold mb-3">
+      <h2 class="text-sm text-amber-300 font-bold mb-3">
         ⚡ Today's Prelims Practice Quiz
       </h2>
       ${mcqs.map((m) => renderMcqHtml(m)).join('')}
@@ -1336,7 +1336,7 @@ export async function renderDailyEditionSeoHtml(dateStr?: string): Promise<strin
     const artUrl = articleCanonicalPath(art);
     return `
       <li class="p-3 bg-slate-900/60 border border-slate-800 rounded">
-        <span class="text-xs uppercase font-mono text-[#e0d0ab]">${escapeXml(art.source)} · ${escapeXml(art.ministry || 'Policy')}</span>
+        <span class="text-xs text-[#e0d0ab]">${escapeXml(art.source)} · ${escapeXml(art.ministry || 'Policy')}</span>
         <h3 class="text-base font-serif font-bold text-white mt-1">
           <a href="${artUrl}" class="hover:underline">${escapeXml(art.headline)}</a>
         </h3>
@@ -1347,7 +1347,7 @@ export async function renderDailyEditionSeoHtml(dateStr?: string): Promise<strin
   const semanticHtml = `
     <main class="max-w-4xl mx-auto px-4 py-8 text-neutral-100 font-sans" data-ssr="true">
       <header class="border-b border-slate-800 pb-5 mb-6">
-        <div class="text-xs font-mono uppercase tracking-wider text-[#e0d0ab] mb-2">
+        <div class="text-xs text-[#e0d0ab] mb-2">
           Daily Curated Briefing · Edition Date: ${escapeXml(targetDate || 'Today')}
         </div>
         <h1 class="text-3xl sm:text-4xl font-serif font-bold text-white mb-2">
@@ -1359,7 +1359,7 @@ export async function renderDailyEditionSeoHtml(dateStr?: string): Promise<strin
       </header>
 
       <section class="prose prose-invert max-w-none mb-8 text-slate-200 text-sm sm:text-base leading-relaxed bg-slate-900/50 p-5 rounded-lg border border-slate-800">
-        <h2 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-3">Executive Summary</h2>
+        <h2 class="text-xs text-slate-400 mb-3">Executive Summary</h2>
         <div class="whitespace-pre-wrap">${escapeXml(digestContent)}</div>
       </section>
 
@@ -1375,13 +1375,13 @@ export async function renderDailyEditionSeoHtml(dateStr?: string): Promise<strin
 
       ${pastEditions.length > 0 ? `
       <section class="mb-8 p-4 bg-slate-900/60 border border-slate-800 rounded-lg">
-        <h2 class="text-xs font-mono uppercase tracking-wider text-[#e0d0ab] font-bold mb-3">📅 Past Daily Editions Archive</h2>
-        <div class="flex flex-wrap gap-2 text-xs font-mono">
+        <h2 class="text-xs text-[#e0d0ab] font-bold mb-3">📅 Past Daily Editions Archive</h2>
+        <div class="flex flex-wrap gap-2 text-xs">
           ${pastEditions.map((d) => `<a href="/daily-edition/${encodeURIComponent(d)}" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 hover:border-[#e0d0ab]/40 transition-colors">${escapeXml(d)}</a>`).join('')}
         </div>
       </section>` : ''}
 
-      <nav class="pt-6 border-t border-slate-800 text-xs font-mono text-slate-400 flex flex-wrap gap-4">
+      <nav class="pt-6 border-t border-slate-800 text-xs text-slate-400 flex flex-wrap gap-4">
         <a href="/daily-edition" class="text-amber-300 hover:underline">← Latest Edition</a>
         <a href="/intelligence" class="hover:text-slate-200">All Intelligence Signals</a>
         <a href="/arena" class="hover:text-slate-200">Practice Arena</a>
@@ -1501,24 +1501,24 @@ export async function renderHubSeoHtml(section: HubSectionType): Promise<string>
         </p>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="p-4 bg-slate-900/80 border border-slate-800 rounded-lg">
-            <h2 class="font-mono text-xs uppercase tracking-wider text-amber-300 font-bold mb-1">GS-I // Heritage & Geography</h2>
+            <h2 class="text-xs text-amber-300 font-bold mb-1">GS-I // Heritage & Geography</h2>
             <p class="text-xs text-slate-300 mb-2">Temple architecture, Gandhian movements, Buddhism & Jainism, physical & human geography.</p>
-            <a href="/library?subject=GS1&view=notes" class="text-xs font-mono text-[#e0d0ab] hover:underline">Explore GS-1 Notes →</a>
+            <a href="/library?subject=GS1&view=notes" class="text-xs text-[#e0d0ab] hover:underline">Explore GS-1 Notes →</a>
           </div>
           <div class="p-4 bg-slate-900/80 border border-slate-800 rounded-lg">
-            <h2 class="font-mono text-xs uppercase tracking-wider text-cyan-300 font-bold mb-1">GS-II // Polity & Governance</h2>
+            <h2 class="text-xs text-cyan-300 font-bold mb-1">GS-II // Polity & Governance</h2>
             <p class="text-xs text-slate-300 mb-2">Basic structure doctrine, Centre-State relations, parliamentary committees, statutory bodies.</p>
-            <a href="/library?subject=GS2&view=notes" class="text-xs font-mono text-[#e0d0ab] hover:underline">Explore GS-2 Notes →</a>
+            <a href="/library?subject=GS2&view=notes" class="text-xs text-[#e0d0ab] hover:underline">Explore GS-2 Notes →</a>
           </div>
           <div class="p-4 bg-slate-900/80 border border-slate-800 rounded-lg">
-            <h2 class="font-mono text-xs uppercase tracking-wider text-purple-300 font-bold mb-1">GS-III // Economy & Environment</h2>
+            <h2 class="text-xs text-purple-300 font-bold mb-1">GS-III // Economy & Environment</h2>
             <p class="text-xs text-slate-300 mb-2">Monetary policy & liquidity, nuclear energy, balance of payments, Ramsar wetlands & protected areas.</p>
-            <a href="/library?subject=GS3&view=notes" class="text-xs font-mono text-[#e0d0ab] hover:underline">Explore GS-3 Notes →</a>
+            <a href="/library?subject=GS3&view=notes" class="text-xs text-[#e0d0ab] hover:underline">Explore GS-3 Notes →</a>
           </div>
           <div class="p-4 bg-slate-900/80 border border-slate-800 rounded-lg">
-            <h2 class="font-mono text-xs uppercase tracking-wider text-emerald-300 font-bold mb-1">GS-IV // Ethics & Integrity</h2>
+            <h2 class="text-xs text-emerald-300 font-bold mb-1">GS-IV // Ethics & Integrity</h2>
             <p class="text-xs text-slate-300 mb-2">Duty & utilitarianism in public policy, emotional intelligence, moral philosophy case studies.</p>
-            <a href="/library?subject=GS4&view=notes" class="text-xs font-mono text-[#e0d0ab] hover:underline">Explore GS-4 Notes →</a>
+            <a href="/library?subject=GS4&view=notes" class="text-xs text-[#e0d0ab] hover:underline">Explore GS-4 Notes →</a>
           </div>
         </div>
       </section>
@@ -1537,7 +1537,7 @@ export async function renderHubSeoHtml(section: HubSectionType): Promise<string>
         if (Array.isArray(prsItems)) {
           itemsHtml = prsItems.slice(0, 15).map(item => `
             <li class="p-3.5 bg-slate-900/60 border border-slate-800 rounded">
-              <span class="text-xs uppercase font-mono text-[#e0d0ab]">${escapeXml(item.source)} · ${escapeXml(item.ministry)}</span>
+              <span class="text-xs text-[#e0d0ab]">${escapeXml(item.source)} · ${escapeXml(item.ministry)}</span>
               <h2 class="text-base font-serif font-bold text-white mt-1">
                 <a href="/prs/${encodeURIComponent(item.id)}" class="hover:underline">${escapeXml(item.headline)}</a>
               </h2>
@@ -1569,24 +1569,24 @@ export async function renderHubSeoHtml(section: HubSectionType): Promise<string>
         </p>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="p-4 bg-slate-900/80 border border-slate-800 rounded-lg">
-            <h2 class="font-mono text-xs uppercase tracking-wider text-amber-300 font-bold mb-1">GS Paper 1 // Heritage, History & Geography</h2>
+            <h2 class="text-xs text-amber-300 font-bold mb-1">GS Paper 1 // Heritage, History & Geography</h2>
             <p class="text-xs text-slate-300 mb-3">Ancient, Medieval, Modern History, Art & Culture, Physical & Indian Geography, Demographics.</p>
-            <a href="/intelligence/gs-1" class="text-xs font-mono text-[#e0d0ab] hover:underline">Explore GS-1 Questions & Dossiers →</a>
+            <a href="/intelligence/gs-1" class="text-xs text-[#e0d0ab] hover:underline">Explore GS-1 Questions & Dossiers →</a>
           </div>
           <div class="p-4 bg-slate-900/80 border border-slate-800 rounded-lg">
-            <h2 class="font-mono text-xs uppercase tracking-wider text-cyan-300 font-bold mb-1">GS Paper 2 // Polity, Governance & IR</h2>
+            <h2 class="text-xs text-cyan-300 font-bold mb-1">GS Paper 2 // Polity, Governance & IR</h2>
             <p class="text-xs text-slate-300 mb-3">Indian Constitution, Federal Architecture, Parliamentary Procedures, Statutory Bodies, Bilateral Treaties.</p>
-            <a href="/intelligence/gs-2" class="text-xs font-mono text-[#e0d0ab] hover:underline">Explore GS-2 Questions & Dossiers →</a>
+            <a href="/intelligence/gs-2" class="text-xs text-[#e0d0ab] hover:underline">Explore GS-2 Questions & Dossiers →</a>
           </div>
           <div class="p-4 bg-slate-900/80 border border-slate-800 rounded-lg">
-            <h2 class="font-mono text-xs uppercase tracking-wider text-purple-300 font-bold mb-1">GS Paper 3 // Economy, Sci-Tech & Environment</h2>
+            <h2 class="text-xs text-purple-300 font-bold mb-1">GS Paper 3 // Economy, Sci-Tech & Environment</h2>
             <p class="text-xs text-slate-300 mb-3">Macroeconomics, RBI Regulatory Circulars, Agriculture & MSP, Space, Defence, Ecology & COP Treaties.</p>
-            <a href="/intelligence/gs-3" class="text-xs font-mono text-[#e0d0ab] hover:underline">Explore GS-3 Questions & Dossiers →</a>
+            <a href="/intelligence/gs-3" class="text-xs text-[#e0d0ab] hover:underline">Explore GS-3 Questions & Dossiers →</a>
           </div>
           <div class="p-4 bg-slate-900/80 border border-slate-800 rounded-lg">
-            <h2 class="font-mono text-xs uppercase tracking-wider text-emerald-300 font-bold mb-1">GS Paper 4 // Ethics, Integrity & Aptitude</h2>
+            <h2 class="text-xs text-emerald-300 font-bold mb-1">GS Paper 4 // Ethics, Integrity & Aptitude</h2>
             <p class="text-xs text-slate-300 mb-3">Moral Philosophers, Probity in Governance, Emotional Intelligence, Civil Service Dilemmas.</p>
-            <a href="/intelligence/gs-4" class="text-xs font-mono text-[#e0d0ab] hover:underline">Explore GS-4 Questions & Dossiers →</a>
+            <a href="/intelligence/gs-4" class="text-xs text-[#e0d0ab] hover:underline">Explore GS-4 Questions & Dossiers →</a>
           </div>
         </div>
       </section>
@@ -1613,7 +1613,7 @@ export async function renderHubSeoHtml(section: HubSectionType): Promise<string>
           const mod = JSON.parse(fs.readFileSync(modPath, 'utf-8'));
           items.push(`
             <div class="p-4 bg-slate-900/80 border border-slate-800 rounded-lg">
-              <div class="font-mono text-xs uppercase text-[#0194a8] font-bold">${escapeXml(mod.module_id || '')}</div>
+              <div class="text-xs text-[#0194a8] font-bold">${escapeXml(mod.module_id || '')}</div>
               <h2 class="text-base font-serif font-bold text-white mt-1">${escapeXml(mod.title || '')}</h2>
               <p class="text-xs text-slate-300 mt-1">${escapeXml(mod.subtitle || '')}</p>
             </div>
@@ -1650,22 +1650,22 @@ export async function renderHubSeoHtml(section: HubSectionType): Promise<string>
           <div class="p-4 bg-slate-900/70 border border-slate-800 rounded">
             <h2 class="font-serif font-bold text-base text-white mb-1">GS-I: Indian Heritage and Culture, History and Geography of the World and Society</h2>
             <p class="text-xs text-slate-300">Salient aspects of Art Forms, Literature and Architecture from ancient to modern times; Modern Indian history; The Freedom Struggle; Post-independence consolidation; World history; Salient features of Indian Society; Diversity of India; Role of women; Urbanization; Globalization; Social empowerment; Physical geography; Distribution of key natural resources.</p>
-            <div class="mt-2 text-xs font-mono"><a href="/intelligence/gs-1" class="text-amber-300 hover:underline">Access GS-1 Intelligence Hub →</a></div>
+            <div class="mt-2 text-xs"><a href="/intelligence/gs-1" class="text-amber-300 hover:underline">Access GS-1 Intelligence Hub →</a></div>
           </div>
           <div class="p-4 bg-slate-900/70 border border-slate-800 rounded">
             <h2 class="font-serif font-bold text-base text-white mb-1">GS-II: Governance, Constitution, Polity, Social Justice and International Relations</h2>
             <p class="text-xs text-slate-300">Indian Constitution—historical underpinnings, evolution, features, amendments, significant provisions and basic structure; Functions and responsibilities of the Union and the States; Separation of powers; Parliament and State legislatures; Executive and Judiciary; Representation of People's Act; Statutory, regulatory and quasi-judicial bodies; Welfare schemes; Health, Education, Human Resources; Bilateral, regional and global groupings.</p>
-            <div class="mt-2 text-xs font-mono"><a href="/intelligence/gs-2" class="text-amber-300 hover:underline">Access GS-2 Intelligence Hub →</a></div>
+            <div class="mt-2 text-xs"><a href="/intelligence/gs-2" class="text-amber-300 hover:underline">Access GS-2 Intelligence Hub →</a></div>
           </div>
           <div class="p-4 bg-slate-900/70 border border-slate-800 rounded">
             <h2 class="font-serif font-bold text-base text-white mb-1">GS-III: Technology, Economic Development, Bio-diversity, Environment, Security and Disaster Management</h2>
             <p class="text-xs text-slate-300">Indian Economy and issues relating to planning, mobilization of resources, growth, development and employment; Inclusive growth; Government Budgeting; Major crops, cropping patterns, irrigation, MSP, PDS, buffer stocks; Technology missions; Food processing; Land reforms; Science and Technology; Indigenization of technology; Conservation, environmental pollution and degradation; Disaster management; Internal security challenges.</p>
-            <div class="mt-2 text-xs font-mono"><a href="/intelligence/gs-3" class="text-amber-300 hover:underline">Access GS-3 Intelligence Hub →</a></div>
+            <div class="mt-2 text-xs"><a href="/intelligence/gs-3" class="text-amber-300 hover:underline">Access GS-3 Intelligence Hub →</a></div>
           </div>
           <div class="p-4 bg-slate-900/70 border border-slate-800 rounded">
             <h2 class="font-serif font-bold text-base text-white mb-1">GS-IV: Ethics, Integrity and Aptitude</h2>
             <p class="text-xs text-slate-300">Ethics and Human Interface; Human Values—lessons from the lives and teachings of great leaders, reformers and administrators; Attitude; Aptitude and foundational values for Civil Service; Emotional intelligence; Contributions of moral thinkers and philosophers from India and world; Public/Civil service values and Ethics in Public administration; Probity in Governance; Case Studies.</p>
-            <div class="mt-2 text-xs font-mono"><a href="/intelligence/gs-4" class="text-amber-300 hover:underline">Access GS-4 Intelligence Hub →</a></div>
+            <div class="mt-2 text-xs"><a href="/intelligence/gs-4" class="text-amber-300 hover:underline">Access GS-4 Intelligence Hub →</a></div>
           </div>
         </div>
       </section>
@@ -1683,19 +1683,19 @@ export async function renderHubSeoHtml(section: HubSectionType): Promise<string>
         </p>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="p-4 bg-slate-900/80 border border-slate-800 rounded">
-            <h2 class="font-mono text-xs uppercase text-amber-300 font-bold mb-2">⚡ Negative Marking Calibrated</h2>
+            <h2 class="text-xs text-amber-300 font-bold mb-2">⚡ Negative Marking Calibrated</h2>
             <p class="text-xs text-slate-300">True UPSC scoring penalizes guessing (-0.66). Practice disciplined risk calibration.</p>
           </div>
           <div class="p-4 bg-slate-900/80 border border-slate-800 rounded">
-            <h2 class="font-mono text-xs uppercase text-cyan-300 font-bold mb-2">🔬 Examiner Traps Decoded</h2>
+            <h2 class="text-xs text-cyan-300 font-bold mb-2">🔬 Examiner Traps Decoded</h2>
             <p class="text-xs text-slate-300">Identifies Institutional Swaps, Polarity Inversions, and Temporal Scope shifts in real-time.</p>
           </div>
           <div class="p-4 bg-slate-900/80 border border-slate-800 rounded">
-            <h2 class="font-mono text-xs uppercase text-emerald-300 font-bold mb-2">📜 Wire-Verified Provenance</h2>
+            <h2 class="text-xs text-emerald-300 font-bold mb-2">📜 Wire-Verified Provenance</h2>
             <p class="text-xs text-slate-300">Questions derived directly from PIB, Gazette notifications, and Parliamentary Acts.</p>
           </div>
         </div>
-        <div class="pt-4 border-t border-slate-800 text-xs font-mono flex flex-wrap gap-4">
+        <div class="pt-4 border-t border-slate-800 text-xs flex flex-wrap gap-4">
           <a href="/observatory" class="text-amber-300 hover:underline">View 25-Year PYQ Observatory →</a>
           <a href="/daily-edition" class="text-amber-300 hover:underline">Practice Today's PIB Edition →</a>
           <a href="/prs" class="text-amber-300 hover:underline">Explore Legislative Vault →</a>
@@ -1729,16 +1729,16 @@ export async function renderHubSeoHtml(section: HubSectionType): Promise<string>
               <article class="p-5 bg-slate-900/70 border border-slate-800 rounded-lg">
                 <div class="flex items-center justify-between mb-2">
                   <h2 class="text-lg font-serif font-bold text-white">${escapeXml(t.name)}</h2>
-                  <span class="text-xs font-mono text-[#e0d0ab]">${escapeXml(t.workTitle || '')} (${t.year || ''})</span>
+                  <span class="text-xs text-[#e0d0ab]">${escapeXml(t.workTitle || '')} (${t.year || ''})</span>
                 </div>
-                <p class="text-xs font-mono text-slate-400 mb-3">${escapeXml(t.publicDomainBasis || 'Public Domain')}</p>
+                <p class="text-xs text-slate-400 mb-3">${escapeXml(t.publicDomainBasis || 'Public Domain')}</p>
                 ${samplePassage ? `
                   <blockquote class="text-xs sm:text-sm text-slate-200 italic border-l-2 border-amber-400/80 pl-3 my-3 leading-relaxed">
                     "${escapeXml(samplePassage.slice(0, 360))}..."
                   </blockquote>
                 ` : ''}
                 ${pyqs.length > 0 ? `
-                  <div class="mt-3 pt-2 border-t border-slate-800/80 text-[11px] font-mono text-cyan-300">
+                  <div class="mt-3 pt-2 border-t border-slate-800/80 text-xs text-cyan-300">
                     <span>🏛️ UPSC Examination Nexus:</span> ${escapeXml(pyqs.map((p: any) => `${p.paper} (${p.year}) - ${p.note}`).join(' · '))}
                   </div>
                 ` : ''}
@@ -1802,24 +1802,24 @@ export async function renderHubSeoHtml(section: HubSectionType): Promise<string>
         </p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="p-4 bg-slate-900/80 border border-slate-800 rounded">
-            <h2 class="font-mono text-xs uppercase text-amber-300 font-bold mb-1">Press Information Bureau (PIB)</h2>
+            <h2 class="text-xs text-amber-300 font-bold mb-1">Press Information Bureau (PIB)</h2>
             <p class="text-xs text-slate-300 mb-2">Official nodal agency of the Government of India for disseminating information on policy decisions and development programmes.</p>
-            <a href="https://pib.gov.in" target="_blank" rel="noopener" class="text-xs font-mono text-[#e0d0ab] hover:underline">pib.gov.in ↗</a>
+            <a href="https://pib.gov.in" target="_blank" rel="noopener" class="text-xs text-[#e0d0ab] hover:underline">pib.gov.in ↗</a>
           </div>
           <div class="p-4 bg-slate-900/80 border border-slate-800 rounded">
-            <h2 class="font-mono text-xs uppercase text-cyan-300 font-bold mb-1">The Gazette of India (eGazette)</h2>
+            <h2 class="text-xs text-cyan-300 font-bold mb-1">The Gazette of India (eGazette)</h2>
             <p class="text-xs text-slate-300 mb-2">Official sovereign legal publication containing statutory notifications, appointments, and President of India orders.</p>
-            <a href="https://egazette.gov.in" target="_blank" rel="noopener" class="text-xs font-mono text-[#e0d0ab] hover:underline">egazette.gov.in ↗</a>
+            <a href="https://egazette.gov.in" target="_blank" rel="noopener" class="text-xs text-[#e0d0ab] hover:underline">egazette.gov.in ↗</a>
           </div>
           <div class="p-4 bg-slate-900/80 border border-slate-800 rounded">
-            <h2 class="font-mono text-xs uppercase text-purple-300 font-bold mb-1">PRS Legislative Research</h2>
+            <h2 class="text-xs text-purple-300 font-bold mb-1">PRS Legislative Research</h2>
             <p class="text-xs text-slate-300 mb-2">Non-partisan research body tracking Parliamentary legislation, committee reports, and state assembly laws.</p>
-            <a href="/prs" class="text-xs font-mono text-[#e0d0ab] hover:underline">Tark PRS Vault Archive →</a>
+            <a href="/prs" class="text-xs text-[#e0d0ab] hover:underline">Tark PRS Vault Archive →</a>
           </div>
           <div class="p-4 bg-slate-900/80 border border-slate-800 rounded">
-            <h2 class="font-mono text-xs uppercase text-emerald-300 font-bold mb-1">Reserve Bank of India (RBI)</h2>
+            <h2 class="text-xs text-emerald-300 font-bold mb-1">Reserve Bank of India (RBI)</h2>
             <p class="text-xs text-slate-300 mb-2">Central banking authority regulatory releases, Monetary Policy Committee (MPC) resolutions, and financial stability reports.</p>
-            <a href="https://rbi.org.in" target="_blank" rel="noopener" class="text-xs font-mono text-[#e0d0ab] hover:underline">rbi.org.in ↗</a>
+            <a href="https://rbi.org.in" target="_blank" rel="noopener" class="text-xs text-[#e0d0ab] hover:underline">rbi.org.in ↗</a>
           </div>
         </div>
       </section>
@@ -1836,7 +1836,7 @@ export async function renderHubSeoHtml(section: HubSectionType): Promise<string>
           Percentile rankings computed across all simulated test arena sessions. Scores strictly follow UPSC negative marking (+2.00 / -0.66) and evaluate question elimination speed and accuracy under time pressure.
         </p>
         <div class="p-4 bg-slate-900/80 border border-slate-800 rounded-lg">
-          <h2 class="font-mono text-xs uppercase text-amber-300 font-bold mb-2">Evaluation Architecture</h2>
+          <h2 class="text-xs text-amber-300 font-bold mb-2">Evaluation Architecture</h2>
           <ul class="text-xs space-y-2 list-disc list-inside text-slate-300">
             <li>Strict server-side validation prevents tamper or client-side scoring manipulations.</li>
             <li>Cohort percentiles calculated against all candidate attempts in the current examination cycle.</li>
@@ -1873,7 +1873,7 @@ export async function renderHubSeoHtml(section: HubSectionType): Promise<string>
             const url = articleCanonicalPath(item);
             return `
               <li class="p-3.5 bg-slate-900/60 border border-slate-800 rounded">
-                <span class="text-xs uppercase font-mono text-[#e0d0ab]">${escapeXml(item.source)} · ${escapeXml(item.ministry || 'International')}</span>
+                <span class="text-xs text-[#e0d0ab]">${escapeXml(item.source)} · ${escapeXml(item.ministry || 'International')}</span>
                 <h2 class="text-base font-serif font-bold text-white mt-1">
                   <a href="${url}" class="hover:underline">${escapeXml(item.headline)}</a>
                 </h2>
@@ -1887,7 +1887,7 @@ export async function renderHubSeoHtml(section: HubSectionType): Promise<string>
     }
 
     semanticBody = `
-      <div class="flex flex-wrap gap-2 mb-6 text-xs font-mono">
+      <div class="flex flex-wrap gap-2 mb-6 text-xs">
         <a href="/intelligence" class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800 text-amber-300 hover:border-amber-400">All Intelligence</a>
         <a href="/intelligence/gs-2" class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800 text-amber-300 hover:border-amber-400">GS-2 Hub (Polity & IR)</a>
         <a href="/intelligence/international" class="px-2.5 py-1 rounded bg-amber-950/40 border border-amber-600/50 text-amber-300 font-bold">International & IR</a>
@@ -1918,7 +1918,7 @@ export async function renderHubSeoHtml(section: HubSectionType): Promise<string>
             const url = articleCanonicalPath(item);
             return `
               <li class="p-3.5 bg-slate-900/60 border border-slate-800 rounded">
-                <span class="text-xs uppercase font-mono text-[#e0d0ab]">${escapeXml(item.source)} · ${escapeXml(item.ministry || 'Policy')}</span>
+                <span class="text-xs text-[#e0d0ab]">${escapeXml(item.source)} · ${escapeXml(item.ministry || 'Policy')}</span>
                 <h2 class="text-base font-serif font-bold text-white mt-1">
                   <a href="${url}" class="hover:underline">${escapeXml(item.headline)}</a>
                 </h2>
@@ -1932,7 +1932,7 @@ export async function renderHubSeoHtml(section: HubSectionType): Promise<string>
     }
 
     semanticBody = `
-      <div class="flex flex-wrap gap-2 mb-6 text-xs font-mono">
+      <div class="flex flex-wrap gap-2 mb-6 text-xs">
         <a href="/intelligence/gs-1" class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800 text-amber-300 hover:border-amber-400">GS-1 Hub</a>
         <a href="/intelligence/gs-2" class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800 text-amber-300 hover:border-amber-400">GS-2 Hub</a>
         <a href="/intelligence/gs-3" class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800 text-amber-300 hover:border-amber-400">GS-3 Hub</a>
@@ -1951,7 +1951,7 @@ export async function renderHubSeoHtml(section: HubSectionType): Promise<string>
   const semanticHtml = `
     <main class="max-w-4xl mx-auto px-4 py-8 text-neutral-100 font-sans" data-ssr="true">
       <header class="border-b border-slate-800 pb-5 mb-6">
-        <nav class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-2">
+        <nav class="text-xs text-slate-400 mb-2 flex items-center gap-2">
           <a href="/" class="hover:text-slate-200">Home</a>
           <span>/</span>
           <span class="text-[#e0d0ab] font-bold">${escapeXml(section)}</span>
@@ -1960,7 +1960,7 @@ export async function renderHubSeoHtml(section: HubSectionType): Promise<string>
         <p class="text-sm text-slate-300 mt-2">${escapeXml(description)}</p>
       </header>
       ${semanticBody}
-      <footer class="pt-8 mt-8 border-t border-slate-800 text-xs font-mono text-slate-400 flex flex-wrap gap-4">
+      <footer class="pt-8 mt-8 border-t border-slate-800 text-xs text-slate-400 flex flex-wrap gap-4">
         <a href="/" class="hover:text-slate-200">Home</a>
         <a href="/intelligence" class="hover:text-slate-200">Daily Intelligence</a>
         <a href="/daily-edition" class="hover:text-slate-200">Daily PIB Edition</a>
@@ -2083,17 +2083,17 @@ export function renderLegalSeoHtml(type: 'privacy' | 'terms' | 'refund'): string
     semanticHtml = `
       <main class="max-w-4xl mx-auto px-4 py-12 text-neutral-100 font-sans leading-relaxed" data-ssr="true">
         <div class="mb-6 pb-4 border-b border-slate-800 flex items-center justify-between">
-          <a href="/" class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#e0d0ab] hover:underline bg-slate-900 border border-slate-800 px-3 py-1.5 rounded">
+          <a href="/" class="inline-flex items-center gap-2 text-xs text-[#e0d0ab] hover:underline bg-slate-900 border border-slate-800 px-3 py-1.5 rounded">
             ← Return to Tark War Room
           </a>
-          <span class="text-[11px] font-mono text-slate-400">TARK STATUTORY COMPLIANCE SUITE</span>
+          <span class="text-xs text-slate-400">Tark legal pages</span>
         </div>
         <header class="border-b border-slate-800 pb-6 mb-8">
-          <span class="inline-block px-3 py-1 bg-emerald-950/60 border border-emerald-500/40 rounded text-xs font-mono text-emerald-400 font-medium mb-3">
+          <span class="inline-block px-3 py-1 bg-emerald-950/60 border border-emerald-500/40 rounded text-xs text-emerald-400 font-medium mb-3">
             STATUTORY CHARTER // TARK-LEGAL-PP-2026-V2.4
           </span>
           <h1 class="text-3xl sm:text-4xl font-serif font-bold text-white tracking-tight">Privacy Policy & Data Governance Charter</h1>
-          <p class="text-xs font-mono text-slate-400 mt-2">
+          <p class="text-xs text-slate-400 mt-2">
             Effective: October 14, 2026 · Jurisdiction: Republic of India · DPDP Act, 2023 & IT Act Section 43A Compliant
           </p>
         </header>
@@ -2105,7 +2105,7 @@ export function renderLegalSeoHtml(type: 'privacy' | 'terms' | 'refund'): string
               This Privacy Policy and Data Governance Charter governs the collection, processing, cryptographic storage, telemetry aggregation, and erasure of Personal Data and Usage Telemetry by <strong>Tark</strong> (<a href="https://www.tark.live" class="text-[#e0d0ab] hover:underline">https://www.tark.live</a>). Under the <strong>Digital Personal Data Protection Act, 2023 (DPDP Act)</strong>, Tark acts as a <em>Data Fiduciary</em> and you act as a <em>Data Principal</em>.
             </p>
             <div class="mt-4 p-4 rounded bg-slate-900/80 border border-slate-800">
-              <strong class="text-white block mb-1 font-mono text-xs uppercase tracking-wider">The Tark Zero-Ad & Zero-Brokerage Mandate:</strong>
+              <strong class="text-white block mb-1 text-xs">The Tark Zero-Ad & Zero-Brokerage Mandate:</strong>
               <ul class="list-disc pl-5 space-y-1 text-xs">
                 <li>We do not serve third-party ads, behavioural retargeting pixels, affiliate links, or sponsored commercial content.</li>
                 <li>We never sell, rent, license, syndicate, or trade your Personal Data, test performance records, or psychometric telemetry to coaching institutes, marketing agencies, or data brokers.</li>
@@ -2121,7 +2121,7 @@ export function renderLegalSeoHtml(type: 'privacy' | 'terms' | 'refund'): string
             <div class="overflow-x-auto border border-slate-800 rounded">
               <table class="w-full text-left font-sans text-xs border-collapse min-w-[620px]">
                 <thead>
-                  <tr class="border-b border-slate-800 bg-slate-900 text-[#e0d0ab] font-mono">
+                  <tr class="border-b border-slate-800 bg-slate-900 text-[#e0d0ab]">
                     <th class="py-2.5 px-3">Data Category</th>
                     <th class="py-2.5 px-3">Specific Data Elements</th>
                     <th class="py-2.5 px-3">Lawful Basis & Purpose</th>
@@ -2133,31 +2133,31 @@ export function renderLegalSeoHtml(type: 'privacy' | 'terms' | 'refund'): string
                     <td class="py-2.5 px-3 font-semibold text-white">A. Unauthenticated Diagnostic</td>
                     <td class="py-2.5 px-3">Ephemeral option clicks (a, b, c, d), timer ticks, landing page diagnostic payload.</td>
                     <td class="py-2.5 px-3">User-initiated +2.00 / −0.66 evaluation without requiring mandatory registration.</td>
-                    <td class="py-2.5 px-3 font-mono text-[11px]">Purged on session close</td>
+                    <td class="py-2.5 px-3 text-xs">Purged on session close</td>
                   </tr>
                   <tr>
                     <td class="py-2.5 px-3 font-semibold text-white">B. Identity & Auth</td>
                     <td class="py-2.5 px-3">Email address, chosen handle (Leaderboard), OAuth session JWTs.</td>
                     <td class="py-2.5 px-3">Explicit Consent (Sec. 6, DPDP Act) for account synchronization and seat binding.</td>
-                    <td class="py-2.5 px-3 font-mono text-[11px]">Active account + 30 days</td>
+                    <td class="py-2.5 px-3 text-xs">Active account + 30 days</td>
                   </tr>
                   <tr>
                     <td class="py-2.5 px-3 font-semibold text-white">C. Psychometric Telemetry</td>
                     <td class="py-2.5 px-3">Attempt history, +2.00 / −0.66 logs, 50:50 risk ratios, subject accuracy matrices, vulnerability tags.</td>
                     <td class="py-2.5 px-3">Contractual performance: powering the 4-stage loop (Practice → Diagnose → Review → Improve).</td>
-                    <td class="py-2.5 px-3 font-mono text-[11px]">Account lifetime; erasable on demand</td>
+                    <td class="py-2.5 px-3 text-xs">Account lifetime; erasable on demand</td>
                   </tr>
                   <tr>
                     <td class="py-2.5 px-3 font-semibold text-white">D. Financial Metadata</td>
                     <td class="py-2.5 px-3">Razorpay order_id, payment_id, verification signature, lifetime seat index (1–500).</td>
                     <td class="py-2.5 px-3">Statutory tax & audit compliance (Income Tax Act, 1961 and GST rules).</td>
-                    <td class="py-2.5 px-3 font-mono text-[11px]">8 years (Statutory)</td>
+                    <td class="py-2.5 px-3 text-xs">8 years (Statutory)</td>
                   </tr>
                   <tr>
                     <td class="py-2.5 px-3 font-semibold text-white">E. Security Logs</td>
                     <td class="py-2.5 px-3">Truncated IP, TLS handshake metadata, User-Agent, rate-limit counters.</td>
                     <td class="py-2.5 px-3">Scraping prevention, DDoS defense, server-side grading integrity.</td>
-                    <td class="py-2.5 px-3 font-mono text-[11px]">Rolling 90-day window</td>
+                    <td class="py-2.5 px-3 text-xs">Rolling 90-day window</td>
                   </tr>
                 </tbody>
               </table>
@@ -2186,7 +2186,7 @@ export function renderLegalSeoHtml(type: 'privacy' | 'terms' | 'refund'): string
             <p class="text-xs text-slate-300">
               Pursuant to Rule 5(9) of the IT (SPDI) Rules, 2011 and Section 13 of the DPDP Act, 2023:
             </p>
-            <ul class="text-xs space-y-1 mt-2 font-mono text-slate-300">
+            <ul class="text-xs space-y-1 mt-2 text-slate-300">
               <li>Designation: Data Protection & Grievance Officer — Tark</li>
               <li>Platform: <a href="https://www.tark.live" class="text-amber-300 hover:underline">https://www.tark.live</a></li>
               <li>Email: <a href="mailto:support@tark.live" class="text-amber-300 hover:underline">support@tark.live</a></li>
@@ -2195,7 +2195,7 @@ export function renderLegalSeoHtml(type: 'privacy' | 'terms' | 'refund'): string
           </div>
         </section>
 
-        <nav class="pt-8 mt-8 border-t border-slate-800 text-xs font-mono text-slate-400 flex flex-wrap gap-4">
+        <nav class="pt-8 mt-8 border-t border-slate-800 text-xs text-slate-400 flex flex-wrap gap-4">
           <a href="/" class="text-amber-300 hover:underline">← Tark Arena Home</a>
           <a href="/terms" class="hover:text-slate-200">Terms of Service</a>
           <a href="/refund" class="hover:text-slate-200">Refund Policy</a>
@@ -2210,17 +2210,17 @@ export function renderLegalSeoHtml(type: 'privacy' | 'terms' | 'refund'): string
     semanticHtml = `
       <main class="max-w-4xl mx-auto px-4 py-12 text-neutral-100 font-sans leading-relaxed" data-ssr="true">
         <div class="mb-6 pb-4 border-b border-slate-800 flex items-center justify-between">
-          <a href="/" class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#e0d0ab] hover:underline bg-slate-900 border border-slate-800 px-3 py-1.5 rounded">
+          <a href="/" class="inline-flex items-center gap-2 text-xs text-[#e0d0ab] hover:underline bg-slate-900 border border-slate-800 px-3 py-1.5 rounded">
             ← Return to Tark War Room
           </a>
-          <span class="text-[11px] font-mono text-slate-400">TARK STATUTORY COMPLIANCE SUITE</span>
+          <span class="text-xs text-slate-400">Tark legal pages</span>
         </div>
         <header class="border-b border-slate-800 pb-6 mb-8">
-          <span class="inline-block px-3 py-1 bg-amber-950/60 border border-amber-500/40 rounded text-xs font-mono text-amber-300 font-medium mb-3">
+          <span class="inline-block px-3 py-1 bg-amber-950/60 border border-amber-500/40 rounded text-xs text-amber-300 font-medium mb-3">
             STATUTORY CHARTER // TARK-LEGAL-TOS-2026-V2.4
           </span>
           <h1 class="text-3xl sm:text-4xl font-serif font-bold text-white tracking-tight">Terms of Service & Platform License Agreement</h1>
-          <p class="text-xs font-mono text-slate-400 mt-2">
+          <p class="text-xs text-slate-400 mt-2">
             Effective: October 14, 2026 · Jurisdiction: Republic of India · Indian Contract Act, 1872 & IT Act, 2000
           </p>
         </header>
@@ -2268,7 +2268,7 @@ export function renderLegalSeoHtml(type: 'privacy' | 'terms' | 'refund'): string
           </div>
         </section>
 
-        <nav class="pt-8 mt-8 border-t border-slate-800 text-xs font-mono text-slate-400 flex flex-wrap gap-4">
+        <nav class="pt-8 mt-8 border-t border-slate-800 text-xs text-slate-400 flex flex-wrap gap-4">
           <a href="/" class="text-amber-300 hover:underline">← Tark Arena Home</a>
           <a href="/privacy" class="hover:text-slate-200">Privacy Policy</a>
           <a href="/refund" class="hover:text-slate-200">Refund Policy</a>
@@ -2283,17 +2283,17 @@ export function renderLegalSeoHtml(type: 'privacy' | 'terms' | 'refund'): string
     semanticHtml = `
       <main class="max-w-4xl mx-auto px-4 py-12 text-neutral-100 font-sans leading-relaxed" data-ssr="true">
         <div class="mb-6 pb-4 border-b border-slate-800 flex items-center justify-between">
-          <a href="/" class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#e0d0ab] hover:underline bg-slate-900 border border-slate-800 px-3 py-1.5 rounded">
+          <a href="/" class="inline-flex items-center gap-2 text-xs text-[#e0d0ab] hover:underline bg-slate-900 border border-slate-800 px-3 py-1.5 rounded">
             ← Return to Tark War Room
           </a>
-          <span class="text-[11px] font-mono text-slate-400">TARK STATUTORY COMPLIANCE SUITE</span>
+          <span class="text-xs text-slate-400">Tark legal pages</span>
         </div>
         <header class="border-b border-slate-800 pb-6 mb-8">
-          <span class="inline-block px-3 py-1 bg-cyan-950/60 border border-cyan-500/40 rounded text-xs font-mono text-cyan-400 font-medium mb-3">
+          <span class="inline-block px-3 py-1 bg-cyan-950/60 border border-cyan-500/40 rounded text-xs text-cyan-400 font-medium mb-3">
             STATUTORY CHARTER // TARK-LEGAL-REF-2026-V2.4
           </span>
           <h1 class="text-3xl sm:text-4xl font-serif font-bold text-white tracking-tight">Refund, Cancellation & Lifetime Seat Allocation Policy</h1>
-          <p class="text-xs font-mono text-slate-400 mt-2">
+          <p class="text-xs text-slate-400 mt-2">
             Effective: October 14, 2026 · Jurisdiction: Republic of India · Consumer Protection (E-Commerce) Rules, 2020 & RBI Directives
           </p>
         </header>
@@ -2339,13 +2339,13 @@ export function renderLegalSeoHtml(type: 'privacy' | 'terms' | 'refund'): string
 
           <div class="p-4 rounded bg-slate-900/80 border border-slate-800">
             <h2 class="text-lg font-serif font-bold text-white mb-1">Contact for Refund Processing</h2>
-            <p class="text-xs text-slate-300 font-mono">
+            <p class="text-xs text-slate-300">
               Email: <a href="mailto:support@tark.live" class="text-amber-300 hover:underline">support@tark.live</a> · SLA: 24-hour acknowledgement
             </p>
           </div>
         </section>
 
-        <nav class="pt-8 mt-8 border-t border-slate-800 text-xs font-mono text-slate-400 flex flex-wrap gap-4">
+        <nav class="pt-8 mt-8 border-t border-slate-800 text-xs text-slate-400 flex flex-wrap gap-4">
           <a href="/" class="text-amber-300 hover:underline">← Tark Arena Home</a>
           <a href="/privacy" class="hover:text-slate-200">Privacy Policy</a>
           <a href="/terms" class="hover:text-slate-200">Terms of Service</a>

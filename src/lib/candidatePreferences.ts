@@ -167,7 +167,7 @@ export function calculateExamCountdown(targetYear: TargetYear = '2026'): ExamCou
     const nextPrelimsDate = new Date('2027-05-23T09:30:00+05:30');
     diffTime = nextPrelimsDate.getTime() - now.getTime();
     daysRemaining = Math.max(1, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
-    label = 'CSE 2027+';
+    label = 'CSE 2027';
     targetDate = nextPrelimsDate;
     isPast = false;
   }

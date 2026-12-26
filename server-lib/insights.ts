@@ -1,10 +1,8 @@
 import { GoogleGenAI } from "@google/genai";
 
 function generateFallbackInsights(stats: any): any {
-  const correct = stats?.correct || 0;
   const incorrect = stats?.incorrect || 0;
   const unattempted = stats?.unattempted || 0;
-  const total = correct + incorrect + unattempted;
   const subStats = stats?.subjectStats || {};
   
   let poorestSubject = "Polity and Constitutional constructs";
@@ -20,12 +18,16 @@ function generateFallbackInsights(stats: any): any {
     }
   }
   
-  let accuracy = total > 0 ? (correct / total) * 105 : 0;
-  if (accuracy > 100) accuracy = 100;
-  if (total === 0) accuracy = 0;
-  
+  // Shown when the AI is unavailable, so it only says what the numbers themselves show.
+  const tips: string[] = [];
+  if (poorestPct < 100) tips.push(`- **Revise ${poorestSubject} first.** You got ${Math.round(poorestPct)}% of it right, your lowest subject in this test.`);
+  if (incorrect > 0) tips.push(`- **Wrong answers cost you ${(incorrect * 0.66).toFixed(2)} marks.** Guess only when you can rule out two options.`);
+  if (unattempted > 0) tips.push(`- **You left ${unattempted} blank.** Mark the ones you could narrow down and come back to them before you finish.`);
+  if (tips.length === 0) tips.push('- **Nothing went wrong here.** Try a longer paper, or a subject you see less often.');
+
   return {
-    overallInsights: `### AI-Guided Performance Diagnostics\n  \n- **Priority Mastery Target:** Based on your diagnostic telemetry, your primary focus should be **${poorestSubject}**. The current correct-response ratio here suggests foundational gaps in core concepts—re-evaluating constitutional frameworks will yield your highest margin for improvement.\n- **Cognitive Pacing & Accuracy:** With a derived diagnostic accuracy of **${accuracy.toFixed(1)}%**, your current answering speed is well-calibrated. However, risk-aversion on highly complex protocols must be minimized by eliminating incorrect options first.\n- **Pacing Control:** Leaving **${unattempted}** protocols unattempted limits your points ceiling. Try allocating a hard threshold of 45 seconds per question to ensure you complete the entire set.`,
+    writtenByAi: false,
+    overallInsights: tips.join('\n'),
     subjectInsights: {}
   };
 }
