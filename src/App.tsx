@@ -507,23 +507,54 @@ export default function App() {
           <CurrentAffairs
             userId={userId || 'guest'}
             candidatePreferences={preferences}
-            onLaunchPractice={() =>
+            onRequestLogin={() => openLogin('tracker')}
+            onLaunchPractice={(request) => {
+              const payload: {
+                nodeId: string;
+                affair_url?: string;
+                headline?: string;
+                has_quiz?: boolean;
+                topicLabel?: string;
+                edition_date?: string;
+              } = typeof request === 'string' ? { nodeId: request } : request;
+              const nodeId = payload.nodeId || 'CURRENT_AFFAIRS';
+              const hasQuiz = Boolean(payload.has_quiz);
+              const topicLabel = payload.topicLabel || (nodeId === 'CURRENT_AFFAIRS' ? 'Daily Current Affairs' : nodeId);
+              const isArticleLaunch = Boolean(payload.affair_url || payload.headline);
               startDrill(
                 {
-                  mode: 'daily_brief',
-                  title: 'Daily current affairs drill',
-                  subtitle: '10 questions from the latest briefs',
-                  targetId: 'CURRENT_AFFAIRS',
+                  mode: hasQuiz ? 'daily_brief' : nodeId === 'CURRENT_AFFAIRS' ? 'daily_brief' : 'topic_drill',
+                  title: hasQuiz
+                    ? 'Brief & topic drill'
+                    : nodeId === 'CURRENT_AFFAIRS'
+                      ? 'Daily current affairs drill'
+                      : `${topicLabel} drill`,
+                  subtitle: hasQuiz
+                    ? `Starts with this brief's MCQ, followed by ${topicLabel} questions`
+                    : nodeId === 'CURRENT_AFFAIRS'
+                      ? '10 questions from the latest briefs'
+                      : `10 questions on ${topicLabel}`,
+                  targetId: nodeId,
                   questionCount: 10,
                   isRanked: false,
                   timePerQuestionSeconds: 60,
                   autoStart: true,
-                  contextTag: 'Daily Current Affairs',
+                  contextTag: hasQuiz ? `Brief: ${payload.headline || topicLabel}` : topicLabel,
                   originTab: 'tracker',
+                  articleRef: isArticleLaunch
+                    ? {
+                        affairUrl: payload.affair_url,
+                        headline: payload.headline,
+                        hasQuiz,
+                        editionDate: payload.edition_date,
+                        nodeId,
+                        topicLabel,
+                      }
+                    : undefined,
                 },
-                { id: 'CURRENT_AFFAIRS', title: 'Daily Current Affairs' }
-              )
-            }
+                { id: nodeId, title: topicLabel }
+              );
+            }}
             onLaunchConveyor={() => setShowChallenge(true)}
           />
         );

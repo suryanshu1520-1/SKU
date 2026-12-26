@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { fetchWithAuth } from '../lib/api';
 import { ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, CircleCheck } from 'lucide-react';
@@ -9,6 +9,13 @@ import { AnswerOption } from './arena/AnswerOption';
 import { Badge, Button, Dialog, IconButton, Notice, Panel, Segmented, Skeleton } from './ui';
 import { updateDocumentMeta } from '../lib/seo';
 import { articleIssuerLabel, classifyArticle } from '../lib/article-classification';
+import {
+  getArticleQuizCompletion,
+  getEditionQuizCompletion,
+  QUIZ_PROGRESS_EVENT,
+  recordArticleQuizCompletion,
+  recordEditionQuizCompletion,
+} from '../lib/quiz-progress';
 
 interface EditionSummary {
   bullets: string[];
@@ -39,21 +46,22 @@ interface EditionItem {
   node_id?: string;
 }
 
-interface Mcq {
+interface EditionMcq {
   id: string;
-  affair_url: string;
+  affair_url?: string;
   headline?: string;
-  question: string;
-  options: string[];
-  correct_index?: number;
-  explanation?: string;
-  subject?: string;
+  question_text: string;
+  options_matrix: Record<string, string>;
+  conceptual_explanation?: string;
+  subject_category?: string;
+  edition_date?: string;
 }
 
 interface DailyEditionProps {
   userId: string;
   onOpenArenaQuiz?: () => void;
   onBrowse: () => void;
+  onRequestLogin?: () => void;
 }
 
 // Max stories in a finite daily edition (low-cortisol: completable, not infinite).
@@ -74,7 +82,7 @@ function readingMinutes(items: EditionItem[]): number {
   return Math.max(1, Math.round(words / 200));
 }
 
-export default function DailyEdition({ onOpenArenaQuiz, onBrowse }: DailyEditionProps) {
+export default function DailyEdition({ onOpenArenaQuiz, onBrowse, onRequestLogin }: DailyEditionProps) {
   const today = useMemo(istToday, []);
   const initialDate = useMemo(() => {
     if (typeof window === 'undefined') return today;
@@ -104,10 +112,24 @@ export default function DailyEdition({ onOpenArenaQuiz, onBrowse }: DailyEdition
     return () => window.removeEventListener('popstate', handlePop);
   }, [today]);
 
-  // Quiz state
+  // Quiz state — strictly isolated by currentDate so stale MCQs never replay across dates
   const [quizOpen, setQuizOpen] = useState(false);
-  const [mcqs, setMcqs] = useState<Mcq[]>([]);
+  const [mcqsByDate, setMcqsByDate] = useState<Record<string, EditionMcq[]>>({});
   const [quizLoading, setQuizLoading] = useState(false);
+  const [quizError, setQuizError] = useState('');
+  const [, setProgressTick] = useState(0);
+  const activeDateRef = useRef(currentDate);
+  activeDateRef.current = currentDate;
+  const quizAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    const onProgress = () => setProgressTick((n) => n + 1);
+    window.addEventListener(QUIZ_PROGRESS_EVENT, onProgress);
+    return () => window.removeEventListener(QUIZ_PROGRESS_EVENT, onProgress);
+  }, []);
+
+  const mcqs = mcqsByDate[currentDate] ?? [];
+  const editionCompletion = getEditionQuizCompletion(currentDate);
 
   const readKey = `tark_edition_read_${currentDate}`;
 
@@ -150,9 +172,14 @@ export default function DailyEdition({ onOpenArenaQuiz, onBrowse }: DailyEdition
     [readKey]
   );
 
-  // Fetch edition items for currentDate
+  // Fetch edition items for currentDate and reset any active quiz state from another date
   useEffect(() => {
     let alive = true;
+    quizAbortRef.current?.abort();
+    quizAbortRef.current = null;
+    setQuizOpen(false);
+    setQuizLoading(false);
+    setQuizError('');
     (async () => {
       setLoading(true);
       try {
@@ -211,21 +238,44 @@ export default function DailyEdition({ onOpenArenaQuiz, onBrowse }: DailyEdition
   };
 
   const openQuiz = async () => {
+    const requestedDate = currentDate;
     setQuizOpen(true);
-    if (mcqs.length > 0) return;
+    setQuizError('');
+    if (Object.prototype.hasOwnProperty.call(mcqsByDate, requestedDate)) {
+      return;
+    }
+
+    quizAbortRef.current?.abort();
+    const controller = new AbortController();
+    quizAbortRef.current = controller;
     setQuizLoading(true);
+
     try {
-      const urls = items.map((i) => i.url);
-      const { data } = await supabase
-        .from('current_affairs_mcqs')
-        .select('id, affair_url, headline, question, options, subject, edition_date, created_at')
-        .in('affair_url', urls);
-      setMcqs((data as Mcq[]) || []);
-    } catch (err) {
+      const params = new URLSearchParams({
+        edition_date: requestedDate,
+        mode: 'edition',
+        count: String(Math.max(items.length, EDITION_CAP)),
+      });
+      const response = await fetchWithAuth(`/api/current-affairs-quiz?${params.toString()}`, {
+        signal: controller.signal,
+      });
+      if (!response.ok) {
+        throw new Error(`Failed to load edition quiz (${response.status})`);
+      }
+      const data = await response.json();
+      if (activeDateRef.current !== requestedDate) return;
+      const list: EditionMcq[] = Array.isArray(data?.questions) ? data.questions : [];
+      setMcqsByDate((prev) => ({ ...prev, [requestedDate]: list }));
+    } catch (err: any) {
+      if (err?.name === 'AbortError') return;
       console.error('[DailyEdition] quiz fetch failed:', err);
-      setMcqs([]);
+      if (activeDateRef.current === requestedDate) {
+        setQuizError('We could not load the questions for this edition. Try again in a moment.');
+      }
     } finally {
-      setQuizLoading(false);
+      if (activeDateRef.current === requestedDate) {
+        setQuizLoading(false);
+      }
     }
   };
 
@@ -258,9 +308,18 @@ export default function DailyEdition({ onOpenArenaQuiz, onBrowse }: DailyEdition
           {!isToday && <Button size="sm" variant="quiet" onClick={() => setCurrentDate(today)}>Back to today</Button>}
         </div>
         {items.length > 0 && !loading && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Segmented<'full' | 'short'> label="How much to show" value={compact ? 'short' : 'full'} onChange={(id) => setCompact(id === 'short')} items={[{ id: 'full', label: 'Full' }, { id: 'short', label: 'Headlines' }]} />
-            {quizCount > 0 && <Button size="sm" onClick={openQuiz}>Quiz me</Button>}
+            {editionCompletion && (
+              <Badge tone="good" data-testid="edition-quiz-completed-badge">
+                Quiz done · {editionCompletion.correct}/{editionCompletion.total}
+              </Badge>
+            )}
+            {quizCount > 0 && (
+              <Button size="sm" onClick={openQuiz}>
+                {editionCompletion ? 'Retake quiz' : 'Quiz me'}
+              </Button>
+            )}
           </div>
         )}
       </div>
@@ -305,6 +364,11 @@ export default function DailyEdition({ onOpenArenaQuiz, onBrowse }: DailyEdition
                     <span>{item.source}</span>
                     {classification.primary && <span>{classification.primary.paper}, {classification.primary.topic}</span>}
                     {others > 0 && <Badge>{others === 1 ? '1 more source' : `${others} more sources`}</Badge>}
+                    {getArticleQuizCompletion(item.url) ? (
+                      <Badge tone="good">Practised</Badge>
+                    ) : s.has_quiz ? (
+                      <Badge tone="gold">MCQ ready</Badge>
+                    ) : null}
                     <GroundingBadge grounding={s.grounding} verificationMethod={s.verification_method} source={item.source} sourceUrl={item.url} />
                   </div>
                   <h3 className={`mt-2 font-serif text-xl font-medium leading-snug text-balance ${isRead ? 'text-ink-2' : 'text-ink'}`}>
@@ -364,50 +428,107 @@ export default function DailyEdition({ onOpenArenaQuiz, onBrowse }: DailyEdition
         </>
       )}
 
-      <EditionQuiz isOpen={quizOpen} mcqs={mcqs} loading={quizLoading} onClose={() => setQuizOpen(false)} />
+      <EditionQuiz
+        isOpen={quizOpen}
+        editionDate={currentDate}
+        mcqs={mcqs}
+        loading={quizLoading}
+        errorMsg={quizError}
+        onRequestLogin={onRequestLogin}
+        onComplete={(score, total) => {
+          if (total > 0) {
+            recordEditionQuizCompletion({ editionDate: currentDate, correct: score, total });
+          }
+        }}
+        onClose={() => setQuizOpen(false)}
+      />
     </section>
   );
 }
 
-const letterOf = (index: number) => String.fromCharCode(65 + index);
-
 /** Practice questions written from the day's stories. Nothing here is ranked. */
-function EditionQuiz({ isOpen, mcqs, loading, onClose }: { isOpen: boolean; mcqs: Mcq[]; loading: boolean; onClose: () => void }) {
+function EditionQuiz({
+  isOpen,
+  editionDate,
+  mcqs,
+  loading,
+  errorMsg,
+  onRequestLogin,
+  onComplete,
+  onClose,
+}: {
+  isOpen: boolean;
+  editionDate: string;
+  mcqs: EditionMcq[];
+  loading: boolean;
+  errorMsg?: string;
+  onRequestLogin?: () => void;
+  onComplete: (score: number, total: number) => void;
+  onClose: () => void;
+}) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [struck, setStruck] = useState<Set<string>>(new Set());
   const [marking, setMarking] = useState<{ correct_option?: string; explanation?: string } | null>(null);
+  const [authRequired, setAuthRequired] = useState(false);
   const [checking, setChecking] = useState(false);
   const [score, setScore] = useState(0);
+  const recordedCompletionRef = useRef(false);
   const question = mcqs[index];
   const finished = mcqs.length > 0 && index >= mcqs.length;
 
   const reset = () => {
     setPicked(null);
     setMarking(null);
+    setAuthRequired(false);
     setStruck(new Set());
   };
+
   useEffect(() => {
     if (!isOpen) return;
     setIndex(0);
     setScore(0);
+    recordedCompletionRef.current = false;
     reset();
-  }, [isOpen]);
+  }, [isOpen, editionDate, mcqs]);
+
+  useEffect(() => {
+    if (finished && !recordedCompletionRef.current) {
+      recordedCompletionRef.current = true;
+      onComplete(score, mcqs.length);
+    }
+  }, [finished, score, mcqs.length, onComplete]);
 
   const choose = async (key: string) => {
     if (picked || !question) return;
     setPicked(key);
     setChecking(true);
+    setAuthRequired(false);
+    const questionId = question.id.startsWith('ca_') ? question.id : `ca_${question.id}`;
     try {
       const res = await fetchWithAuth('/api/explanation', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ questionId: `ca_${question.id}` }),
+        body: JSON.stringify({ questionId, question: question.question_text }),
       });
+      if (res.status === 401) {
+        setAuthRequired(true);
+        return;
+      }
       if (res.ok) {
         const data = await res.json();
         setMarking(data);
-        if (data.correct_option === key) setScore((n) => n + 1);
+        const isCorrect = Boolean(data.correct_option && data.correct_option === key);
+        if (isCorrect) setScore((n) => n + 1);
+        if (question.affair_url) {
+          recordArticleQuizCompletion({
+            affairUrl: question.affair_url,
+            questionId,
+            correct: isCorrect ? 1 : 0,
+            total: 1,
+            articleCorrect: isCorrect,
+          });
+        }
       }
     } catch (err) {
       console.warn('Failed to verify answer:', err);
@@ -416,13 +537,15 @@ function EditionQuiz({ isOpen, mcqs, loading, onClose }: { isOpen: boolean; mcqs
     }
   };
 
+  const optionEntries = question?.options_matrix ? Object.entries(question.options_matrix) : [];
+
   return (
     <Dialog
       isOpen={isOpen}
       onClose={onClose}
       size="md"
-      scrollKey={index}
-      title={finished ? `You got ${score} of ${mcqs.length}` : 'Quiz on this edition'}
+      scrollKey={`${editionDate}-${index}`}
+      title={finished ? `You got ${score} of ${mcqs.length}` : `Quiz on ${editionDate}`}
       description={finished ? (score === mcqs.length ? 'All of them right.' : 'Go back over the stories you missed while they are fresh.') : question ? `Question ${index + 1} of ${mcqs.length}` : undefined}
       footer={
         finished || (!loading && mcqs.length === 0)
@@ -432,28 +555,27 @@ function EditionQuiz({ isOpen, mcqs, loading, onClose }: { isOpen: boolean; mcqs
     >
       {loading ? (
         <div className="space-y-3 py-2"><Skeleton className="h-5 w-4/5" />{[0, 1, 2, 3].map((n) => <Skeleton key={n} className="h-12" />)}</div>
+      ) : errorMsg ? (
+        <p className="py-2 text-sm text-bad">{errorMsg}</p>
       ) : mcqs.length === 0 ? (
         <p className="py-2 text-sm text-ink-2">There are no questions for this edition yet.</p>
       ) : question ? (
         <>
-          <p id="edition-question" className="whitespace-pre-line font-serif text-xl leading-snug text-ink">{question.question}</p>
+          <p id="edition-question" className="whitespace-pre-line font-serif text-xl leading-snug text-ink">{question.question_text}</p>
           <div role="radiogroup" aria-labelledby="edition-question" className="mt-4 space-y-2">
-            {question.options.map((option, i) => {
-              const key = letterOf(i);
-              return (
-                <AnswerOption
-                  key={key}
-                  optionKey={key}
-                  optionVal={option}
-                  isSelected={picked === key}
-                  isQuestionLocked={picked !== null}
-                  isOptionCorrect={marking?.correct_option ? marking.correct_option === key : undefined}
-                  isStruck={struck.has(key)}
-                  onSelect={choose}
-                  onToggleStrike={(id) => setStruck((prev) => { const next = new Set(prev); next.has(id) ? next.delete(id) : next.add(id); return next; })}
-                />
-              );
-            })}
+            {optionEntries.map(([key, option]) => (
+              <AnswerOption
+                key={key}
+                optionKey={key}
+                optionVal={option}
+                isSelected={picked === key}
+                isQuestionLocked={picked !== null}
+                isOptionCorrect={marking?.correct_option ? marking.correct_option === key : undefined}
+                isStruck={struck.has(key)}
+                onSelect={choose}
+                onToggleStrike={(id) => setStruck((prev) => { const next = new Set(prev); next.has(id) ? next.delete(id) : next.add(id); return next; })}
+              />
+            ))}
           </div>
           {picked && !checking && (
             <div className="mt-5 border-t border-line pt-4" role="status">
@@ -462,10 +584,19 @@ function EditionQuiz({ isOpen, mcqs, loading, onClose }: { isOpen: boolean; mcqs
                   <p className={`mb-2 text-sm font-semibold ${marking.correct_option === picked ? 'text-good' : 'text-bad'}`}>
                     {marking.correct_option === picked ? 'Right.' : `Not this one. The answer is ${marking.correct_option}.`}
                   </p>
-                  <ConceptInsightRenderer content={marking.explanation || question.explanation} showBadges={false} />
+                  <ConceptInsightRenderer content={marking.explanation || question.conceptual_explanation} showBadges={false} />
                 </>
+              ) : authRequired ? (
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-sm text-ink-2">Sign in to grade your answer and reveal the explanation.</p>
+                  {onRequestLogin && (
+                    <Button size="sm" variant="primary" onClick={() => { onClose(); onRequestLogin(); }}>
+                      Sign in
+                    </Button>
+                  )}
+                </div>
               ) : (
-                <p className="text-sm text-ink-2">We could not mark this answer. Sign in, or check your connection.</p>
+                <p className="text-sm text-ink-2">We could not mark this answer. Check your connection and try again.</p>
               )}
             </div>
           )}

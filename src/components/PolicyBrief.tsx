@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowUpRight, Bookmark, ChevronDown, ExternalLink, Link2, ShieldCheck, X } from 'lucide-react';
+import { ArrowUpRight, Bookmark, CheckCircle2, ChevronDown, ExternalLink, Link2, ShieldCheck, Sparkles, X } from 'lucide-react';
 import { type CurrentAffairsItem, type ParsedSyllabusTag } from './CurrentAffairs';
+import type { ArticleQuizCompletion } from '../lib/quiz-progress';
 import { PolicyStory } from './policy-story/PolicyStory';
 import { policyFileFor } from '../lib/policy-files';
 import { EXAMINER_OPERATORS } from '../types';
@@ -14,15 +15,25 @@ import { getCanonicalArticleUrl } from '../lib/seo';
 import { getArticleNodalSwapRisk, getStoredVulnerabilityIndex } from '../lib/vulnerabilityIndex';
 import './PolicyBrief.css';
 
+export interface BriefPracticeLaunchPayload {
+  affair_url: string;
+  headline: string;
+  has_quiz: boolean;
+  nodeId: string;
+  topicLabel?: string;
+  edition_date?: string;
+}
+
 interface PolicyBriefProps {
   item: CurrentAffairsItem;
   syllabusTags: ParsedSyllabusTag[];
   saved: boolean;
   saving: boolean;
+  practiced?: ArticleQuizCompletion | null;
   onClose: () => void;
   onSave: () => void;
   onShare: () => void;
-  onPractice?: () => void;
+  onPractice?: (payload: BriefPracticeLaunchPayload) => void;
   onLaunchConveyor?: () => void;
   onInspectGrounding: () => void;
 }
@@ -49,9 +60,12 @@ function Note({ title, children }: { title: string; children: ReactNode }) {
   return <div className="brief-note"><h4>{title}</h4>{children}</div>;
 }
 
-export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose, onSave, onShare, onPractice, onLaunchConveyor, onInspectGrounding }: PolicyBriefProps) {
+export default function PolicyBrief({ item, syllabusTags, saved, saving, practiced, onClose, onSave, onShare, onPractice, onLaunchConveyor, onInspectGrounding }: PolicyBriefProps) {
   const summary = item.summary;
   const classification = classifyArticle(item);
+  const hasArticleQuiz = Boolean(summary?.has_quiz);
+  const primaryNodeId = classification.primary?.nodeId || item.node_id || 'CURRENT_AFFAIRS';
+  const primaryTopicLabel = classification.primary?.topic;
   const reducedMotion = useReducedMotion();
   const dialogRef = useRef<HTMLDivElement>(null);
   const readerRef = useRef<HTMLDivElement>(null);
@@ -194,6 +208,18 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
                 {summary.prelims_relevance && <div><dt>Prelims</dt><dd>{summary.prelims_relevance.toLowerCase()}</dd></div>}
                 {summary.mains_relevance && <div><dt>Mains</dt><dd>{summary.mains_relevance.toLowerCase()}</dd></div>}
               </dl>}
+              {hasArticleQuiz && (
+                <span className="brief-quiz-badge" data-testid="brief-quiz-ready-badge">
+                  <Sparkles size={13} strokeWidth={1.8} aria-hidden="true" />
+                  <span>Article MCQ ready</span>
+                </span>
+              )}
+              {practiced && (
+                <span className="brief-practiced-badge" data-testid="brief-practiced-badge">
+                  <CheckCircle2 size={13} strokeWidth={1.8} aria-hidden="true" />
+                  <span>Practised{practiced.total > 0 ? ` · ${practiced.correct}/${practiced.total}` : ''}</span>
+                </span>
+              )}
               <button type="button" className="brief-evidence-access" onClick={onInspectGrounding}>
                 <ShieldCheck size={15} strokeWidth={1.6} aria-hidden="true" />
                 <span>How this was checked</span>
@@ -359,10 +385,21 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
             {saving ? 'Saving…' : saved ? 'Saved' : 'Save'}
           </button>
           <div className="brief-practice-actions">
-            {onPractice && <button type="button" className={`brief-practice${onLaunchConveyor ? ' brief-practice--secondary' : ''}`} onClick={onPractice}>
-              Practise this topic
+            {onPractice && <button
+              type="button"
+              className={`brief-practice${!hasArticleQuiz && onLaunchConveyor ? ' brief-practice--secondary' : ''}`}
+              onClick={() => onPractice({
+                affair_url: item.url,
+                headline: item.headline,
+                has_quiz: hasArticleQuiz,
+                nodeId: primaryNodeId,
+                topicLabel: primaryTopicLabel,
+                edition_date: summary?.edition_date,
+              })}
+            >
+              {hasArticleQuiz ? 'Practise this brief' : 'Practise this topic'}
             </button>}
-            {onLaunchConveyor && <button type="button" className="brief-practice" title="Correct answer: +2 marks. Incorrect answer: −0.66 marks." onClick={onLaunchConveyor}>
+            {onLaunchConveyor && <button type="button" className={`brief-practice${hasArticleQuiz ? ' brief-practice--secondary' : ''}`} title="Correct answer: +2 marks. Incorrect answer: −0.66 marks." onClick={onLaunchConveyor}>
               Eight-minute trap drill
             </button>}
           </div>

@@ -426,6 +426,12 @@ function TargetedDrill({ config, pacingMode, setPacingMode, onStart }: { config:
   const count = config.questionCount || 10;
   return (
     <Panel className="p-5 md:p-8">
+      {config.articleRef?.hasQuiz && (
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <Badge tone="gold">Question 1 is from this brief</Badge>
+          {config.articleRef.topicLabel && <Badge>{config.articleRef.topicLabel}</Badge>}
+        </div>
+      )}
       <dl className="grid grid-cols-3 gap-4 text-sm">
         <div><dt className="text-ui text-ink-3">Questions</dt><dd className="mt-0.5 text-lg font-semibold tabular-nums text-ink">{count}</dd></div>
         <div><dt className="text-ui text-ink-3">Right answer</dt><dd className="mt-0.5 text-lg font-semibold tabular-nums text-ink">+2</dd></div>

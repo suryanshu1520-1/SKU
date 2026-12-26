@@ -49,7 +49,15 @@ function Shortcut({ keys, children }: { keys: string; children: React.ReactNode 
   );
 }
 
-export function DrillScreen({ session, title }: { session: ReturnType<typeof useArenaSession>; title: string }) {
+export function DrillScreen({
+  session,
+  title,
+  onRequestLogin,
+}: {
+  session: ReturnType<typeof useArenaSession>;
+  title: string;
+  onRequestLogin?: () => void;
+}) {
   const [showAll, setShowAll] = useState(false);
   const [confirmFinish, setConfirmFinish] = useState(false);
 
@@ -76,6 +84,7 @@ export function DrillScreen({ session, title }: { session: ReturnType<typeof use
 
   const explanation = session.explanationCache[id] || question.ai_insights;
   const loadingExplanation = !!session.loadingExplanationMap[id] && !explanation;
+  const authRequiredForGrading = !!session.explanationAuthRequiredMap[id] && !correct;
   const saved = session.savedInsightIds.has(String(id));
   const saving = !!session.bookmarkToggling[String(id)];
   const operator = question.primary_operator ? EXAMINER_OPERATORS[question.primary_operator] : null;
@@ -140,10 +149,15 @@ export function DrillScreen({ session, title }: { session: ReturnType<typeof use
       <div className="grid items-start gap-12 pt-6 md:pt-8 lg:grid-cols-[minmax(0,1fr)_15.5rem]">
         <div className="min-w-0 max-w-3xl">
           <article key={id} className="page-enter">
-            <p className="text-ui text-ink-3">
-              <span className="hidden font-medium text-ink-2 lg:inline">Question {index + 1} of {total}. </span>
-              {[question.subject_category, question.exam_origin_tag].filter(Boolean).join(', ')}
-            </p>
+            <div className="flex flex-wrap items-center gap-2 text-ui text-ink-3">
+              <p>
+                <span className="hidden font-medium text-ink-2 lg:inline">Question {index + 1} of {total}. </span>
+                {[question.subject_category, question.exam_origin_tag].filter(Boolean).join(', ')}
+              </p>
+              {question.source_kind === 'article_mcq' && (
+                <Badge tone="gold" data-testid="article-mcq-badge">From this brief</Badge>
+              )}
+            </div>
             <div className="prose prose-invert mt-3 max-w-none font-serif text-xl leading-relaxed text-ink prose-p:my-3 prose-p:text-ink prose-li:text-ink">
               <Markdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]}>{question.question_text}</Markdown>
             </div>
@@ -204,7 +218,14 @@ export function DrillScreen({ session, title }: { session: ReturnType<typeof use
                   {question.statutory_anchor && <Badge>{question.statutory_anchor}</Badge>}
                 </div>
               )}
-              {loadingExplanation && !question.conceptual_explanation ? (
+              {authRequiredForGrading ? (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-panel px-4 py-3.5" role="status">
+                  <p className="text-sm text-ink-2">Sign in to grade this answer and view the official explanation.</p>
+                  {onRequestLogin && (
+                    <Button size="sm" variant="primary" onClick={onRequestLogin}>Sign in</Button>
+                  )}
+                </div>
+              ) : loadingExplanation && !question.conceptual_explanation ? (
                 <div className="space-y-2.5" role="status">
                   <span className="sr-only">Loading the explanation</span>
                   <Skeleton className="h-4 w-full" />

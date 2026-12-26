@@ -5,8 +5,9 @@ import { AnimatePresence, motion } from 'motion/react';
 import { AlertCircle, Bookmark, Newspaper } from 'lucide-react';
 import { PolicyStoryLink } from './policy-story/PolicyStory';
 import DailyEdition from './DailyEdition';
-import PolicyBrief from './PolicyBrief';
+import PolicyBrief, { type BriefPracticeLaunchPayload } from './PolicyBrief';
 import NewsSignalCard from './NewsSignalCard';
+import { getArticleQuizCompletion, QUIZ_PROGRESS_EVENT } from '../lib/quiz-progress';
 import NewsSignalGrid from './NewsSignalGrid';
 import DailyBriefHeader, { DailyBriefFilters, type BriefTimePreset, type BriefTrustFilter, type BriefView } from './DailyBriefHeader';
 import PibDigestDialog from './PibDigestDialog';
@@ -133,11 +134,14 @@ export function getDispatchOperator(item: CurrentAffairsItem): ExaminerOperatorT
   return 'PSY_04_CAUSAL_INV';
 }
 
+export type PracticeLaunchRequest = string | BriefPracticeLaunchPayload;
+
 interface CurrentAffairsProps {
   userId: string;
   candidatePreferences?: CandidatePreferences;
-  onLaunchPractice?: (pillarOrSubject: string) => void;
+  onLaunchPractice?: (request: PracticeLaunchRequest) => void;
   onLaunchConveyor?: () => void;
+  onRequestLogin?: () => void;
 }
 
 const TOPICS: { id: string; label: string; subjectIds?: string[] }[] = [
@@ -272,7 +276,13 @@ export function parseSyllabusTag(rawTag: string): ParsedSyllabusTag {
   return { paper: 'UPSC', topic: formatted, full: clean };
 }
 
-export default function CurrentAffairs({ userId, candidatePreferences, onLaunchPractice, onLaunchConveyor }: CurrentAffairsProps) {
+export default function CurrentAffairs({ userId, candidatePreferences, onLaunchPractice, onLaunchConveyor, onRequestLogin }: CurrentAffairsProps) {
+  const [, setQuizProgressTick] = useState(0);
+  useEffect(() => {
+    const onUpdate = () => setQuizProgressTick((n) => n + 1);
+    window.addEventListener(QUIZ_PROGRESS_EVENT, onUpdate);
+    return () => window.removeEventListener(QUIZ_PROGRESS_EVENT, onUpdate);
+  }, []);
   const [items, setItems] = useState<CurrentAffairsItem[]>([]);
   const vulnerabilityIndex = useMemo(() => getStoredVulnerabilityIndex(), []);
   const [loading, setLoading] = useState(true);
@@ -859,6 +869,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
         lead={lead}
         saved={savedArticleIds.has(item.id || '')}
         saving={savingArticleIds.has(item.id || '')}
+        practiced={getArticleQuizCompletion(item.url)}
         contextOpen={expandedContextIds.has(articleId)}
         onToggleContext={() => setExpandedContextIds((current) => {
           const next = new Set(current);
@@ -940,7 +951,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
       />
 
       {view === 'edition' ? (
-        <DailyEdition userId={userId} onOpenArenaQuiz={() => onLaunchPractice?.('CURRENT_AFFAIRS')} onBrowse={() => showView('latest')} />
+        <DailyEdition userId={userId} onOpenArenaQuiz={() => onLaunchPractice?.('CURRENT_AFFAIRS')} onBrowse={() => showView('latest')} onRequestLogin={onRequestLogin} />
       ) : (
         <>
           <DailyBriefFilters
@@ -1039,13 +1050,13 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
             })()}
             saved={savedArticleIds.has(selectedDossier.id || '')}
             saving={savingArticleIds.has(selectedDossier.id || '')}
+            practiced={getArticleQuizCompletion(selectedDossier.url)}
             onClose={() => setSelectedDossier(null)}
             onSave={() => toggleBookmark(selectedDossier.id || '')}
             onShare={() => handleShareArticle(selectedDossier, undefined, true)}
-            onPractice={onLaunchPractice ? () => {
-              const tag = classifyArticle(selectedDossier).primary?.nodeId || 'CURRENT_AFFAIRS';
+            onPractice={onLaunchPractice ? (payload) => {
               setSelectedDossier(null);
-              onLaunchPractice(tag);
+              onLaunchPractice(payload);
             } : undefined}
             onLaunchConveyor={onLaunchConveyor ? () => {
               setSelectedDossier(null);

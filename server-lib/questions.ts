@@ -74,8 +74,7 @@ export default async function handler(req: any, res: any) {
           difficulty_level: 'intermediate',
           question_text: row.question,
           options_matrix: matrix,
-          conceptual_explanation: row.explanation,
-          ai_insights: row.explanation,
+          conceptual_explanation: '',
           is_generated: true,
           created_at: row.created_at
         };

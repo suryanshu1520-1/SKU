@@ -200,6 +200,9 @@
 .brief-practice:hover { background: var(--text-primary); }
 .brief-practice--secondary { background: transparent; color: var(--accent); border: 1px solid var(--border); }
 .brief-practice--secondary:hover { background: var(--surface); }
+.brief-quiz-badge, .brief-practiced-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; line-height: 1.4; }
+.brief-quiz-badge { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent); }
+.brief-practiced-badge { color: var(--success); background: color-mix(in srgb, var(--success) 12%, transparent); border: 1px solid color-mix(in srgb, var(--success) 32%, transparent); }
 
 @media (max-width: 600px) {
   .brief-toolbar { padding: 8px 16px; }
