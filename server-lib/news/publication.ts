@@ -12,7 +12,7 @@
 
 import { createClient } from "@supabase/supabase-js";
 import { validateDispatchEvidence, type IndiaPosture, type EvidenceQuote } from "./evidence.js";
-import { classificationSummary } from '../../src/lib/article-classification.js';
+import { CLASSIFICATION_VERSION, classificationSummary } from '../../src/lib/article-classification.js';
 
 function getServiceSupabase() {
   const url = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || "";
@@ -44,6 +44,7 @@ export interface PublishDispatchParams {
   ministry?: string;
   sourcePublishedAt?: string | null;
   extraSummaryFields?: Record<string, unknown>;
+  supabaseClient?: any;
 }
 
 export interface PublishDispatchResult {
@@ -81,7 +82,7 @@ export async function publishNewsDispatch(
     };
   }
 
-  const supabase = getServiceSupabase();
+  const supabase = params.supabaseClient || getServiceSupabase();
 
   // Build structured summary snapshot conforming to shared Tark article contract
   const summarySnapshot = classificationSummary({ source: params.source, ministry: params.ministry, headline: params.headline, summary: {
@@ -98,6 +99,7 @@ export async function publishNewsDispatch(
     },
   } });
   summarySnapshot.coverage_scope = summarySnapshot.classification.coverage.scope;
+  const classificationVersion = summarySnapshot.classification.version || CLASSIFICATION_VERSION;
 
   try {
     // 2. Invoke atomic advisory-locked RPC in PostgreSQL
@@ -120,6 +122,7 @@ export async function publishNewsDispatch(
       p_source: params.source,
       p_ministry: params.ministry || "International Affairs",
       p_source_published_at: params.sourcePublishedAt || null,
+      p_classification_version: classificationVersion,
     });
 
     if (error) {

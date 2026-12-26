@@ -16,7 +16,10 @@ import { getStoredVulnerabilityIndex } from '../lib/vulnerabilityIndex';
 import { EXAMINER_OPERATORS, type ExaminerOperatorType } from '../types';
 import { resolveArticleExamInsights } from '../lib/article-exam-insights';
 import { classifyArticle, isInternationalArticle } from '../lib/article-classification';
-import { selectClassifiedPage } from '../lib/article-feed-selection';
+import {
+  CURRENT_AFFAIRS_FEED_COLUMNS,
+  fetchInternationalFeedPage,
+} from '../lib/article-feed-selection';
 
 import prsVaultDossiers from '../data/prs-vault-dossiers.json';
 import type { CandidatePreferences } from '../types';
@@ -596,7 +599,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
       const makeQuery = () => {
         let query = supabase
           .from('current_affairs')
-          .select('*')
+          .select(CURRENT_AFFAIRS_FEED_COLUMNS)
           .neq('source', 'PIB_Digest');
 
         if (scope === 'prs') {
@@ -633,20 +636,17 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
       let data: CurrentAffairsItem[];
       let more: boolean;
       if (scope === 'international') {
-        const page = await selectClassifiedPage<CurrentAffairsItem>({
-          scope: 'international', offset: from, limit: PAGE_SIZE,
-          fetchBatch: async (offset, size) => {
-            const result = await makeQuery().range(offset, offset + size - 1);
-            if (result.error) throw result.error;
-            return result.data || [];
-          },
+        const page = await fetchInternationalFeedPage<CurrentAffairsItem>({
+          baseQuery: makeQuery(),
+          offset: from,
+          limit: PAGE_SIZE,
         });
         data = page.items;
         more = page.hasMore;
       } else {
         const result = await makeQuery().range(from, to);
         if (result.error) throw result.error;
-        data = result.data || [];
+        data = (result.data as CurrentAffairsItem[] | null) || [];
         more = data.length === PAGE_SIZE;
       }
 

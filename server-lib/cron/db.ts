@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { llmGenerate } from "../llm.js";
-import { classificationSummary } from '../../src/lib/article-classification.js';
+import { CLASSIFICATION_VERSION, classificationSummary } from '../../src/lib/article-classification.js';
 
 const DEVANAGARI_REGEX = /[\u0900-\u097F]/;
 
@@ -15,6 +15,7 @@ export async function upsertCurrentAffairs(params: {
   node_id?: string | null;
   source_published_at?: string | null;
   coverage_scope?: string;
+  supabaseClient?: any;
 }): Promise<{ ok: boolean; id?: string; errorMessage?: string }> {
   let { source, headline, url, ministry, summary, published_at, primary_operator, node_id, source_published_at, coverage_scope } = params;
 
@@ -44,11 +45,13 @@ Output ONLY the clean translated English headline string without quotes or prefi
     }
   }
 
-  const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || "";
-  const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
-  if (!supabaseUrl) throw new Error("CRITICAL_ENVIRONMENT_FAULT: Supabase URL missing");
-
-  const supabase = createClient(supabaseUrl, supabaseServiceRoleKey);
+  let supabase = params.supabaseClient;
+  if (!supabase) {
+    const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || "";
+    const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+    if (!supabaseUrl) throw new Error("CRITICAL_ENVIRONMENT_FAULT: Supabase URL missing");
+    supabase = createClient(supabaseUrl, supabaseServiceRoleKey);
+  }
 
   const nowIso = new Date().toISOString();
 
@@ -61,6 +64,7 @@ Output ONLY the clean translated English headline string without quotes or prefi
   const classifiedSummary = classificationSummary({ source, ministry, headline, summary, node_id });
   summary = { ...summary, ...classifiedSummary };
   coverage_scope = classifiedSummary.classification.coverage.scope;
+  const classificationVersion = classifiedSummary.classification.version || CLASSIFICATION_VERSION;
 
   // Preserve immutable created_at and original published_at on updates
   let createdAtToUse = nowIso;
@@ -89,15 +93,14 @@ Output ONLY the clean translated English headline string without quotes or prefi
     ministry,
     published_at: publishedAtToUse,
     created_at: createdAtToUse,
+    coverage_scope,
+    classification_version: classificationVersion,
   };
   if (primary_operator) {
     row.primary_operator = primary_operator;
   }
   if (node_id) {
     row.node_id = node_id;
-  }
-  if (coverage_scope) {
-    row.coverage_scope = coverage_scope;
   }
 
   try {
