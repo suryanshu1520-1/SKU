@@ -23,7 +23,6 @@ interface PolicyBriefProps {
   onSave: () => void;
   onShare: () => void;
   onPractice?: () => void;
-  onLaunchConveyor?: () => void;
   onInspectGrounding: () => void;
 }
 
@@ -49,7 +48,7 @@ function Note({ title, children }: { title: string; children: ReactNode }) {
   return <div className="brief-note"><h4>{title}</h4>{children}</div>;
 }
 
-export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose, onSave, onShare, onPractice, onLaunchConveyor, onInspectGrounding }: PolicyBriefProps) {
+export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose, onSave, onShare, onPractice, onInspectGrounding }: PolicyBriefProps) {
   const summary = item.summary;
   const classification = classifyArticle(item);
   const reducedMotion = useReducedMotion();
@@ -358,14 +357,13 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
             <Bookmark size={17} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
             {saving ? 'Saving…' : saved ? 'Saved' : 'Save'}
           </button>
-          <div className="brief-practice-actions">
-            {onPractice && <button type="button" className={`brief-practice${onLaunchConveyor ? ' brief-practice--secondary' : ''}`} onClick={onPractice}>
-              Practise this topic
-            </button>}
-            {onLaunchConveyor && <button type="button" className="brief-practice" title="Correct answer: +2 marks. Incorrect answer: −0.66 marks." onClick={onLaunchConveyor}>
-              Eight-minute trap drill
-            </button>}
-          </div>
+          {onPractice && (
+            <div className="brief-practice-actions">
+              <button type="button" className="brief-practice" onClick={onPractice}>
+                Practise this topic
+              </button>
+            </div>
+          )}
         </footer>
       </motion.div>
     </motion.div>,

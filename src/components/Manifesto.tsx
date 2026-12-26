@@ -29,7 +29,7 @@ export default function Manifesto({ onClose }: { onClose: () => void }) {
         </section>
         <section>
           <h2 className="font-serif text-2xl font-medium leading-snug text-ink">So Tark trains you against it</h2>
-          <p className={text}>Read a story from an official source, and a timed question on it follows, marked +2 and −0.66 as in the exam. Get it wrong, and you see exactly which words were changed. It takes eight minutes a day.</p>
+          <p className={text}>Read briefs from official sources, then move straight into the live Test Arena for timed current affairs and topic drills marked +2 and −0.66 as in the exam. Get a question wrong, and you see why the trap worked while your scores are tracked over time.</p>
         </section>
         <section>
           <h2 className="font-serif text-2xl font-medium leading-snug text-ink">No ads, and free for everyone</h2>

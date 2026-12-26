@@ -137,7 +137,6 @@ interface CurrentAffairsProps {
   userId: string;
   candidatePreferences?: CandidatePreferences;
   onLaunchPractice?: (pillarOrSubject: string) => void;
-  onLaunchConveyor?: () => void;
 }
 
 const TOPICS: { id: string; label: string; subjectIds?: string[] }[] = [
@@ -272,7 +271,7 @@ export function parseSyllabusTag(rawTag: string): ParsedSyllabusTag {
   return { paper: 'UPSC', topic: formatted, full: clean };
 }
 
-export default function CurrentAffairs({ userId, candidatePreferences, onLaunchPractice, onLaunchConveyor }: CurrentAffairsProps) {
+export default function CurrentAffairs({ userId, candidatePreferences, onLaunchPractice }: CurrentAffairsProps) {
   const [items, setItems] = useState<CurrentAffairsItem[]>([]);
   const vulnerabilityIndex = useMemo(() => getStoredVulnerabilityIndex(), []);
   const [loading, setLoading] = useState(true);
@@ -936,7 +935,6 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
         onInspectGrounding={() => setShowGrounding(true)}
         onOpenPib={() => setShowPibModal(true)}
         onLaunchPractice={onLaunchPractice ? () => onLaunchPractice('CURRENT_AFFAIRS') : undefined}
-        onLaunchConveyor={onLaunchConveyor}
       />
 
       {view === 'edition' ? (
@@ -1043,13 +1041,10 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
             onSave={() => toggleBookmark(selectedDossier.id || '')}
             onShare={() => handleShareArticle(selectedDossier, undefined, true)}
             onPractice={onLaunchPractice ? () => {
-              const tag = classifyArticle(selectedDossier).primary?.nodeId || 'CURRENT_AFFAIRS';
+              const primary = classifyArticle(selectedDossier).primary;
+              const tag = primary?.topic || primary?.nodeId || 'CURRENT_AFFAIRS';
               setSelectedDossier(null);
               onLaunchPractice(tag);
-            } : undefined}
-            onLaunchConveyor={onLaunchConveyor ? () => {
-              setSelectedDossier(null);
-              onLaunchConveyor();
             } : undefined}
             onInspectGrounding={() => setShowGrounding(true)}
           />

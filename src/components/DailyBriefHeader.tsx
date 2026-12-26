@@ -22,10 +22,9 @@ interface DailyBriefHeaderProps {
   onInspectGrounding: () => void;
   onOpenPib: () => void;
   onLaunchPractice?: () => void;
-  onLaunchConveyor?: () => void;
 }
 
-export default function DailyBriefHeader({ view, showTrack, metrics, onView, onInspectGrounding, onOpenPib, onLaunchPractice, onLaunchConveyor }: DailyBriefHeaderProps) {
+export default function DailyBriefHeader({ view, showTrack, metrics, onView, onInspectGrounding, onOpenPib, onLaunchPractice }: DailyBriefHeaderProps) {
   const [toolsOpen, setToolsOpen] = useState(false);
   const hasAgencyHistory = !metrics.isColdStart && (metrics.ministryEvidenceCount || 0) >= 3;
   const stats = [
@@ -85,10 +84,9 @@ export default function DailyBriefHeader({ view, showTrack, metrics, onView, onI
               </div>
             ))}
           </dl>
-          {(onLaunchPractice || onLaunchConveyor) && (
+          {onLaunchPractice && (
             <div className="mt-6 flex flex-wrap gap-2">
-              {onLaunchPractice && <Button variant="primary" onClick={onLaunchPractice}>Practise current affairs</Button>}
-              {onLaunchConveyor && <Button onClick={onLaunchConveyor}>Eight-minute trap drill</Button>}
+              <Button variant="primary" onClick={onLaunchPractice}>Practise current affairs</Button>
             </div>
           )}
         </Panel>

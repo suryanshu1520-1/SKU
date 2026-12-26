@@ -66,7 +66,7 @@ export default function Landing({
             <p className={`mt-5 max-w-[44ch] ${copy}`}>Here is one from the 2024 paper. The Test Arena has many more, marked the way UPSC marks them.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <a href="/arena" onClick={local(onNavigateArena)} className={buttonClass('secondary')}>Go to the Test Arena</a>
-              {onLaunchConveyor && <button type="button" onClick={onLaunchConveyor} className={buttonClass('quiet')}>Take the 8-minute challenge</button>}
+              {onLaunchConveyor && <button type="button" onClick={onLaunchConveyor} className={buttonClass('quiet')}>Try a 3-question sample</button>}
             </div>
           </div>
           <LandingTrial onNavigateArena={onNavigateArena} />

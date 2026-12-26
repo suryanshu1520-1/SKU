@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Clock, X } from 'lucide-react';
 import { getStoredVulnerabilityIndex, hasPersonalMinistrySwapRisk } from '../../lib/vulnerabilityIndex';
 import { AnswerOption } from '../arena/AnswerOption';
-import { Button, IconButton, Notice, Panel, useOverlay } from '../ui';
+import { Badge, Button, IconButton, Notice, Panel, useOverlay } from '../ui';
 
 interface ChallengeItem {
   headline: string;
@@ -72,7 +72,7 @@ const ITEMS: ChallengeItem[] = [
 const SECONDS = 60;
 const marks = (value: number) => `${value < 0 ? '−' : value > 0 ? '+' : ''}${Math.abs(value).toFixed(2)}`;
 
-export default function DailyChallenge({ onExit }: { onExit: () => void }) {
+export default function DailyChallenge({ onExit, onStartArena }: { onExit: () => void; onStartArena?: () => void }) {
   const ref = useOverlay(true, onExit);
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
@@ -128,26 +128,38 @@ export default function DailyChallenge({ onExit }: { onExit: () => void }) {
     : <Button variant="primary" size="lg" className="w-full sm:w-auto" disabled={selected === null} onClick={lock}>Check answer</Button>;
 
   return (
-    <div ref={ref} role="dialog" aria-modal="true" aria-label="8-minute challenge" tabIndex={-1} className="fixed inset-0 z-[400] overflow-y-auto bg-canvas font-sans text-ink outline-none">
+    <div ref={ref} role="dialog" aria-modal="true" aria-label="3-question sample" tabIndex={-1} className="fixed inset-0 z-[400] overflow-y-auto bg-canvas font-sans text-ink outline-none">
       <header className="sticky top-0 z-10 border-b border-line bg-canvas">
-        <div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-4 px-4 md:px-8">
-          <p className="min-w-0 flex-1 truncate text-sm font-semibold text-ink"><span className={finished ? '' : 'max-sm:sr-only'}>8-minute challenge</span>{!finished && <span className="tabular-nums text-ink sm:ml-2 sm:font-normal sm:text-ink-3">{index + 1} of {ITEMS.length}</span>}</p>
+        <div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-2.5 px-4 sm:gap-4 md:px-8">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <p className="min-w-0 truncate text-sm font-semibold text-ink"><span className={finished ? '' : 'max-sm:sr-only'}>3-question sample</span>{!finished && <span className="tabular-nums text-ink sm:ml-2 sm:font-normal sm:text-ink-3">{index + 1} of {ITEMS.length}</span>}</p>
+            <Badge tone="gold" className="shrink-0">Interactive sample</Badge>
+          </div>
           {!finished && (
             <>
-              <span className="text-sm tabular-nums text-ink-2">{marks(net)} marks</span>
-              <span role="timer" aria-label={`${left} seconds left`} className={`inline-flex items-center gap-1.5 text-sm font-semibold tabular-nums ${left <= 15 && !locked ? 'text-bad' : 'text-ink'}`}><Clock className="size-4" /> {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</span>
+              <span className="whitespace-nowrap text-sm tabular-nums text-ink-2">{marks(net)} marks</span>
+              <span role="timer" aria-label={`${left} seconds left`} className={`inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold tabular-nums ${left <= 15 && !locked ? 'text-bad' : 'text-ink'}`}><Clock className="size-4" /> {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</span>
             </>
           )}
-          <IconButton label="Leave the challenge" icon={X} onClick={onExit} className="-mr-2" />
+          <IconButton label="Close sample" icon={X} onClick={onExit} className="-mr-2" />
         </div>
       </header>
 
       {finished ? (
         <div className="page-enter mx-auto flex min-h-[calc(100dvh-3.5rem)] w-full max-w-md flex-col justify-center px-5 pb-10 text-center">
-          <h2 className="font-serif text-3xl font-medium tracking-tight">Done for today</h2>
+          <div className="mb-3 flex justify-center">
+            <Badge tone="gold">Interactive sample</Badge>
+          </div>
+          <h2 className="font-serif text-3xl font-medium tracking-tight">Sample complete</h2>
           <p className="mt-6 font-serif text-6xl font-medium tabular-nums text-gold">{marks(net)}</p>
           <p className="mt-2 text-sm tabular-nums text-ink-2">out of {ITEMS.length * 2} marks. {right} right, {wrong} wrong.</p>
-          <Button variant="primary" size="lg" className="mt-8" onClick={onExit}>Back to Tark</Button>
+          <p className="mt-3 text-sm leading-relaxed text-ink-3">Sample scores are not saved. Start a live Test Arena drill to practise current questions with saved marks.</p>
+          <div className="mt-8 flex flex-col gap-3">
+            {onStartArena && (
+              <Button variant="primary" size="lg" onClick={onStartArena}>Start live Arena drill</Button>
+            )}
+            <Button variant={onStartArena ? 'secondary' : 'primary'} size="lg" onClick={onExit}>Back to Tark</Button>
+          </div>
         </div>
       ) : (
         <div key={index} className="page-enter mx-auto grid w-full max-w-5xl gap-6 px-4 pb-28 pt-6 sm:pb-12 md:px-8 md:pt-10 lg:grid-cols-[2fr_3fr] lg:gap-10">

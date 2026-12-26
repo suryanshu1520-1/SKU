@@ -507,24 +507,42 @@ export default function App() {
           <CurrentAffairs
             userId={userId || 'guest'}
             candidatePreferences={preferences}
-            onLaunchPractice={() =>
+            onLaunchPractice={(topic) => {
+              const normalized = topic?.trim();
+              if (!normalized || normalized === 'CURRENT_AFFAIRS') {
+                startDrill(
+                  {
+                    mode: 'daily_brief',
+                    title: 'Daily current affairs drill',
+                    subtitle: '10 questions from the latest briefs',
+                    targetId: 'CURRENT_AFFAIRS',
+                    questionCount: 10,
+                    isRanked: false,
+                    timePerQuestionSeconds: 60,
+                    autoStart: true,
+                    contextTag: 'Daily Current Affairs',
+                    originTab: 'tracker',
+                  },
+                  { id: 'CURRENT_AFFAIRS', title: 'Daily Current Affairs' }
+                );
+                return;
+              }
               startDrill(
                 {
-                  mode: 'daily_brief',
-                  title: 'Daily current affairs drill',
-                  subtitle: '10 questions from the latest briefs',
-                  targetId: 'CURRENT_AFFAIRS',
+                  mode: 'topic_drill',
+                  title: `${normalized} drill`,
+                  subtitle: '10 questions on this topic',
+                  targetId: normalized,
                   questionCount: 10,
                   isRanked: false,
                   timePerQuestionSeconds: 60,
                   autoStart: true,
-                  contextTag: 'Daily Current Affairs',
+                  contextTag: `${normalized} Practice`,
                   originTab: 'tracker',
                 },
-                { id: 'CURRENT_AFFAIRS', title: 'Daily Current Affairs' }
-              )
-            }
-            onLaunchConveyor={() => setShowChallenge(true)}
+                { id: normalized, title: normalized }
+              );
+            }}
           />
         );
       case 'observatory':
@@ -747,7 +765,27 @@ export default function App() {
 
       {showChallenge && (
         <Suspense fallback={null}>
-          <DailyChallenge onExit={() => setShowChallenge(false)} />
+          <DailyChallenge
+            onExit={() => setShowChallenge(false)}
+            onStartArena={() => {
+              setShowChallenge(false);
+              startDrill(
+                {
+                  mode: 'daily_brief',
+                  title: 'Daily current affairs drill',
+                  subtitle: '10 questions from the latest briefs',
+                  targetId: 'CURRENT_AFFAIRS',
+                  questionCount: 10,
+                  isRanked: false,
+                  timePerQuestionSeconds: 60,
+                  autoStart: true,
+                  contextTag: 'Daily Current Affairs',
+                  originTab: 'arena',
+                },
+                { id: 'CURRENT_AFFAIRS', title: 'Daily Current Affairs' }
+              );
+            }}
+          />
         </Suspense>
       )}
 
