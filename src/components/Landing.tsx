@@ -3,6 +3,7 @@ import type { CandidatePreferences } from '../types';
 import IntelligencePreview from './landing/IntelligencePreview';
 import LandingTrial from './landing/LandingTrial';
 import SupportTark from './SupportTark';
+import { SUPPORT_OPEN } from '../lib/support';
 import { buttonClass } from './ui';
 
 interface LandingProps {
@@ -90,9 +91,9 @@ export default function Landing({
         <div className={`${shell} grid items-center gap-8 py-14 md:py-20 lg:grid-cols-[1fr_26rem] lg:gap-16`}>
           <div>
             <h2 className={heading}>Free for everyone.</h2>
-            <p className={`mt-4 max-w-[46ch] ${copy}`}>Every part of Tark is open to anyone preparing for UPSC. No ads, no paid tier. If it helps you, you can help keep it running.</p>
+            <p className={`mt-4 max-w-[46ch] ${copy}`}>Every part of Tark is open to anyone preparing for UPSC. No ads, no paid tier.{SUPPORT_OPEN && ' If it helps you, you can help keep it running.'}</p>
           </div>
-          <SupportTark />
+          {SUPPORT_OPEN && <SupportTark />}
         </div>
       </section>
 

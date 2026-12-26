@@ -187,7 +187,7 @@ function TermsContent() {
           Every part of Tark is free to use. There is no paid tier. Tark grants you a personal, non-exclusive, non-transferable license to use it.
         </p>
         <p>
-          You may choose to support Tark with a one-time contribution of any amount from ₹10 to ₹50,000. A contribution is voluntary. It does not buy access, a seat, a service or a share in Tark, and it unlocks nothing extra. It is not a charitable donation, and no tax deduction can be claimed for it.
+          When contributions are open, you may choose to support Tark with a one-time contribution of any amount from ₹10 to ₹50,000. A contribution is voluntary. It does not buy access, a seat, a service or a share in Tark, and it unlocks nothing extra. It is not a charitable donation, and no tax deduction can be claimed for it.
         </p>
         <p>
           If you bought a ₹399 Founding Seat before 27 December 2026, the licence and refund terms you bought it under still apply in full.
@@ -235,7 +235,7 @@ function RefundContent() {
       <section className="space-y-3">
         <h2 className="text-xl font-semibold text-ink">1. What You Are Paying For</h2>
         <p>
-          Every part of Tark is free to use. There is no paid tier. You may choose to support Tark with a one-time contribution of any amount from ₹10 to ₹50,000. A contribution is voluntary. It does not buy access, a seat, a service or a share in Tark, and it unlocks nothing extra. It is not a charitable donation, and no tax deduction can be claimed for it.
+          Every part of Tark is free to use. There is no paid tier. When contributions are open, you may choose to support Tark with a one-time contribution of any amount from ₹10 to ₹50,000. A contribution is voluntary. It does not buy access, a seat, a service or a share in Tark, and it unlocks nothing extra. It is not a charitable donation, and no tax deduction can be claimed for it.
         </p>
       </section>
 

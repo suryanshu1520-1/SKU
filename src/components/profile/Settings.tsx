@@ -5,6 +5,7 @@ import { calculateExamCountdown } from '../../lib/candidatePreferences';
 import { supabase } from '../../lib/supabase';
 import type { CandidatePreferences } from '../../types';
 import { Badge, Button, Field, Panel, fieldClass } from '../ui';
+import { SUPPORT_OPEN } from '../../lib/support';
 
 const ATTEMPT: Record<string, string> = { foundation: 'First attempt', intermediate: 'Second or third attempt', veteran: 'Has reached the interview' };
 const PERSONA: Record<string, string> = { full_time: 'studying full time', working_pro: 'alongside a job', undergrad: 'while in college' };
@@ -127,9 +128,9 @@ export function Settings({ name, email, preferences, account, onRename, onChange
         <Button className="mt-4 w-full sm:w-auto" onClick={onSeeCard}>See your card</Button>
       </Group>
 
-      <Group title="Support Tark">
+      <Group title={SUPPORT_OPEN ? 'Support Tark' : 'Membership'}>
         {account?.isMember && <p className="mb-3 flex flex-wrap items-center gap-2.5 text-sm text-ink-2"><Badge tone="gold">Founders Seat</Badge> Thank you for backing Tark early.</p>}
-        <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-ink-2">Everything on Tark is free for everyone.</p><Button onClick={onSupport}>Support Tark</Button></div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-ink-2">Everything on Tark is free for everyone.</p>{SUPPORT_OPEN && <Button onClick={onSupport}>Support Tark</Button>}</div>
       </Group>
 
       <Group title="Sign out" description="You will need your email to come back in on this device.">

@@ -3,9 +3,8 @@ import { createPortal } from 'react-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, Bookmark, ChevronDown, ExternalLink, Link2, ShieldCheck, X } from 'lucide-react';
 import { type CurrentAffairsItem, type ParsedSyllabusTag } from './CurrentAffairs';
-import { useDispatchLineage, useNodeSignal } from './radar/useRadarV2';
-import { RING_LABEL, INSTRUMENT_LABEL } from './observatory/radar-v2/labels';
-import { sourceHref, sourceLabel } from './observatory/radar-v2/sourceLink';
+import { PolicyStory } from './policy-story/PolicyStory';
+import { policyFileFor } from '../lib/policy-files';
 import { EXAMINER_OPERATORS } from '../types';
 import { resolveArticleExamInsights } from '../lib/article-exam-insights';
 import { articleIssuerLabel, classifyArticle } from '../lib/article-classification';
@@ -28,13 +27,14 @@ interface PolicyBriefProps {
   onInspectGrounding: () => void;
 }
 
-const sections = [
+const allSections = [
   { id: 'revision', label: 'Exam notes' },
+  { id: 'story', label: 'Story so far' },
   { id: 'analysis', label: 'Mains analysis' },
   { id: 'connections', label: 'Connections' },
   { id: 'evidence', label: 'Evidence' },
 ] as const;
-type SectionId = typeof sections[number]['id'];
+type SectionId = typeof allSections[number]['id'];
 
 function NoteSection({ id, title, children }: { id: SectionId; title: string; children: ReactNode }) {
   return (
@@ -64,8 +64,8 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
   const examInsights = resolveArticleExamInsights(item);
   const historicalTwin = item.historical_twin;
   const nodalRisk = getArticleNodalSwapRisk(item, getStoredVulnerabilityIndex());
-  const lineage = useDispatchLineage(item.id);
-  const signal = useNodeSignal(item.node_id);
+  const policyFile = policyFileFor(item);
+  const sections = allSections.filter(section => section.id !== 'story' || policyFile);
   const syllabusPapers = Array.from(new Set(syllabusTags.map(tag => tag.paper)));
   const singleSyllabusTopic = syllabusTags.length === 1 ? `${syllabusTags[0].paper}, ${syllabusTags[0].topic}` : '';
   const syllabusOverview = singleSyllabusTopic && singleSyllabusTopic.length <= 48
@@ -114,6 +114,14 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
       if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
     };
   }, []);
+
+  // With five sections the row is wider than a phone, so keep the current one in sight.
+  useEffect(() => {
+    const nav = navRef.current;
+    const current = nav?.querySelector<HTMLElement>('[aria-current]');
+    if (!nav || !current || nav.scrollWidth <= nav.clientWidth) return;
+    nav.scrollTo({ left: current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2, behavior: reducedMotion ? 'instant' : 'smooth' });
+  }, [activeSection, reducedMotion]);
 
   const updateActiveSection = () => {
     const reader = readerRef.current;
@@ -210,9 +218,7 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
               <summary>
                 <span className="brief-disclosure-label">Study notes</span>
                 <span className="brief-disclosure-preview">
-                  {lineage
-                    ? 'What to remember, and the policy behind it'
-                    : examInsights.status === 'ready'
+                  {examInsights.status === 'ready'
                     ? 'What to remember'
                     : item.primary_operator
                     ? 'Exam focus'
@@ -249,55 +255,6 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
                     </dd>
                   </div>
                 ) : null}
-                {lineage && (
-                  <div>
-                    <dt>The policy behind it</dt>
-                    <dd>
-                      <strong>
-                        {lineage.program_name} · {(INSTRUMENT_LABEL as Record<string, string>)[lineage.instrument] || lineage.instrument} ({RING_LABEL[lineage.ring] || 'Stage'})
-                      </strong>
-                      {lineage.gap_sentence && (
-                        <p className="brief-connection-gap italic text-ink-3">{lineage.gap_sentence}</p>
-                      )}
-                      {lineage.evidence && (
-                        <div className="pt-1">
-                          <a
-                            href={sourceHref(lineage.evidence)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`Open source: ${sourceLabel(lineage.evidence.source_url)}`}
-                            className="inline-flex items-center gap-1 text-xs tabular-nums text-cyan hover:underline"
-                          >
-                            <span>Source: {sourceLabel(lineage.evidence.source_url)}</span>
-                            <span aria-hidden="true">↗</span>
-                          </a>
-                        </div>
-                      )}
-                      <a
-                        href={`/observatory?tab=ripple&program=${encodeURIComponent(lineage.program_slug)}`}
-                        onClick={event => {
-                          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-                          event.preventDefault();
-                          window.history.pushState(null, '', event.currentTarget.getAttribute('href'));
-                          window.dispatchEvent(new PopStateEvent('popstate'));
-                        }}
-                        className="brief-connection-link"
-                      >
-                        Open in Policy Radar <ArrowUpRight size={15} aria-hidden="true" />
-                      </a>
-                    </dd>
-                  </div>
-                )}
-                {signal && signal.surging && (
-                  <div>
-                    <dt>In the news more than usual</dt>
-                    <dd>
-                      <strong>
-                        {signal.x_recent} stories on this topic in two weeks, against the usual {signal.expected.toFixed(1)}
-                      </strong>
-                    </dd>
-                  </div>
-                )}
               </dl>
             </details>
           </header>
@@ -341,6 +298,8 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
                 </div>}
               </aside>}
             </NoteSection>
+
+            {policyFile && <NoteSection id="story" title="The story so far"><PolicyStory file={policyFile} /></NoteSection>}
 
             <NoteSection id="analysis" title="Mains analysis">
               {summary?.mains_analysis ? <>

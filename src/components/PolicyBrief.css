@@ -114,13 +114,18 @@
   top: 0;
   z-index: 2;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(max-content, 1fr);
+  overflow-x: auto;
+  scrollbar-width: none;
   padding: 0 36px;
   background: var(--surface-shell);
   border-bottom: 1px solid var(--border);
   border-top: 1px solid var(--border-subtle);
 }
 .brief-navigation button { min-height: 52px; border-bottom: 2px solid transparent; padding: 10px 8px; font-size: 13px; font-weight: 500; color: var(--text-secondary); transition: color 160ms, border-color 160ms; }
+/* The row scrolls when it is full, which would cut off an outline drawn outside the button. */
+.policy-brief .brief-navigation button:focus-visible { outline-offset: -3px; }
 .brief-navigation button:hover { color: var(--text-primary); }
 .brief-navigation button[aria-current] { border-bottom-color: var(--accent); color: var(--accent); }
 .brief-content { padding: 0 48px 40px; }
@@ -211,7 +216,7 @@
   .brief-connection-list > div { grid-template-columns: minmax(0, 1fr); gap: 7px; }
   .brief-connection-list dd { padding-left: 24px; }
   .brief-navigation { padding: 0 12px; }
-  .brief-navigation button { font-size: 13px; padding: 10px 4px; min-height: 52px; }
+  .brief-navigation button { font-size: 13px; padding: 10px 8px; min-height: 52px; }
   .brief-content { padding: 0 24px 32px; }
   .brief-section { padding: 28px 0; }
   .brief-section h3 { font-size: 23px; margin-bottom: 22px; }

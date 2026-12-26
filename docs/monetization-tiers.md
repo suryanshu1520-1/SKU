@@ -6,6 +6,7 @@ There is no paid tier. Tests, AI explanations, the leaderboard and exports have 
 
 ## 2. Contributions
 
+- `SUPPORT_OPEN` in `src/lib/support.ts` is the one switch. When it is false the site stays free, the panel and its buttons disappear, and the server opens no payment.
 - `src/components/SupportTark.tsx` offers ₹99, ₹399 and ₹999, or any whole amount from ₹10 to ₹50,000. The limits are in `src/lib/support.ts`.
 - `server-lib/create-razorpay-order.ts` checks the amount and opens a Razorpay order marked `purpose: support`. No account is needed.
 - `server-lib/verify-payment.ts` checks Razorpay's signature so the page can say thank you. It never changes an account.

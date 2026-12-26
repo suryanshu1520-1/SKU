@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 import SupportTark from './SupportTark';
+import { SUPPORT_OPEN } from '../lib/support';
 import { IconButton, PageHeader } from './ui';
 
 export default function Manifesto({ onClose }: { onClose: () => void }) {
@@ -32,11 +33,11 @@ export default function Manifesto({ onClose }: { onClose: () => void }) {
         </section>
         <section>
           <h2 className="font-serif text-2xl font-medium leading-snug text-ink">No ads, and free for everyone</h2>
-          <p className={text}>We don’t sell your attention or your data. Everything on Tark is open to anyone preparing for the exam, whether or not they can pay. If it helps you, you can help keep it running with any amount you like.</p>
+          <p className={text}>We don’t sell your attention or your data. Everything on Tark is open to anyone preparing for the exam, whether or not they can pay.{SUPPORT_OPEN && ' If it helps you, you can help keep it running with any amount you like.'}</p>
         </section>
       </article>
 
-      <SupportTark className="mt-10" />
+      {SUPPORT_OPEN && <SupportTark className="mt-10" />}
     </div>
   );
 }

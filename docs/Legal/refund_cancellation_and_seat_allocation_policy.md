@@ -20,7 +20,7 @@ statutes:
 
 ## 1. What You Are Paying For
 
-Every part of Tark is free to use. There is no paid tier. You may choose to support Tark with a one-time contribution of any amount from ₹10 to ₹50,000. A contribution is voluntary. It does not buy access, a seat, a service or a share in Tark, and it unlocks nothing extra. It is not a charitable donation, and no tax deduction can be claimed for it.
+Every part of Tark is free to use. There is no paid tier. When contributions are open, you may choose to support Tark with a one-time contribution of any amount from ₹10 to ₹50,000. A contribution is voluntary. It does not buy access, a seat, a service or a share in Tark, and it unlocks nothing extra. It is not a charitable donation, and no tax deduction can be claimed for it.
 
 ---
 

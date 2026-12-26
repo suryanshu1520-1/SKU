@@ -2240,7 +2240,7 @@ export function renderLegalSeoHtml(type: 'privacy' | 'terms' | 'refund'): string
           <div>
             <h2 class="text-xl font-serif font-bold text-[#e0d0ab] mb-2">2. Free Access, Voluntary Support & Fair Use</h2>
             <p>Every part of Tark is free to use. There is no paid tier. Each account is for <strong>one (1) natural person</strong>. Sharing credentials or session tokens is a material breach and may lead to the account being closed.</p>
-            <p class="mt-3">You may choose to support Tark with a one-time contribution of any amount from ₹10 to ₹50,000. A contribution is voluntary. It does not buy access, a seat, a service or a share in Tark, and it unlocks nothing extra. It is not a charitable donation, and no tax deduction can be claimed for it.</p>
+            <p class="mt-3">When contributions are open, you may choose to support Tark with a one-time contribution of any amount from ₹10 to ₹50,000. A contribution is voluntary. It does not buy access, a seat, a service or a share in Tark, and it unlocks nothing extra. It is not a charitable donation, and no tax deduction can be claimed for it.</p>
             <p class="mt-3">If you bought a ₹399 Founding Seat before 27 December 2026, the licence and refund terms you bought it under still apply in full.</p>
           </div>
 
@@ -2301,7 +2301,7 @@ export function renderLegalSeoHtml(type: 'privacy' | 'terms' | 'refund'): string
         <section class="space-y-6 text-sm text-slate-300">
           <div>
             <h2 class="text-xl font-serif font-bold text-[#e0d0ab] mb-2">1. What You Are Paying For</h2>
-            <p>Every part of Tark is free to use. There is no paid tier. You may choose to support Tark with a one-time contribution of any amount from ₹10 to ₹50,000. A contribution is voluntary. It does not buy access, a seat, a service or a share in Tark, and it unlocks nothing extra. It is not a charitable donation, and no tax deduction can be claimed for it.</p>
+            <p>Every part of Tark is free to use. There is no paid tier. When contributions are open, you may choose to support Tark with a one-time contribution of any amount from ₹10 to ₹50,000. A contribution is voluntary. It does not buy access, a seat, a service or a share in Tark, and it unlocks nothing extra. It is not a charitable donation, and no tax deduction can be claimed for it.</p>
           </div>
 
           <div class="p-4 rounded bg-slate-900 border border-emerald-500/30">

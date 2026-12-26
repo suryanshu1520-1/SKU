@@ -1,6 +1,6 @@
 import Razorpay from "razorpay";
 import { razorpayCredentials } from "./razorpay-env.js";
-import { SUPPORT_MAX, SUPPORT_MIN, SUPPORT_PURPOSE, formatRupees, parseSupportAmount } from "../src/lib/support.js";
+import { SUPPORT_MAX, SUPPORT_MIN, SUPPORT_OPEN, SUPPORT_PURPOSE, formatRupees, parseSupportAmount } from "../src/lib/support.js";
 
 /** What Razorpay is asked for. Its amounts are in paise. */
 export const supportOrder = (rupees: number) => ({
@@ -26,6 +26,9 @@ export default async function handler(req: any, res: any) {
   if (requested === undefined) {
     // A page opened before Tark became free still asks for a ₹399 seat. Seats are no longer sold.
     return res.status(400).json({ error: "Tark is now free for everyone. Reload the page to see the new version." });
+  }
+  if (!SUPPORT_OPEN) {
+    return res.status(503).json({ error: "Contributions are not open yet. Nothing was charged." });
   }
   const amount = parseSupportAmount(requested);
   if (amount === null) {
