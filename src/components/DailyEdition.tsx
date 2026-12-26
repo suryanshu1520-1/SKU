@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { fetchWithAuth } from '../lib/api';
 import { ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, CircleCheck } from 'lucide-react';
@@ -104,10 +104,12 @@ export default function DailyEdition({ onOpenArenaQuiz, onBrowse }: DailyEdition
     return () => window.removeEventListener('popstate', handlePop);
   }, [today]);
 
-  // Quiz state
+  // Quiz state (keyed by edition date so switching dates never replays stale questions)
   const [quizOpen, setQuizOpen] = useState(false);
-  const [mcqs, setMcqs] = useState<Mcq[]>([]);
+  const [mcqsByDate, setMcqsByDate] = useState<Record<string, Mcq[]>>({});
   const [quizLoading, setQuizLoading] = useState(false);
+  const activeDateRef = useRef(currentDate);
+  const mcqs = mcqsByDate[currentDate] ?? [];
 
   const readKey = `tark_edition_read_${currentDate}`;
 
@@ -153,6 +155,9 @@ export default function DailyEdition({ onOpenArenaQuiz, onBrowse }: DailyEdition
   // Fetch edition items for currentDate
   useEffect(() => {
     let alive = true;
+    activeDateRef.current = currentDate;
+    setQuizOpen(false);
+    setQuizLoading(false);
     (async () => {
       setLoading(true);
       try {
@@ -211,21 +216,28 @@ export default function DailyEdition({ onOpenArenaQuiz, onBrowse }: DailyEdition
   };
 
   const openQuiz = async () => {
+    const requestDate = currentDate;
     setQuizOpen(true);
-    if (mcqs.length > 0) return;
+    if (Object.prototype.hasOwnProperty.call(mcqsByDate, requestDate)) return;
+    const urls = items.map((i) => i.url).filter(Boolean);
+    if (urls.length === 0) {
+      setMcqsByDate((prev) => ({ ...prev, [requestDate]: [] }));
+      return;
+    }
     setQuizLoading(true);
     try {
-      const urls = items.map((i) => i.url);
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('current_affairs_mcqs')
         .select('id, affair_url, headline, question, options, subject, edition_date, created_at')
         .in('affair_url', urls);
-      setMcqs((data as Mcq[]) || []);
+      if (error) throw error;
+      setMcqsByDate((prev) => ({ ...prev, [requestDate]: (data as Mcq[]) || [] }));
     } catch (err) {
       console.error('[DailyEdition] quiz fetch failed:', err);
-      setMcqs([]);
     } finally {
-      setQuizLoading(false);
+      if (activeDateRef.current === requestDate) {
+        setQuizLoading(false);
+      }
     }
   };
 
@@ -364,7 +376,7 @@ export default function DailyEdition({ onOpenArenaQuiz, onBrowse }: DailyEdition
         </>
       )}
 
-      <EditionQuiz isOpen={quizOpen} mcqs={mcqs} loading={quizLoading} onClose={() => setQuizOpen(false)} />
+      <EditionQuiz key={currentDate} isOpen={quizOpen} mcqs={mcqs} loading={quizLoading} onClose={() => setQuizOpen(false)} />
     </section>
   );
 }

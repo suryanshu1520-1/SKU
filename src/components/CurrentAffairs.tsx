@@ -136,7 +136,7 @@ export function getDispatchOperator(item: CurrentAffairsItem): ExaminerOperatorT
 interface CurrentAffairsProps {
   userId: string;
   candidatePreferences?: CandidatePreferences;
-  onLaunchPractice?: (pillarOrSubject: string) => void;
+  onLaunchPractice?: (pillarOrSubject: string, label?: string) => void;
   onLaunchConveyor?: () => void;
 }
 
@@ -1043,9 +1043,11 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
             onSave={() => toggleBookmark(selectedDossier.id || '')}
             onShare={() => handleShareArticle(selectedDossier, undefined, true)}
             onPractice={onLaunchPractice ? () => {
-              const tag = classifyArticle(selectedDossier).primary?.nodeId || 'CURRENT_AFFAIRS';
+              const primary = classifyArticle(selectedDossier).primary;
+              const tag = primary?.nodeId || 'CURRENT_AFFAIRS';
+              const label = primary ? `${primary.paper} · ${primary.topic}` : undefined;
               setSelectedDossier(null);
-              onLaunchPractice(tag);
+              onLaunchPractice(tag, label);
             } : undefined}
             onLaunchConveyor={onLaunchConveyor ? () => {
               setSelectedDossier(null);

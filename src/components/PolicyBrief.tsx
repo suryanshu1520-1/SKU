@@ -12,6 +12,11 @@ import { ContestedCard, SourceAnchor } from './TrustUI';
 import { TheHinduLogo, PibLogo } from './SourceLogos';
 import { getCanonicalArticleUrl } from '../lib/seo';
 import { getArticleNodalSwapRisk, getStoredVulnerabilityIndex } from '../lib/vulnerabilityIndex';
+import { supabase } from '../lib/supabase';
+import { fetchWithAuth } from '../lib/api';
+import { fetchArticleMcq, gradeBriefMcq, type BriefMcq, type BriefMcqMarking } from '../lib/brief-mcq';
+import { AnswerOption } from './arena/AnswerOption';
+import { ConceptInsightRenderer } from './shared';
 import './PolicyBrief.css';
 
 interface PolicyBriefProps {
@@ -32,9 +37,12 @@ const allSections = [
   { id: 'story', label: 'Story so far' },
   { id: 'analysis', label: 'Mains analysis' },
   { id: 'connections', label: 'Connections' },
+  { id: 'practice', label: 'Practice' },
   { id: 'evidence', label: 'Evidence' },
 ] as const;
 type SectionId = typeof allSections[number]['id'];
+
+const letterOf = (index: number) => String.fromCharCode(65 + index);
 
 function NoteSection({ id, title, children }: { id: SectionId; title: string; children: ReactNode }) {
   return (
@@ -60,12 +68,22 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
   const closeCallback = useRef(onClose);
   closeCallback.current = onClose;
   const [activeSection, setActiveSection] = useState<SectionId>('revision');
+  const [mcq, setMcq] = useState<BriefMcq | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [struck, setStruck] = useState<Set<string>>(new Set());
+  const [marking, setMarking] = useState<BriefMcqMarking | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [gradeError, setGradeError] = useState<'auth' | 'network' | null>(null);
   const canonicalUrl = getCanonicalArticleUrl(item);
   const examInsights = resolveArticleExamInsights(item);
   const historicalTwin = item.historical_twin;
   const nodalRisk = getArticleNodalSwapRisk(item, getStoredVulnerabilityIndex());
   const policyFile = policyFileFor(item);
-  const sections = allSections.filter(section => section.id !== 'story' || policyFile);
+  const sections = allSections.filter(section => {
+    if (section.id === 'story') return Boolean(policyFile);
+    if (section.id === 'practice') return Boolean(mcq);
+    return true;
+  });
   const syllabusPapers = Array.from(new Set(syllabusTags.map(tag => tag.paper)));
   const singleSyllabusTopic = syllabusTags.length === 1 ? `${syllabusTags[0].paper}, ${syllabusTags[0].topic}` : '';
   const syllabusOverview = singleSyllabusTopic && singleSyllabusTopic.length <= 48
@@ -115,6 +133,41 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
     };
   }, []);
 
+  useEffect(() => {
+    setMcq(null);
+    setPicked(null);
+    setStruck(new Set());
+    setMarking(null);
+    setChecking(false);
+    setGradeError(null);
+    if (!summary?.has_quiz) return;
+    let alive = true;
+    void fetchArticleMcq(supabase, { url: item.url, headline: item.headline }).then(found => {
+      if (alive && found) setMcq(found);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [item.url, item.headline, summary?.has_quiz]);
+
+  const verifyAnswer = async (mcqId: string) => {
+    setChecking(true);
+    setGradeError(null);
+    const result = await gradeBriefMcq(mcqId, fetchWithAuth);
+    if (result.ok) {
+      setMarking(result.marking);
+    } else if ('reason' in result) {
+      setGradeError(result.reason);
+    }
+    setChecking(false);
+  };
+
+  const chooseOption = (key: string) => {
+    if (picked || !mcq) return;
+    setPicked(key);
+    void verifyAnswer(mcq.id);
+  };
+
   // With five sections the row is wider than a phone, so keep the current one in sight.
   useEffect(() => {
     const nav = navRef.current;
@@ -132,7 +185,9 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
       const element = reader.querySelector(`#brief-${section.id}`);
       if (element && element.getBoundingClientRect().top <= threshold) current = section.id;
     }
-    if (reader.scrollTop + reader.clientHeight >= reader.scrollHeight - 2) current = 'evidence';
+    if (reader.scrollTop + reader.clientHeight >= reader.scrollHeight - 2) {
+      current = sections[sections.length - 1]?.id || 'evidence';
+    }
     setActiveSection(current);
   };
 
@@ -322,6 +377,73 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
                 {summary.thematic_pillars.map((pillar, index) => <Note key={index} title={pillar.title}><p>{pillar.description}</p></Note>)}
               </div>}
             </NoteSection>
+
+            {mcq && (
+              <NoteSection id="practice" title="Practice">
+                <p className="brief-section-context">Check your Prelims recall on this brief.</p>
+                <div className="brief-mcq">
+                  <p id="brief-mcq-question" className="brief-mcq-question">{mcq.question}</p>
+                  <div role="radiogroup" aria-labelledby="brief-mcq-question" className="brief-mcq-options">
+                    {mcq.options.map((option, index) => {
+                      const key = letterOf(index);
+                      return (
+                        <AnswerOption
+                          key={key}
+                          optionKey={key}
+                          optionVal={option}
+                          isSelected={picked === key}
+                          isQuestionLocked={picked !== null}
+                          isOptionCorrect={marking?.correct_option ? marking.correct_option === key : undefined}
+                          isStruck={struck.has(key)}
+                          onSelect={chooseOption}
+                          onToggleStrike={id => setStruck(prev => {
+                            const next = new Set(prev);
+                            if (next.has(id)) next.delete(id);
+                            else next.add(id);
+                            return next;
+                          })}
+                        />
+                      );
+                    })}
+                  </div>
+                  {picked && (
+                    <div className="brief-mcq-feedback" role="status" aria-live="polite">
+                      {checking ? (
+                        <p className="brief-mcq-status">Checking your answer…</p>
+                      ) : marking ? (
+                        <>
+                          <p className={`brief-mcq-verdict ${marking.correct_option === picked ? 'is-right' : 'is-wrong'}`}>
+                            {marking.correct_option === picked
+                              ? 'Right.'
+                              : `Not this one. The answer is ${marking.correct_option}.`}
+                          </p>
+                          {marking.explanation && (
+                            <div className="brief-mcq-explanation">
+                              <ConceptInsightRenderer content={marking.explanation} showBadges={false} />
+                            </div>
+                          )}
+                        </>
+                      ) : gradeError ? (
+                        <div className="brief-mcq-error">
+                          <p className="brief-mcq-status">
+                            {gradeError === 'auth'
+                              ? 'Sign in to check your answer and see the explanation.'
+                              : 'We could not check your answer right now. Check your connection and try again.'}
+                          </p>
+                          <button
+                            type="button"
+                            className="brief-mcq-retry"
+                            onClick={() => void verifyAnswer(mcq.id)}
+                          >
+                            Try again
+                          </button>
+                        </div>
+                      ) : null}
+                    </div>
+                  )}
+                </div>
+              </NoteSection>
+            )}
 
             <NoteSection id="evidence" title="Evidence">
               <div className="brief-evidence-intro">

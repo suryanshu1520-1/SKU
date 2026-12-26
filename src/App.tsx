@@ -10,6 +10,7 @@ import { NAV_ITEMS, NAV_LETTER_KEYS, runBriefTool, type NavItem, type NavTab } f
 import { resolveRoute, type LegalRoute } from './lib/routes';
 import { updateDocumentMeta, ROUTE_META_DEFAULTS } from './lib/seo';
 import { loadStoredPreferences, readLocalPreferences, DEFAULT_PREFERENCES } from './lib/candidatePreferences';
+import { buildCurrentAffairsPracticeLaunch } from './lib/practice-launch';
 import type { ArenaLaunchConfig, CandidatePreferences } from './types';
 import type { ExamLaunch } from './components/exam/types';
 
@@ -507,23 +508,10 @@ export default function App() {
           <CurrentAffairs
             userId={userId || 'guest'}
             candidatePreferences={preferences}
-            onLaunchPractice={() =>
-              startDrill(
-                {
-                  mode: 'daily_brief',
-                  title: 'Daily current affairs drill',
-                  subtitle: '10 questions from the latest briefs',
-                  targetId: 'CURRENT_AFFAIRS',
-                  questionCount: 10,
-                  isRanked: false,
-                  timePerQuestionSeconds: 60,
-                  autoStart: true,
-                  contextTag: 'Daily Current Affairs',
-                  originTab: 'tracker',
-                },
-                { id: 'CURRENT_AFFAIRS', title: 'Daily Current Affairs' }
-              )
-            }
+            onLaunchPractice={(tag, label) => {
+              const { config, pillar } = buildCurrentAffairsPracticeLaunch(tag, label);
+              startDrill(config, pillar);
+            }}
             onLaunchConveyor={() => setShowChallenge(true)}
           />
         );
