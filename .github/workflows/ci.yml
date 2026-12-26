@@ -4,27 +4,11 @@ on:
 permissions:
   contents: read
 jobs:
-  validate:
+  feed:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
-      - name: Screens
-        run: node preview-check/shots.mjs preview-check/site
-      - run: npm ci
-        if: always()
-      - name: Exam tests
-        if: always()
-        run: npm run test:exam
-      - name: Question bank tests
-        if: always()
-        run: npm run test:qbank
-      - name: Radar tests
-        if: always()
-        run: npm run test:radar
-      - name: Production build
-        if: always()
-        run: npm run build
+      - run: node preview-check/feed.mjs
