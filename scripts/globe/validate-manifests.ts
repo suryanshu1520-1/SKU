@@ -946,6 +946,10 @@ function main() {
       ) as { meta?: { licence_class?: string; attribution?: string; source_id?: string } }).meta ?? {},
     },
     {
+      file: 'public/assets/globe/countries.json',
+      meta: (JSON.parse(fs.readFileSync(path.join(repoRoot, 'public/assets/globe/countries.json'), 'utf8')) as { meta?: { licence_class?: string; attribution?: string } }).meta ?? {},
+    },
+    {
       file: 'public/assets/globe/climate_stations.json',
       meta: climateStationsRaw.meta ?? {},
     },

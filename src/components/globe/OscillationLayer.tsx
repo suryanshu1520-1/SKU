@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { latLonToVector3 } from './geoMath';
 import { OSC_REGIONS, regionTone, type IodPhase, type OscRegion } from '../../data/earth-systems/oscillations';
-import type { EnsoPhase } from './GlobeControlDock';
+import type { EnsoPhase } from './globeView';
 
 const WARM = new THREE.Color('#f87171');
 const COOL = new THREE.Color('#38bdf8');

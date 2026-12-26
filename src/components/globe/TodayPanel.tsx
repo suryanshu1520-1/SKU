@@ -1,13 +1,13 @@
-import { useMemo, useState } from 'react';
-import { ArrowUpRight, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import { SOURCES } from '../../data/earth-systems/sources';
 import { LESSON_BY_ID } from '../../data/earth-systems/lessons';
 import { BIOME_ENRICHMENT } from '../../data/earth-systems/biomeEnrichment';
 import { evaluateMysteryGuess, MYSTERY_PLACES } from '../../data/earth-systems/mysteryPlaceBank';
 import { ON_THIS_DAY_EVENTS } from '../../data/earth-systems/onThisDayIndex';
 import { MONTH_NAMES } from './geoMath';
-
-const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e0d0ab]';
+import ExceptionPuzzle from './ExceptionPuzzle';
+import { focusRing, linkButton, mainButton, PanelShell } from './globeUi';
 
 // Phenomenon entries carry a placeholder day for events that span months or years, so only
 // events with a real calendar date are offered here.
@@ -40,6 +40,9 @@ interface TodayPanelProps {
   guess: [number, number] | null;
   onFly: (lat: number, lon: number) => void;
   onOpenLesson: (lessonId: string) => void;
+  /** The exception puzzle's answer: turn to it and outline it, or go on to read it. */
+  onShowDistrict: (at: [number, number]) => void;
+  onReadDistrict: (at: [number, number]) => void;
   onClose: () => void;
 }
 
@@ -47,7 +50,7 @@ interface TodayPanelProps {
  * One small reason to come back each day: a mystery place to find from five clues, and what
  * happened on this date somewhere on the globe.
  */
-export default function TodayPanel({ guess, onFly, onOpenLesson, onClose }: TodayPanelProps) {
+export default function TodayPanel({ guess, onFly, onOpenLesson, onShowDistrict, onReadDistrict, onClose }: TodayPanelProps) {
   const now = new Date();
   // The student's own calendar day, not UTC's
   const dateKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -56,6 +59,15 @@ export default function TodayPanel({ guess, onFly, onOpenLesson, onClose }: Toda
   const [submitted, setSubmitted] = useState<[number, number] | null>(null);
   const result = submitted ? evaluateMysteryGuess(puzzle, submitted) : null;
   const otd = useMemo(() => onThisDay(now.getMonth() + 1, now.getDate()), [now.getMonth(), now.getDate()]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The answer button goes when it is pressed, so the result takes the focus
+  const resultRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (submitted) resultRef.current?.focus({ preventScroll: true });
+  }, [submitted]);
+
+  // So does the clue button with the last clue: the list it was adding to takes the focus
+  const cluesRef = useRef<HTMLOListElement | null>(null);
 
   const biome = BIOME_ENRICHMENT[puzzle.biome_num];
   const clueList = [
@@ -68,34 +80,18 @@ export default function TodayPanel({ guess, onFly, onOpenLesson, onClose }: Toda
   const lesson = puzzle.linked_lesson_id ? LESSON_BY_ID[puzzle.linked_lesson_id] : undefined;
 
   return (
-    <section
-      data-testid="today-panel"
-      aria-label="Today on the globe"
-      className="pointer-events-auto w-full md:absolute md:left-0 md:top-0 md:w-[380px] md:max-h-[calc(100%-8px)] md:overflow-y-auto custom-scrollbar bg-[#071630]/95 backdrop-blur-sm border border-[rgba(224,208,171,0.18)] rounded-[10px] text-[#f4ecd8] max-md:max-h-[52vh] max-md:overflow-y-auto motion-safe:animate-[tark-fade-in_220ms_ease-out]"
-    >
-      <header className="flex items-start gap-2 px-4 pt-3.5">
-        <div className="flex-1">
-          <p className="font-sans text-[12px] font-semibold uppercase tracking-[0.12em] text-[#7fd6e4]">
-            Today · {now.getDate()} {MONTH_NAMES[now.getMonth()]}
+    <PanelShell testId="today-panel" title="Daily puzzle" onClose={onClose} closeTestId="today-close">
+      <div data-testid="mystery-place" className="pb-4 space-y-3">
+        <div>
+          <h3 className="font-serif text-[20px] leading-tight">Where on Earth?</h3>
+          <p className="mt-0.5 font-sans text-[13px] text-[#b5c1d1]">
+            The place for {now.getDate()} {MONTH_NAMES[now.getMonth()]}. A new one tomorrow.
           </p>
-          <h2 className="mt-0.5 font-serif text-[20px] leading-tight">Where on Earth?</h2>
         </div>
-        <button
-          type="button"
-          data-testid="today-close"
-          onClick={onClose}
-          aria-label="Close"
-          className={`w-8 h-8 -mr-1.5 rounded-[7px] text-[#8fa0b8] hover:text-[#f4ecd8] inline-flex items-center justify-center cursor-pointer ${focusRing}`}
-        >
-          <X className="w-4 h-4" aria-hidden="true" />
-        </button>
-      </header>
-
-      <div data-testid="mystery-place" className="px-4 pt-2 pb-4 space-y-3">
-        <ol className="space-y-2">
+        <ol ref={cluesRef} tabIndex={-1} aria-label="Clues" className="space-y-2 outline-none">
           {clueList.slice(0, clues).map((c, i) => (
             <li key={c.label} className="motion-safe:animate-[tark-fade-in_200ms_ease-out]">
-              <span className="font-sans text-[12px] font-semibold text-[#e0d0ab]">
+              <span className="font-sans text-[13px] font-semibold text-[#e0d0ab]">
                 {i + 1} · {c.label}
               </span>
               <span className="block font-serif text-[15px] leading-snug text-[#dfe6ef]">{c.text}</span>
@@ -106,8 +102,11 @@ export default function TodayPanel({ guess, onFly, onOpenLesson, onClose }: Toda
           <button
             type="button"
             data-testid="mystery-more-clue"
-            onClick={() => setClues((n) => n + 1)}
-            className={`font-sans text-[13px] text-[#7fd6e4] hover:underline cursor-pointer ${focusRing}`}
+            onClick={() => {
+              if (clues + 1 >= clueList.length) cluesRef.current?.focus({ preventScroll: true });
+              setClues(clues + 1);
+            }}
+            className={linkButton}
           >
             Another clue
           </button>
@@ -115,8 +114,8 @@ export default function TodayPanel({ guess, onFly, onOpenLesson, onClose }: Toda
 
         {!result && (
           <div className="rounded-[8px] bg-[#050b1a] border border-[rgba(224,208,171,0.14)] p-3">
-            <p className="font-sans text-[13px] text-[#b5c1d1]">
-              {guess ? `Your pin: ${guess[0].toFixed(1)}°, ${guess[1].toFixed(1)}°` : 'Click the globe where you think this is.'}
+            <p role="status" className="font-sans text-[13px] text-[#b5c1d1]">
+              {guess ? `Your pin: ${guess[0].toFixed(1)}°, ${guess[1].toFixed(1)}°` : 'Pick the spot on the globe. On a keyboard, turn it with the arrows and press Enter.'}
             </p>
             <button
               type="button"
@@ -127,7 +126,7 @@ export default function TodayPanel({ guess, onFly, onOpenLesson, onClose }: Toda
                 setSubmitted(guess);
                 onFly(puzzle.answer.lat, puzzle.answer.lon);
               }}
-              className={`mt-2 w-full h-10 rounded-[7px] bg-[#e0d0ab] text-[#050b1a] font-sans text-[14px] font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${focusRing}`}
+              className={`mt-2 w-full disabled:opacity-40 disabled:cursor-not-allowed ${mainButton}`}
             >
               That’s my answer
             </button>
@@ -135,7 +134,7 @@ export default function TodayPanel({ guess, onFly, onOpenLesson, onClose }: Toda
         )}
 
         {result && (
-          <div data-testid="mystery-result" className="rounded-[8px] bg-[#050b1a] border border-[rgba(224,208,171,0.14)] p-3 space-y-1.5 motion-safe:animate-[tark-fade-in_200ms_ease-out]">
+          <div ref={resultRef} tabIndex={-1} data-testid="mystery-result" className="outline-none rounded-[8px] bg-[#050b1a] border border-[rgba(224,208,171,0.14)] p-3 space-y-1.5 motion-safe:animate-[tark-fade-in_200ms_ease-out]">
             <p className={`font-sans text-[14px] font-semibold ${result.correct ? 'text-[#6ee7b7]' : 'text-[#fbbf24]'}`}>
               {result.correct ? 'Found it.' : `${result.distanceKm.toLocaleString()} km off.`} {puzzle.answer.name}
             </p>
@@ -144,38 +143,43 @@ export default function TodayPanel({ guess, onFly, onOpenLesson, onClose }: Toda
               <button
                 type="button"
                 onClick={() => onOpenLesson(lesson.id)}
-                className={`inline-flex items-center gap-1 font-sans text-[13px] text-[#7fd6e4] hover:underline cursor-pointer ${focusRing}`}
+                className={`inline-flex items-center gap-1 text-left ${linkButton}`}
               >
                 Go deeper: {lesson.short_name}
                 <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             )}
-            <p className="font-sans text-[12px] text-[#8fa0b8]">
+            <p className="font-sans text-[12px] text-[#a3b1c4]">
               {puzzle.source_ids.map((id) => SOURCES[id]?.publisher).filter(Boolean).join(' · ')}
             </p>
           </div>
         )}
       </div>
 
-      <div data-testid="on-this-day" className="px-4 pt-4 pb-4 border-t border-[rgba(224,208,171,0.1)]">
-        <p className="font-sans text-[12px] font-semibold uppercase tracking-[0.12em] text-[#7fd6e4]">
+      {/* It pads itself; this lines it up with the rest */}
+      <div className="-mx-4">
+        <ExceptionPuzzle onShow={onShowDistrict} onRead={onReadDistrict} />
+      </div>
+
+      <div data-testid="on-this-day" className="pt-4 border-t border-[rgba(224,208,171,0.14)]">
+        <h3 className="font-serif text-[20px] leading-tight">
           {otd.exact ? 'On this day' : `Coming up · ${otd.events[0].day} ${MONTH_NAMES[otd.events[0].month - 1]}`}
-        </p>
-        <ul className="mt-2 space-y-2.5">
+        </h3>
+        <ul className="mt-1 space-y-2.5">
           {otd.events.map((e) => (
             <li key={e.id}>
               <button
                 type="button"
                 onClick={() => onFly(e.lat, e.lon)}
-                className={`text-left font-serif text-[15px] leading-snug text-[#f4ecd8] hover:text-[#7fd6e4] cursor-pointer ${focusRing}`}
+                className={`min-h-11 text-left font-serif text-[16px] leading-snug text-[#f4ecd8] hover:text-[#7fd6e4] cursor-pointer ${focusRing}`}
               >
                 {e.year}: {e.title}
               </button>
-              <p className="mt-0.5 font-sans text-[13px] leading-snug text-[#b5c1d1]">{e.summary}</p>
+              <p className="font-sans text-[13px] leading-snug text-[#b5c1d1]">{e.summary}</p>
             </li>
           ))}
         </ul>
       </div>
-    </section>
+    </PanelShell>
   );
 }

@@ -8,7 +8,7 @@ import {
   type GlobeGeodata,
 } from './geoMath';
 import type { GlobeLabel } from './globeLenses';
-import { LAYER_META, nodeName } from './globeLenses';
+import { nodeName } from './globeLenses';
 
 /* ------------------------------------------------------------------ */
 /* Atlas data (public/assets/globe/atlas.json, built by build_atlas.py) */
@@ -100,49 +100,46 @@ export type MapLayerKey =
   | 'clouds'
   | 'nightLights';
 
-export const MAP_LAYERS: { key: MapLayerKey; label: string; hint: string }[] = [
+/** Names and lines: the student's own choice, kept between visits and never changed by a topic. */
+export type NameKey = Exclude<MapLayerKey, 'biomes' | 'soils' | 'clouds' | 'nightLights'>;
+
+export const NAME_LAYERS: { key: NameKey; label: string; hint: string }[] = [
+  { key: 'countries', label: 'Countries', hint: 'More appear as you zoom in' },
+  { key: 'states', label: 'Indian states', hint: 'As you zoom in' },
+  { key: 'cities', label: 'Cities', hint: 'As you zoom in' },
+  { key: 'physical', label: 'Mountains and deserts', hint: 'As you zoom in' },
+  { key: 'water', label: 'Seas and lakes', hint: 'More appear as you zoom in' },
+  { key: 'rivers', label: 'All rivers', hint: 'Always on in Rivers' },
   { key: 'borders', label: 'Borders', hint: 'Country outlines' },
-  { key: 'countries', label: 'Country names', hint: 'More appear as you zoom in' },
-  { key: 'states', label: 'Indian states', hint: 'States and union territories' },
-  { key: 'cities', label: 'Cities', hint: 'More appear as you zoom in' },
-  { key: 'physical', label: 'Mountains, deserts & peaks', hint: 'Ranges, plateaus, deserts, plains and deltas; peaks with their heights' },
-  { key: 'water', label: 'Seas & lakes', hint: 'Gulfs, bays, straits, lakes' },
-  { key: 'rivers', label: 'All rivers', hint: 'Every named river, with names; tap one to follow it' },
-  { key: 'biomes', label: 'Biomes', hint: 'Colours the land by what grows: forest, scrub, desert, tundra…' },
-  { key: 'soils', label: 'Soils', hint: 'Colours the land by topsoil: sand, loam, clay' },
   { key: 'graticule', label: 'Latitude lines', hint: 'Equator, tropics, polar circles' },
-  { key: 'clouds', label: 'Clouds', hint: 'A typical day’s cloud belts, drifting' },
-  { key: 'nightLights', label: 'City lights', hint: 'Cities glow on the night side of the Earth' },
 ];
 
-export const DEFAULT_MAP_LAYERS: Record<MapLayerKey, boolean> = {
+export const DEFAULT_NAMES: Record<NameKey, boolean> = {
   borders: true,
   countries: true,
   states: true,
   cities: true,
   physical: true,
   water: true,
-  rivers: true,
-  biomes: false,
-  soils: false,
+  rivers: false,
   graticule: false,
-  clouds: true,
-  nightLights: true,
 };
 
-const STORAGE_KEY = 'tark.globe.mapLayers';
-export function readMapLayers(): Record<MapLayerKey, boolean> {
+// A new key: the old one also held theme layers, and everything in it was on
+const NAMES_KEY = 'tark.globe.names';
+export function readNames(): Record<NameKey, boolean> {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_MAP_LAYERS;
-    return { ...DEFAULT_MAP_LAYERS, ...(JSON.parse(raw) as Partial<Record<MapLayerKey, boolean>>) };
+    const saved = JSON.parse(window.localStorage.getItem(NAMES_KEY) ?? '{}') as Partial<Record<NameKey, unknown>>;
+    const out = { ...DEFAULT_NAMES };
+    for (const k of Object.keys(out) as NameKey[]) if (typeof saved?.[k] === 'boolean') out[k] = saved[k] as boolean;
+    return out;
   } catch {
-    return DEFAULT_MAP_LAYERS;
+    return DEFAULT_NAMES;
   }
 }
-export function writeMapLayers(v: Record<MapLayerKey, boolean>) {
+export function saveNames(v: Record<NameKey, boolean>) {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(v));
+    window.localStorage.setItem(NAMES_KEY, JSON.stringify(v));
   } catch {
     // Storage unavailable: switches still work for this visit
   }
@@ -213,7 +210,7 @@ export function buildAtlasLabels(atlas: Atlas | null, layers: Record<MapLayerKey
         capital: c.cap,
         priority: 40 - tier * 6 - (c.cap === 1 ? -4 : 0),
         placeLatLon: [c.lat, c.lon],
-        maxDist: [2.9, 2.2, 1.85, 1.6][tier],
+        maxDist: [2.4, 2.1, 1.85, 1.6][tier],
       });
     }
   }
@@ -227,7 +224,7 @@ export function buildAtlasLabels(atlas: Atlas | null, layers: Record<MapLayerKey
         kind: 'landform',
         priority: 38 - r.rank * 2,
         placeLatLon: [r.lat, r.lon],
-        maxDist: r.rank <= 1 ? 3.6 : r.rank <= 2 ? 3.0 : r.rank <= 3 ? 2.5 : r.rank <= 4 ? 2.1 : 1.8,
+        maxDist: r.rank <= 1 ? 2.5 : r.rank <= 2 ? 2.4 : r.rank <= 3 ? 2.3 : r.rank <= 4 ? 2.1 : 1.8,
       });
     }
     for (const p of atlas.peaks ?? []) {
@@ -251,7 +248,7 @@ export function buildAtlasLabels(atlas: Atlas | null, layers: Record<MapLayerKey
         kind: 'region',
         priority: 34 - r.rank * 2,
         placeLatLon: [r.lat, r.lon],
-        maxDist: r.rank <= 2 ? 3.4 : r.rank <= 4 ? 2.5 : 1.95,
+        maxDist: r.rank <= 2 ? 2.5 : r.rank <= 4 ? 2.3 : 1.95,
       });
     }
   }
@@ -397,6 +394,9 @@ function windFor(lat: number, lon: number, month: number): { text: string; nodeI
   const itczText = `${Math.abs(itcz).toFixed(0)}° ${itcz >= 0 ? 'N' : 'S'}`;
   if (inMonsoonRealm(lat, lon)) {
     const phase = getMonsoonPhase(month);
+    // Tamil Nadu's coast sits in the lee of the Western Ghats while the summer monsoon blows
+    if (phase === 'SW Summer Monsoon' && lat > 8 && lat < 14 && lon > 78 && lon < 81)
+      return { text: `In ${mName} the south-west monsoon has already dropped most of its rain on the Western Ghats. This side gets its main rain from October to December.`, nodeId: 'feat_sw_monsoon' };
     if (phase === 'SW Summer Monsoon')
       return { text: `In ${mName} the south-west monsoon blows in from the Indian Ocean, bringing the main rains.`, nodeId: 'feat_sw_monsoon' };
     if (phase === 'NE Winter Monsoon')
@@ -461,8 +461,9 @@ export function readPlace(
     subtitle = stateName ? `${country.name} · ${country.subregion}` : `${country.subregion}, ${country.continent}`;
     facts.where.push({ label: 'Country', text: `${country.name}${stateName ? `, in ${stateName}` : ''}.` });
   } else {
-    const sea = atlas ? nearest(atlas.marine, (m) => haversineKm(lat, lon, m.lat, m.lon)) : null;
-    title = sea && sea.km < 900 ? sea.item.n : relief.ocean ? 'Open ocean' : 'Unclaimed land';
+    const sea = atlas ? nearest(atlas.marine.filter((m) => !/strait|channel|passage|sound/i.test(`${m.kind} ${m.n}`) || haversineKm(lat, lon, m.lat, m.lon) < 120), (m) => haversineKm(lat, lon, m.lat, m.lon)) : null;
+    // Seas are known here by one middle point each: close to it, name it; further off, only say near
+    title = sea && sea.km < 500 ? sea.item.n : sea && sea.km < 900 ? `Near the ${sea.item.n}` : relief.ocean ? 'Open ocean' : 'Unclaimed land';
     subtitle = relief.ocean ? 'At sea' : '';
   }
   if (nearestCity && nearestCity.km < 400) {
@@ -554,8 +555,4 @@ export function readPlace(
     notHere,
     chains: chains.slice(0, 6),
   };
-}
-
-export function layerSwatch(layer: EarthSystemLayer | null): string {
-  return layer ? LAYER_META[layer].swatch : '#b5c1d1';
 }

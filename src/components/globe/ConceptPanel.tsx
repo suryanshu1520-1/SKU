@@ -1,16 +1,15 @@
 import React, { Suspense, lazy } from 'react';
 import { LinkedText } from './conceptLinks';
-import { ArrowLeft, ArrowUpRight, Eye, Navigation, X } from 'lucide-react';
+import { ArrowLeft, X } from 'lucide-react';
 import type { Concept } from './globeConcepts';
 import { conceptTitle } from './globeConcepts';
 import { LAYER_META } from './globeLenses';
 import { BIOME_BY_NUM } from './globeBiomes';
 import { BLOC_BY_KEY } from './globeBlocs';
+import { focusRing, mainButton, OpenRow, plainButton } from './globeUi';
 import type { EarthSystemLayer } from '../../types/earthSystems';
 
 const ExplainerModel = lazy(() => import('./ExplainerModel'));
-
-const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e0d0ab]';
 
 const KIND_LABEL: Record<Concept['kind'], string> = {
   system: 'How the planet works',
@@ -51,7 +50,7 @@ export default function ConceptPanel({ concept: c, canGoBack, onBack, onClose, o
     <aside
       data-testid="concept-panel"
       aria-label={c.title}
-      className="h-full flex flex-col bg-[#071630] border-t md:border border-[rgba(224,208,171,0.18)] text-[#f4ecd8] motion-safe:animate-[tark-fade-in_180ms_ease-out]"
+      className="h-full flex flex-col bg-[#071630] md:border border-[rgba(224,208,171,0.18)] md:rounded-[12px] overflow-hidden text-[#f4ecd8] motion-safe:animate-[tark-fade-in_180ms_ease-out]"
     >
       <header className="shrink-0 px-5 pt-4 pb-4 border-b border-[rgba(224,208,171,0.1)]">
         <div className="flex items-center justify-between gap-3">
@@ -59,24 +58,24 @@ export default function ConceptPanel({ concept: c, canGoBack, onBack, onClose, o
             <button
               type="button"
               onClick={onBack}
-              className={`h-9 -ml-2 px-2 rounded-[7px] font-sans text-[13px] text-[#b5c1d1] hover:text-[#f4ecd8] hover:bg-[rgba(224,208,171,0.06)] inline-flex items-center gap-1.5 cursor-pointer ${focusRing}`}
+              className={`h-11 -ml-2 px-2 rounded-[7px] font-sans text-[13px] text-[#b5c1d1] hover:text-[#f4ecd8] hover:bg-[rgba(224,208,171,0.06)] inline-flex items-center gap-1.5 cursor-pointer ${focusRing}`}
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               Back
             </button>
           ) : (
-            <p className="font-sans text-[13px] text-[#8fa0b8]">{KIND_LABEL[c.kind]}</p>
+            <p className="font-sans text-[13px] text-[#a3b1c4]">{KIND_LABEL[c.kind]}</p>
           )}
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className={`w-9 h-9 -mr-2 shrink-0 rounded-[7px] text-[#b5c1d1] hover:text-[#f4ecd8] hover:bg-[rgba(224,208,171,0.06)] inline-flex items-center justify-center cursor-pointer ${focusRing}`}
+            className={`w-11 h-11 -mr-2 shrink-0 rounded-[7px] text-[#b5c1d1] hover:text-[#f4ecd8] hover:bg-[rgba(224,208,171,0.06)] inline-flex items-center justify-center cursor-pointer ${focusRing}`}
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
-        <h2 className="mt-1 font-serif text-[26px] leading-[1.15] flex items-start gap-2.5">
+        <h2 className="mt-1 font-serif text-[25px] max-md:text-[22px] leading-tight flex items-start gap-2.5">
           {swatch && <span aria-hidden="true" className="mt-2 w-3.5 h-3.5 rounded-[3px] shrink-0" style={{ background: swatch }} />}
           {c.title}
         </h2>
@@ -111,9 +110,8 @@ export default function ConceptPanel({ concept: c, canGoBack, onBack, onClose, o
                 type="button"
                 data-testid="concept-show-bloc"
                 onClick={() => onShowBloc(blocKey)}
-                className={`h-10 px-3.5 rounded-[7px] bg-[#e0d0ab] hover:bg-[#f4ecd8] text-[#050b1a] font-sans text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer ${focusRing}`}
+                className={mainButton}
               >
-                <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                 Light up the members
               </button>
             )}
@@ -122,9 +120,8 @@ export default function ConceptPanel({ concept: c, canGoBack, onBack, onClose, o
                 type="button"
                 data-testid="concept-show-layers"
                 onClick={() => onShowLayers(c.layers as EarthSystemLayer[])}
-                className={`h-10 px-3.5 rounded-[7px] bg-[#e0d0ab] hover:bg-[#f4ecd8] text-[#050b1a] font-sans text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer ${focusRing}`}
+                className={mainButton}
               >
-                <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                 Show {c.layers.map((l) => LAYER_META[l].label.toLowerCase()).join(' and ')}
               </button>
             )}
@@ -132,9 +129,8 @@ export default function ConceptPanel({ concept: c, canGoBack, onBack, onClose, o
               <button
                 type="button"
                 onClick={() => onFly(c.flyTo![0], c.flyTo![1], c.flyTo![2])}
-                className={`h-10 px-3.5 rounded-[7px] border border-[rgba(224,208,171,0.3)] hover:border-[#e0d0ab] text-[#e0d0ab] font-sans text-[13px] inline-flex items-center gap-1.5 cursor-pointer ${focusRing}`}
+                className={plainButton}
               >
-                <Navigation className="w-3.5 h-3.5" aria-hidden="true" />
                 Go there
               </button>
             )}
@@ -142,10 +138,9 @@ export default function ConceptPanel({ concept: c, canGoBack, onBack, onClose, o
               <button
                 type="button"
                 onClick={() => onSelectNode(c.nodeId as string)}
-                className={`h-10 px-3.5 rounded-[7px] border border-[rgba(224,208,171,0.3)] hover:border-[#e0d0ab] text-[#e0d0ab] font-sans text-[13px] inline-flex items-center gap-1.5 cursor-pointer ${focusRing}`}
+                className={plainButton}
               >
                 See the cause and effect
-                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -161,31 +156,22 @@ export default function ConceptPanel({ concept: c, canGoBack, onBack, onClose, o
         {c.related.length > 0 && (
           <section className="pt-6 mt-6 border-t border-[rgba(224,208,171,0.1)]">
             <h3 className="font-sans text-[13px] font-semibold text-[#e0d0ab]">{c.kind === 'biome' ? 'The systems that make it' : 'Read next'}</h3>
-            <ul className="mt-2 flex flex-wrap gap-1.5">
+            <div className="mt-1">
               {c.related.map((id) => (
-                <li key={id}>
-                  <button
-                    type="button"
-                    data-testid={`concept-link-${id}`}
-                    onClick={() => onOpen(id)}
-                    className={`min-h-9 px-3 rounded-full border border-[rgba(95,196,212,0.35)] hover:border-[#5fc4d4] hover:bg-[rgba(95,196,212,0.08)] font-sans text-[13px] text-[#a6e3ee] inline-flex items-center cursor-pointer ${focusRing}`}
-                  >
-                    {conceptTitle(id)}
-                  </button>
-                </li>
+                <OpenRow key={id} testId={`concept-link-${id}`} label={conceptTitle(id)} onClick={() => onOpen(id)} />
               ))}
-            </ul>
+            </div>
           </section>
         )}
 
         {c.sources && c.sources.length > 0 && (
           <section className="pt-5 mt-6 border-t border-[rgba(224,208,171,0.1)]">
-            <h3 className="font-sans text-[13px] font-semibold text-[#8fa0b8]">Sources</h3>
-            <ul className="mt-1.5 space-y-1">
+            <h3 className="font-sans text-[13px] font-semibold text-[#e0d0ab]">Sources</h3>
+            <ul className="mt-1">
               {c.sources.map((src) => (
-                <li key={src.title} className="font-sans text-[13px] leading-[1.45] text-[#8fa0b8]">
+                <li key={src.title} className="font-sans text-[13px] leading-[1.45] text-[#a3b1c4]">
                   {src.url ? (
-                    <a href={src.url} target="_blank" rel="noopener noreferrer" className={`underline decoration-[rgba(143,160,184,0.4)] underline-offset-2 hover:text-[#f4ecd8] ${focusRing}`}>
+                    <a href={src.url} target="_blank" rel="noopener noreferrer" className={`min-h-11 inline-flex items-center underline decoration-[rgba(143,160,184,0.4)] underline-offset-2 hover:text-[#f4ecd8] ${focusRing}`}>
                       {src.title}
                     </a>
                   ) : (

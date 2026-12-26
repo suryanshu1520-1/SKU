@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Eye, Shovel } from 'lucide-react';
 import { SOILGRIDS_DOI } from '../../data/earth-systems/conceptSources';
 import { loadSoil, loadSoilProfile, phWord, soilClassAt, type SoilClassAt, type SoilProfile, type SoilLegend } from './globeSoil';
 
@@ -89,7 +88,8 @@ export default function SoilProfilePanel({
     };
   }, [lat, lon]);
 
-  if (profile === null || (profile === undefined && legend && !cls)) return null;
+  if (profile === null || (profile === undefined && legend && !cls))
+    return <p className="font-serif text-[15px] text-[#b5c1d1]">No soil reading for this spot.</p>;
 
   const link = (id: string, text: string) =>
     onOpenConcept ? (
@@ -108,20 +108,16 @@ export default function SoilProfilePanel({
   const top = profile?.layers[0];
 
   return (
-    <section data-testid="place-soil" className="mb-6">
+    <section data-testid="place-soil">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-sans text-[13px] font-semibold text-[#e0d0ab] flex items-center gap-1.5">
-          <Shovel className="w-3.5 h-3.5 text-[#5fc4d4]" aria-hidden="true" />
-          The ground
-        </h3>
+        <h4 className="font-sans text-[13px] font-semibold text-[#e0d0ab]">The soil</h4>
         {onShowSoils && !soilsOn && (
           <button
             type="button"
             data-testid="place-soil-show-layer"
             onClick={onShowSoils}
-            className={`h-7 px-2.5 rounded-full border border-[rgba(224,208,171,0.3)] hover:border-[#e0d0ab] font-sans text-[12px] text-[#e0d0ab] inline-flex items-center gap-1 cursor-pointer ${focusRing}`}
+            className={`min-h-11 px-3 rounded-[8px] border border-[rgba(224,208,171,0.22)] hover:border-[#e0d0ab] font-sans text-[13px] font-medium text-[#e0d0ab] cursor-pointer ${focusRing}`}
           >
-            <Eye className="w-3 h-3" aria-hidden="true" />
             Soils on the globe
           </button>
         )}
@@ -189,7 +185,7 @@ export default function SoilProfilePanel({
                   <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full" style={{ background: SAND }} />
                   Sand {Math.round(top.sand)}%
                 </span>
-                <span className="text-[#6e7d94]">in the top 5 cm</span>
+                <span className="text-[#8fa0b8]">in the top 5 cm</span>
               </>
             )}
           </div>
@@ -204,7 +200,7 @@ export default function SoilProfilePanel({
               )}
             </p>
           )}
-          <p className="mt-2 font-sans text-[11.5px] leading-[1.45] text-[#6e7d94]">
+          <p className="mt-2 font-sans text-[11.5px] leading-[1.45] text-[#8fa0b8]">
             {link('soil-profile', 'How to read a soil profile')}. Model estimates for this ~25 km cell from{' '}
             <a href={legend?.source.url ?? SOILGRIDS_DOI} target="_blank" rel="noopener noreferrer" className={`underline underline-offset-2 hover:text-[#b5c1d1] ${focusRing}`}>
               SoilGrids 2.0

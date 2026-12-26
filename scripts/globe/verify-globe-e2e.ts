@@ -134,6 +134,10 @@ async function main() {
         viewport: { width: 1440, height: 900 },
       });
       const page = await context.newPage();
+      let groundTiles = 0;
+      page.on('response', (r) => {
+        if (/\/ground\/\d+\/\d+\/\d+\.webp/.test(r.url()) && r.ok()) groundTiles += 1;
+      });
 
       const consoleErrors: string[] = [];
       const pageErrors: string[] = [];
@@ -185,8 +189,22 @@ async function main() {
         `[verify-globe-e2e] WebGL & GLB verified: meshCount=${initialDebug.meshCount}, assets=${REQUIRED_ASSETS.length} HTTP 200`
       );
 
+      // A first visit is one question, whose answer turns the globe
+      await page.getByTestId('strip-option-0').click();
+      await page.getByTestId('rain-bars').waitFor({ state: 'visible', timeout: 10000 });
+      await page.waitForFunction(() => window.__TARK_GLOBE_DEBUG__?.activeMonth === 11, { timeout: 10000 });
+      assert((await page.getByTestId('strip-answer').innerText()).includes('November'), 'The first question must say its answer');
+
+      // The strip folds to its question and comes back
+      await page.getByTestId('strip-fold').click();
+      await page.getByTestId('control-month-slider').waitFor({ state: 'hidden', timeout: 5000 });
+      assert((await page.getByTestId('strip-fold').getAttribute('aria-expanded')) === 'false', 'The folded strip must say so');
+      await page.getByTestId('strip-fold').click();
+      await page.getByTestId('control-month-slider').waitFor({ state: 'visible', timeout: 5000 });
+
       // 2. Control 1: Z_Exaggeration slider (6 -> 20)
       await openLens(page, 'land');
+      await page.getByTestId('lens-more-toggle').click();
       await setRangeControl(page, 'control-z-exaggeration', 20);
       await page.waitForFunction(
         () => (window.__TARK_GLOBE_DEBUG__?.morphInfluence ?? 0) > 0.7,
@@ -244,6 +262,8 @@ async function main() {
 
       // 5. Control 4: ENSO selector (El Nino -> La Nina -> Neutral)
       await openLens(page, 'ocean');
+      await page.getByTestId('lens-more-toggle').click();
+      await page.getByTestId('more-phase').click();
       await page.getByTestId('control-enso-el_nino').click();
       await page.waitForFunction(
         () => window.__TARK_GLOBE_DEBUG__?.ensoPhase === 'el_nino',
@@ -267,8 +287,19 @@ async function main() {
       );
       console.log(`[verify-globe-e2e] Control 4 (ENSO state) PASS: el_nino="${elNinoText}" | la_nina="${laNinaText}"`);
 
+      // An El Niño left on must not follow the student into the next topic
+      await page.getByTestId('control-enso-el_nino').click();
+      await openLens(page, 'rain');
+      assert(
+        (await page.evaluate(() => window.__TARK_GLOBE_DEBUG__?.ensoPhase)) === 'neutral',
+        'El Niño stayed on after leaving Oceans'
+      );
+      await page.getByTestId('pill-undo').click();
+      await page.waitForFunction(() => window.__TARK_GLOBE_DEBUG__?.ensoPhase === 'el_nino', { timeout: 5000 });
+
       // 6. Control 5: Orographic cross-section trigger (Himalayas -> Andes)
       await openLens(page, 'rain');
+      await page.getByTestId('lens-more-toggle').click();
       await page.getByTestId('orographic-trigger-himalayas').click();
       const oroPanel = page.getByTestId('orographic-cross-section');
       await oroPanel.waitFor({ state: 'visible', timeout: 10000 });
@@ -298,8 +329,9 @@ async function main() {
       const indusTraceText = (await riverReadout.innerText()).trim();
       assert(
         /indus/i.test(indusTraceText) &&
-          (/jhelum|chenab|sutlej/i.test(indusTraceText) || /mouth|headwater/i.test(indusTraceText)),
-        `Expected Indus upstream trace with tributaries/mouth-to-headwaters, got "${indusTraceText.slice(0, 140)}"`
+          /kailash/i.test(indusTraceText) &&
+          /arabian sea/i.test(indusTraceText),
+        `Expected where the Indus rises and ends, got "${indusTraceText.slice(0, 140)}"`
       );
 
       await page.getByTestId('river-trace-ganga').click();
@@ -316,6 +348,8 @@ async function main() {
 
       // 8. Control 7: Pin click -> camera fly-to + causal illumination + dossier panel
       await openLens(page, 'history');
+      await page.getByTestId('lens-more-toggle').click();
+      await page.getByTestId('more-anchors').click();
       await page.getByTestId('anchor-pin-hist_khyber_pass').click();
       await page.waitForFunction(
         () => {
@@ -349,6 +383,10 @@ async function main() {
         `Expected Khyber causal dossier content, got "${khyberDossierText.slice(0, 140)}"`
       );
 
+      // The sheet comes back as it was left, with the same list still open
+      await page.getByTestId('lens-more-toggle').click();
+      await page.getByTestId('more-sheet').waitFor({ state: 'visible', timeout: 5000 });
+      assert((await page.getByTestId('more-anchors').getAttribute('aria-expanded')) === 'true', 'The sheet must come back with its list still open');
       await page.getByTestId('anchor-pin-hist_malacca_strait').click();
       await page.waitForFunction(
         () => {
@@ -369,7 +407,9 @@ async function main() {
       );
 
       // 8b. Control 8: Reasoning Engine — Farakka Lesson, Predict Before Reveal, Break the Earth & Time Ladder
-      await page.getByTestId('open-lesson-btn').click();
+      await openLens(page, 'rivers');
+      await page.getByTestId('lens-more-toggle').click();
+      await page.getByTestId('open-lesson-lesson_farakka').click();
       await page.getByTestId('lesson-reasoning-drawer').waitFor({ state: 'visible', timeout: 10000 });
       await page.getByTestId('scene-step-2').click();
       await page.getByTestId('predict-prompt-box').waitFor({ state: 'visible', timeout: 5000 });
@@ -394,29 +434,28 @@ async function main() {
       );
       await page.getByTestId('contested-mechanism-note').click();
 
-      await page.getByTestId('time-ladder-toggle-btn').click();
+      await page.getByLabel('Close lesson drawer').click();
+
+      await openLens(page, 'land');
       await page.getByTestId('time-stop-ice_age').click();
       await page.waitForFunction(
         () => window.__TARK_GLOBE_DEBUG__?.seaLevelM === -120 && window.__TARK_GLOBE_DEBUG__?.timeStop === 'ice_age',
         { timeout: 5000 }
       );
-      // Ice Age must not show the history evidence overlay
-      assert(
-        (await page.getByTestId('time-ladder-bar').innerText()).includes('Sea level'),
-        'Ice Age stop should show the sea-level control'
-      );
-      await page.getByTestId('time-stop-history').click();
+      await page.getByTestId('lens-more-toggle').click();
+      await page.getByTestId('sea-level-slider').waitFor({ state: 'visible', timeout: 5000 });
+      await page.getByTestId('more-close').click();
+      await openLens(page, 'history');
       await page.getByTestId('history-year--267').click();
       await page.waitForFunction(
         () => window.__TARK_GLOBE_DEBUG__?.historicalYear === -267 && window.__TARK_GLOBE_DEBUG__?.timeStop === 'history',
         { timeout: 5000 }
       );
-      // Close lesson and switch back to modern view cleanly
-      await page.getByLabel('Close lesson drawer').click();
       console.log('[verify-globe-e2e] Control 8 (Reasoning Engine, Farakka, Break-the-Earth, Time Ladder) PASS');
 
       // 9. Verify /earth-systems alias route
-      console.log('[verify-globe-e2e] Verifying /earth-systems route...');
+      if (groundTiles === 0) throw new Error('No sharp ground tiles loaded while the camera was close');
+      console.log(`[verify-globe-e2e] Ground tiles loaded: ${groundTiles}. Verifying /earth-systems route...`);
       await page.goto(`${BASE_URL}/earth-systems`, { waitUntil: 'domcontentloaded', timeout: 30000 });
       await page.getByTestId('earth-globe-canvas').waitFor({ state: 'visible', timeout: 20000 });
       await waitForDebugReady(page, 35000);

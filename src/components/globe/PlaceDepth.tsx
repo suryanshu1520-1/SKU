@@ -1,12 +1,23 @@
-import { useEffect, useMemo, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { SOURCES } from '../../data/earth-systems/sources';
 import { loadClimateStations, nearestClimateStation, type MonthlyClimateStation } from '../../data/earth-systems/placeReaderEnrichment';
 import { PYQ_GLOBE_MAPPINGS } from '../../data/earth-systems/pyqMappings';
-import { getCountryIndicators, WORLD_BANK_META } from '../../data/earth-systems/countryIndicators';
+import {
+  COUNTRY_NUMBERS,
+  TRADE_SOURCE_ID,
+  WORLD_BANK_SOURCE_ID,
+  fmtBillions,
+  fmtNumber,
+  fmtShare,
+  loadCountryEconomy,
+  type CountryEconomyData,
+  type CountryTrade,
+} from '../../data/earth-systems/countryEconomy';
 import { MONTH_NAMES } from './geoMath';
+import { focusRing } from './globeUi';
 
-const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e0d0ab]';
+/** The parts of a place reading that need their own data: each sits in its own row and loads when that row opens. */
+
 const heading = 'font-sans text-[13px] font-semibold text-[#e0d0ab]';
 
 /** A climate reading further than this from the tap describes somewhere else. */
@@ -48,7 +59,7 @@ function ClimateChart({ st }: { st: MonthlyClimateStation }) {
           </text>
         ))}
       </svg>
-      <figcaption className="mt-1 font-sans text-[12px] leading-snug text-[#b5c1d1]">
+      <figcaption className="mt-1 font-sans text-[13px] leading-snug text-[#b5c1d1]">
         <span className="text-[#7fd6e4]">Bars</span>: rain, {total.toLocaleString()} mm a year, most in {MONTH_NAMES[wettest]}.{' '}
         <span className="text-[#eca058]">Line</span>: average temperature, {Math.min(...st.temp_c).toFixed(0)} to {Math.max(...st.temp_c).toFixed(0)} °C.
       </figcaption>
@@ -56,138 +67,139 @@ function ClimateChart({ st }: { st: MonthlyClimateStation }) {
   );
 }
 
-function fmtIndicator(v: number, unit: string) {
-  if (unit === 'current US$') {
-    if (v >= 1e12) return `US$${(v / 1e12).toFixed(2)} trillion`;
-    if (v >= 1e9) return `US$${(v / 1e9).toFixed(1)} billion`;
-    return `US$${Math.round(v).toLocaleString()}`;
-  }
-  if (unit === 'persons') return v >= 1e9 ? `${(v / 1e9).toFixed(2)} billion` : v >= 1e6 ? `${(v / 1e6).toFixed(1)} million` : Math.round(v).toLocaleString();
-  return `${v.toFixed(1)}%`;
+function SourceLink({ id, extra }: { id: string; extra: string }) {
+  const s = SOURCES[id];
+  return s ? (
+    <p className="mt-1.5 font-sans text-[12px] leading-snug text-[#8fa0b8]">
+      <a href={s.url} target="_blank" rel="noopener noreferrer" className={`text-[#7fd6e4] hover:underline ${focusRing}`}>
+        {s.publisher}
+      </a>
+      {extra}
+    </p>
+  ) : null;
 }
 
-const SHOWN_INDICATORS = ['SP.POP.TOTL', 'NY.GDP.PCAP.CD', 'SP.URB.TOTL.IN.ZS', 'AG.LND.FRST.ZS', 'EG.FEC.RNEW.ZS', 'NE.TRD.GNFS.ZS'];
+function TradeLines({ verb, to, t, nameOf }: { verb: string; to: string; t: CountryTrade; nameOf: (iso: string) => string }) {
+  const top = (list: [string, number][], n: number, name = (k: string) => k) => list.slice(0, n).map(([k, v]) => `${name(k)} ${fmtShare(v)}`).join(', ');
+  return (
+    <div>
+      <dt className="font-sans text-[13px] text-[#8fa0b8]">
+        {verb} {fmtBillions(t.bn)} of goods
+      </dt>
+      <dd className="font-serif text-[16px] leading-[1.45]">{top(t.goods, 4)}</dd>
+      <dd className="font-sans text-[13px] leading-snug text-[#b5c1d1]">
+        {to} {top(t.with, 4, nameOf)}
+      </dd>
+    </div>
+  );
+}
 
-/**
- * The extra depth for a tapped point, folded away until asked for: a climate chart from the
- * nearest reading, the exam questions set on this ground, and the country's headline numbers.
- */
-export default function PlaceDepth({ lat, lon, iso3, isOcean }: { lat: number; lon: number; iso3: string | null; isOcean: boolean }) {
+/** The year's rain and heat, from the nearest reading. */
+export function YearOfWeather({ lat, lon }: { lat: number; lon: number }) {
   const [stations, setStations] = useState<MonthlyClimateStation[] | null>(null);
-  const [open, setOpen] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (!open || stations) return;
     let alive = true;
     loadClimateStations()
       .then((s) => alive && setStations(s))
-      .catch((e) => console.warn('[globe] climate stations load warning:', e));
+      .catch((e) => {
+        console.warn('[globe] climate stations load warning:', e);
+        if (alive) setFailed(true);
+      });
     return () => {
       alive = false;
     };
-  }, [open, stations]);
+  }, []);
 
-  const near = useMemo(() => (stations && !isOcean ? nearestClimateStation(stations, lat, lon, STATION_MAX_KM) : null), [stations, lat, lon, isOcean]);
-
-  // Questions anchored within reach of this point. Unreviewed tags are not shown at all.
-  const pyqs = useMemo(
-    () =>
-      PYQ_GLOBE_MAPPINGS.filter(
-        (p) => p.verification_status !== 'unverified_needs_human_review' && p.place_refs.some((r) => km(lat, lon, r.lat, r.lon) <= PYQ_MAX_KM)
-      )
-        .sort((a, b) => (a.verification_status === 'official_verified' ? 0 : 1) - (b.verification_status === 'official_verified' ? 0 : 1) || b.year - a.year)
-        // One line per topic: the same theme asked in several years shows once, newest first
-        .filter((q, i, all) => all.findIndex((x) => x.topic_label === q.topic_label) === i)
-        .slice(0, 5),
-    [lat, lon]
-  );
-
-  const country = iso3 ? getCountryIndicators(iso3) : undefined;
-  const wb = SOURCES[WORLD_BANK_META.source_id];
+  const near = stations && nearestClimateStation(stations, lat, lon, STATION_MAX_KM);
 
   return (
-    <section data-testid="place-depth" className="pt-6 mt-6 border-t border-[rgba(224,208,171,0.1)]">
-      <button
-        type="button"
-        aria-expanded={open}
-        data-testid="place-depth-toggle"
-        onClick={() => setOpen(!open)}
-        className={`w-full flex items-center justify-between gap-2 text-left cursor-pointer rounded-[6px] ${focusRing}`}
-      >
-        <span>
-          <span className={heading}>Go deeper here</span>
-          <span className="block mt-0.5 font-sans text-[13px] text-[#8fa0b8]">
-            The year’s rain and heat{pyqs.length ? `, ${pyqs.length} exam question${pyqs.length === 1 ? '' : 's'}` : ''}
-            {country ? `, ${country.name} in numbers` : ''}
-          </span>
-        </span>
-        <ChevronDown className={`w-4 h-4 shrink-0 text-[#8fa0b8] transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
-      </button>
+    <div>
+      <h4 className={heading}>Rain and heat through the year</h4>
+      {!stations && <p className="mt-1 font-sans text-[13px] text-[#a3b1c4]">{failed ? 'The climate readings did not load.' : 'Loading…'}</p>}
+      {stations && !near && <p className="mt-1 font-sans text-[13px] text-[#a3b1c4]">No climate reading within {STATION_MAX_KM} km of this point yet.</p>}
+      {near && (
+        <>
+          <p className="mt-1 font-sans text-[13px] text-[#b5c1d1]">
+            {near.station.name}
+            {near.km >= 10 ? `, ${Math.round(near.km)} km from your point` : ''}
+          </p>
+          <ClimateChart st={near.station} />
+          <p className="mt-1.5 font-sans text-[12px] leading-snug text-[#8fa0b8]">
+            A 25-year average (2001–2025) from NASA POWER, which blends satellite readings with a weather model over a roughly 50 km square. It is not a rain-gauge record.
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
 
-      {open && (
-        <div className="mt-3 space-y-5 motion-safe:animate-[tark-fade-in_160ms_ease-out]">
-          {!isOcean && (
-            <div>
-              <h4 className={heading}>Rain and heat through the year</h4>
-              {!stations && <p className="mt-1 font-sans text-[13px] text-[#8fa0b8]">Loading…</p>}
-              {stations && !near && (
-                <p className="mt-1 font-sans text-[13px] text-[#8fa0b8]">No climate reading within {STATION_MAX_KM} km of this point yet.</p>
-              )}
-              {near && (
-                <>
-                  <p className="mt-1 font-sans text-[13px] text-[#b5c1d1]">
-                    {near.station.name}
-                    {near.km >= 10 ? `, ${Math.round(near.km)} km from your point` : ''}
-                  </p>
-                  <ClimateChart st={near.station} />
-                  <p className="mt-1.5 font-sans text-[12px] leading-snug text-[#8fa0b8]">
-                    A 25-year average (2001–2025) from NASA POWER, which blends satellite readings with a weather model over a roughly 50 km square. It is not a rain-gauge record.
-                  </p>
-                </>
-              )}
-            </div>
-          )}
+export type PlaceQuestions = typeof PYQ_GLOBE_MAPPINGS;
 
-          {pyqs.length > 0 && (
-            <div data-testid="place-pyqs">
-              <h4 className={heading}>Asked about this ground</h4>
-              <ul className="mt-1.5 space-y-2">
-                {pyqs.map((q) => (
-                  <li key={q.canonical_id} className="font-sans text-[13px] leading-snug">
-                    <span className="text-[#dfe6ef]">{q.topic_label}</span>
-                    <span className={`block text-[12px] ${q.verification_status === 'official_verified' ? 'text-[#6ee7b7]' : 'text-[#fbbf24]'}`}>
-                      {q.verification_status === 'official_verified'
-                        ? `UPSC ${q.year} ${q.paper}${q.qnum ? `, Q${q.qnum}` : ''}, checked against UPSC’s own paper`
-                        : `${q.year} ${q.paper}, from a coaching compilation, not yet checked against UPSC’s paper`}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+/** Exam questions anchored within reach of a point. Unreviewed tags are not shown at all. */
+export function questionsNear(lat: number, lon: number): PlaceQuestions {
+  return (
+    PYQ_GLOBE_MAPPINGS.filter((p) => p.verification_status !== 'unverified_needs_human_review' && p.place_refs.some((r) => km(lat, lon, r.lat, r.lon) <= PYQ_MAX_KM))
+      .sort((a, b) => (a.verification_status === 'official_verified' ? 0 : 1) - (b.verification_status === 'official_verified' ? 0 : 1) || b.year - a.year)
+      // One line per topic: the same theme asked in several years shows once, newest first
+      .filter((q, i, all) => all.findIndex((x) => x.topic_label === q.topic_label) === i)
+      .slice(0, 5)
+  );
+}
 
-          {country && (
-            <div data-testid="place-country-numbers">
-              <h4 className={heading}>{country.name} in numbers</h4>
-              <dl className="mt-1.5 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 font-sans text-[13px]">
-                {SHOWN_INDICATORS.map((code) => {
-                  const ind = country.indicators[code];
-                  if (!ind || ind.value === null) return null;
-                  return (
-                    <div key={code} className="contents">
-                      <dt className="text-[#b5c1d1]">{ind.label.replace(/\s*\(.*\)$/, '')}</dt>
-                      <dd className="text-right text-[#f4ecd8] tabular-nums">
-                        {fmtIndicator(ind.value, ind.unit)} <span className="text-[12px] text-[#8fa0b8]">{ind.year}</span>
-                      </dd>
-                    </div>
-                  );
-                })}
-              </dl>
-              <p className="mt-1.5 font-sans text-[12px] text-[#8fa0b8]">{wb?.publisher ?? 'World Bank Open Data'}, CC BY 4.0.</p>
-            </div>
-          )}
+/** What a country sells and buys, and its headline numbers. Nothing where neither is on record. */
+export function CountryEconomy({ iso3 }: { iso3: string }) {
+  const [economy, setEconomy] = useState<CountryEconomyData | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    loadCountryEconomy()
+      .then((e) => alive && setEconomy(e))
+      .catch((e) => console.warn('[globe] country numbers load warning:', e));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const country = economy?.countries[iso3];
+  if (!economy || !country) return null;
+  const partner = (iso: string) => economy.meta.names[iso] ?? iso;
+
+  return (
+    <>
+      {(country.sells || country.buys) && (
+        <div data-testid="place-country-trade">
+          <h4 className={heading}>What {country.name} trades</h4>
+          <dl className="mt-1.5 space-y-2.5">
+            {country.sells && <TradeLines verb="Sells" to="Mostly to" t={country.sells} nameOf={partner} />}
+            {country.buys && <TradeLines verb="Buys" to="Mostly from" t={country.buys} nameOf={partner} />}
+          </dl>
+          <SourceLink id={TRADE_SOURCE_ID} extra={`, ${economy.meta.trade_year}. Goods only: services such as software and tourism are not counted.`} />
         </div>
       )}
-    </section>
+      {country.wb && (
+        <div data-testid="place-country-numbers">
+          <h4 className={heading}>{country.name} in numbers</h4>
+          <dl className="mt-1.5 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 font-sans text-[13px]">
+            {COUNTRY_NUMBERS.map(({ code, label, unit }) => {
+              const v = country.wb![code];
+              return v ? (
+                <div key={code} className="contents">
+                  <dt className="text-[#b5c1d1]">{label}</dt>
+                  <dd className="text-right text-[#f4ecd8] tabular-nums">
+                    {fmtNumber(v[0], unit)} <span className="text-[13px] text-[#a3b1c4]">{v[1]}</span>
+                  </dd>
+                </div>
+              ) : null;
+            })}
+          </dl>
+          <SourceLink
+            id={WORLD_BANK_SOURCE_ID}
+            extra={`, latest year for each.${country.wb['SI.POV.GINI'] ? ' Some countries measure inequality by income and others, like India, by spending, which reads lower. Compare with care.' : ''}`}
+          />
+        </div>
+      )}
+    </>
   );
 }
