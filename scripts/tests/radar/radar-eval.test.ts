@@ -273,8 +273,13 @@ test("TASK_085R: isRadarPublic kill-switch states with mocked client", async () 
 test("TASK_085R: npm test runs test:radar via package.json script check", () => {
   const pkgPath = path.join(process.cwd(), "package.json");
   const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf-8"));
+  const testScript: string = pkg.scripts.test ?? "";
+  const unitScript: string = pkg.scripts["test:unit"] ?? "";
+  const runsRadar =
+    testScript.includes("npm run test:radar") ||
+    (testScript.includes("npm run test:unit") && unitScript.includes("npm run test:radar"));
   assert.ok(
-    pkg.scripts.test.includes("npm run test:radar"),
-    "package.json scripts.test must chain npm run test:radar"
+    runsRadar,
+    "package.json scripts.test must chain npm run test:radar (directly or via test:unit)"
   );
 });
