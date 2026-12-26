@@ -1,0 +1,232 @@
+import './react.js';
+import React, { useCallback, useEffect, useId, useRef, useState } from './react.js';
+import { createPortal } from './react-dom.js';
+import { AnimatePresence, motion, useReducedMotion } from './motion.js';
+import { Eye, EyeOff, Loader2, SlidersHorizontal, X } from './lucide.js';
+const cx = (...parts) => parts.filter(Boolean).join(' ');
+/** Extends what a finger can hit without changing how big the control looks. */
+const TOUCH_AREA = 'max-md:after:absolute max-md:after:-inset-1 max-md:after:content-[""]';
+const BUTTON_BASE = 'inline-flex items-center justify-center whitespace-nowrap rounded-md font-sans font-medium transition-colors duration-150 cursor-pointer select-none disabled:cursor-not-allowed disabled:opacity-45';
+const BUTTON_VARIANT = {
+    primary: 'bg-gold text-on-gold font-semibold hover:bg-ink',
+    secondary: 'border border-line-strong text-ink hover:border-gold/60 hover:bg-raised/60',
+    quiet: 'text-ink-2 hover:text-ink hover:bg-raised/60',
+    danger: 'border border-bad/40 text-bad hover:bg-bad/10',
+};
+const BUTTON_SIZE = {
+    sm: `h-9 md:h-8 px-3 gap-1.5 text-ui relative ${TOUCH_AREA}`,
+    md: 'h-11 md:h-10 px-4 gap-2 text-sm',
+    lg: 'h-12 px-5 gap-2 text-base',
+};
+export function buttonClass(variant = 'secondary', size = 'md', className = '') {
+    return cx(BUTTON_BASE, BUTTON_VARIANT[variant], BUTTON_SIZE[size], className);
+}
+export const Button = React.forwardRef(function Button({ variant = 'secondary', size = 'md', icon: Icon, iconRight: IconRight, loading, className, children, disabled, type = 'button', ...rest }, ref) {
+    const iconClass = size === 'sm' ? 'size-3.5 shrink-0' : 'size-4 shrink-0';
+    return (React.createElement("button", { ref: ref, type: type, disabled: disabled || loading, "aria-busy": loading || undefined, className: buttonClass(variant, size, className), ...rest },
+        loading ? React.createElement(Loader2, { className: cx(iconClass, 'animate-spin') }) : Icon && React.createElement(Icon, { className: iconClass }),
+        children,
+        IconRight && !loading && React.createElement(IconRight, { className: iconClass })));
+});
+export function IconButton({ label, icon: Icon, pressed, className, type = 'button', ...rest }) {
+    return (React.createElement("button", { type: type, "aria-label": label, "aria-pressed": pressed, title: label, className: cx('inline-flex size-9 shrink-0 items-center justify-center rounded-md transition-colors duration-150 cursor-pointer disabled:cursor-not-allowed disabled:opacity-45', 
+        // A caller that places the button itself (inside a field, say) keeps its own position.
+        !className?.includes('absolute') && 'relative', TOUCH_AREA, pressed ? 'bg-gold/10 text-gold' : 'text-ink-3 hover:bg-raised/60 hover:text-ink', className), ...rest },
+        React.createElement(Icon, { className: "size-4" })));
+}
+export function PageHeader({ title, description, meta, actions, actionsBelow, className }) {
+    return (React.createElement("header", { className: cx('mb-5 grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 md:mb-8', className) },
+        React.createElement("h1", { className: cx('self-center font-serif text-[1.75rem] font-medium leading-tight tracking-tight text-ink text-balance md:text-4xl', (!actions || actionsBelow) && 'max-md:col-span-2') }, title),
+        (description || meta) && (React.createElement("div", { className: "max-md:col-span-2 max-md:row-start-2 md:col-start-1" },
+            description && React.createElement("p", { className: "mt-2 max-w-[62ch] text-pretty text-sm leading-relaxed text-ink-2 md:text-base" }, description),
+            meta && React.createElement("div", { className: "mt-2 text-ui text-ink-3" }, meta))),
+        actions && (React.createElement("div", { className: cx('flex items-center gap-2 md:col-start-2 md:row-span-2 md:row-start-1 md:self-end', actionsBelow && 'max-md:col-span-2 max-md:row-start-3 max-md:mt-4 max-md:*:flex-1') }, actions))));
+}
+export function SectionHeading({ title, description, actions, className }) {
+    return (React.createElement("div", { className: cx('mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2', className) },
+        React.createElement("div", { className: "min-w-0" },
+            React.createElement("h2", { className: "text-lg font-semibold leading-snug text-ink" }, title),
+            description && React.createElement("p", { className: "mt-0.5 text-sm text-ink-2" }, description)),
+        actions && React.createElement("div", { className: "flex shrink-0 items-center gap-2" }, actions)));
+}
+/* ── Panels, badges and notices ──────────────────────────────────────── */
+export function Panel({ className, children, ...rest }) {
+    return (React.createElement("div", { className: cx('rounded-lg border border-line bg-panel', className), ...rest }, children));
+}
+const TONE = {
+    neutral: 'border-line text-ink-2',
+    gold: 'border-line-strong bg-gold/10 text-gold',
+    info: 'border-cyan/25 bg-cyan/10 text-cyan',
+    good: 'border-good/25 bg-good/10 text-good',
+    warn: 'border-warn/25 bg-warn/10 text-warn',
+    bad: 'border-bad/25 bg-bad/10 text-bad',
+};
+export function Badge({ tone = 'neutral', className, children }) {
+    return (React.createElement("span", { className: cx('inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-md border px-2 text-xs font-medium', TONE[tone], className) }, children));
+}
+export function Notice({ tone = 'neutral', icon: Icon, className, children, role }) {
+    return (React.createElement("div", { role: role, className: cx('flex items-start gap-2.5 rounded-md border px-3.5 py-3 text-sm leading-relaxed', TONE[tone], className) },
+        Icon && React.createElement(Icon, { className: "mt-0.5 size-4 shrink-0" }),
+        React.createElement("div", { className: "min-w-0 flex-1 text-ink-2" }, children)));
+}
+function useRovingKeys(ids, value, onChange) {
+    const refs = useRef(new Map());
+    const onKeyDown = useCallback((event) => {
+        const index = ids.indexOf(value);
+        const next = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? index + 1
+            : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? index - 1
+                : event.key === 'Home' ? 0
+                    : event.key === 'End' ? ids.length - 1
+                        : null;
+        if (next === null)
+            return;
+        event.preventDefault();
+        const id = ids[(next + ids.length) % ids.length];
+        onChange(id);
+        refs.current.get(id)?.focus();
+    }, [ids, value, onChange]);
+    const setRef = (id) => (node) => {
+        if (node)
+            refs.current.set(id, node);
+        else
+            refs.current.delete(id);
+    };
+    return { onKeyDown, setRef };
+}
+export function Tabs({ items, value, onChange, label, className }) {
+    const { onKeyDown, setRef } = useRovingKeys(items.map((item) => item.id), value, onChange);
+    const listRef = useRef(null);
+    // On a phone the row scrolls sideways, so bring the chosen tab into it without moving the page.
+    useEffect(() => {
+        const list = listRef.current;
+        const tab = list?.querySelector('[aria-selected="true"]');
+        if (list && tab)
+            list.scrollLeft = tab.offsetLeft - list.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2;
+    }, [value]);
+    return (React.createElement("div", { ref: listRef, role: "tablist", "aria-label": label, onKeyDown: onKeyDown, className: cx('no-scrollbar flex gap-6 overflow-x-auto border-b border-line', className) }, items.map(({ id, label: text, icon: Icon, count }) => {
+        const selected = id === value;
+        return (React.createElement("button", { key: id, ref: setRef(id), type: "button", role: "tab", "aria-selected": selected, tabIndex: selected ? 0 : -1, onClick: () => onChange(id), className: cx('relative -mb-px inline-flex h-11 shrink-0 items-center gap-2 border-b-2 text-sm font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-offset-[-2px]', selected ? 'border-gold text-ink' : 'border-transparent text-ink-3 hover:text-ink') },
+            Icon && React.createElement(Icon, { className: "size-4" }),
+            text,
+            count !== undefined && React.createElement("span", { className: "text-xs tabular-nums text-ink-3" }, count)));
+    })));
+}
+export function Segmented({ items, value, onChange, label, className }) {
+    const { onKeyDown, setRef } = useRovingKeys(items.map((item) => item.id), value, onChange);
+    return (React.createElement("div", { role: "radiogroup", "aria-label": label, onKeyDown: onKeyDown, className: cx('inline-flex rounded-md border border-line bg-well p-0.5', className) }, items.map(({ id, label: text, icon: Icon, count }) => {
+        const selected = id === value;
+        return (React.createElement("button", { key: id, ref: setRef(id), type: "button", role: "radio", "aria-checked": selected, tabIndex: selected ? 0 : -1, onClick: () => onChange(id), className: cx('inline-flex h-10 md:h-8 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[5px] px-3 text-ui font-medium transition-colors duration-150 cursor-pointer', selected ? 'bg-raised text-ink' : 'text-ink-3 hover:text-ink') },
+            Icon && React.createElement(Icon, { className: "size-3.5" }),
+            text,
+            count !== undefined && React.createElement("span", { className: "text-xs tabular-nums text-ink-3" }, count)));
+    })));
+}
+/* ── Fields ──────────────────────────────────────────────────────────── */
+export const fieldClass = 
+// Phones zoom the page when a field's text is under 16px.
+'h-11 md:h-10 w-full rounded-md border border-line-strong bg-well px-3 font-sans text-base md:text-sm text-ink placeholder:text-ink-3 transition-colors duration-150 hover:border-gold/40 focus:border-gold focus:outline-none disabled:opacity-50';
+export function Field({ label, hint, action, children }) {
+    const id = useId();
+    return (React.createElement("div", null,
+        React.createElement("div", { className: "mb-1.5 flex items-baseline justify-between gap-3" },
+            React.createElement("label", { htmlFor: id, className: "text-ui font-medium text-ink-2" }, label),
+            action),
+        children(id),
+        hint && React.createElement("p", { className: "mt-1.5 text-xs text-ink-3" }, hint)));
+}
+/** A search box with its filters. A phone tucks the filters behind a button so the results stay in view. */
+export function SearchFilters({ search, active, children, className }) {
+    const [open, setOpen] = useState(false);
+    const id = useId();
+    return (React.createElement("div", { className: className },
+        React.createElement("div", { className: "flex gap-2" },
+            React.createElement("div", { className: "min-w-0 flex-1" }, search),
+            React.createElement(Button, { className: "md:hidden", icon: SlidersHorizontal, "aria-expanded": open, "aria-controls": id, onClick: () => setOpen(!open) },
+                "Filters",
+                active > 0 ? ` (${active})` : '')),
+        React.createElement("div", { id: id, className: cx('mt-4 grid grid-cols-2 gap-3 md:grid-cols-3', !open && 'max-md:hidden') }, children)));
+}
+export function PasswordField({ label, value, onChange, autoComplete, hint, action, disabled }) {
+    const [shown, setShown] = useState(false);
+    return (React.createElement(Field, { label: label, hint: hint, action: action }, (id) => (React.createElement("div", { className: "relative" },
+        React.createElement("input", { id: id, type: shown ? 'text' : 'password', required: true, minLength: 6, autoComplete: autoComplete, value: value, onChange: (event) => onChange(event.target.value), disabled: disabled, className: cx(fieldClass, 'pr-11') }),
+        React.createElement(IconButton, { label: shown ? 'Hide password' : 'Show password', icon: shown ? EyeOff : Eye, onClick: () => setShown((v) => !v), className: "absolute right-0.5 top-0.5" })))));
+}
+/* ── Dialog ──────────────────────────────────────────────────────────── */
+const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+/** Keeps keyboard focus inside an open overlay, closes on Escape, and gives focus back afterwards. */
+export function useOverlay(isOpen, onClose) {
+    const ref = useRef(null);
+    const closeRef = useRef(onClose);
+    closeRef.current = onClose;
+    useEffect(() => {
+        if (!isOpen)
+            return;
+        const previous = document.activeElement;
+        const frame = requestAnimationFrame(() => {
+            const node = ref.current;
+            if (node && !node.contains(document.activeElement)) {
+                (node.querySelector('[data-autofocus]') ?? node).focus({ preventScroll: true });
+            }
+        });
+        const onKeyDown = (event) => {
+            const node = ref.current;
+            if (!node)
+                return;
+            if (event.key === 'Escape') {
+                event.stopPropagation();
+                closeRef.current();
+                return;
+            }
+            if (event.key !== 'Tab')
+                return;
+            const items = Array.from(node.querySelectorAll(FOCUSABLE)).filter((item) => item.offsetParent !== null);
+            if (items.length === 0)
+                return;
+            const first = items[0];
+            const last = items[items.length - 1];
+            if (event.shiftKey && (document.activeElement === first || document.activeElement === node)) {
+                event.preventDefault();
+                last.focus();
+            }
+            else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        };
+        document.addEventListener('keydown', onKeyDown, true);
+        const { overflow } = document.body.style;
+        document.body.style.overflow = 'hidden';
+        return () => {
+            cancelAnimationFrame(frame);
+            document.removeEventListener('keydown', onKeyDown, true);
+            document.body.style.overflow = overflow;
+            previous?.focus?.({ preventScroll: true });
+        };
+    }, [isOpen]);
+    return ref;
+}
+const DIALOG_SIZE = { sm: 'max-w-md', md: 'max-w-xl', lg: 'max-w-3xl', xl: 'max-w-5xl' };
+export function Dialog({ isOpen, onClose, title, description, footer, children, size = 'sm', actions, className, scrollKey }) {
+    const ref = useOverlay(isOpen, onClose);
+    const reduced = useReducedMotion();
+    const id = useId();
+    if (typeof document === 'undefined')
+        return null;
+    return createPortal(React.createElement(AnimatePresence, null, isOpen && (React.createElement("div", { className: "fixed inset-0 z-[500] flex items-end justify-center p-0 font-sans sm:items-center sm:p-6" },
+        React.createElement(motion.div, { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.16 }, onClick: onClose, className: "fixed inset-0 bg-canvas/80" }),
+        React.createElement(motion.div, { ref: ref, role: "dialog", "aria-modal": "true", "aria-labelledby": `${id}-title`, "aria-describedby": description ? `${id}-description` : undefined, tabIndex: -1, initial: reduced ? { opacity: 0 } : { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, exit: reduced ? { opacity: 0 } : { opacity: 0, y: 8 }, transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] }, className: cx('relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-lg border border-line-strong bg-panel text-ink shadow-pop outline-none sm:max-h-[86dvh] sm:rounded-lg', DIALOG_SIZE[size], className) },
+            React.createElement("div", { className: "flex items-start justify-between gap-4 px-5 pt-5 sm:px-6" },
+                React.createElement("div", { className: "min-w-0" },
+                    React.createElement("h2", { id: `${id}-title`, className: "text-lg font-semibold leading-snug text-ink" }, title),
+                    description && React.createElement("p", { id: `${id}-description`, className: "mt-1 text-sm leading-relaxed text-ink-2" }, description)),
+                React.createElement("div", { className: "-mr-2 -mt-1.5 flex shrink-0 items-center" },
+                    actions,
+                    React.createElement(IconButton, { label: "Close", icon: X, onClick: onClose }))),
+            children && React.createElement("div", { key: scrollKey, className: "custom-scrollbar min-h-0 flex-1 overflow-y-auto px-5 py-4 sm:px-6" }, children),
+            footer && React.createElement("div", { className: "flex flex-col-reverse gap-2 px-5 pb-5 pt-2 sm:flex-row sm:justify-end sm:px-6" }, footer))))), document.body);
+}
+/* ── Loading ─────────────────────────────────────────────────────────── */
+export function Skeleton({ className }) {
+    return React.createElement("div", { "aria-hidden": "true", className: cx('animate-pulse rounded-md bg-raised/60 motion-reduce:animate-none', className) });
+}

@@ -1,0 +1,1 @@
+const R=window.React;const el=t=>R.forwardRef(({initial,animate,exit,transition,whileHover,whileTap,layout,...p},r)=>R.createElement(t,{...p,ref:r}));export const motion={div:el('div'),span:el('span'),img:el('img'),p:el('p'),button:el('button')};export const AnimatePresence=({children})=>children;export const useReducedMotion=()=>true;

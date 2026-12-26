@@ -1,0 +1,1 @@
+const R=window.React;export default ({children})=>R.createElement("p",null,children);

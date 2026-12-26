@@ -1,0 +1,1 @@
+export const createPortal=window.ReactDOM.createPortal;export default window.ReactDOM;

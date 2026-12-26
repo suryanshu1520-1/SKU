@@ -1,0 +1,1 @@
+import {Panel} from './components__ui__index.js';import './react.js';export default()=>React.createElement(Panel,{className:'p-6 text-sm text-ink-3'},'Today’s brief appears here on the site. It has not changed, so this preview leaves it out.')
