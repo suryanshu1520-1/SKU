@@ -6,6 +6,7 @@ import { BookletItem, type BookletHandlers } from './BookletItem';
 export interface BookletProps {
   items: PaperItem[];
   mode: 'sitting' | 'review';
+  variant?: 'exam' | 'drill';
   rules: RulesPreset;
   sheet?: ResponseSheet; // sitting
   results?: Record<string, ItemResult>; // review
@@ -21,6 +22,7 @@ const EMPTY_OPTIONS: readonly OptionKey[] = Object.freeze([]);
 export const Booklet: React.FC<BookletProps> = ({
   items,
   mode,
+  variant = 'exam',
   rules,
   sheet,
   results,
@@ -74,6 +76,7 @@ export const Booklet: React.FC<BookletProps> = ({
             <BookletItem
               item={item}
               mode={mode}
+              variant={variant}
               rules={rules}
               bubbled={bubbled}
               circled={circled}

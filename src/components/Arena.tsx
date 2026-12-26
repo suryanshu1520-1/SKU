@@ -26,6 +26,8 @@ export interface ArenaProps {
       subjectStats: Record<string, { correct: number; total: number; missedQuestions?: string[] }>;
       isRanked?: boolean;
       contextTag?: string;
+      sessionId?: string;
+      sessionKind?: 'drill' | 'practice';
     },
     percentile: number
   ) => void;

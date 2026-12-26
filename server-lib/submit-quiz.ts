@@ -393,6 +393,7 @@ export default async function handler(req: any, res: any) {
     // 5. Return success
     return res.status(200).json({
       sessionId,
+      sessionKind: isRanked ? 'drill' : 'practice',
       percentile: computedPercentile,
       stats: {
         correct: correctCount,

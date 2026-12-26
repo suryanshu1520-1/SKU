@@ -102,7 +102,7 @@ export type Verdict = 'correct' | 'wrong' | 'invalid' | 'blank';
 export interface ItemResult {
   qid: string;
   n: number;
-  subject: ExamSubject;
+  subject: ExamSubject | (string & {});
   year: number;
   format: ItemFormat;
   key: OptionKey;

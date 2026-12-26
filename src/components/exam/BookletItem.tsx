@@ -22,6 +22,7 @@ export interface BookletHandlers {
 export interface BookletItemProps {
   item: PaperItem;
   mode: 'sitting' | 'review';
+  variant?: 'exam' | 'drill';
   rules: RulesPreset;
   bubbled: OptionKey[];
   circled: OptionKey | null;
@@ -45,6 +46,7 @@ const CONFIDENCE_OPTIONS: readonly { key: Confidence; label: string }[] = [
 export const BookletItem = memo(function BookletItem({
   item,
   mode,
+  variant = 'exam',
   rules,
   bubbled,
   circled,
@@ -97,7 +99,8 @@ export const BookletItem = memo(function BookletItem({
               <span className="font-mono font-bold">0.00 · blank</span>
             )}
             <span>
-              UPSC {result.year} · {SUBJECT_LABELS[result.subject] ?? result.subject}
+              {result.year > 0 ? `UPSC ${result.year} · ` : ''}
+              {SUBJECT_LABELS[result.subject] ?? result.subject}
               {result.dwellSeconds > 0
                 ? ` · ${formatDuration(result.dwellSeconds)} on this question`
                 : ''}
@@ -129,10 +132,10 @@ export const BookletItem = memo(function BookletItem({
           }
         >
           {OPTIONS.map((optKey, idx) => {
-            const text = item.options[idx];
+            const text = item.options[idx] ?? '';
             const lower = optKey.toLowerCase();
-            const isStruck = struck.includes(optKey);
-            const isBubbled = bubbled.includes(optKey);
+            const isStruck = Array.isArray(struck) && struck.includes(optKey);
+            const isBubbled = Array.isArray(bubbled) && bubbled.includes(optKey);
             const isCircled = circled === optKey;
 
             if (mode === 'review') {
@@ -363,7 +366,7 @@ export const BookletItem = memo(function BookletItem({
         {mode === 'review' && (
           <div className="mt-3 pt-3 border-t border-[var(--eh-paper-edge)] text-[15px]">
             <div className="font-sans text-[11.5px] font-semibold text-[var(--eh-ink-faint)] mb-1.5">
-              Explanation · written by Tark, not UPSC
+              {variant === 'drill' ? 'Explanation' : 'Explanation · written by Tark, not UPSC'}
             </div>
             {explanation && explanation.trim().length > 0 ? (
               <div className="eh-stem max-w-[68ch]">

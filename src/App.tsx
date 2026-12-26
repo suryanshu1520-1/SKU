@@ -12,6 +12,7 @@ import { updateDocumentMeta, ROUTE_META_DEFAULTS } from './lib/seo';
 import { loadStoredPreferences, readLocalPreferences, DEFAULT_PREFERENCES } from './lib/candidatePreferences';
 import type { ArenaLaunchConfig, CandidatePreferences } from './types';
 import type { ExamLaunch } from './components/exam/types';
+import type { TestKind } from './lib/progress';
 
 // Each page is its own download. The dock asks for a page as the pointer reaches it, and the
 // rest arrive while the browser is idle, so a click has nothing left to wait for.
@@ -57,6 +58,8 @@ interface ArenaStats {
   subjectStats: Record<string, { correct: number; total: number }>;
   isRanked?: boolean;
   contextTag?: string;
+  sessionId?: string;
+  sessionKind?: 'drill' | 'practice';
 }
 
 const NO_STATS: ArenaStats = { correct: 0, incorrect: 0, unattempted: 0, totalTimeSeconds: 0, subjectStats: {}, isRanked: true };
@@ -259,9 +262,35 @@ export default function App() {
 
   const startDrill = (config: ArenaLaunchConfig, pillar: { id: string; title: string } | null) => openTab('arena', { pillar, config });
 
-  const openScorecard = (attemptId: string) => {
-    setExamLaunch({ kind: 'result', attemptId });
-    openTab('arena', { pillar: null, config: null });
+  const openScorecard = (id: string, kind: TestKind = 'exam') => {
+    if (kind === 'exam') {
+      setExamLaunch({ kind: 'result', attemptId: id });
+      openTab('arena', { pillar: null, config: null });
+      return;
+    }
+
+    store(RESULTS_KEY, null);
+    setExamLaunch(null);
+    setHeadingTo('arena');
+    const meta = ROUTE_META_DEFAULTS.arena ?? ROUTE_META_DEFAULTS.tracker;
+    updateDocumentMeta(meta);
+    pushPath(meta.canonicalPath || '/arena');
+    startTransition(() => {
+      setTargetPillar(null);
+      setArenaConfig(null);
+      setLegal(null);
+      setResults({
+        stats: {
+          ...NO_STATS,
+          isRanked: kind === 'drill',
+          sessionId: id,
+          sessionKind: kind,
+        },
+        percentile: 0,
+      });
+      setTab('arena');
+      setScreen('results');
+    });
   };
 
   const leaveTest = () => {

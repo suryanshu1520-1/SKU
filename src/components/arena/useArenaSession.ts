@@ -48,6 +48,8 @@ export interface CachedResults {
     subjectStats: Record<string, { correct: number; total: number; missedQuestions?: string[] }>;
     isRanked?: boolean;
     contextTag?: string;
+    sessionId?: string;
+    sessionKind?: 'drill' | 'practice';
   };
   percentile: number;
 }
@@ -120,6 +122,8 @@ interface UseArenaSessionProps {
       subjectStats: Record<string, { correct: number; total: number; missedQuestions?: string[] }>;
       isRanked?: boolean;
       contextTag?: string;
+      sessionId?: string;
+      sessionKind?: 'drill' | 'practice';
     },
     percentile: number
   ) => void;
@@ -930,6 +934,13 @@ export function useArenaSession({
       clearSessionCache();
 
       const resolvedContextTag = arenaConfig?.contextTag || arenaConfig?.title || (targetPillar ? `${targetPillar.title} Review` : undefined);
+      const resolvedSessionId = typeof result.sessionId === 'string' ? result.sessionId : undefined;
+      const resolvedSessionKind: 'drill' | 'practice' =
+        result.sessionKind === 'drill' || result.sessionKind === 'practice'
+          ? result.sessionKind
+          : isRanked
+            ? 'drill'
+            : 'practice';
 
       const resultsToCache: CachedResults = {
         status: 'reviewing',
@@ -941,6 +952,8 @@ export function useArenaSession({
           subjectStats: result.stats.subjectStats,
           isRanked,
           contextTag: resolvedContextTag,
+          sessionId: resolvedSessionId,
+          sessionKind: resolvedSessionKind,
         },
         percentile: result.percentile,
       };
@@ -958,6 +971,8 @@ export function useArenaSession({
           subjectStats: result.stats.subjectStats,
           isRanked,
           contextTag: resolvedContextTag,
+          sessionId: resolvedSessionId,
+          sessionKind: resolvedSessionKind,
         },
         result.percentile
       );

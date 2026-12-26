@@ -11,7 +11,7 @@ const PAGE = 12;
 interface ResultsProps {
   tests: TestRecord[];
   onOpenArena: () => void;
-  onOpenScorecard: (attemptId: string) => void;
+  onOpenScorecard: (id: string, kind: TestKind) => void;
   onExport: () => void;
 }
 

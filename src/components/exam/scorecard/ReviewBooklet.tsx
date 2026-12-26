@@ -3,13 +3,16 @@ import type { ItemResult, PaperItem, SubmitResponse } from '../types';
 import { SUBJECT_LABELS } from '../types';
 import { Booklet } from '../Booklet';
 
+export type ReviewBookletVariant = 'exam' | 'drill';
+
 export interface ReviewBookletProps {
   response: SubmitResponse;
+  variant?: ReviewBookletVariant;
 }
 
 type Filter = 'all' | 'wrong' | 'blank' | 'invalid' | 'circled' | 'revisit';
 
-const FILTERS: readonly { key: Filter; label: string }[] = [
+const EXAM_FILTERS: readonly { key: Filter; label: string }[] = [
   { key: 'all', label: 'All' },
   { key: 'wrong', label: 'Wrong' },
   { key: 'blank', label: 'Blank' },
@@ -18,9 +21,17 @@ const FILTERS: readonly { key: Filter; label: string }[] = [
   { key: 'revisit', label: 'Revisit' },
 ];
 
+const DRILL_FILTERS: readonly { key: Filter; label: string }[] = [
+  { key: 'all', label: 'All' },
+  { key: 'wrong', label: 'Wrong' },
+  { key: 'blank', label: 'Blank' },
+];
+
 const EMPTY_SET: ReadonlySet<string> = Object.freeze(new Set<string>());
 
-export const ReviewBooklet: React.FC<ReviewBookletProps> = ({ response }) => {
+export const ReviewBooklet: React.FC<ReviewBookletProps> = ({ response, variant = 'exam' }) => {
+  const filters = variant === 'drill' ? DRILL_FILTERS : EXAM_FILTERS;
+
   const results = useMemo(() => {
     return Object.fromEntries(
       (response.result.items ?? []).map((item) => [item.qid, item])
@@ -54,6 +65,11 @@ export const ReviewBooklet: React.FC<ReviewBookletProps> = ({ response }) => {
     return wrongCount > 0 ? 'wrong' : 'all';
   });
 
+  const effectiveFilter: Filter =
+    variant === 'drill' && (activeFilter === 'invalid' || activeFilter === 'circled' || activeFilter === 'revisit')
+      ? 'all'
+      : activeFilter;
+
   const [selectedSubject, setSelectedSubject] = useState<string>('all');
 
   const presentSubjects = useMemo(() => {
@@ -79,7 +95,7 @@ export const ReviewBooklet: React.FC<ReviewBookletProps> = ({ response }) => {
       }
 
       // Verdict / action filter
-      switch (activeFilter) {
+      switch (effectiveFilter) {
         case 'wrong':
           return res.verdict === 'wrong';
         case 'blank':
@@ -95,17 +111,17 @@ export const ReviewBooklet: React.FC<ReviewBookletProps> = ({ response }) => {
           return true;
       }
     });
-  }, [response.paper, results, selectedSubject, activeFilter]);
+  }, [response.paper, results, selectedSubject, effectiveFilter]);
 
-  return (
+  const content = (
     <div className="border-t border-border pt-[18px] grid gap-3">
       <h2 className="text-[15px] font-semibold text-primary m-0">Review your paper</h2>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div role="group" aria-label="Filter questions" className="flex flex-wrap gap-1.5">
-          {FILTERS.map((f) => {
+          {filters.map((f) => {
             const count = counts[f.key];
-            const isSelected = activeFilter === f.key;
+            const isSelected = effectiveFilter === f.key;
             const disabled = f.key !== 'all' && count === 0;
 
             return (
@@ -160,6 +176,7 @@ export const ReviewBooklet: React.FC<ReviewBookletProps> = ({ response }) => {
       ) : (
         <Booklet
           mode="review"
+          variant={variant}
           items={visible}
           rules={response.result.rules}
           results={results}
@@ -170,4 +187,14 @@ export const ReviewBooklet: React.FC<ReviewBookletProps> = ({ response }) => {
       )}
     </div>
   );
+
+  if (variant === 'drill') {
+    return (
+      <div className="exam-hall" data-booklet="paper">
+        {content}
+      </div>
+    );
+  }
+
+  return content;
 };

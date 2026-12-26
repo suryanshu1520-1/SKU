@@ -1,6 +1,6 @@
 import { ArrowRight, ChartNoAxesColumn } from 'lucide-react';
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { ENOUGH_QUESTIONS, accuracyIn, bySubject, recentDays, type TestRecord } from '../../lib/progress';
+import { ENOUGH_QUESTIONS, accuracyIn, bySubject, recentDays, type TestKind, type TestRecord } from '../../lib/progress';
 import { AccuracyBar, EmptyState } from '../shared';
 import { Button, Panel, SectionHeading } from '../ui';
 import { shortDate } from './format';
@@ -11,7 +11,7 @@ interface OverviewProps {
   target: number;
   onPractise: (subject: string) => void;
   onOpenArena: () => void;
-  onOpenScorecard: (attemptId: string) => void;
+  onOpenScorecard: (id: string, kind: TestKind) => void;
   onSeeAll: () => void;
 }
 

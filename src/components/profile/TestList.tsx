@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, ChevronDown } from 'lucide-react';
-import { accuracyIn, questionsIn, type TestRecord } from '../../lib/progress';
+import { accuracyIn, questionsIn, type TestKind, type TestRecord } from '../../lib/progress';
 import { AccuracyBar, OutcomeBar } from '../shared';
 import { Button } from '../ui';
 import { longDate, marksText } from './format';
@@ -8,7 +8,7 @@ import { longDate, marksText } from './format';
 const KIND = { drill: 'Timed drill', exam: 'Exam hall', practice: 'Practice' };
 const MISSED_SHOWN = 5;
 
-function Details({ test, onOpenScorecard }: { test: TestRecord; onOpenScorecard: (attemptId: string) => void }) {
+function Details({ test, onOpenScorecard }: { test: TestRecord; onOpenScorecard: (id: string, kind: TestKind) => void }) {
   const [all, setAll] = useState(false);
   const subjects = Object.entries(test.subjects).filter(([, score]) => score.total > 0);
   const missed = subjects.flatMap(([subject, score]) => score.missed.map((question) => ({ subject, question })));
@@ -18,7 +18,7 @@ function Details({ test, onOpenScorecard }: { test: TestRecord; onOpenScorecard:
         {marksText(test.marks)} marks. {test.correct} right, {test.wrong} wrong, {test.blank} blank.
         {test.seconds && ` About ${Math.round(test.seconds / questionsIn(test))} seconds a question.`}
       </p>
-      {test.kind === 'exam' && <Button iconRight={ArrowRight} onClick={() => onOpenScorecard(test.id)}>Open the scorecard</Button>}
+      <Button iconRight={ArrowRight} onClick={() => onOpenScorecard(test.id, test.kind)}>Open the scorecard</Button>
       {subjects.length > 1 && (
         <div className="grid gap-x-10 gap-y-4 sm:grid-cols-2">
           {subjects.map(([name, score]) => <AccuracyBar key={name} label={name} accuracy={(score.correct / score.total) * 100} correctCount={score.correct} totalCount={score.total} />)}
@@ -42,7 +42,7 @@ function Details({ test, onOpenScorecard }: { test: TestRecord; onOpenScorecard:
   );
 }
 
-export function TestList({ tests, onOpenScorecard }: { tests: TestRecord[]; onOpenScorecard: (attemptId: string) => void }) {
+export function TestList({ tests, onOpenScorecard }: { tests: TestRecord[]; onOpenScorecard: (id: string, kind: TestKind) => void }) {
   const [open, setOpen] = useState<string | null>(null);
   return (
     <ul className="divide-y divide-line border-y border-line">

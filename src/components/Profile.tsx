@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CircleAlert } from 'lucide-react';
 import { calculateExamCountdown } from '../lib/candidatePreferences';
-import { accuracyIn, questionsIn, type TestRecord } from '../lib/progress';
+import { accuracyIn, questionsIn, type TestKind, type TestRecord } from '../lib/progress';
 import type { CandidatePreferences } from '../types';
 import CandidateDossierModal from './CandidateDossierModal';
 import { Overview } from './profile/Overview';
@@ -21,7 +21,7 @@ interface ProfileProps {
   onLogout: () => void;
   onPractise: (subject: string) => void;
   onOpenArena: () => void;
-  onOpenScorecard: (attemptId: string) => void;
+  onOpenScorecard: (id: string, kind: TestKind) => void;
   onOpenArticle: (articleId: string) => void;
   onOpenPassage: (thinkerId: string, position: number) => void;
   onSupport: () => void;
@@ -123,7 +123,7 @@ export default function Profile(props: ProfileProps) {
       {message && (
         <div role="status" className="page-enter fixed bottom-24 left-1/2 z-[300] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-md border border-line-strong bg-raised px-4 py-2.5 text-sm text-ink shadow-pop md:bottom-8">{message}</div>
       )}
-      {showCard && <CandidateDossierModal analystId={userId} currentUserId={userId} onClose={() => setShowCard(false)} onViewScorecard={props.onOpenScorecard} />}
+      {showCard && <CandidateDossierModal analystId={userId} currentUserId={userId} onClose={() => setShowCard(false)} onViewScorecard={(attemptId) => props.onOpenScorecard(attemptId, 'exam')} />}
     </div>
   );
 }
