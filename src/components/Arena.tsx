@@ -169,8 +169,8 @@ export default function Arena({
     );
   }
 
-  if (session.isLoading || !session.currentQuestion) return <DrillLoading marking={session.quizSubmitted} />;
+  if (session.isLoading || !session.currentQuestion) return <DrillLoading marking={session.isSubmitting || session.quizSubmitted} />;
 
   const title = arenaConfig?.title || targetPillar?.title || (session.isRanked ? 'Timed drill' : 'Practice');
-  return <DrillScreen session={session} title={title} />;
+  return <DrillScreen session={session} title={title} onRequestLogin={onRequestLogin} />;
 }

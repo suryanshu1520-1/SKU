@@ -2,8 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeSanitize from 'rehype-sanitize';
-import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, Flag, LayoutGrid, Loader2 } from 'lucide-react';
-import { Badge, Button, Dialog, IconButton, Skeleton } from '../ui';
+import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, CircleAlert, Flag, LayoutGrid, Loader2, LogIn, RotateCcw, WifiOff } from 'lucide-react';
+import { Badge, Button, Dialog, IconButton, Notice, Skeleton } from '../ui';
 import { ConceptInsightRenderer } from '../shared/ConceptInsightRenderer';
 import { AnswerOption } from './AnswerOption';
 import { QuestionNavigator } from './QuestionNavigator';
@@ -14,7 +14,23 @@ function clockText(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
-function DrillClock({ pacingMode, locked, timedOut, timeLeft, timeSpent, total }: { pacingMode: PacingMode; locked: boolean; timedOut: boolean; timeLeft: number; timeSpent: number; total: number }) {
+function DrillClock({
+  pacingMode,
+  locked,
+  timedOut,
+  isOffline,
+  timeLeft,
+  timeSpent,
+  total,
+}: {
+  pacingMode: PacingMode;
+  locked: boolean;
+  timedOut: boolean;
+  isOffline?: boolean;
+  timeLeft: number;
+  timeSpent: number;
+  total: number;
+}) {
   if (pacingMode === 'untimed' || locked) {
     return (
       <span className="text-sm text-ink-3">
@@ -22,17 +38,27 @@ function DrillClock({ pacingMode, locked, timedOut, timeLeft, timeSpent, total }
       </span>
     );
   }
-  const urgent = timeLeft <= 5;
-  const low = timeLeft <= total * 0.2;
+  const urgent = !isOffline && timeLeft <= 5;
+  const low = !isOffline && timeLeft <= total * 0.2;
   return (
     <span className="flex items-center gap-3">
+      {isOffline && (
+        <Badge tone="warn" className="hidden sm:inline-flex">
+          <WifiOff className="size-3" aria-hidden="true" />
+          Paused
+        </Badge>
+      )}
       <span className="hidden h-1 w-24 overflow-hidden rounded-full bg-raised sm:block">
         <span
-          className={`block h-full origin-left rounded-full transition-transform duration-1000 ease-linear motion-reduce:transition-none ${urgent ? 'bg-bad' : low ? 'bg-warn' : 'bg-gold'}`}
+          className={`block h-full origin-left rounded-full transition-transform duration-1000 ease-linear motion-reduce:transition-none ${isOffline ? 'bg-warn' : urgent ? 'bg-bad' : low ? 'bg-warn' : 'bg-gold'}`}
           style={{ transform: `scaleX(${Math.max(0, Math.min(1, timeLeft / total))})` }}
         />
       </span>
-      <span className={`text-lg font-semibold leading-none tabular-nums ${urgent ? 'text-bad' : low ? 'text-warn' : 'text-ink'}`} role="timer">
+      <span
+        className={`text-lg font-semibold leading-none tabular-nums ${isOffline ? 'text-warn' : urgent ? 'text-bad' : low ? 'text-warn' : 'text-ink'}`}
+        role="timer"
+        aria-label={isOffline ? `Timer paused at ${clockText(timeLeft)} while offline` : undefined}
+      >
         {clockText(timeLeft)}
       </span>
       <span className="sr-only" aria-live="polite">{urgent && timeLeft === 5 ? '5 seconds left' : ''}</span>
@@ -49,7 +75,15 @@ function Shortcut({ keys, children }: { keys: string; children: React.ReactNode 
   );
 }
 
-export function DrillScreen({ session, title }: { session: ReturnType<typeof useArenaSession>; title: string }) {
+export function DrillScreen({
+  session,
+  title,
+  onRequestLogin,
+}: {
+  session: ReturnType<typeof useArenaSession>;
+  title: string;
+  onRequestLogin?: () => void;
+}) {
   const [showAll, setShowAll] = useState(false);
   const [confirmFinish, setConfirmFinish] = useState(false);
 
@@ -76,6 +110,7 @@ export function DrillScreen({ session, title }: { session: ReturnType<typeof use
 
   const explanation = session.explanationCache[id] || question.ai_insights;
   const loadingExplanation = !!session.loadingExplanationMap[id] && !explanation;
+  const explanationError = session.explanationErrorMap[id];
   const saved = session.savedInsightIds.has(String(id));
   const saving = !!session.bookmarkToggling[String(id)];
   const operator = question.primary_operator ? EXAMINER_OPERATORS[question.primary_operator] : null;
@@ -124,6 +159,7 @@ export function DrillScreen({ session, title }: { session: ReturnType<typeof use
               pacingMode={session.pacingMode}
               locked={locked}
               timedOut={timedOut}
+              isOffline={session.isOffline}
               timeLeft={session.timeLeftMap[id] ?? session.defaultTimeForQuestion}
               timeSpent={session.timeSpentMap[id] || 0}
               total={session.defaultTimeForQuestion}
@@ -136,6 +172,57 @@ export function DrillScreen({ session, title }: { session: ReturnType<typeof use
           <div className="h-full origin-left bg-gold transition-transform duration-200 ease-out-quint" style={{ transform: `scaleX(${done / total})` }} />
         </div>
       </div>
+
+      {session.isOffline && (
+        <Notice tone="warn" icon={WifiOff} role="status" className="mt-4">
+          <span className="font-medium text-ink">Offline — timer paused.</span> Your answers are saved locally and the countdown will resume automatically when your connection returns.
+        </Notice>
+      )}
+
+      {session.submitError && (
+        <Notice tone="bad" icon={CircleAlert} role="alert" className="mt-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-medium text-ink">
+                {session.submitError.kind === 'auth' ? 'Sign in required to submit' : 'Submission could not be completed'}
+              </p>
+              <p className="mt-0.5 text-sm text-ink-2">{session.submitError.message}</p>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              {session.submitError.kind === 'auth' && onRequestLogin && (
+                <Button size="sm" variant="primary" icon={LogIn} onClick={onRequestLogin}>
+                  Sign in to submit
+                </Button>
+              )}
+              <Button
+                size="sm"
+                variant={session.submitError.kind === 'auth' && onRequestLogin ? 'secondary' : 'primary'}
+                icon={RotateCcw}
+                loading={session.isSubmitting}
+                onClick={session.finishTest}
+              >
+                Retry submission
+              </Button>
+            </div>
+          </div>
+        </Notice>
+      )}
+
+      {!session.submitError && session.pendingSubmitReady && (
+        <Notice tone="gold" icon={CircleAlert} role="status" className="mt-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-medium text-ink">Signed in — saved answers ready</p>
+              <p className="mt-0.5 text-sm text-ink-2">All of your answers were preserved. Submit now to receive verified scores.</p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <Button size="sm" variant="primary" icon={RotateCcw} loading={session.isSubmitting} onClick={session.finishTest}>
+                Retry submission
+              </Button>
+            </div>
+          </div>
+        </Notice>
+      )}
 
       <div className="grid items-start gap-12 pt-6 md:pt-8 lg:grid-cols-[minmax(0,1fr)_15.5rem]">
         <div className="min-w-0 max-w-3xl">
@@ -212,7 +299,31 @@ export function DrillScreen({ session, title }: { session: ReturnType<typeof use
                   <Skeleton className="h-4 w-3/4" />
                 </div>
               ) : (
-                <ConceptInsightRenderer content={explanation} fallbackText={question.conceptual_explanation} showBadges />
+                <>
+                  {explanationError && !explanation && (
+                    <Notice tone="bad" icon={CircleAlert} role="alert" className="mb-4">
+                      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                          <p className="font-medium text-ink">Explanation failed to load</p>
+                          <p className="mt-0.5 text-sm text-ink-2">{explanationError}</p>
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          icon={RotateCcw}
+                          loading={!!session.loadingExplanationMap[id]}
+                          onClick={() => session.retryExplanation(id)}
+                          className="shrink-0"
+                        >
+                          Retry explanation
+                        </Button>
+                      </div>
+                    </Notice>
+                  )}
+                  {(explanation || question.conceptual_explanation) && (
+                    <ConceptInsightRenderer content={explanation} fallbackText={question.conceptual_explanation} showBadges />
+                  )}
+                </>
               )}
             </section>
           )}

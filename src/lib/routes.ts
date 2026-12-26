@@ -8,6 +8,8 @@ export interface ResolvedRoute {
   tab: NavTab;
   legal: LegalRoute | null;
   manifesto: boolean;
+  /** True when a non-root path does not match any known Tark route. */
+  notFound: boolean;
   /** An exam hall scorecard opened from a link. */
   scorecardId: string | null;
   /** Null when the page sets its own title, such as a single brief. */
@@ -46,12 +48,14 @@ function briefMeta(path: string): RouteMetaConfig {
 /** Turns an address into the screen it shows. First load and the Back button both use this. */
 export function resolveRoute(pathname: string, search = ''): ResolvedRoute {
   const path = pathname.toLowerCase();
+  const normalizedPath = path.replace(/\/+$/, '') || '/';
   const params = new URLSearchParams(search);
   const route: ResolvedRoute = {
     view: 'landing',
     tab: 'arena',
     legal: null,
     manifesto: false,
+    notFound: false,
     scorecardId: params.get('scorecard') || params.get('attemptId'),
     meta: ROUTE_META_DEFAULTS.home,
   };
@@ -70,5 +74,8 @@ export function resolveRoute(pathname: string, search = ''): ResolvedRoute {
   for (const legal of ['privacy', 'terms', 'refund'] as const) {
     if (path.startsWith(`/${legal}`)) return { ...route, legal, meta: ROUTE_META_DEFAULTS[legal] };
   }
-  return route;
+  if (normalizedPath === '/' || normalizedPath === '/index.html') {
+    return route;
+  }
+  return { ...route, notFound: true, meta: ROUTE_META_DEFAULTS.notFound };
 }

@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, startTransition, lazy, Suspense } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { Compass, Home, Swords } from 'lucide-react';
 import Landing from './components/Landing';
 import Dock from './components/shell/Dock';
 import TopBar from './components/shell/TopBar';
 import TabBar from './components/shell/TabBar';
-import { Button, Dialog, Skeleton } from './components/ui';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { Badge, Button, Dialog, Panel, Skeleton } from './components/ui';
 import { supabase } from './lib/supabase';
 import { NAV_ITEMS, NAV_LETTER_KEYS, runBriefTool, type NavItem, type NavTab } from './lib/navItems';
 import { resolveRoute, type LegalRoute } from './lib/routes';
@@ -105,6 +107,33 @@ function PagePlaceholder() {
   );
 }
 
+function NotFoundView({ pathname, onGoHome, onGoArena }: { pathname: string; onGoHome: () => void; onGoArena: () => void }) {
+  return (
+    <section aria-labelledby="not-found-heading" className="mx-auto grid min-h-[60vh] max-w-lg place-items-center py-10">
+      <Panel className="w-full p-6 md:p-8">
+        <div className="flex items-center gap-2.5">
+          <Compass className="size-5 shrink-0 text-gold" aria-hidden="true" />
+          <Badge tone="gold">404</Badge>
+        </div>
+        <h1 id="not-found-heading" className="mt-4 font-serif text-2xl font-medium tracking-tight text-ink md:text-3xl">
+          Page not found
+        </h1>
+        <p className="mt-2 text-sm leading-relaxed text-ink-2">
+          We couldn&apos;t find a Tark page matching <span className="font-medium text-ink">{pathname}</span>. Check the address or jump back into the app below.
+        </p>
+        <div className="mt-6 flex flex-wrap items-center gap-2.5">
+          <Button variant="primary" icon={Home} onClick={onGoHome}>
+            Go Home
+          </Button>
+          <Button variant="secondary" icon={Swords} onClick={onGoArena}>
+            Open Arena
+          </Button>
+        </div>
+      </Panel>
+    </section>
+  );
+}
+
 export default function App() {
   // Everything the first paint needs is read here, so the right page shows straight away.
   const [first] = useState(() => {
@@ -126,6 +155,7 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>(first.results ? 'results' : first.route.view);
   const [tab, setTab] = useState<NavTab>(first.route.tab);
   const [legal, setLegal] = useState<LegalRoute | null>(first.route.legal);
+  const [notFound, setNotFound] = useState(first.route.notFound);
   const [showManifesto, setShowManifesto] = useState(first.route.manifesto);
   /** Highlights the dock the moment it is clicked, while the next page gets ready behind the current one. */
   const [headingTo, setHeadingTo] = useState<NavItem['id'] | null>(null);
@@ -161,7 +191,7 @@ export default function App() {
   const pinned = dockPinned && !activeTest;
 
   const signedIn = Boolean(userEmail);
-  const pageKey = legal ? 'legal' : screen === 'app' || screen === 'results' ? (tab === 'arena' ? `arena-${screen}` : tab) : screen;
+  const pageKey = notFound ? 'not-found' : legal ? 'legal' : screen === 'app' || screen === 'results' ? (tab === 'arena' ? `arena-${screen}` : tab) : screen;
 
   /* ── Moving between pages ── */
 
@@ -199,6 +229,7 @@ export default function App() {
         setTargetPillar(launch?.pillar ?? null);
         setArenaConfig(launch?.config ?? null);
         if (cached) setResults(cached);
+        setNotFound(false);
         setLegal(null);
         setTab(next);
         setScreen(cached ? 'results' : 'app');
@@ -215,6 +246,7 @@ export default function App() {
     startTransition(() => {
       setTargetPillar(null);
       setArenaConfig(null);
+      setNotFound(false);
       setLegal(null);
       setTab('arena');
       setScreen('landing');
@@ -225,6 +257,7 @@ export default function App() {
     (then?: NavTab) => {
       afterLogin.current = then ? { screen: 'app', tab: then } : { screen: screen === 'login' ? 'landing' : screen, tab };
       startTransition(() => {
+        setNotFound(false);
         setLegal(null);
         setScreen('login');
       });
@@ -237,7 +270,10 @@ export default function App() {
       updateDocumentMeta(ROUTE_META_DEFAULTS[type]);
       if (legal) window.history.replaceState(null, '', `/${type}`);
       else pushPath(`/${type}`);
-      startTransition(() => setLegal(type));
+      startTransition(() => {
+        setNotFound(false);
+        setLegal(type);
+      });
     },
     [legal, pushPath]
   );
@@ -288,6 +324,7 @@ export default function App() {
         setTargetPillar(null);
         setArenaConfig(null);
         if (cached) setResults(cached);
+        setNotFound(route.notFound);
         setLegal(route.legal);
         setShowManifesto(route.manifesto);
         setTab(route.tab);
@@ -427,9 +464,9 @@ export default function App() {
   /* ── Layout ── */
 
   const activeId: NavItem['id'] | null =
-    headingTo ?? (legal || screen === 'login' ? null : screen === 'landing' ? 'home' : tab);
-  const inHall = hallOpen && screen === 'app' && tab === 'arena' && !legal;
-  const fullWidth = !legal && (screen === 'landing' || (screen === 'app' && tab === 'globe'));
+    headingTo ?? (notFound || legal || screen === 'login' ? null : screen === 'landing' ? 'home' : tab);
+  const inHall = hallOpen && screen === 'app' && tab === 'arena' && !legal && !notFound;
+  const fullWidth = !notFound && !legal && (screen === 'landing' || (screen === 'app' && tab === 'globe'));
   const dockSpace = pinned ? 'md:pl-56' : 'md:pl-16';
 
   const mainClass = inHall
@@ -440,6 +477,15 @@ export default function App() {
       }`;
 
   const page = useMemo(() => {
+    if (notFound) {
+      return (
+        <NotFoundView
+          pathname={window.location.pathname}
+          onGoHome={openHome}
+          onGoArena={() => openTab('arena', { pillar: null, config: null })}
+        />
+      );
+    }
     if (legal) {
       return <LegalPage documentType={legal} onClose={openHome} onSelectType={openLegal} />;
     }
@@ -634,7 +680,7 @@ export default function App() {
         );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [legal, screen, tab, signedIn, userEmail, userId, userName, preferences, results, targetPillar, arenaConfig, examLaunch, navOnTop, activeTest]);
+  }, [notFound, legal, screen, tab, signedIn, userEmail, userId, userName, preferences, results, targetPillar, arenaConfig, examLaunch, navOnTop, activeTest]);
 
   return (
     <div className="relative min-h-dvh font-sans text-ink selection:bg-gold selection:text-[#072e63]">
@@ -687,11 +733,18 @@ export default function App() {
 
       <main ref={mainRef} id="main-content" tabIndex={-1} className={mainClass}>
         {/* The boundary sits outside the keyed page, so the current page stays up until the next one is ready. */}
-        <Suspense fallback={fullWidth ? <div className="min-h-dvh" /> : <div className={PAGE_FRAME}><PagePlaceholder /></div>}>
-          <div key={pageKey} className={inHall ? undefined : `page-enter ${fullWidth ? '' : PAGE_FRAME}`}>
-            {page}
-          </div>
-        </Suspense>
+        <ErrorBoundary
+          scope="route"
+          resetKey={pageKey}
+          onNavigateArena={() => openTab('arena', { pillar: null, config: null })}
+          onNavigateHome={openHome}
+        >
+          <Suspense fallback={fullWidth ? <div className="min-h-dvh" /> : <div className={PAGE_FRAME}><PagePlaceholder /></div>}>
+            <div key={pageKey} className={inHall ? undefined : `page-enter ${fullWidth ? '' : PAGE_FRAME}`}>
+              {page}
+            </div>
+          </Suspense>
+        </ErrorBoundary>
       </main>
 
       <AnimatePresence>

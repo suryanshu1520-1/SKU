@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { fetchWithAuth } from '../../lib/api';
 import { supabase } from '../../lib/supabase';
 import staticQuestionsData from '../../data/static-subject-questions.json';
@@ -28,6 +28,15 @@ export interface CachedSession {
   markedForReviewMap?: Record<string, boolean>;
   eliminatedOptionsMap?: Record<string, string[]>;
   pacingMode?: PacingMode;
+  pendingSubmit?: boolean;
+}
+
+export type SubmissionErrorKind = 'auth' | 'network' | 'server';
+
+export interface SubmissionError {
+  kind: SubmissionErrorKind;
+  status?: number;
+  message: string;
 }
 
 export type PacingMode = 'standard' | 'blitz' | 'untimed';
@@ -164,6 +173,11 @@ export function useArenaSession({
   const [timeLeftMap, setTimeLeftMap] = useState<Record<string, number>>({});
   const [timeSpentMap, setTimeSpentMap] = useState<Record<string, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<SubmissionError | null>(null);
+  const [pendingSubmit, setPendingSubmit] = useState(false);
+  const [pendingSubmitReady, setPendingSubmitReady] = useState(false);
+  const [isOffline, setIsOffline] = useState<boolean>(() => (typeof navigator !== 'undefined' ? !navigator.onLine : false));
 
   // Two-Step Lock State
   const [pendingAnswersMap, setPendingAnswersMap] = useState<Record<string, string>>({});
@@ -175,6 +189,7 @@ export function useArenaSession({
   const [explanationCache, setExplanationCache] = useState<Record<string, any>>({});
   const [revealedAnswers, setRevealedAnswers] = useState<Record<string, string>>({});
   const [loadingExplanationMap, setLoadingExplanationMap] = useState<Record<string, boolean>>({});
+  const [explanationErrorMap, setExplanationErrorMap] = useState<Record<string, string>>({});
 
   // Bookmark states
   const [savedInsightIds, setSavedInsightIds] = useState<Set<string>>(new Set());
@@ -187,6 +202,20 @@ export function useArenaSession({
   const [selectedSubjects, setSelectedSubjects] = useState<Set<string>>(new Set());
   const [trainingLength, setTrainingLength] = useState<number>(() => candidatePreferences?.dailyMcqTarget || 25);
   const [loadingSubjects, setLoadingSubjects] = useState(false);
+
+  // Track browser connectivity so timed drills auto-pause while offline and resume when online.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleOnline = () => setIsOffline(false);
+    const handleOffline = () => setIsOffline(true);
+    setIsOffline(!navigator.onLine);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
 
   // Fetch user limits on mount if in intro
   useEffect(() => {
@@ -223,7 +252,47 @@ export function useArenaSession({
     const activeMeta = loadActiveSessionMeta();
     if (activeMeta) {
       const fullCached = loadSessionFromCache();
-      if (fullCached && fullCached.userId === userId && fullCached.questions.length > 0 && !fullCached.quizSubmitted) {
+      const isGuestCached = !fullCached?.userId || fullCached.userId === 'guest' || fullCached.userId === 'anonymous';
+      const matchesUser = fullCached && (fullCached.userId === userId || isGuestCached);
+      if (fullCached && matchesUser && fullCached.questions.length > 0 && !fullCached.quizSubmitted) {
+        if (fullCached.pendingSubmit) {
+          setQuestions(fullCached.questions);
+          setCurrentQuestionIndex(fullCached.currentQuestionIndex);
+          setUserAnswers(fullCached.userAnswers);
+          setTimeouts(fullCached.timeouts);
+          setTimeLeftMap(fullCached.timeLeftMap);
+          setTimeSpentMap(fullCached.timeSpentMap);
+          setQuizSubmitted(false);
+          setExplanationCache(fullCached.explanationCache || {});
+          if (fullCached.revealedAnswers) setRevealedAnswers(fullCached.revealedAnswers);
+          setLoadingExplanationMap({});
+          setExplanationErrorMap({});
+          setSavedInsightIds(new Set(fullCached.savedInsightIds || []));
+          setIsRanked(fullCached.isRanked);
+          if (fullCached.pendingAnswersMap) setPendingAnswersMap(fullCached.pendingAnswersMap);
+          if (fullCached.lockedMap) setLockedMap(fullCached.lockedMap);
+          if (fullCached.markedForReviewMap) setMarkedForReviewMap(fullCached.markedForReviewMap);
+          if (fullCached.eliminatedOptionsMap) setEliminatedOptionsMap(fullCached.eliminatedOptionsMap);
+          if (fullCached.pacingMode) setPacingMode(fullCached.pacingMode);
+          setPendingSubmit(true);
+          const nowSignedIn = Boolean(userId && userId !== 'guest' && userId !== 'anonymous');
+          if (nowSignedIn) {
+            setPendingSubmitReady(true);
+            setSubmitError(null);
+          } else {
+            setPendingSubmitReady(false);
+            setSubmitError({
+              kind: 'auth',
+              status: 401,
+              message: 'Your session expired or you are browsing as a guest. Sign in to submit your saved answers.',
+            });
+          }
+          setErrorMsg('');
+          setIsLoading(false);
+          setArenaPhase('quiz');
+          setCachedSessionAvailable(null);
+          return;
+        }
         if (arenaConfig?.autoStart || (targetPillar && targetPillar.id)) {
           clearSessionCache();
           setCachedSessionAvailable(null);
@@ -246,7 +315,11 @@ export function useArenaSession({
     setQuizSubmitted(cachedSessionAvailable.quizSubmitted);
     setExplanationCache(cachedSessionAvailable.explanationCache || {});
     if (cachedSessionAvailable.revealedAnswers) setRevealedAnswers(cachedSessionAvailable.revealedAnswers);
-    setLoadingExplanationMap(cachedSessionAvailable.loadingExplanationMap || {});
+    setLoadingExplanationMap({});
+    setExplanationErrorMap({});
+    setSubmitError(null);
+    setPendingSubmit(Boolean(cachedSessionAvailable.pendingSubmit));
+    setPendingSubmitReady(false);
     setSavedInsightIds(new Set(cachedSessionAvailable.savedInsightIds || []));
     setIsRanked(cachedSessionAvailable.isRanked);
     if (cachedSessionAvailable.pendingAnswersMap) setPendingAnswersMap(cachedSessionAvailable.pendingAnswersMap);
@@ -275,6 +348,10 @@ export function useArenaSession({
     clearSessionCache();
     setCachedSessionAvailable(null);
     setErrorMsg('');
+    setSubmitError(null);
+    setPendingSubmit(false);
+    setPendingSubmitReady(false);
+    setExplanationErrorMap({});
     setIsRanked(true);
     setIsLoading(true);
     setArenaPhase('quiz');
@@ -288,6 +365,10 @@ export function useArenaSession({
     setArenaPhase('quiz');
     setIsLoading(true);
     setErrorMsg('');
+    setSubmitError(null);
+    setPendingSubmit(false);
+    setPendingSubmitReady(false);
+    setExplanationErrorMap({});
 
     try {
       const targetId = arenaConfig?.targetId || targetPillar?.id || '';
@@ -398,6 +479,10 @@ export function useArenaSession({
     clearSessionCache();
     setCachedSessionAvailable(null);
     setErrorMsg('');
+    setSubmitError(null);
+    setPendingSubmit(false);
+    setPendingSubmitReady(false);
+    setExplanationErrorMap({});
     setIsRanked(false);
     setArenaPhase('quiz');
     setIsLoading(true);
@@ -534,6 +619,7 @@ export function useArenaSession({
   useEffect(() => {
     if (arenaPhase !== 'quiz') return;
     if (questions.length === 0) return;
+    if (quizSubmitted) return;
     saveSessionToCache({
       questions,
       currentQuestionIndex,
@@ -553,6 +639,7 @@ export function useArenaSession({
       markedForReviewMap,
       eliminatedOptionsMap,
       pacingMode,
+      pendingSubmit,
     });
     saveActiveSessionMeta({
       currentQuestionIndex,
@@ -579,6 +666,7 @@ export function useArenaSession({
     markedForReviewMap,
     eliminatedOptionsMap,
     pacingMode,
+    pendingSubmit,
   ]);
 
   useEffect(() => {
@@ -601,9 +689,9 @@ export function useArenaSession({
   const defaultTimeForQuestion =
     pacingMode === 'blitz' ? 20 : pacingMode === 'standard' ? (arenaConfig?.timePerQuestionSeconds || 60) : 999999;
 
-  // Timer interval loop
+  // Timer interval loop (auto-pauses while offline or submitting)
   useEffect(() => {
-    if (arenaPhase !== 'quiz' || isLoading || errorMsg || questions.length === 0 || !currentQuestionId || quizSubmitted) return;
+    if (arenaPhase !== 'quiz' || isLoading || errorMsg || questions.length === 0 || !currentQuestionId || quizSubmitted || isSubmitting || isOffline) return;
 
     const isCurrentlyLocked = !!lockedMap[currentQuestionId];
     if (isCurrentlyLocked) return;
@@ -638,7 +726,75 @@ export function useArenaSession({
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [arenaPhase, currentQuestionId, timeLeftMap, lockedMap, isLoading, errorMsg, questions, quizSubmitted, pacingMode, defaultTimeForQuestion]);
+  }, [arenaPhase, currentQuestionId, timeLeftMap, lockedMap, isLoading, errorMsg, questions, quizSubmitted, isSubmitting, isOffline, pacingMode, defaultTimeForQuestion]);
+
+  const fetchExplanationForQuestion = useCallback(
+    async (questionId: string, questionText: string) => {
+      setExplanationErrorMap((prev) => {
+        if (!(questionId in prev)) return prev;
+        const next = { ...prev };
+        delete next[questionId];
+        return next;
+      });
+      setLoadingExplanationMap((prev) => ({ ...prev, [questionId]: true }));
+
+      try {
+        const res = await fetchWithAuth('/api/explanation', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            question: questionText,
+            questionId,
+            userId,
+          }),
+        });
+
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => null);
+          const msg = errBody?.message || errBody?.error || `Could not load the explanation (HTTP ${res.status}).`;
+          throw new Error(msg);
+        }
+
+        const data = await res.json();
+        if (!data || data.error) {
+          throw new Error(data?.message || data?.error || 'Could not load the explanation.');
+        }
+
+        if (data.correct_option) {
+          setRevealedAnswers((prev) => ({ ...prev, [questionId]: data.correct_option }));
+        }
+        if (data.explanation) {
+          setExplanationCache((prev) => ({ ...prev, [questionId]: data.explanation }));
+          setQuestions((prevQ) =>
+            prevQ.map((q) => (q.id === questionId ? { ...q, ai_insights: data.explanation, is_generated: true } : q))
+          );
+        } else if (!data.correct_option) {
+          throw new Error('Explanation is currently unavailable. Please retry.');
+        }
+      } catch (err) {
+        console.error('Insight fetch failure:', err);
+        const message =
+          err instanceof Error && err.message && !/^Failed to fetch$/i.test(err.message)
+            ? err.message
+            : 'Could not load the explanation. Check your connection and try again.';
+        setExplanationErrorMap((prev) => ({ ...prev, [questionId]: message }));
+      } finally {
+        setLoadingExplanationMap((prev) => ({ ...prev, [questionId]: false }));
+      }
+    },
+    [userId]
+  );
+
+  const retryExplanation = useCallback(
+    (questionId?: string) => {
+      const targetId = questionId || currentQuestionId;
+      if (!targetId) return;
+      const target = questions.find((q) => q.id === targetId);
+      if (!target) return;
+      void fetchExplanationForQuestion(target.id, target.question_text);
+    },
+    [currentQuestionId, questions, fetchExplanationForQuestion]
+  );
 
   // AI Conceptual Insights loop
   useEffect(() => {
@@ -655,38 +811,22 @@ export function useArenaSession({
         return;
       }
 
-      if (explanationCache[currentQuestionId] || loadingExplanationMap[currentQuestionId]) return;
+      if (explanationCache[currentQuestionId] || loadingExplanationMap[currentQuestionId] || explanationErrorMap[currentQuestionId]) return;
 
-      setLoadingExplanationMap((prev) => ({ ...prev, [currentQuestionId]: true }));
-
-      fetchWithAuth('/api/explanation', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          question: currentQuestion.question_text,
-          questionId: currentQuestionId,
-          userId,
-        }),
-      })
-        .then((res) => res.json())
-        .then((data) => {
-          if (!data) return;
-          if (data.correct_option) {
-            setRevealedAnswers((prev) => ({ ...prev, [currentQuestionId]: data.correct_option }));
-          }
-          if (data.explanation) {
-            setExplanationCache((prev) => ({ ...prev, [currentQuestionId]: data.explanation }));
-            setQuestions((prevQ) =>
-              prevQ.map((q) => (q.id === currentQuestionId ? { ...q, ai_insights: data.explanation, is_generated: true } : q))
-            );
-          }
-        })
-        .catch((err) => console.error('Insight fetch failure:', err))
-        .finally(() => {
-          setLoadingExplanationMap((prev) => ({ ...prev, [currentQuestionId]: false }));
-        });
+      void fetchExplanationForQuestion(currentQuestionId, currentQuestion.question_text);
     }
-  }, [arenaPhase, currentQuestionId, lockedMap, timeouts, quizSubmitted, currentQuestion, explanationCache, loadingExplanationMap, userId]);
+  }, [
+    arenaPhase,
+    currentQuestionId,
+    lockedMap,
+    timeouts,
+    quizSubmitted,
+    currentQuestion,
+    explanationCache,
+    loadingExplanationMap,
+    explanationErrorMap,
+    fetchExplanationForQuestion,
+  ]);
 
   const handleSelect = (key: string) => {
     if (!currentQuestionId) return;
@@ -794,8 +934,13 @@ export function useArenaSession({
     setTimeLeftMap({});
     setTimeSpentMap({});
     setQuizSubmitted(false);
+    setIsSubmitting(false);
+    setSubmitError(null);
+    setPendingSubmit(false);
+    setPendingSubmitReady(false);
     setExplanationCache({});
     setLoadingExplanationMap({});
+    setExplanationErrorMap({});
     setSavedInsightIds(new Set());
     setPendingAnswersMap({});
     setLockedMap({});
@@ -852,44 +997,38 @@ export function useArenaSession({
     }
   };
 
-  const finishArena = async () => {
-    setIsLoading(true);
-    setQuizSubmitted(true);
+  const clearSubmitError = () => {
+    setSubmitError(null);
+    setPendingSubmitReady(false);
+  };
 
-    let correctCount = 0;
-    let incorrectCount = 0;
-    let unattemptedCount = 0;
+  const finishArena = async () => {
+    if (isSubmitting) return;
+    setSubmitError(null);
+    setPendingSubmitReady(false);
+    setIsSubmitting(true);
+    setIsLoading(true);
+
     let totalTime = 0;
-    const finalSubjectStats: Record<string, { correct: number; total: number; missedQuestions: string[] }> = {};
+    const subjectTotals: Record<string, { correct: number; total: number; missedQuestions: string[] }> = {};
 
     // An answer picked on the last question counts even if it was never checked.
     const pendingHere = currentQuestionId ? pendingAnswersMap[currentQuestionId] : undefined;
-    const answers = currentQuestionId && pendingHere && !userAnswers[currentQuestionId] && !timeouts[currentQuestionId]
-      ? { ...userAnswers, [currentQuestionId]: pendingHere }
-      : userAnswers;
+    const answers =
+      currentQuestionId && pendingHere && !userAnswers[currentQuestionId] && !timeouts[currentQuestionId]
+        ? { ...userAnswers, [currentQuestionId]: pendingHere }
+        : userAnswers;
+
+    if (answers !== userAnswers) {
+      setUserAnswers(answers);
+    }
 
     questions.forEach((q) => {
-      const selected = answers[q.id];
-      const revealedKey = revealedAnswers[q.id]?.trim();
-      const isCorrect = selected && revealedKey ? selected === revealedKey : false;
       const subj = q.subject_category || 'CORE';
-
-      if (!finalSubjectStats[subj]) {
-        finalSubjectStats[subj] = { correct: 0, total: 0, missedQuestions: [] };
+      if (!subjectTotals[subj]) {
+        subjectTotals[subj] = { correct: 0, total: 0, missedQuestions: [] };
       }
-      finalSubjectStats[subj].total += 1;
-
-      if (!selected) {
-        unattemptedCount += 1;
-        if (q.question_text) finalSubjectStats[subj].missedQuestions.push(q.question_text);
-      } else if (isCorrect) {
-        correctCount += 1;
-        finalSubjectStats[subj].correct += 1;
-      } else {
-        incorrectCount += 1;
-        if (q.question_text) finalSubjectStats[subj].missedQuestions.push(q.question_text);
-      }
-
+      subjectTotals[subj].total += 1;
       totalTime += timeSpentMap[q.id] || 0;
     });
 
@@ -913,7 +1052,7 @@ export function useArenaSession({
             id: q.id,
             subject_category: q.subject_category,
           })),
-          subjectStats: finalSubjectStats,
+          subjectStats: subjectTotals,
           totalTimeSeconds: totalTime,
           isRanked,
           eliminatedOptions: eliminatedOptionsMap,
@@ -921,12 +1060,43 @@ export function useArenaSession({
         }),
       });
 
+      if (response.status === 401) {
+        const errData = await response.json().catch(() => ({}));
+        setPendingSubmit(true);
+        saveSessionToCache({ userAnswers: answers, pendingSubmit: true, quizSubmitted: false });
+        setSubmitError({
+          kind: 'auth',
+          status: 401,
+          message:
+            errData.message ||
+            'Your session expired or you are browsing as a guest. Sign in to submit your saved answers without losing progress.',
+        });
+        setIsSubmitting(false);
+        setIsLoading(false);
+        return;
+      }
+
       if (!response.ok) {
         const errData = await response.json().catch(() => ({ error: 'Server non-JSON response' }));
-        throw new Error(errData.error || `Server responded with ${response.status}`);
+        setSubmitError({
+          kind: 'server',
+          status: response.status,
+          message:
+            errData.message ||
+            errData.error ||
+            `Submission failed (HTTP ${response.status}). Your answers are saved locally — please retry.`,
+        });
+        setIsSubmitting(false);
+        setIsLoading(false);
+        return;
       }
 
       const result = await response.json();
+      setQuizSubmitted(true);
+      setIsSubmitting(false);
+      setPendingSubmit(false);
+      setPendingSubmitReady(false);
+      setSubmitError(null);
       clearSessionCache();
 
       const resolvedContextTag = arenaConfig?.contextTag || arenaConfig?.title || (targetPillar ? `${targetPillar.title} Review` : undefined);
@@ -962,23 +1132,16 @@ export function useArenaSession({
         result.percentile
       );
     } catch (err: any) {
-      console.error(err);
-      clearSessionCache();
-
-      const fallbackContextTag = arenaConfig?.contextTag || arenaConfig?.title || (targetPillar ? `${targetPillar.title} Review` : undefined);
-
-      onComplete(
-        {
-          correct: correctCount,
-          incorrect: incorrectCount,
-          unattempted: unattemptedCount,
-          totalTimeSeconds: totalTime,
-          subjectStats: finalSubjectStats,
-          isRanked,
-          contextTag: fallbackContextTag,
-        },
-        0
-      );
+      console.error('Quiz submission network error:', err);
+      const offlineNow = isOffline || (typeof navigator !== 'undefined' && !navigator.onLine);
+      setSubmitError({
+        kind: 'network',
+        message: offlineNow
+          ? 'You appear to be offline. Your answers are saved locally — reconnect and retry submission.'
+          : 'Could not reach the server. Your answers are saved locally — check your connection and retry submission.',
+      });
+      setIsSubmitting(false);
+      setIsLoading(false);
     }
   };
 
@@ -1093,11 +1256,18 @@ export function useArenaSession({
     timeLeftMap,
     timeSpentMap,
     quizSubmitted,
+    isSubmitting,
+    submitError,
+    clearSubmitError,
+    pendingSubmitReady,
+    isOffline,
     pendingAnswersMap,
     lockedMap,
     explanationCache,
     revealedAnswers,
     loadingExplanationMap,
+    explanationErrorMap,
+    retryExplanation,
     savedInsightIds,
     bookmarkToggling,
     toastMsg,
