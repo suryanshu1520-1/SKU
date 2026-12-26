@@ -153,28 +153,29 @@ export function resolveSyllabusNodeTarget(nodeId?: string, subject?: string): No
   }
 
   // Exact/prefix syllabus taxonomy resolution (matches src/lib/article-classification.ts)
-  if (normalizedNode.startsWith("GS1.CUL")) {
-    return {
-      isCurrentAffairs: false,
-      staticSubjects: ["Art and Culture", "Ancient and Medieval Indian History"],
-      pyqSubject: "Art and Culture",
-    };
-  }
-  if (normalizedNode.startsWith("GS1.HIS")) {
-    return {
-      isCurrentAffairs: false,
-      staticSubjects: ["Modern Indian History", "Ancient and Medieval Indian History", "History", "Art and Culture"],
-      pyqSubject: "History",
-    };
-  }
-  if (normalizedNode.startsWith("GS1.GEO")) {
-    return {
-      isCurrentAffairs: false,
-      staticSubjects: ["Geography", "Geography & Agriculture"],
-      pyqSubject: "Geography",
-    };
-  }
-  if (normalizedNode.startsWith("GS1")) {
+  const [paper, domain = "", subtopic = ""] = normalizedNode.split(".");
+  if (paper === "GS1") {
+    if (domain === "CUL") {
+      return {
+        isCurrentAffairs: false,
+        staticSubjects: ["Art and Culture", "Ancient and Medieval Indian History"],
+        pyqSubject: "Art and Culture",
+      };
+    }
+    if (domain === "HIS") {
+      return {
+        isCurrentAffairs: false,
+        staticSubjects: ["Modern Indian History", "Ancient and Medieval Indian History", "History", "Art and Culture"],
+        pyqSubject: "History",
+      };
+    }
+    if (domain === "GEO") {
+      return {
+        isCurrentAffairs: false,
+        staticSubjects: ["Geography", "Geography & Agriculture"],
+        pyqSubject: "Geography",
+      };
+    }
     return {
       isCurrentAffairs: false,
       staticSubjects: [
@@ -188,66 +189,66 @@ export function resolveSyllabusNodeTarget(nodeId?: string, subject?: string): No
       pyqSubject: "History",
     };
   }
-  if (normalizedNode.startsWith("GS2.IR")) {
-    return {
-      isCurrentAffairs: false,
-      staticSubjects: ["World Affairs (International Relations)", "Indian Polity & Governance"],
-      pyqSubject: "International Relations",
-    };
-  }
-  if (normalizedNode.startsWith("GS2.POL") || normalizedNode.startsWith("GS2.GOV") || normalizedNode.startsWith("GS2.SOCJ") || normalizedNode.startsWith("GS2")) {
+  if (paper === "GS2") {
+    if (domain === "IR") {
+      return {
+        isCurrentAffairs: false,
+        staticSubjects: ["World Affairs (International Relations)", "Indian Polity & Governance"],
+        pyqSubject: "International Relations",
+      };
+    }
     return {
       isCurrentAffairs: false,
       staticSubjects: ["Indian Polity", "Indian Polity & Governance", "Polity"],
       pyqSubject: "Polity",
     };
   }
-  if (normalizedNode.startsWith("GS3.ECO.BANKING")) {
-    return {
-      isCurrentAffairs: false,
-      staticSubjects: ["Indian Economy", "Economics"],
-      pyqSubject: "Economy",
-      pyqQuery: "RBI banking monetary",
-    };
-  }
-  if (normalizedNode.startsWith("GS3.ECO.TRADE")) {
-    return {
-      isCurrentAffairs: false,
-      staticSubjects: ["Indian Economy", "Economics"],
-      pyqSubject: "Economy",
-      pyqQuery: "trade export",
-    };
-  }
-  if (normalizedNode.startsWith("GS3.ECO")) {
-    return {
-      isCurrentAffairs: false,
-      staticSubjects: ["Indian Economy", "Economics"],
-      pyqSubject: "Economy",
-    };
-  }
-  if (normalizedNode.startsWith("GS3.AGRI")) {
-    return {
-      isCurrentAffairs: false,
-      staticSubjects: ["Geography & Agriculture", "Indian Economy", "Environment & Ecology"],
-      pyqSubject: "Geography",
-      pyqQuery: "agriculture crop",
-    };
-  }
-  if (normalizedNode.startsWith("GS3.ENV") || normalizedNode.startsWith("GS3.DIS")) {
-    return {
-      isCurrentAffairs: false,
-      staticSubjects: ["Environment", "Environment & Ecology"],
-      pyqSubject: "Environment",
-    };
-  }
-  if (normalizedNode.startsWith("GS3.SCI") || normalizedNode.startsWith("GS3.SEC")) {
-    return {
-      isCurrentAffairs: false,
-      staticSubjects: ["Science and Technology", "Science & Technology"],
-      pyqSubject: "Science",
-    };
-  }
-  if (normalizedNode.startsWith("GS3")) {
+  if (paper === "GS3") {
+    if (domain === "ECO") {
+      if (subtopic === "BANKING") {
+        return {
+          isCurrentAffairs: false,
+          staticSubjects: ["Indian Economy", "Economics"],
+          pyqSubject: "Economy",
+          pyqQuery: "RBI banking monetary",
+        };
+      }
+      if (subtopic === "TRADE") {
+        return {
+          isCurrentAffairs: false,
+          staticSubjects: ["Indian Economy", "Economics"],
+          pyqSubject: "Economy",
+          pyqQuery: "trade export",
+        };
+      }
+      return {
+        isCurrentAffairs: false,
+        staticSubjects: ["Indian Economy", "Economics"],
+        pyqSubject: "Economy",
+      };
+    }
+    if (domain === "AGRI") {
+      return {
+        isCurrentAffairs: false,
+        staticSubjects: ["Geography & Agriculture", "Indian Economy", "Environment & Ecology"],
+        pyqSubject: "Geography",
+        pyqQuery: "agriculture crop",
+      };
+    }
+    if (domain === "ENV" || domain === "DIS") {
+      return {
+        isCurrentAffairs: false,
+        staticSubjects: ["Environment", "Environment & Ecology"],
+        pyqSubject: "Environment",
+      };
+    }
+    if (domain === "SCI" || domain === "SEC") {
+      return {
+        isCurrentAffairs: false,
+        staticSubjects: ["Science and Technology", "Science & Technology"],
+        pyqSubject: "Science",
+      };
+    }
     return {
       isCurrentAffairs: false,
       staticSubjects: [
@@ -261,7 +262,7 @@ export function resolveSyllabusNodeTarget(nodeId?: string, subject?: string): No
       pyqSubject: "Economy",
     };
   }
-  if (normalizedNode.startsWith("GS4")) {
+  if (paper === "GS4") {
     return {
       isCurrentAffairs: false,
       staticSubjects: ["Indian Polity & Governance", "Indian Polity"],
