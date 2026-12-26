@@ -109,6 +109,17 @@ const PIB: SourceAdapter = {
   },
 };
 
+/**
+ * The PRS blog page links its whole archive, back to 2009, and most posts show no
+ * date we can read. A post without a recent date is skipped: saving it would file
+ * an old post under today.
+ */
+export function isRecentPrsPost(date: string | undefined, now = new Date()): boolean {
+  if (!date) return false;
+  const age = now.getTime() - new Date(date).getTime();
+  return age > -2 * 86_400_000 && age < 60 * 86_400_000;
+}
+
 // ============================================================
 // PRS Legislative Research — RSS + blog listing, content in `.top_content` & `.field--name-body`
 // ============================================================
@@ -179,12 +190,9 @@ const PRS: SourceAdapter = {
         $('meta[name="publication_date"]').attr('content') ||
         $('.date').first().text().trim() ||
         $('time').attr('datetime');
-      if (metaDate) {
-        const parsedYear = new Date(metaDate).getFullYear();
-        if (parsedYear && parsedYear < 2025) {
-          return null; // Skip historical PRS dispatches (< 2025)
-        }
-      }
+      if (!isRecentPrsPost(metaDate || ref.pubDate)) return null;
+    } else {
+      return null; // No page, no date
     }
 
     const body = await extractFromUrl(ref.url, [

@@ -1,7 +1,9 @@
 name: Radar Daily
+# Paused: every scheduled run since 22 Oct 2026 was refused by the database, because the service
+# role has no grants on the radar tables. Put the schedule back once the grants exist:
+#   schedule:
+#     - cron: '0 3 * * *'   # after the 02:30 UTC ingest run
 on:
-  schedule:
-    - cron: '0 3 * * *'   # after the 02:30 UTC ingest run
   workflow_dispatch:
 jobs:
   radar:

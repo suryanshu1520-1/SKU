@@ -38,7 +38,8 @@ Tark 1.0 is organized into three primary tiers:
 - **[`Arena.tsx`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/Arena.tsx)**: High-speed timed quiz environment with keyboard shortcuts, timer countdown, question matrix, and instant submission.
 - **[`Autopsy.tsx`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/Autopsy.tsx)**: In-depth post-exam diagnostic review highlighting correct/incorrect answers, AI explanations, and performance scorecards.
 - **[`CurrentAffairs.tsx`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/CurrentAffairs.tsx)**: Filterable feed of synthesized daily news and PIB press releases, categorized by ministry and topic, with batch-resolved policy lineage chips.
-- **[`Observatory.tsx`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/Observatory.tsx)** & **[`radar-v2/RadarV2Panel.tsx`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/observatory/radar-v2/RadarV2Panel.tsx)**: Policy Radar Lineage Engine interface with lane stages, Kaplan–Meier lifecycle gaps, mutation diffs, surging syllabus nodes, and verified Boss MCQs.
+- **[`Observatory.tsx`](../src/components/Observatory.tsx)**: Past questions, common topics, traps, guessing and pacing.
+- **[`policy-story/PolicyStory.tsx`](../src/components/policy-story/PolicyStory.tsx)**: "The story so far", shown in Daily Brief stories that match a file in [`src/data/policy-files.ts`](../src/data/policy-files.ts). Matching is in [`src/lib/policy-files.ts`](../src/lib/policy-files.ts). It replaced the Policy Radar page in December 2026.
 - **[`Leaderboard.tsx`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/Leaderboard.tsx)**: Global rankings, user percentiles, XP metrics, and streak status.
 - **[`Profile.tsx`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/Profile.tsx)**: User account details, membership tier status, bookmarks archive, and upgrade triggers.
 

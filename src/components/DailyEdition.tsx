@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
 import { fetchWithAuth } from '../lib/api';
 import { ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, CircleCheck } from 'lucide-react';
-import { RadarCardExtras } from './radar/RadarCardExtras';
+import { PolicyStoryLink } from './policy-story/PolicyStory';
 import { SourceAnchor, GroundingBadge, ContestedCard, type VerifiedClaim, type ContestedClaim } from './TrustUI';
 import { ConceptInsightRenderer, EmptyState } from './shared';
 import { AnswerOption } from './arena/AnswerOption';
@@ -306,7 +306,6 @@ export default function DailyEdition({ onOpenArenaQuiz, onBrowse }: DailyEdition
                     {classification.primary && <span>{classification.primary.paper}, {classification.primary.topic}</span>}
                     {others > 0 && <Badge>{others === 1 ? '1 more source' : `${others} more sources`}</Badge>}
                     <GroundingBadge grounding={s.grounding} verificationMethod={s.verification_method} source={item.source} sourceUrl={item.url} />
-                    <RadarCardExtras dispatchId={item.id} nodeId={item.node_id} variant="edition" />
                   </div>
                   <h3 className={`mt-2 font-serif text-xl font-medium leading-snug text-balance ${isRead ? 'text-ink-2' : 'text-ink'}`}>
                     {compact ? (
@@ -334,9 +333,12 @@ export default function DailyEdition({ onOpenArenaQuiz, onBrowse }: DailyEdition
                     </>
                   )}
                   <div className="mt-4 flex items-center justify-between gap-3">
-                    <Button size="sm" variant={isRead ? 'quiet' : 'secondary'} icon={Check} aria-pressed={isRead} onClick={() => toggleRead(item.url)} className={isRead ? '-ml-3 text-good' : ''}>
-                      {isRead ? 'Read' : 'Mark as read'}
-                    </Button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button size="sm" variant={isRead ? 'quiet' : 'secondary'} icon={Check} aria-pressed={isRead} onClick={() => toggleRead(item.url)} className={isRead ? '-ml-3 text-good' : ''}>
+                        {isRead ? 'Read' : 'Mark as read'}
+                      </Button>
+                      <PolicyStoryLink item={item} />
+                    </div>
                     {item.url && (
                       <a href={item.url} target="_blank" rel="noopener noreferrer" className="tap inline-flex items-center gap-1 text-ui">
                         Original <ArrowUpRight className="size-3.5" />

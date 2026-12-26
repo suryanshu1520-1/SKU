@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import GuessCalculator from './observatory/GuessCalculator';
 import PastQuestions from './observatory/PastQuestions';
-import PolicyRippleRadar from './observatory/PolicyRippleRadar';
 import TimeAndMains from './observatory/TimeAndMains';
 import TopicList from './observatory/TopicList';
 import TrapGuide from './observatory/TrapGuide';
@@ -13,7 +12,7 @@ interface ObservatoryProps {
 }
 
 // The ids are in shared links, so they stay as they were first published.
-type ObservatoryTab = 'vault' | 'calculator' | 'matrix' | 'traps' | 'pacing' | 'ripple';
+type ObservatoryTab = 'vault' | 'calculator' | 'matrix' | 'traps' | 'pacing';
 
 const TABS: Array<TabItem<ObservatoryTab>> = [
   { id: 'vault', label: 'Past questions' },
@@ -21,7 +20,6 @@ const TABS: Array<TabItem<ObservatoryTab>> = [
   { id: 'traps', label: 'Traps' },
   { id: 'calculator', label: 'When to guess' },
   { id: 'pacing', label: 'Time and Mains' },
-  { id: 'ripple', label: 'Policy Radar' },
 ];
 
 function tabFromUrl(): ObservatoryTab {
@@ -62,7 +60,6 @@ export default function Observatory({ onNavigateArena, onLaunchPractice }: Obser
         {tab === 'traps' && <TrapGuide />}
         {tab === 'calculator' && <GuessCalculator />}
         {tab === 'pacing' && <TimeAndMains />}
-        {tab === 'ripple' && <PolicyRippleRadar />}
       </div>
     </div>
   );
