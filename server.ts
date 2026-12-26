@@ -38,6 +38,12 @@ import {
   examAttemptsHandler,
   examResultHandler,
 } from "./server-lib/exam/handlers.js";
+import {
+  pyqYearsHandler,
+  pyqSessionHandler,
+  pyqRevealHandler,
+  pyqGradeHandler,
+} from "./server-lib/pyq-session.js";
 
 function cleanEnvValue(val: any): string {
   if (typeof val !== 'string') return '';
@@ -204,6 +210,12 @@ async function startServer() {
   app.post("/api/exam/submit", examSubmitHandler);
   app.get("/api/exam/attempts", examAttemptsHandler);
   app.get("/api/exam/result", examResultHandler);
+
+  app.get("/api/pyq-session/years", pyqYearsHandler);
+  app.get("/api/pyq-session", pyqSessionHandler);
+  app.post("/api/pyq-session", pyqSessionHandler);
+  app.post("/api/pyq-session/reveal", pyqRevealHandler);
+  app.post("/api/pyq-session/grade", pyqGradeHandler);
 
   app.post("/api/auth/register", registerLimiter, async (req, res) => {
     const { email, password, name } = req.body;

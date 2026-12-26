@@ -146,6 +146,7 @@ export default function Arena({
         onStartTargetedDrill={session.handleStartTargetedDrill}
         onStartTimedDrill={session.startTimedDrill}
         onStartPractice={session.startTraining}
+        onStartPyqSession={session.startPyqSession}
       />
     );
   }
@@ -171,6 +172,6 @@ export default function Arena({
 
   if (session.isLoading || !session.currentQuestion) return <DrillLoading marking={session.quizSubmitted} />;
 
-  const title = arenaConfig?.title || targetPillar?.title || (session.isRanked ? 'Timed drill' : 'Practice');
+  const title = session.sessionTitle || arenaConfig?.title || targetPillar?.title || (session.isRanked ? 'Timed drill' : 'Practice');
   return <DrillScreen session={session} title={title} />;
 }

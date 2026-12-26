@@ -545,23 +545,66 @@ export default function App() {
                 null
               )
             }
-            onLaunchPractice={(subject) =>
+            onLaunchPractice={(subjectOrFilter) => {
+              if (typeof subjectOrFilter === 'string') {
+                startDrill(
+                  {
+                    mode: 'topic_drill',
+                    title: `${subjectOrFilter} drill`,
+                    subtitle: '10 questions from past papers',
+                    targetId: subjectOrFilter,
+                    questionCount: 10,
+                    isRanked: false,
+                    timePerQuestionSeconds: 60,
+                    autoStart: true,
+                    contextTag: `${subjectOrFilter} Practice`,
+                    originTab: 'observatory',
+                  },
+                  { id: subjectOrFilter, title: subjectOrFilter }
+                );
+                return;
+              }
+
+              const subject = subjectOrFilter.subject || 'All';
+              const range = subjectOrFilter.range || '2011-2025';
+              const format = subjectOrFilter.format || 'All';
+              const count = subjectOrFilter.count || 10;
+              const isSingleYear = /^\d{4}$/.test(range);
+              const titleParts = [
+                subject !== 'All' ? subject : 'Prelims',
+                isSingleYear ? range : null,
+                'PYQ drill',
+              ].filter(Boolean);
+              const subtitleParts = [
+                range !== 'All' ? range : '2000–2025',
+                format !== 'All' ? format : null,
+                'Verified UPSC Prelims PYQs',
+              ].filter(Boolean);
+
               startDrill(
                 {
-                  mode: 'topic_drill',
-                  title: `${subject} drill`,
-                  subtitle: '10 questions from past papers',
-                  targetId: subject,
-                  questionCount: 10,
+                  mode: 'pyq_drill',
+                  title: titleParts.join(' '),
+                  subtitle: subtitleParts.join(' · '),
+                  targetId: subject !== 'All' ? subject : undefined,
+                  questionCount: count,
                   isRanked: false,
                   timePerQuestionSeconds: 60,
                   autoStart: true,
-                  contextTag: `${subject} Practice`,
+                  contextTag: titleParts.join(' '),
                   originTab: 'observatory',
+                  pyqFilters: {
+                    subject,
+                    era: range,
+                    year: isSingleYear ? Number(range) : undefined,
+                    cognitiveType: format,
+                    q: subjectOrFilter.search,
+                    sessionType: 'drill',
+                  },
                 },
-                { id: subject, title: subject }
-              )
-            }
+                subject !== 'All' ? { id: subject, title: subject } : null
+              );
+            }}
           />
         );
       case 'library':

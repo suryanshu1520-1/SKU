@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { fetchWithAuth } from '../../lib/api';
 import { supabase } from '../../lib/supabase';
 import staticQuestionsData from '../../data/static-subject-questions.json';
@@ -28,9 +28,25 @@ export interface CachedSession {
   markedForReviewMap?: Record<string, boolean>;
   eliminatedOptionsMap?: Record<string, string[]>;
   pacingMode?: PacingMode;
+  paperTimeLeft?: number | null;
+  paperTotalSeconds?: number | null;
+  sessionTitle?: string | null;
+  sessionSource?: 'default' | 'pyq_drill' | 'pyq_paper';
 }
 
 export type PacingMode = 'standard' | 'blitz' | 'untimed';
+
+export interface PyqSessionRequest {
+  mode: 'drill' | 'paper';
+  subject?: string;
+  year?: number | string;
+  era?: string;
+  cognitiveType?: string;
+  q?: string;
+  count?: number;
+  pacingMode?: PacingMode;
+  title?: string;
+}
 
 export interface ActiveSessionMeta {
   currentQuestionIndex: number;
@@ -188,6 +204,14 @@ export function useArenaSession({
   const [trainingLength, setTrainingLength] = useState<number>(() => candidatePreferences?.dailyMcqTarget || 25);
   const [loadingSubjects, setLoadingSubjects] = useState(false);
 
+  // PYQ corpus session state (year papers use a single paper-wide countdown clock)
+  const [paperTimeLeft, setPaperTimeLeft] = useState<number | null>(null);
+  const [paperTotalSeconds, setPaperTotalSeconds] = useState<number | null>(null);
+  const [sessionTitle, setSessionTitle] = useState<string | null>(null);
+  const [sessionSource, setSessionSource] = useState<'default' | 'pyq_drill' | 'pyq_paper'>('default');
+  const autoStartedConfigRef = useRef<ArenaLaunchConfig | null>(null);
+  const finishArenaRef = useRef<(() => void) | null>(null);
+
   // Fetch user limits on mount if in intro
   useEffect(() => {
     if (arenaPhase === 'intro' && userId) {
@@ -254,6 +278,10 @@ export function useArenaSession({
     if (cachedSessionAvailable.markedForReviewMap) setMarkedForReviewMap(cachedSessionAvailable.markedForReviewMap);
     if (cachedSessionAvailable.eliminatedOptionsMap) setEliminatedOptionsMap(cachedSessionAvailable.eliminatedOptionsMap);
     if (cachedSessionAvailable.pacingMode) setPacingMode(cachedSessionAvailable.pacingMode);
+    setPaperTimeLeft(cachedSessionAvailable.paperTimeLeft ?? null);
+    setPaperTotalSeconds(cachedSessionAvailable.paperTotalSeconds ?? null);
+    setSessionTitle(cachedSessionAvailable.sessionTitle ?? null);
+    setSessionSource(cachedSessionAvailable.sessionSource ?? 'default');
     setErrorMsg('');
     setIsLoading(false);
     setArenaPhase('quiz');
@@ -276,15 +304,124 @@ export function useArenaSession({
     setCachedSessionAvailable(null);
     setErrorMsg('');
     setIsRanked(true);
+    setPaperTimeLeft(null);
+    setPaperTotalSeconds(null);
+    setSessionTitle(null);
+    setSessionSource('default');
     setIsLoading(true);
     setArenaPhase('quiz');
   };
 
+  /** Verified PYQ corpus drill or full official year paper (2011–2025). */
+  const startPyqSession = async (request: PyqSessionRequest) => {
+    clearSessionCache();
+    setCachedSessionAvailable(null);
+    setErrorMsg('');
+    setIsRanked(false);
+    setQuizSubmitted(false);
+    setCurrentQuestionIndex(0);
+    setUserAnswers({});
+    setTimeouts({});
+    setTimeLeftMap({});
+    setTimeSpentMap({});
+    setPendingAnswersMap({});
+    setLockedMap({});
+    setMarkedForReviewMap({});
+    setEliminatedOptionsMap({});
+    setExplanationCache({});
+    setRevealedAnswers({});
+    setLoadingExplanationMap({});
+
+    const nextPacing = request.pacingMode ?? pacingMode;
+    if (request.pacingMode) {
+      setPacingMode(request.pacingMode);
+    }
+
+    setArenaPhase('quiz');
+    setIsLoading(true);
+
+    try {
+      const response = await fetchWithAuth('/api/pyq-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode: request.mode,
+          subject: request.subject || 'All',
+          year: request.year,
+          era: request.era,
+          cognitiveType: request.cognitiveType || 'All',
+          q: request.q,
+          count: request.count,
+        }),
+      });
+
+      if (!response.ok) throw new Error(`Server returned status code ${response.status}`);
+      const data = await response.json();
+      if (data.error) throw new Error(data.error);
+
+      const questionsList: Question[] = data.questions || [];
+      if (questionsList.length === 0) {
+        setErrorMsg('No verified Prelims PYQs match these filters. Try widening the year range or question type.');
+        setArenaPhase('intro');
+        return;
+      }
+
+      const isPaper = request.mode === 'paper';
+      const resolvedTitle =
+        request.title ||
+        (isPaper && request.year
+          ? `UPSC Prelims ${request.year} Paper`
+          : `${request.subject && request.subject !== 'All' ? request.subject : 'Prelims'} PYQ drill`);
+
+      const totalPaperSecs =
+        isPaper && nextPacing !== 'untimed' && typeof data.timeLimitSeconds === 'number'
+          ? data.timeLimitSeconds
+          : null;
+
+      setQuestions(questionsList);
+      setSessionTitle(resolvedTitle);
+      setSessionSource(isPaper ? 'pyq_paper' : 'pyq_drill');
+      setPaperTimeLeft(totalPaperSecs);
+      setPaperTotalSeconds(totalPaperSecs);
+
+      saveActiveSessionMeta({
+        currentQuestionIndex: 0,
+        isRanked: false,
+        mode: 'training',
+      });
+    } catch (error: any) {
+      setErrorMsg(`We couldn't load this PYQ session. ${error.message || 'Check your connection and try again.'}`);
+      setArenaPhase('intro');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const handleStartTargetedDrill = async () => {
+    if (arenaConfig?.mode === 'pyq_drill' || arenaConfig?.mode === 'pyq_paper' || arenaConfig?.pyqFilters) {
+      const filters = arenaConfig?.pyqFilters || {};
+      await startPyqSession({
+        mode: arenaConfig?.mode === 'pyq_paper' || filters.sessionType === 'paper' ? 'paper' : 'drill',
+        subject: filters.subject || arenaConfig?.targetId || 'All',
+        year: filters.year,
+        era: filters.era,
+        cognitiveType: filters.cognitiveType || 'All',
+        q: filters.q,
+        count: arenaConfig?.questionCount || (arenaConfig?.mode === 'pyq_paper' ? 100 : 10),
+        pacingMode,
+        title: arenaConfig?.title,
+      });
+      return;
+    }
+
     clearSessionCache();
     setCachedSessionAvailable(null);
     const drillIsRanked = arenaConfig?.isRanked ?? false;
     setIsRanked(drillIsRanked);
+    setPaperTimeLeft(null);
+    setPaperTotalSeconds(null);
+    setSessionTitle(null);
+    setSessionSource('default');
     setArenaPhase('quiz');
     setIsLoading(true);
     setErrorMsg('');
@@ -530,6 +667,26 @@ export function useArenaSession({
     fetchQuestions();
   }, [arenaPhase, userId, isRanked, questions.length]);
 
+  // Auto-launch verified PYQ drills/papers opened from Observatory
+  useEffect(() => {
+    if (!arenaConfig?.autoStart) return;
+    if (arenaConfig.mode !== 'pyq_drill' && arenaConfig.mode !== 'pyq_paper') return;
+    if (autoStartedConfigRef.current === arenaConfig) return;
+    autoStartedConfigRef.current = arenaConfig;
+    const filters = arenaConfig.pyqFilters || {};
+    void startPyqSession({
+      mode: arenaConfig.mode === 'pyq_paper' || filters.sessionType === 'paper' ? 'paper' : 'drill',
+      subject: filters.subject || arenaConfig.targetId || 'All',
+      year: filters.year,
+      era: filters.era,
+      cognitiveType: filters.cognitiveType || 'All',
+      q: filters.q,
+      count: arenaConfig.questionCount || (arenaConfig.mode === 'pyq_paper' ? 100 : 10),
+      pacingMode: arenaConfig.timePerQuestionSeconds === 0 ? 'untimed' : arenaConfig.timePerQuestionSeconds === 20 ? 'blitz' : 'standard',
+      title: arenaConfig.title,
+    });
+  }, [arenaConfig]);
+
   // Persist session to cache
   useEffect(() => {
     if (arenaPhase !== 'quiz') return;
@@ -553,6 +710,10 @@ export function useArenaSession({
       markedForReviewMap,
       eliminatedOptionsMap,
       pacingMode,
+      paperTimeLeft,
+      paperTotalSeconds,
+      sessionTitle,
+      sessionSource,
     });
     saveActiveSessionMeta({
       currentQuestionIndex,
@@ -579,6 +740,10 @@ export function useArenaSession({
     markedForReviewMap,
     eliminatedOptionsMap,
     pacingMode,
+    paperTimeLeft,
+    paperTotalSeconds,
+    sessionTitle,
+    sessionSource,
   ]);
 
   useEffect(() => {
@@ -601,9 +766,33 @@ export function useArenaSession({
   const defaultTimeForQuestion =
     pacingMode === 'blitz' ? 20 : pacingMode === 'standard' ? (arenaConfig?.timePerQuestionSeconds || 60) : 999999;
 
-  // Timer interval loop
+  // Single countdown timer for timed PYQ year papers
+  useEffect(() => {
+    if (arenaPhase !== 'quiz' || isLoading || errorMsg || questions.length === 0 || quizSubmitted) return;
+    if (paperTimeLeft === null) return;
+
+    if (paperTimeLeft <= 0) {
+      finishArenaRef.current?.();
+      return;
+    }
+
+    const timer = setInterval(() => {
+      setPaperTimeLeft((prev) => (prev !== null ? Math.max(0, prev - 1) : null));
+      if (currentQuestionId) {
+        setTimeSpentMap((prev) => ({
+          ...prev,
+          [currentQuestionId]: (prev[currentQuestionId] || 0) + 1,
+        }));
+      }
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [arenaPhase, isLoading, errorMsg, questions.length, quizSubmitted, paperTimeLeft, currentQuestionId]);
+
+  // Timer interval loop (per-question timer; skipped when a single paper-wide timer is active)
   useEffect(() => {
     if (arenaPhase !== 'quiz' || isLoading || errorMsg || questions.length === 0 || !currentQuestionId || quizSubmitted) return;
+    if (paperTimeLeft !== null) return;
 
     const isCurrentlyLocked = !!lockedMap[currentQuestionId];
     if (isCurrentlyLocked) return;
@@ -659,15 +848,24 @@ export function useArenaSession({
 
       setLoadingExplanationMap((prev) => ({ ...prev, [currentQuestionId]: true }));
 
-      fetchWithAuth('/api/explanation', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          question: currentQuestion.question_text,
-          questionId: currentQuestionId,
-          userId,
-        }),
-      })
+      const isPyqQuestion = String(currentQuestionId).startsWith('pyq_');
+      const revealRequest = isPyqQuestion
+        ? fetchWithAuth('/api/pyq-session/reveal', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ questionId: currentQuestionId }),
+          })
+        : fetchWithAuth('/api/explanation', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              question: currentQuestion.question_text,
+              questionId: currentQuestionId,
+              userId,
+            }),
+          });
+
+      revealRequest
         .then((res) => res.json())
         .then((data) => {
           if (!data) return;
@@ -677,7 +875,7 @@ export function useArenaSession({
           if (data.explanation) {
             setExplanationCache((prev) => ({ ...prev, [currentQuestionId]: data.explanation }));
             setQuestions((prevQ) =>
-              prevQ.map((q) => (q.id === currentQuestionId ? { ...q, ai_insights: data.explanation, is_generated: true } : q))
+              prevQ.map((q) => (q.id === currentQuestionId ? { ...q, ai_insights: data.explanation, is_generated: !isPyqQuestion } : q))
             );
           }
         })
@@ -800,6 +998,10 @@ export function useArenaSession({
     setPendingAnswersMap({});
     setLockedMap({});
     setMarkedForReviewMap({});
+    setPaperTimeLeft(null);
+    setPaperTotalSeconds(null);
+    setSessionTitle(null);
+    setSessionSource('default');
     onTestStatusChange?.(false);
     const origin = arenaConfig?.originTab || 'arena';
     if (onReturnToDashboard) onReturnToDashboard(origin);
@@ -929,7 +1131,8 @@ export function useArenaSession({
       const result = await response.json();
       clearSessionCache();
 
-      const resolvedContextTag = arenaConfig?.contextTag || arenaConfig?.title || (targetPillar ? `${targetPillar.title} Review` : undefined);
+      const resolvedContextTag =
+        sessionTitle || arenaConfig?.contextTag || arenaConfig?.title || (targetPillar ? `${targetPillar.title} Review` : undefined);
 
       const resultsToCache: CachedResults = {
         status: 'reviewing',
@@ -965,7 +1168,51 @@ export function useArenaSession({
       console.error(err);
       clearSessionCache();
 
-      const fallbackContextTag = arenaConfig?.contextTag || arenaConfig?.title || (targetPillar ? `${targetPillar.title} Review` : undefined);
+      const fallbackContextTag =
+        sessionTitle || arenaConfig?.contextTag || arenaConfig?.title || (targetPillar ? `${targetPillar.title} Review` : undefined);
+
+      // For PYQ corpus sessions (e.g. guest users without Supabase auth), grade strictly server-side.
+      const hasPyqQuestions = questions.some((q) => String(q.id).startsWith('pyq_'));
+      if (hasPyqQuestions) {
+        try {
+          const gradeRes = await fetch('/api/pyq-session/grade', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              questions: questions.map((q) => ({ id: q.id, subject_category: q.subject_category })),
+              answers,
+              timeouts,
+              timeSpentMap,
+              totalTimeSeconds: totalTime,
+            }),
+          });
+          if (gradeRes.ok) {
+            const graded = await gradeRes.json();
+            if (graded?.success && graded.stats) {
+              const gradedResults: CachedResults = {
+                status: 'reviewing',
+                resultsData: {
+                  correct: graded.stats.correct,
+                  incorrect: graded.stats.incorrect,
+                  unattempted: graded.stats.unattempted,
+                  totalTimeSeconds: graded.stats.totalTimeSeconds,
+                  subjectStats: graded.stats.subjectStats,
+                  isRanked: false,
+                  contextTag: fallbackContextTag,
+                },
+                percentile: 0,
+              };
+              try {
+                localStorage.setItem(RESULTS_STORAGE_KEY, JSON.stringify(gradedResults));
+              } catch {}
+              onComplete(gradedResults.resultsData, 0);
+              return;
+            }
+          }
+        } catch (gradeErr) {
+          console.warn('PYQ server-side grading fallback failed:', gradeErr);
+        }
+      }
 
       onComplete(
         {
@@ -981,6 +1228,8 @@ export function useArenaSession({
       );
     }
   };
+
+  finishArenaRef.current = finishArena;
 
   // Keyboard Shortcuts during Arena Quiz
   useEffect(() => {
@@ -1117,6 +1366,11 @@ export function useArenaSession({
     toggleSubject,
     startTraining,
     startTimedDrill,
+    startPyqSession,
+    paperTimeLeft,
+    paperTotalSeconds,
+    sessionTitle,
+    sessionSource,
     loadSubjects,
     finishTest: finishArena,
     handleSelect,
