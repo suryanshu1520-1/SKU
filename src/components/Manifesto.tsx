@@ -172,7 +172,7 @@ export default function Manifesto({ onNavigateArena, onNavigateSignup, onClose, 
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-start p-6 pt-24 md:pt-28 bg-surface text-primary font-sans relative overflow-hidden">
+    <div className="min-h-screen flex flex-col items-center justify-start p-6 pt-24 md:pt-28 bg-panel text-ink font-sans relative overflow-hidden">
       {/* Background grid overlay */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#1f1f23_1px,transparent_1px),linear-gradient(to_bottom,#1f1f23_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] opacity-25 pointer-events-none" />
 
@@ -180,7 +180,7 @@ export default function Manifesto({ onNavigateArena, onNavigateSignup, onClose, 
         {/* Close button */}
         <button
           onClick={onClose}
-          className="absolute top-0 right-0 p-2 rounded-sm text-muted hover:text-[#e0d0ab] hover:bg-surface-elevated/60 transition-all border border-transparent hover:border-border/60 cursor-pointer"
+          className="absolute top-0 right-0 p-2 rounded-md text-ink-3 hover:text-gold hover:bg-raised transition-all border border-transparent hover:border-line-strong cursor-pointer"
           title="Close Manifesto"
         >
           <X className="w-5 h-5" />
@@ -193,16 +193,16 @@ export default function Manifesto({ onNavigateArena, onNavigateSignup, onClose, 
           transition={{ duration: 0.6, ease: "easeOut" }}
           className="mb-12"
         >
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-surface-elevated border border-border rounded-sm text-[10px] uppercase font-sans font-medium text-secondary tracking-wider mb-4 select-none">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-raised border border-line rounded-md text-xs font-sans font-medium text-ink-2 mb-4 select-none">
+            <span className="w-1.5 h-1.5 rounded-full bg-good animate-pulse" />
             CORE PHILOSOPHY
           </div>
 
-          <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#e0d0ab] drop-shadow-[0_0_15px_rgba(224,208,171,0.25)] mb-3 select-none">
+          <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-medium tracking-tight text-gold drop-shadow-[0_0_15px_rgba(224,208,171,0.25)] mb-3 select-none">
             THE TARK MANIFESTO
           </h1>
 
-          <p className="text-xs uppercase tracking-[0.25em] text-secondary font-sans">
+          <p className="text-xs text-ink-2 font-sans">
             The War on Noise &bull; Return on Time
           </p>
         </motion.div>
@@ -212,17 +212,17 @@ export default function Manifesto({ onNavigateArena, onNavigateSignup, onClose, 
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.1 }}
-          className="mb-10 p-4 bg-surface-elevated/40 border border-[#e0d0ab]/30 rounded-sm flex items-center justify-between gap-4"
+          className="mb-10 p-4 bg-raised/60 border border-line-strong rounded-md flex items-center justify-between gap-4"
         >
           <div className="space-y-0.5">
-            <p className="text-[10px] font-sans uppercase text-[#e0d0ab] font-bold tracking-wider">
+            <p className="text-xs font-sans text-gold font-semibold">
               Founders Club &bull; Strictly Capped Capacity
             </p>
-            <p className="text-xs text-primary font-sans">
+            <p className="text-xs text-ink font-sans">
               {seatData ? `${seatData.claimed_seats} of ${seatData.max_capacity} lifetime seats claimed.` : 'Capped strictly at 500 members.'}
             </p>
           </div>
-          <div className="shrink-0 font-mono text-xs px-2.5 py-1 bg-surface-elevated text-emerald-400 border border-border rounded-sm">
+          <div className="shrink-0 tabular-nums text-xs px-2.5 py-1 bg-raised text-good border border-line rounded-md">
             {seatData ? `${seatData.remaining_seats} remaining` : '500 seats max'}
           </div>
         </motion.div>
@@ -235,20 +235,20 @@ export default function Manifesto({ onNavigateArena, onNavigateSignup, onClose, 
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="bg-surface-elevated/30 border border-rose-500/30 p-6 md:p-8 rounded-sm relative overflow-hidden"
+            className="bg-raised/60 border border-bad/40 p-6 md:p-8 rounded-md relative overflow-hidden"
           >
-            <div className="flex items-center gap-2 text-rose-400 font-mono text-[11px] font-bold uppercase tracking-wider mb-2">
-              <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+            <div className="flex items-center gap-2 text-bad tabular-nums text-xs font-semibold mb-2">
+              <span className="w-2 h-2 rounded-full bg-bad animate-pulse" />
               ACT I: THE BLEED // THE 1.32-MARK AUTOPSY
             </div>
-            <h2 className="font-serif text-xl md:text-2xl font-bold text-[#f4ecd8] mb-3 leading-snug">
+            <h2 className="font-serif text-xl md:text-2xl font-medium text-ink mb-3 leading-snug">
               "I lost Prelims by 1.32 marks because I read the PIB release on Green Hydrogen—and still fell for the nodal ministry swap."
             </h2>
-            <p className="text-sm md:text-base text-secondary leading-relaxed font-sans mb-3">
+            <p className="text-sm md:text-base text-ink-2 leading-relaxed font-sans mb-3">
               Like every serious repeater, I spent two hours every morning highlighting 120-page monthly compilation PDFs. I knew the SIGHT programme inside out. I knew the financial outlays.
             </p>
-            <p className="text-sm md:text-base text-secondary leading-relaxed font-sans">
-              Yet in the exam hall, two 50:50 guesses flipped negative (<span className="text-rose-400 font-bold font-mono">−1.32 marks</span>). The examiner quietly swapped the Ministry of New and Renewable Energy (MNRE) with the Ministry of Petroleum and Natural Gas (MoPNG) and slipped in an absolute statutory mandate. Two clicks on an OMR sheet, and another year was gone.
+            <p className="text-sm md:text-base text-ink-2 leading-relaxed font-sans">
+              Yet in the exam hall, two 50:50 guesses flipped negative (<span className="text-bad font-semibold tabular-nums">−1.32 marks</span>). The examiner quietly swapped the Ministry of New and Renewable Energy (MNRE) with the Ministry of Petroleum and Natural Gas (MoPNG) and slipped in an absolute statutory mandate. Two clicks on an OMR sheet, and another year was gone.
             </p>
           </motion.section>
 
@@ -257,24 +257,24 @@ export default function Manifesto({ onNavigateArena, onNavigateSignup, onClose, 
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.3 }}
-            className="p-6 md:p-8 bg-surface-elevated/20 border border-border/70 rounded-sm"
+            className="p-6 md:p-8 bg-raised/30 border border-line rounded-md"
           >
-            <div className="flex items-center gap-2 text-[#e0d0ab] font-mono text-[11px] font-bold uppercase tracking-wider mb-2">
-              <Sparkles className="w-3.5 h-3.5 text-[#e0d0ab]" />
+            <div className="flex items-center gap-2 text-gold tabular-nums text-xs font-semibold mb-2">
+              <Sparkles className="w-3.5 h-3.5 text-gold" />
               ACT II: THE REALIZATION // TWO DIFFERENT COGNITIVE SKILLS
             </div>
-            <h2 className="font-serif text-xl font-bold text-[#e0d0ab] mb-3">
+            <h2 className="font-sans text-xl font-semibold text-gold mb-3">
               Reading current affairs and surviving an examiner trap have nothing in common.
             </h2>
-            <p className="text-sm text-secondary leading-relaxed font-sans mb-3">
+            <p className="text-sm text-ink-2 leading-relaxed font-sans mb-3">
               EdTech companies profit by selling you passive reading materials. They give you 100-page booklets that give the illusion of progress. But when we digitized and autopsied 25 years of UPSC Prelims papers (2000–2025), the data was brutal:
             </p>
-            <ul className="text-sm text-primary space-y-2 font-mono list-disc list-inside bg-black/20 p-4 rounded border border-white/5 mb-3">
-              <li><strong className="text-[#e0d0ab]">70% of magazine bloat</strong> never maps to the 130 testable syllabus nodes.</li>
-              <li><strong className="text-rose-400">78.4% of extreme absolute qualifiers</strong> ('only', 'all', 'never', 'solely') are intentional examiner traps.</li>
-              <li><strong className="text-amber-300">64% of candidate mark bleed</strong> happens on inter-ministerial jurisdiction swaps and unverified statutory thresholds.</li>
+            <ul className="text-sm text-ink space-y-2 tabular-nums list-disc list-inside bg-canvas/40 p-4 rounded-md border border-line mb-3">
+              <li><strong className="text-gold">70% of magazine bloat</strong> never maps to the 130 testable syllabus nodes.</li>
+              <li><strong className="text-bad">78.4% of extreme absolute qualifiers</strong> ('only', 'all', 'never', 'solely') are intentional examiner traps.</li>
+              <li><strong className="text-warn">64% of candidate mark bleed</strong> happens on inter-ministerial jurisdiction swaps and unverified statutory thresholds.</li>
             </ul>
-            <p className="text-sm text-secondary leading-relaxed font-sans">
+            <p className="text-sm text-ink-2 leading-relaxed font-sans">
               You do not lose marks because you didn't read enough. You lose marks because you were never trained under adversarial pressure.
             </p>
           </motion.section>
@@ -284,20 +284,20 @@ export default function Manifesto({ onNavigateArena, onNavigateSignup, onClose, 
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.4 }}
-            className="p-6 md:p-8 bg-surface-elevated/20 border border-emerald-500/30 rounded-sm"
+            className="p-6 md:p-8 bg-raised/30 border border-good/40 rounded-md"
           >
-            <div className="flex items-center gap-2 text-emerald-400 font-mono text-[11px] font-bold uppercase tracking-wider mb-2">
-              <Shield className="w-3.5 h-3.5 text-emerald-400" />
+            <div className="flex items-center gap-2 text-good tabular-nums text-xs font-semibold mb-2">
+              <Shield className="w-3.5 h-3.5 text-good" />
               ACT III: THE WEAPON // THE ADVERSARIAL CONVEYOR BELT
             </div>
-            <h2 className="font-serif text-xl font-bold text-[#f4ecd8] mb-3">
+            <h2 className="font-sans text-xl font-semibold text-ink mb-3">
               Turning mark-bleed telemetry into structural immunity.
             </h2>
-            <p className="text-sm text-secondary leading-relaxed font-sans mb-3">
-              Tark is built as an adversarial sparring partner. Instead of letting you passively browse six different rooms, our <span className="text-[#e0d0ab] font-semibold">Adversarial Conveyor Belt</span> fuses your daily routine into a single 8-minute crucible:
+            <p className="text-sm text-ink-2 leading-relaxed font-sans mb-3">
+              Tark is built as an adversarial sparring partner. Instead of letting you passively browse six different rooms, our <span className="text-gold font-semibold">Adversarial Conveyor Belt</span> fuses your daily routine into a single 8-minute crucible:
             </p>
-            <p className="text-sm text-secondary leading-relaxed font-sans">
-              Reading a wire-verified PIB dispatch immediately triggers an authentic timed <span className="text-emerald-400 font-mono font-bold">+2.00 / −0.66</span> trap question. If you fall for it, our engine instantly auto-opens the exact historical PYQ twin from 2000–2025 and a primary constitutional quote from Ambedkar or Kant on the same screen. You never bleed marks to the same structural trick twice.
+            <p className="text-sm text-ink-2 leading-relaxed font-sans">
+              Reading a wire-verified PIB dispatch immediately triggers an authentic timed <span className="text-good tabular-nums font-semibold">+2.00 / −0.66</span> trap question. If you fall for it, our engine instantly auto-opens the exact historical PYQ twin from 2000–2025 and a primary constitutional quote from Ambedkar or Kant on the same screen. You never bleed marks to the same structural trick twice.
             </p>
           </motion.section>
 
@@ -306,16 +306,16 @@ export default function Manifesto({ onNavigateArena, onNavigateSignup, onClose, 
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.5 }}
-            className="p-6 md:p-8 bg-surface-elevated/20 border border-border/70 rounded-sm"
+            className="p-6 md:p-8 bg-raised/30 border border-line rounded-md"
           >
-            <div className="flex items-center gap-2 text-cyan-400 font-mono text-[11px] font-bold uppercase tracking-wider mb-2">
-              <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400" />
+            <div className="flex items-center gap-2 text-cyan tabular-nums text-xs font-semibold mb-2">
+              <CheckCircle2 className="w-3.5 h-3.5 text-cyan" />
               ACT IV: THE COVENANT // STRICT SCARCITY & ZERO NOISE
             </div>
-            <h2 className="font-serif text-xl font-bold text-[#e0d0ab] mb-3">
+            <h2 className="font-sans text-xl font-semibold text-gold mb-3">
               No ads. No video playlists. Strictly capped at 500 members.
             </h2>
-            <p className="text-sm text-secondary leading-relaxed font-sans">
+            <p className="text-sm text-ink-2 leading-relaxed font-sans">
               Because we refuse to monetize attention or sell candidate data, Tark is funded purely by its members. To guarantee zero server latencies, immediate AI diagnostic generations, and direct support, Founders Club memberships are hard-capped at 500 members. No recurring subscriptions. One payment, lifetime access.
             </p>
           </motion.section>
@@ -324,9 +324,9 @@ export default function Manifesto({ onNavigateArena, onNavigateSignup, onClose, 
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.6 }}
-            className="bg-surface-elevated/40 border border-[#e0d0ab]/30 p-6 rounded-sm text-center"
+            className="bg-raised/60 border border-line-strong p-6 rounded-md text-center"
           >
-            <p className="font-serif text-lg sm:text-xl text-[#e0d0ab] font-bold tracking-wide">
+            <p className="font-sans text-lg sm:text-xl text-gold font-semibold">
               Enter the crucible. Defuse the traps. Never bleed to the same trick twice.
             </p>
           </motion.section>
@@ -341,7 +341,7 @@ export default function Manifesto({ onNavigateArena, onNavigateSignup, onClose, 
             <button
               onClick={handleJoinFoundersClub}
               disabled={processingPayment}
-              className="w-full sm:w-auto group inline-flex items-center justify-center gap-2.5 py-3.5 px-8 bg-[#e0d0ab] text-surface font-sans text-xs font-bold uppercase tracking-widest rounded-sm hover:bg-primary transition-all shadow-lg shadow-[#e0d0ab]/10 hover:shadow-[#e0d0ab]/20 disabled:opacity-50 cursor-pointer"
+              className="w-full sm:w-auto group inline-flex items-center justify-center gap-2.5 py-3.5 px-8 bg-gold text-on-gold font-sans text-xs font-semibold rounded-md hover:bg-gold transition-all shadow-pop disabled:opacity-50 cursor-pointer"
             >
               {processingPayment ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -354,7 +354,7 @@ export default function Manifesto({ onNavigateArena, onNavigateSignup, onClose, 
 
             <button
               onClick={onClose}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 py-3.5 px-6 border border-border text-primary font-sans text-xs font-bold uppercase tracking-widest rounded-sm hover:bg-surface-elevated/60 hover:text-[#e0d0ab] transition-all cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 py-3.5 px-6 border border-line text-ink font-sans text-xs font-semibold rounded-md hover:bg-raised hover:text-gold transition-all cursor-pointer"
             >
               Back to Overview
             </button>
@@ -369,9 +369,9 @@ export default function Manifesto({ onNavigateArena, onNavigateSignup, onClose, 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 20 }}
-          className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[300] px-6 py-3 bg-surface-elevated border border-border rounded-sm shadow-2xl"
+          className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[300] px-6 py-3 bg-raised border border-line rounded-md shadow-pop"
         >
-          <p className="text-xs text-primary font-sans whitespace-nowrap">
+          <p className="text-xs text-ink font-sans whitespace-nowrap">
             {toastMsg}
           </p>
         </motion.div>

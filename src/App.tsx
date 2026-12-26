@@ -1,1041 +1,482 @@
-import { useState, useEffect, lazy, Suspense } from 'react';
-import { motion, AnimatePresence, LayoutGroup } from 'motion/react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, startTransition, lazy, Suspense } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import Landing from './components/Landing';
-import type { LegalDocumentType } from './components/LegalModal';
-import VerticalNavRail, { ContextActionItem } from './components/VerticalNavRail';
-import BrandLogo from './components/BrandLogo';
-import { Modal } from './components/shared';
+import Dock from './components/shell/Dock';
+import TopBar from './components/shell/TopBar';
+import TabBar from './components/shell/TabBar';
+import { Button, Dialog, Skeleton } from './components/ui';
 import { supabase } from './lib/supabase';
+import { NAV_ITEMS, NAV_LETTER_KEYS, type NavItem, type NavTab } from './lib/navItems';
+import { resolveRoute, type LegalRoute } from './lib/routes';
+import { updateDocumentMeta, ROUTE_META_DEFAULTS } from './lib/seo';
+import { loadStoredPreferences, readLocalPreferences, DEFAULT_PREFERENCES } from './lib/candidatePreferences';
+import type { ArenaLaunchConfig, CandidatePreferences } from './types';
+import type { ExamLaunch } from './components/exam/types';
 
-// Code-split heavy views to slash initial bundle size from 818KB to <80KB
-const Arena = lazy(() => import('./components/Arena'));
+// Each page is its own download. The dock asks for a page as the pointer reaches it, and the
+// rest arrive while the browser is idle, so a click has nothing left to wait for.
+const PAGES = {
+  arena: () => import('./components/Arena'),
+  tracker: () => import('./components/CurrentAffairs'),
+  library: () => import('./components/SubjectPillars'),
+  humanities: () => import('./components/HumanitiesReader'),
+  observatory: () => import('./components/Observatory'),
+  globe: () => import('./components/EarthSystemsGlobe'),
+  leaderboard: () => import('./components/Leaderboard'),
+  profile: () => import('./components/Profile'),
+};
+const IDLE_PAGES: NavTab[] = ['tracker', 'arena', 'library', 'observatory', 'humanities', 'leaderboard', 'profile'];
+
+const Arena = lazy(PAGES.arena);
+const CurrentAffairs = lazy(PAGES.tracker);
+const SubjectPillars = lazy(PAGES.library);
+const HumanitiesReader = lazy(PAGES.humanities);
+const Observatory = lazy(PAGES.observatory);
+const EarthSystemsGlobe = lazy(PAGES.globe);
+const Leaderboard = lazy(PAGES.leaderboard);
+const Profile = lazy(PAGES.profile);
 const Autopsy = lazy(() => import('./components/Autopsy'));
-const CurrentAffairs = lazy(() => import('./components/CurrentAffairs'));
-const SubjectPillars = lazy(() => import('./components/SubjectPillars'));
-const HumanitiesReader = lazy(() => import('./components/HumanitiesReader'));
-const Observatory = lazy(() => import('./components/Observatory'));
-const EarthSystemsGlobe = lazy(() => import('./components/EarthSystemsGlobe'));
-const Profile = lazy(() => import('./components/Profile'));
-const Leaderboard = lazy(() => import('./components/Leaderboard'));
 const PublicProfile = lazy(() => import('./components/PublicProfile'));
 const Login = lazy(() => import('./components/Login'));
 const Manifesto = lazy(() => import('./components/Manifesto'));
 const PasswordReset = lazy(() => import('./components/PasswordReset'));
-const LegalModal = lazy(() => import('./components/LegalModal'));
-const WebsiteTour = lazy(() => import('./components/WebsiteTour').then(m => ({ default: m.WebsiteTour })));
+const LegalPage = lazy(() => import('./components/LegalModal'));
+const WebsiteTour = lazy(() => import('./components/WebsiteTour').then((m) => ({ default: m.WebsiteTour })));
 const Onboarding = lazy(() => import('./components/Onboarding'));
-const AdversarialConveyorBelt = lazy(() => import('./components/conveyor/AdversarialConveyorBelt').then(m => ({ default: m.AdversarialConveyorBelt })));
-
-const ChamberSuspenseFallback = () => (
-  <div className="flex items-center justify-center min-h-[45vh] text-[#8fa2bd] font-mono text-xs">
-    <div className="flex items-center gap-2.5 px-4 py-2 rounded border border-[rgba(224,208,171,0.15)] bg-[#071630]/60">
-      <Loader2 className="w-3.5 h-3.5 animate-spin text-[#e0d0ab]" />
-      <span>Loading chamber…</span>
-    </div>
-  </div>
+const AdversarialConveyorBelt = lazy(() =>
+  import('./components/conveyor/AdversarialConveyorBelt').then((m) => ({ default: m.AdversarialConveyorBelt }))
 );
-import { Loader2, Trophy, Swords, Globe, User, House, LogIn, Layers, BookOpen, PanelLeftOpen, LayoutTemplate, Radio, Clock, Compass } from 'lucide-react';
-import { NAV_ITEMS, PROFILE_NAV_ITEM, NavTab } from './lib/navItems';
-import AnimatedNavIcon from './components/AnimatedNavIcon';
-import type { CandidatePreferences, CandidateProfile, ArenaLaunchConfig } from './types';
-import type { ExamLaunch } from './components/exam/types';
-import {
-  loadStoredPreferences,
-  DEFAULT_PREFERENCES,
-  calculateExamCountdown,
-  formatTrackBadge
-} from './lib/candidatePreferences';
-import { updateDocumentMeta, ROUTE_META_DEFAULTS } from './lib/seo';
+
+const preloadPage = (tab: NavTab) => void PAGES[tab]().catch(() => {});
+
+type Screen = 'landing' | 'login' | 'app' | 'results';
+
+interface ArenaStats {
+  correct: number;
+  incorrect: number;
+  unattempted: number;
+  totalTimeSeconds: number;
+  subjectStats: Record<string, { correct: number; total: number }>;
+  isRanked?: boolean;
+  contextTag?: string;
+}
+
+const NO_STATS: ArenaStats = { correct: 0, incorrect: 0, unattempted: 0, totalTimeSeconds: 0, subjectStats: {}, isRanked: true };
+const RESULTS_KEY = 'tark_arena_results';
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function stored(key: string): string {
+  try {
+    return localStorage.getItem(key) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+function store(key: string, value: string | null) {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  } catch {
+    /* storage can be unavailable in private windows */
+  }
+}
+
+function readResults(): { stats: ArenaStats; percentile: number } | null {
+  try {
+    const parsed = JSON.parse(stored(RESULTS_KEY));
+    return parsed?.resultsData ? { stats: parsed.resultsData, percentile: parsed.percentile ?? 0 } : null;
+  } catch {
+    return null;
+  }
+}
+
+const isRecoveryLink = () => /type=recovery/.test(window.location.hash + window.location.search);
+
+/** Every page shares this column, so headings and edges line up from one page to the next. */
+const PAGE_FRAME = 'mx-auto w-full max-w-7xl px-4 pb-16 pt-6 md:px-8 md:pt-10';
+
+/** Holds the page's shape on a first visit, before its code has arrived. */
+function PagePlaceholder() {
+  return (
+    <div aria-busy="true" className="space-y-4 pt-1">
+      <Skeleton className="h-9 w-64 max-w-full" />
+      <Skeleton className="h-5 w-[28rem] max-w-full" />
+      <Skeleton className="mt-8! h-72 w-full" />
+    </div>
+  );
+}
 
 export default function App() {
-  const [userEmail, setUserEmail] = useState<string>('');
-  const [userName, setUserName] = useState<string>('');
-  const [userId, setUserId] = useState<string>('');
-  const [preferences, setPreferences] = useState<CandidatePreferences>(DEFAULT_PREFERENCES);
-  const [loading, setLoading] = useState(true);
-  const [gameState, setGameState] = useState<'login' | 'landing' | 'arena' | 'autopsy'>('landing');
+  // Everything the first paint needs is read here, so the right page shows straight away.
+  const [first] = useState(() => {
+    const route = resolveRoute(window.location.pathname, window.location.search);
+    if (route.scorecardId) store(RESULTS_KEY, null);
+    const results = route.view === 'app' && route.tab === 'arena' ? readResults() : null;
+    return { route, results };
+  });
 
-  const [activeTab, setActiveTab] = useState<NavTab>('arena');
-  const [hoveredNavId, setHoveredNavId] = useState<string | null>(null);
-  const [examLaunchRequest, setExamLaunchRequest] = useState<ExamLaunch | null>(null);
+  const [userEmail, setUserEmail] = useState(() => stored('tark_session_email'));
+  const [userName, setUserName] = useState(() => stored('tark_session_name'));
+  const [userId, setUserId] = useState(() => {
+    const id = stored('tark_session_user_id');
+    return UUID.test(id) ? id : '';
+  });
+  const [preferences, setPreferences] = useState<CandidatePreferences>(() => readLocalPreferences() ?? DEFAULT_PREFERENCES);
 
-  // Active Arena Test Guard
-  const [isArenaQuizActive, setIsArenaQuizActive] = useState(false);
-  const [activeTestKind, setActiveTestKind] = useState<'drill' | 'exam' | null>(null);
-  const [pendingNavAction, setPendingNavAction] = useState<(() => void) | null>(null);
-  const [showNavAbandonModal, setShowNavAbandonModal] = useState(false);
+  // What is on screen
+  const [screen, setScreen] = useState<Screen>(first.results ? 'results' : first.route.view);
+  const [tab, setTab] = useState<NavTab>(first.route.tab);
+  const [legal, setLegal] = useState<LegalRoute | null>(first.route.legal);
+  const [showManifesto, setShowManifesto] = useState(first.route.manifesto);
+  /** Highlights the dock the moment it is clicked, while the next page gets ready behind the current one. */
+  const [headingTo, setHeadingTo] = useState<NavItem['id'] | null>(null);
+  const afterLogin = useRef<{ screen: Screen; tab: NavTab }>({ screen: 'landing', tab: 'arena' });
 
+  // Arena
+  const [examLaunch, setExamLaunch] = useState<ExamLaunch | null>(
+    first.route.scorecardId ? { kind: 'result', attemptId: first.route.scorecardId } : null
+  );
+  const [targetPillar, setTargetPillar] = useState<{ id: string; title: string } | null>(null);
+  const [arenaConfig, setArenaConfig] = useState<ArenaLaunchConfig | null>(null);
+  const [results, setResults] = useState(first.results ?? { stats: NO_STATS, percentile: 0 });
+  const [hallOpen, setHallOpen] = useState(Boolean(first.route.scorecardId));
+  const [activeTest, setActiveTest] = useState<'drill' | 'exam' | null>(null);
+  const [pendingLeave, setPendingLeave] = useState<(() => void) | null>(null);
+
+  // Overlays
   const [viewingAnalystId, setViewingAnalystId] = useState<string | null>(null);
   const [showPasswordReset, setShowPasswordReset] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [showTour, setShowTour] = useState(false);
+  const [showChallenge, setShowChallenge] = useState(false);
 
-  // Website Tour State & First-Time Visitor Auto-Launch
-  const [isTourOpen, setIsTourOpen] = useState(false);
-  // Adversarial Conveyor Belt state
-  const [isConveyorActive, setIsConveyorActive] = useState(false);
+  // Where the navigation sits
+  const [navOnTop, setNavOnTop] = useState(() => stored('tark_nav_orientation') === 'horizontal');
+  const [dockPinned, setDockPinned] = useState(() => stored('tark_rail_expanded') === 'true');
+  const pinned = dockPinned && !activeTest;
 
+  const signedIn = Boolean(userEmail);
+  const pageKey = legal ? 'legal' : screen === 'app' || screen === 'results' ? (tab === 'arena' ? `arena-${screen}` : tab) : screen;
 
-  // Deep-link & SEO URL Inspector: Initial route detection & history synchronization
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      const pathname = window.location.pathname.toLowerCase();
-      const params = new URLSearchParams(window.location.search);
-      const scorecardId = params.get('scorecard') || params.get('attemptId');
+  /* ── Moving between pages ── */
 
-      if (scorecardId) {
-        localStorage.removeItem('tark_arena_results');
-        setExamLaunchRequest({ kind: 'result', attemptId: scorecardId });
-        setGameState('arena');
-        setActiveTab('arena');
-        updateDocumentMeta(ROUTE_META_DEFAULTS.arena);
-      } else if (
-        pathname.startsWith('/intelligence') ||
-        pathname.startsWith('/news') ||
-        pathname.startsWith('/tracker') ||
-        pathname.startsWith('/brief') ||
-        pathname.startsWith('/daily-edition') ||
-        pathname.startsWith('/prs')
-      ) {
-        setGameState('arena');
-        setActiveTab('tracker');
-        const isDeepLink = pathname.includes('/daily-edition/') ||
-                           pathname.includes('/prs/') ||
-                           (pathname.startsWith('/intelligence/') && !pathname.startsWith('/intelligence/gs-') && !pathname.startsWith('/intelligence/ministry/') && !pathname.startsWith('/intelligence/international')) ||
-                           (pathname.startsWith('/news/') && !pathname.startsWith('/news/gs-') && !pathname.startsWith('/news/ministry/') && !pathname.startsWith('/news/international')) ||
-                           params.has('id');
-        if (!isDeepLink) {
-          if (pathname.startsWith('/daily-edition')) {
-            updateDocumentMeta(ROUTE_META_DEFAULTS.edition);
-          } else if (pathname.startsWith('/prs')) {
-            updateDocumentMeta(ROUTE_META_DEFAULTS.prs);
-          } else if (pathname.startsWith('/intelligence/international') || pathname.startsWith('/news/international')) {
-            updateDocumentMeta(ROUTE_META_DEFAULTS.international || ROUTE_META_DEFAULTS.tracker);
-          } else if (pathname.startsWith('/intelligence/gs-1')) {
-            updateDocumentMeta(ROUTE_META_DEFAULTS.gs1);
-          } else if (pathname.startsWith('/intelligence/gs-2')) {
-            updateDocumentMeta(ROUTE_META_DEFAULTS.gs2);
-          } else if (pathname.startsWith('/intelligence/gs-3')) {
-            updateDocumentMeta(ROUTE_META_DEFAULTS.gs3);
-          } else if (pathname.startsWith('/intelligence/gs-4')) {
-            updateDocumentMeta(ROUTE_META_DEFAULTS.gs4);
-          } else {
-            updateDocumentMeta(ROUTE_META_DEFAULTS.tracker);
-          }
-        }
-      } else if (pathname.startsWith('/arena')) {
-        setGameState('arena');
-        setActiveTab('arena');
-        updateDocumentMeta(ROUTE_META_DEFAULTS.arena);
-      } else if (pathname.startsWith('/observatory')) {
-        setGameState('arena');
-        setActiveTab('observatory');
-        updateDocumentMeta(ROUTE_META_DEFAULTS.observatory);
-      } else if (pathname.startsWith('/globe') || pathname.startsWith('/earth-systems')) {
-        setGameState('arena');
-        setActiveTab('globe');
-        updateDocumentMeta(ROUTE_META_DEFAULTS.globe);
-      } else if (pathname.startsWith('/humanities') || pathname.startsWith('/thinkers')) {
-        setGameState('arena');
-        setActiveTab('humanities');
-        updateDocumentMeta(ROUTE_META_DEFAULTS.humanities);
-      } else if (pathname.startsWith('/library') || pathname.startsWith('/pillars')) {
-        setGameState('arena');
-        setActiveTab('library');
-        updateDocumentMeta(ROUTE_META_DEFAULTS.library);
-      } else if (pathname.startsWith('/leaderboard')) {
-        setGameState('arena');
-        setActiveTab('leaderboard');
-        updateDocumentMeta(ROUTE_META_DEFAULTS.leaderboard);
-      } else if (pathname.startsWith('/manifesto')) {
-        setShowManifesto(true);
-        updateDocumentMeta(ROUTE_META_DEFAULTS.manifesto);
-      } else if (pathname.startsWith('/privacy')) {
-        setLegalDocumentType('privacy');
-        updateDocumentMeta(ROUTE_META_DEFAULTS.privacy);
-      } else if (pathname.startsWith('/terms')) {
-        setLegalDocumentType('terms');
-        updateDocumentMeta(ROUTE_META_DEFAULTS.terms);
-      } else if (pathname.startsWith('/refund')) {
-        setLegalDocumentType('refund');
-        updateDocumentMeta(ROUTE_META_DEFAULTS.refund);
-      } else if (pathname === '/' || pathname === '') {
-        updateDocumentMeta(ROUTE_META_DEFAULTS.home);
-      }
-    } catch {
-      // ignore
-    }
+  const mainRef = useRef<HTMLElement>(null);
+  const scrollMemory = useRef(new Map<string, number>());
+  const cameFromHistory = useRef(false);
+  const currentPath = useRef(window.location.pathname);
 
-    const handlePopState = () => {
-      const currentPath = window.location.pathname.toLowerCase();
-      if (currentPath === '/' || currentPath === '') {
-        setTargetPillar(null);
-        setArenaConfig(null);
-        setGameState('landing');
-        setActiveTab('arena');
-        setShowManifesto(false);
-        setLegalDocumentType(null);
-        updateDocumentMeta(ROUTE_META_DEFAULTS.home);
-      } else if (
-        currentPath.startsWith('/intelligence') ||
-        currentPath.startsWith('/news') ||
-        currentPath.startsWith('/tracker') ||
-        currentPath.startsWith('/brief') ||
-        currentPath.startsWith('/daily-edition') ||
-        currentPath.startsWith('/prs')
-      ) {
-        setTargetPillar(null);
-        setArenaConfig(null);
-        setGameState('arena');
-        setActiveTab('tracker');
-        const isDeepLink = currentPath.includes('/daily-edition/') ||
-                           currentPath.includes('/prs/') ||
-                           (currentPath.startsWith('/intelligence/') && !currentPath.startsWith('/intelligence/gs-') && !currentPath.startsWith('/intelligence/ministry/')) ||
-                           (currentPath.startsWith('/news/') && !currentPath.startsWith('/news/gs-') && !currentPath.startsWith('/news/ministry/')) ||
-                           window.location.search.includes('id=');
-        if (!isDeepLink) {
-          if (currentPath.startsWith('/daily-edition')) {
-            updateDocumentMeta(ROUTE_META_DEFAULTS.edition);
-          } else if (currentPath.startsWith('/prs')) {
-            updateDocumentMeta(ROUTE_META_DEFAULTS.prs);
-          } else if (currentPath.startsWith('/intelligence/gs-1')) {
-            updateDocumentMeta(ROUTE_META_DEFAULTS.gs1);
-          } else if (currentPath.startsWith('/intelligence/gs-2')) {
-            updateDocumentMeta(ROUTE_META_DEFAULTS.gs2);
-          } else if (currentPath.startsWith('/intelligence/gs-3')) {
-            updateDocumentMeta(ROUTE_META_DEFAULTS.gs3);
-          } else if (currentPath.startsWith('/intelligence/gs-4')) {
-            updateDocumentMeta(ROUTE_META_DEFAULTS.gs4);
-          } else {
-            updateDocumentMeta(ROUTE_META_DEFAULTS.tracker);
-          }
-        }
-      } else if (currentPath.startsWith('/arena')) {
-        setTargetPillar(null);
-        setArenaConfig(null);
-        setGameState('arena');
-        setActiveTab('arena');
-        updateDocumentMeta(ROUTE_META_DEFAULTS.arena);
-      } else if (currentPath.startsWith('/observatory')) {
-        setTargetPillar(null);
-        setArenaConfig(null);
-        setGameState('arena');
-        setActiveTab('observatory');
-        updateDocumentMeta(ROUTE_META_DEFAULTS.observatory);
-      } else if (currentPath.startsWith('/globe') || currentPath.startsWith('/earth-systems')) {
-        setTargetPillar(null);
-        setArenaConfig(null);
-        setGameState('arena');
-        setActiveTab('globe');
-        updateDocumentMeta(ROUTE_META_DEFAULTS.globe);
-      } else if (currentPath.startsWith('/humanities') || currentPath.startsWith('/thinkers')) {
-        setTargetPillar(null);
-        setArenaConfig(null);
-        setGameState('arena');
-        setActiveTab('humanities');
-        updateDocumentMeta(ROUTE_META_DEFAULTS.humanities);
-      } else if (currentPath.startsWith('/library') || currentPath.startsWith('/pillars')) {
-        setTargetPillar(null);
-        setArenaConfig(null);
-        setGameState('arena');
-        setActiveTab('library');
-        updateDocumentMeta(ROUTE_META_DEFAULTS.library);
-      } else if (currentPath.startsWith('/leaderboard')) {
-        setTargetPillar(null);
-        setArenaConfig(null);
-        setGameState('arena');
-        setActiveTab('leaderboard');
-        updateDocumentMeta(ROUTE_META_DEFAULTS.leaderboard);
-      } else if (currentPath.startsWith('/profile')) {
-        setGameState('arena');
-        setActiveTab('profile');
-        updateDocumentMeta(ROUTE_META_DEFAULTS.profile);
-      } else if (currentPath.startsWith('/manifesto')) {
-        setShowManifesto(true);
-        updateDocumentMeta(ROUTE_META_DEFAULTS.manifesto);
-      } else if (currentPath.startsWith('/privacy')) {
-        setLegalDocumentType('privacy');
-        setShowManifesto(false);
-        updateDocumentMeta(ROUTE_META_DEFAULTS.privacy);
-      } else if (currentPath.startsWith('/terms')) {
-        setLegalDocumentType('terms');
-        setShowManifesto(false);
-        updateDocumentMeta(ROUTE_META_DEFAULTS.terms);
-      } else if (currentPath.startsWith('/refund')) {
-        setLegalDocumentType('refund');
-        setShowManifesto(false);
-        updateDocumentMeta(ROUTE_META_DEFAULTS.refund);
-      }
-    };
-
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
+  const pushPath = useCallback((path: string) => {
+    scrollMemory.current.set(currentPath.current, window.scrollY);
+    if (window.location.pathname + window.location.search !== path) window.history.pushState(null, '', path);
+    currentPath.current = path;
   }, []);
 
-  // Manifesto modal overlay state
-  const [showManifesto, setShowManifesto] = useState(false);
-  const [legalDocumentType, setLegalDocumentType] = useState<LegalDocumentType | null>(null);
-  const [targetPillar, setTargetPillar] = useState<{ id: string; title: string } | null>(null);
-  const [arenaConfig, setArenaConfig] = useState<ArenaLaunchConfig | null>(null);
+  const shownKey = useRef(pageKey);
+  useLayoutEffect(() => {
+    if (shownKey.current === pageKey) return;
+    shownKey.current = pageKey;
+    const y = cameFromHistory.current ? scrollMemory.current.get(window.location.pathname) ?? 0 : 0;
+    cameFromHistory.current = false;
+    window.scrollTo({ top: y, behavior: 'instant' });
+    mainRef.current?.focus({ preventScroll: true });
+  }, [pageKey]);
+  useEffect(() => setHeadingTo(null), [pageKey, tab, screen]);
 
-  const [arenaStats, setArenaStats] = useState<{
-    correct: number;
-    incorrect: number;
-    unattempted: number;
-    totalTimeSeconds: number;
-    subjectStats: Record<string, { correct: number; total: number }>;
-    isRanked?: boolean;
-    contextTag?: string;
-  }>({
-    correct: 0,
-    incorrect: 0,
-    unattempted: 0,
-    totalTimeSeconds: 0,
-    subjectStats: {},
-    isRanked: true,
-    contextTag: undefined,
-  });
-  const [percentile, setPercentile] = useState(0);
+  const openTab = useCallback(
+    (next: NavTab, launch?: { pillar: { id: string; title: string } | null; config: ArenaLaunchConfig | null }) => {
+      const cached = next === 'arena' && !launch ? readResults() : null;
+      if (launch) store(RESULTS_KEY, null);
+      setHeadingTo(next);
+      const meta = ROUTE_META_DEFAULTS[next] ?? ROUTE_META_DEFAULTS.tracker;
+      updateDocumentMeta(meta);
+      pushPath(meta.canonicalPath || '/');
+      startTransition(() => {
+        setTargetPillar(launch?.pillar ?? null);
+        setArenaConfig(launch?.config ?? null);
+        if (cached) setResults(cached);
+        setLegal(null);
+        setTab(next);
+        setScreen(cached ? 'results' : 'app');
+      });
+    },
+    [pushPath]
+  );
 
-  // Layout Orientation: 'horizontal' (Top Bar) vs 'vertical' (Left Command Rail)
-  type NavOrientation = 'horizontal' | 'vertical';
-  const [navOrientation, setNavOrientation] = useState<NavOrientation>(() => {
-    try {
-      return (localStorage.getItem('tark_nav_orientation') as NavOrientation) || 'vertical';
-    } catch {
-      return 'vertical';
-    }
-  });
-
-  const [isRailExpanded, setIsRailExpanded] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem('tark_rail_expanded') === 'true';
-    } catch {
-      return false;
-    }
-  });
-
-  const railExpanded = isRailExpanded && !isArenaQuizActive;
-
-  const handleToggleNavOrientation = () => {
-    const next = navOrientation === 'horizontal' ? 'vertical' : 'horizontal';
-    setNavOrientation(next);
-    try {
-      localStorage.setItem('tark_nav_orientation', next);
-    } catch {
-      /* ignore */
-    }
-  };
-
-  const handleToggleRailExpand = () => {
-    const next = !isRailExpanded;
-    setIsRailExpanded(next);
-    try {
-      localStorage.setItem('tark_rail_expanded', String(next));
-    } catch {
-      /* ignore */
-    }
-  };
-
-  const handleNavigateManifesto = () => {
-    setShowManifesto(true);
-  };
-
-  const handleNavigateLegal = (type: LegalDocumentType) => {
-    setLegalDocumentType(type);
-    if (typeof window !== 'undefined') {
-      const meta = ROUTE_META_DEFAULTS[type];
-      if (meta) updateDocumentMeta(meta);
-      window.history.pushState(null, '', `/${type}`);
-    }
-  };
-
-  const handleCloseLegalModal = () => {
-    setLegalDocumentType(null);
-    if (typeof window !== 'undefined') {
-      const currentPath = window.location.pathname.toLowerCase();
-      if (currentPath.startsWith('/privacy') || currentPath.startsWith('/terms') || currentPath.startsWith('/refund')) {
-        window.history.pushState(null, '', '/');
-        updateDocumentMeta(ROUTE_META_DEFAULTS.home);
-      }
-    }
-  };
-
-  const executeTabNavigation = (
-    tab: NavTab,
-    pushToHistory = true
-  ) => {
-    if (tab !== 'arena') {
-      setTargetPillar(null);
-      setArenaConfig(null);
-    }
-    setActiveTab(tab);
-    if (gameState === 'landing' || gameState === 'login') {
-      if (tab === 'arena' && localStorage.getItem('tark_arena_results')) {
-        setGameState('autopsy');
-      } else {
-        setGameState('arena');
-      }
-    } else if (tab === 'arena' && localStorage.getItem('tark_arena_results')) {
-      setGameState('autopsy');
-    } else if (tab === 'arena') {
-      setGameState('arena');
-    }
-
-    const meta = ROUTE_META_DEFAULTS[tab] || ROUTE_META_DEFAULTS.tracker;
-    updateDocumentMeta(meta);
-
-    if (pushToHistory && typeof window !== 'undefined') {
-      const targetPath = meta.canonicalPath || '/';
-      if (window.location.pathname !== targetPath && !window.location.search.includes('id=')) {
-        window.history.pushState(null, '', targetPath);
-      }
-    }
-  };
-
-  const navigateToTab = (tab: NavTab) => {
-    if (tab === 'profile' && !userEmail) {
-      setGameState('login');
-      return;
-    }
-    // Guard: if user is taking an active test in the Arena and attempts to navigate to another tab
-    if (activeTab === 'arena' && isArenaQuizActive && tab !== 'arena') {
-      setPendingNavAction(() => () => executeTabNavigation(tab));
-      setShowNavAbandonModal(true);
-      return;
-    }
-    executeTabNavigation(tab);
-  };
-
-  const executeNavigateHome = (pushToHistory = true) => {
-    setTargetPillar(null);
-    setArenaConfig(null);
-    setGameState('landing');
-    setActiveTab('arena');
+  const openHome = useCallback(() => {
+    setHeadingTo('home');
     setShowManifesto(false);
     updateDocumentMeta(ROUTE_META_DEFAULTS.home);
+    pushPath('/');
+    startTransition(() => {
+      setTargetPillar(null);
+      setArenaConfig(null);
+      setLegal(null);
+      setTab('arena');
+      setScreen('landing');
+    });
+  }, [pushPath]);
 
-    if (pushToHistory && typeof window !== 'undefined') {
-      if (window.location.pathname !== '/') {
-        window.history.pushState(null, '', '/');
-      }
-    }
+  const openLogin = useCallback(
+    (then?: NavTab) => {
+      afterLogin.current = then ? { screen: 'app', tab: then } : { screen: screen === 'login' ? 'landing' : screen, tab };
+      startTransition(() => {
+        setLegal(null);
+        setScreen('login');
+      });
+    },
+    [screen, tab]
+  );
+
+  const openLegal = useCallback(
+    (type: LegalRoute) => {
+      updateDocumentMeta(ROUTE_META_DEFAULTS[type]);
+      if (legal) window.history.replaceState(null, '', `/${type}`);
+      else pushPath(`/${type}`);
+      startTransition(() => setLegal(type));
+    },
+    [legal, pushPath]
+  );
+
+  /** Leaving a running test asks first. */
+  const guard = (leave: () => void) => {
+    if (activeTest && tab === 'arena') setPendingLeave(() => leave);
+    else leave();
   };
 
-  const handleNavigateHome = () => {
-    if (activeTab === 'arena' && isArenaQuizActive) {
-      setPendingNavAction(() => () => executeNavigateHome());
-      setShowNavAbandonModal(true);
-      return;
-    }
-    executeNavigateHome();
+  const navigate = (id: NavItem['id']) => {
+    if (id === 'home') return guard(openHome);
+    if (id === 'profile' && !signedIn) return guard(() => openLogin('profile'));
+    if (id === 'arena' && activeTest) return;
+    guard(() => openTab(id));
   };
 
-  const handleConfirmAbandonNavigation = () => {
-    if (activeTestKind !== 'exam') {
-      try {
-        localStorage.removeItem('tark_arena_session');
-        localStorage.removeItem('tark_active_session');
-        localStorage.removeItem('tark_arena_results');
-      } catch {}
+  const startDrill = (config: ArenaLaunchConfig, pillar: { id: string; title: string } | null) => openTab('arena', { pillar, config });
+
+  const leaveTest = () => {
+    if (activeTest !== 'exam') {
+      store('tark_arena_session', null);
+      store('tark_active_session', null);
+      store(RESULTS_KEY, null);
     }
-    setIsArenaQuizActive(false);
-    setActiveTestKind(null);
-    setTargetPillar(null);
-    setArenaConfig(null);
-    setShowNavAbandonModal(false);
-    if (pendingNavAction) {
-      pendingNavAction();
-      setPendingNavAction(null);
-    }
+    const leave = pendingLeave;
+    setActiveTest(null);
+    setPendingLeave(null);
+    leave?.();
   };
 
-  const handleCancelAbandonNavigation = () => {
-    setShowNavAbandonModal(false);
-    setPendingNavAction(null);
-  };
-
-  // Keyboard Shortcuts: Alt+[ or Alt+V to toggle orientation, Alt+1..7 to switch tabs
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (
-        target instanceof HTMLInputElement ||
-        target instanceof HTMLTextAreaElement ||
-        target?.isContentEditable
-      ) {
+    if (first.route.meta) updateDocumentMeta(first.route.meta);
+    const onPopState = () => {
+      const route = resolveRoute(window.location.pathname, window.location.search);
+      cameFromHistory.current = true;
+      currentPath.current = window.location.pathname;
+      if (route.meta) updateDocumentMeta(route.meta);
+      const cached = route.view === 'app' && route.tab === 'arena' ? readResults() : null;
+      startTransition(() => {
+        setTargetPillar(null);
+        setArenaConfig(null);
+        if (cached) setResults(cached);
+        setLegal(route.legal);
+        setShowManifesto(route.manifesto);
+        setTab(route.tab);
+        setScreen(cached ? 'results' : route.view);
+      });
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [first]);
+
+  useEffect(() => {
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (connection?.saveData) return;
+    const run = () => IDLE_PAGES.forEach(preloadPage);
+    if ('requestIdleCallback' in window) {
+      const handle = window.requestIdleCallback(run, { timeout: 4000 });
+      return () => window.cancelIdleCallback(handle);
+    }
+    const timer = setTimeout(run, 2000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const moveNav = useCallback((onTop: boolean) => {
+    setNavOnTop(onTop);
+    store('tark_nav_orientation', onTop ? 'horizontal' : 'vertical');
+  }, []);
+  const togglePin = () => {
+    store('tark_rail_expanded', String(!dockPinned));
+    setDockPinned(!dockPinned);
+  };
+
+  // Alt + number opens a page. Alt + [ moves the navigation between the side and the top.
+  const shortcuts = useRef({ navigate, moveNav, navOnTop });
+  shortcuts.current = { navigate, moveNav, navOnTop };
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!event.altKey || event.ctrlKey || event.metaKey) return;
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target?.isContentEditable) return;
+      const { navigate: go, moveNav: move, navOnTop: onTop } = shortcuts.current;
+      if (['BracketLeft', 'Backslash', 'KeyV'].includes(event.code)) {
+        event.preventDefault();
+        move(!onTop);
         return;
       }
-
-      if (e.altKey) {
-        const key = e.key.toLowerCase();
-        const code = e.code;
-
-        if (
-          key === '[' ||
-          code === 'BracketLeft' ||
-          key === 'v' ||
-          code === 'KeyV' ||
-          key === '\\' ||
-          code === 'Backslash'
-        ) {
-          e.preventDefault();
-          handleToggleNavOrientation();
-        } else if (key === '1' || code === 'Digit1' || code === 'Numpad1') {
-          e.preventDefault();
-          handleNavigateHome();
-        } else if (key === '2' || code === 'Digit2' || code === 'Numpad2') {
-          e.preventDefault();
-          navigateToTab('tracker');
-        } else if (key === '3' || code === 'Digit3' || code === 'Numpad3') {
-          e.preventDefault();
-          navigateToTab('arena');
-        } else if (key === '4' || code === 'Digit4' || code === 'Numpad4') {
-          e.preventDefault();
-          navigateToTab('library');
-        } else if (key === '5' || code === 'Digit5' || code === 'Numpad5') {
-          e.preventDefault();
-          navigateToTab('humanities');
-        } else if (key === '6' || code === 'Digit6' || code === 'Numpad6' || key === 'o' || code === 'KeyO') {
-          e.preventDefault();
-          navigateToTab('observatory');
-        } else if (key === '7' || code === 'Digit7' || code === 'Numpad7') {
-          e.preventDefault();
-          navigateToTab('leaderboard');
-        } else if (key === '8' || code === 'Digit8' || code === 'Numpad8' || key === 'p' || code === 'KeyP') {
-          e.preventDefault();
-          navigateToTab('profile');
-        } else if (key === '9' || code === 'Digit9' || code === 'Numpad9' || key === 'g' || code === 'KeyG') {
-          e.preventDefault();
-          navigateToTab('globe');
-        }
-      }
+      const digit = event.code.match(/^(?:Digit|Numpad)([1-9])$/)?.[1];
+      const letter = event.code.match(/^Key([A-Z])$/)?.[1].toLowerCase();
+      const id = digit ? NAV_ITEMS.find((item) => item.hotkey === digit)?.id : letter ? NAV_LETTER_KEYS[letter] : undefined;
+      if (!id) return;
+      event.preventDefault();
+      go(id);
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [navOrientation, isRailExpanded, userEmail, gameState]);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
-  // Restore authenticated states on start
+  /* ── Account ── */
+
+  const adoptUser = useCallback((email: string, name: string, id: string) => {
+    setUserEmail(email);
+    setUserName(name);
+    setUserId(id);
+    store('tark_session_email', email);
+    store('tark_session_name', name);
+    store('tark_session_user_id', id);
+  }, []);
+
   useEffect(() => {
-    async function restoreSession() {
-      const isRecovery = window.location.hash.includes('type=recovery') || window.location.search.includes('type=recovery');
+    (async () => {
       try {
         const { data: { session }, error } = await supabase.auth.getSession();
         if (error) {
-          console.warn("Supabase auth session restoration warning:", error.message);
-          if (
-            error.message?.toLowerCase().includes("refresh token") ||
-            error.message?.toLowerCase().includes("invalid") ||
-            error.status === 400 ||
-            error.status === 401
-          ) {
-            try {
-              await supabase.auth.signOut();
-            } catch (signOutErr) {
-              console.warn("Error cleaning up invalid token:", signOutErr);
-            }
+          console.warn('Supabase auth session restoration warning:', error.message);
+          if (/refresh token|invalid/i.test(error.message ?? '') || error.status === 400 || error.status === 401) {
+            await supabase.auth.signOut().catch((err) => console.warn('Error cleaning up invalid token:', err));
           }
         }
         if (session?.user) {
-          if (isRecovery) {
-            setShowPasswordReset(true);
-            setUserEmail(session.user.email || '');
-            setUserId(session.user.id);
-            setGameState('login');
-            setLoading(false);
-            return;
-          }
-          setUserEmail(session.user.email || '');
-          const metaName = session.user.user_metadata?.name || session.user.email?.split('@')[0] || 'Candidate';
-          setUserName(metaName);
-          setUserId(session.user.id);
-
-          const cachedResultsRaw = localStorage.getItem('tark_arena_results');
-          const isDeepPath = typeof window !== 'undefined' && window.location.pathname !== '/' && window.location.pathname !== '';
-          if (cachedResultsRaw) {
-            try {
-              const parsed = JSON.parse(cachedResultsRaw);
-              setArenaStats(parsed.resultsData);
-              setPercentile(parsed.percentile);
-              setGameState('autopsy');
-              setActiveTab('arena');
-            } catch {
-              if (!isDeepPath) {
-                setGameState('landing');
-                setActiveTab('arena');
-              }
-            }
-          } else if (!isDeepPath) {
-            setGameState('landing');
-            setActiveTab('arena');
-          }
-        } else {
-          const cachedEmail = localStorage.getItem('tark_session_email');
-          const cachedName = localStorage.getItem('tark_session_name');
-          const cachedUserId = localStorage.getItem('tark_session_user_id');
-          const isDeepPath = typeof window !== 'undefined' && window.location.pathname !== '/' && window.location.pathname !== '';
-          if (cachedEmail && cachedName) {
-            setUserEmail(cachedEmail);
-            const isCachedUuid = Boolean(cachedUserId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cachedUserId));
-            setUserId(isCachedUuid ? cachedUserId! : '');
-
-            const effectiveUid = cachedUserId || cachedEmail;
-            loadStoredPreferences(effectiveUid).then((loadedPrefs) => {
-              setPreferences(loadedPrefs);
-            });
-
-            const cachedResultsRaw = localStorage.getItem('tark_arena_results');
-            if (cachedResultsRaw) {
-              try {
-                const parsed = JSON.parse(cachedResultsRaw);
-                setArenaStats(parsed.resultsData);
-                setPercentile(parsed.percentile);
-                setGameState('autopsy');
-                setActiveTab('arena');
-              } catch {
-                if (!isDeepPath) {
-                  setGameState('landing');
-                  setActiveTab('arena');
-                }
-              }
-            } else if (!isDeepPath) {
-              setGameState('landing');
-              setActiveTab('arena');
-            }
-          } else {
-            // Cold visitor defaults to landing unless on a deep route
-            loadStoredPreferences().then((loadedPrefs) => setPreferences(loadedPrefs));
-            if (!isDeepPath) {
-              setGameState('landing');
-            }
-          }
+          const email = session.user.email || '';
+          adoptUser(email, session.user.user_metadata?.name || email.split('@')[0] || 'Candidate', session.user.id);
+          if (isRecoveryLink()) setShowPasswordReset(true);
+          return;
         }
+        const cachedId = stored('tark_session_user_id') || stored('tark_session_email');
+        setPreferences(await loadStoredPreferences(cachedId || undefined));
       } catch (err) {
-        console.warn("Failed to check active session:", err);
-      } finally {
-        try {
-          const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
-          const scorecardId = params?.get('scorecard') || params?.get('attemptId');
-          if (scorecardId) {
-            localStorage.removeItem('tark_arena_results');
-            setExamLaunchRequest({ kind: 'result', attemptId: scorecardId });
-            setGameState('arena');
-            setActiveTab('arena');
-          }
-        } catch {
-          // ignore
-        }
-        setLoading(false);
+        console.warn('Failed to check active session:', err);
       }
-    }
+    })();
 
-    restoreSession();
-  }, []);
-
-  // Listen for password recovery events from Supabase
-  useEffect(() => {
-    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (session?.user) {
-        const matchedEmail = session.user.email || '';
-        const matchedName = session.user.user_metadata?.name || matchedEmail.split('@')[0] || 'Candidate';
-        const matchedUserId = session.user.id;
-
-        setUserEmail(matchedEmail);
-        setUserName(matchedName);
-        setUserId(matchedUserId);
-
-        localStorage.setItem('tark_session_email', matchedEmail);
-        localStorage.setItem('tark_session_name', matchedName);
-        localStorage.setItem('tark_session_user_id', matchedUserId);
-
-        loadStoredPreferences(matchedUserId).then((loadedPrefs) => {
-          setPreferences(loadedPrefs);
-        });
+        const email = session.user.email || '';
+        adoptUser(email, session.user.user_metadata?.name || email.split('@')[0] || 'Candidate', session.user.id);
+        loadStoredPreferences(session.user.id).then(setPreferences);
       }
-
-      if (event === 'PASSWORD_RECOVERY' ||
-        (event === 'SIGNED_IN' && (window.location.hash.includes('type=recovery') || window.location.search.includes('type=recovery')))) {
-        setShowPasswordReset(true);
-      }
+      if (event === 'PASSWORD_RECOVERY' || (event === 'SIGNED_IN' && isRecoveryLink())) setShowPasswordReset(true);
     });
-
-    return () => {
-      authListener?.subscription.unsubscribe();
-    };
-  }, []);
+    return () => listener?.subscription.unsubscribe();
+  }, [adoptUser]);
 
   const handleAuthenticated = (email: string, name: string, uid?: string) => {
-    setUserEmail(email);
-    setUserName(name);
-    const resolvedUserId = uid || email;
-    setUserId(resolvedUserId);
-    localStorage.setItem('tark_session_email', email);
-    localStorage.setItem('tark_session_name', name);
-    localStorage.setItem('tark_session_user_id', resolvedUserId);
-
-    loadStoredPreferences(resolvedUserId).then((loadedPrefs) => {
-      setPreferences(loadedPrefs);
-      if (!loadedPrefs.onboardingCompleted && localStorage.getItem('tark_onboarding_completed') !== 'true') {
-        setShowOnboarding(true);
-      }
+    const id = uid || email;
+    adoptUser(email, name, id);
+    loadStoredPreferences(id).then((loaded) => {
+      setPreferences(loaded);
+      if (!loaded.onboardingCompleted && stored('tark_onboarding_completed') !== 'true') setShowOnboarding(true);
     });
-
-    setGameState('landing');
-    setActiveTab('arena');
+    const next = afterLogin.current;
+    if (next.screen === 'app' && next.tab === 'profile') return openTab('profile');
+    startTransition(() => {
+      setTab(next.tab);
+      setScreen(next.screen);
+    });
   };
 
   const handleLogout = async () => {
-    setLoading(true);
     try {
       await supabase.auth.signOut();
     } catch (err) {
-      console.warn("Supabase forced sign out exception:", err);
+      console.warn('Supabase forced sign out exception:', err);
     }
-    localStorage.removeItem('tark_session_email');
-    localStorage.removeItem('tark_session_name');
-    localStorage.removeItem('tark_session_user_id');
+    store('tark_session_email', null);
+    store('tark_session_name', null);
+    store('tark_session_user_id', null);
     setUserEmail('');
     setUserName('');
     setUserId('');
-    setGameState('landing');
-    setLoading(false);
+    openHome();
   };
 
-  const handleArenaComplete = (stats: { correct: number; incorrect: number; unattempted: number; totalTimeSeconds: number; subjectStats: Record<string, { correct: number; total: number }>; isRanked?: boolean; contextTag?: string }, perc: number) => {
-    setArenaStats(stats);
-    setPercentile(perc);
-    setGameState('autopsy');
-    setActiveTab('arena');
+  const finishOnboarding = () => {
+    store('tark_onboarding_completed', 'true');
+    setShowOnboarding(false);
   };
 
+  /* ── Layout ── */
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-surface flex items-center justify-center">
-        <Loader2 className="w-6 h-6 text-muted animate-spin" />
-      </div>
-    );
-  }
+  const activeId: NavItem['id'] | null =
+    headingTo ?? (legal || screen === 'login' ? null : screen === 'landing' ? 'home' : tab);
+  const inHall = hallOpen && screen === 'app' && tab === 'arena' && !legal;
+  const fullWidth = !legal && (screen === 'landing' || (screen === 'app' && tab === 'globe'));
+  const dockSpace = pinned ? 'md:pl-56' : 'md:pl-16';
 
-  return (
-    <div className="min-h-screen relative font-sans text-primary selection:bg-[#e0d0ab] selection:text-[#072e63]">
-      {/* Skip to Main Content Link (A11y) */}
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-[#e0d0ab] focus:text-[#072e63] focus:font-bold focus:rounded-sm focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-[#072e63]"
-      >
-        Skip to main content
-      </a>
+  const mainClass = inHall
+    ? // The hall was laid out for exactly this frame. Leave it alone.
+      `w-full outline-none pt-[108px] ${navOnTop ? 'md:pt-24' : `${dockSpace} md:pt-6`} pb-12 max-w-7xl mx-auto px-4 md:px-8`
+    : `w-full outline-none pt-14 pb-[calc(3.75rem+env(safe-area-inset-bottom))] md:pb-0 ${
+        navOnTop ? 'md:pt-16' : `${dockSpace} md:pt-0 transition-[padding] duration-200 ease-out-quint motion-reduce:transition-none`
+      }`;
 
-      {/* ── Mode 1: Left Vertical Command Rail (Desktop) ── */}
-      {gameState !== 'login' && !legalDocumentType && navOrientation === 'vertical' && (
-        <div className="hidden md:block">
-          <VerticalNavRail
-            activeTab={activeTab}
-            isLanding={gameState === 'landing'}
+  const page = useMemo(() => {
+    if (legal) {
+      return <LegalPage documentType={legal} onClose={openHome} onSelectType={openLegal} />;
+    }
+    if (screen === 'login' || (screen !== 'landing' && tab === 'profile' && !signedIn)) {
+      return <Login onAuthenticated={handleAuthenticated} onNavigateManifesto={() => setShowManifesto(true)} onNavigateLegal={openLegal} />;
+    }
+    if (screen === 'landing') {
+      return (
+        <Landing
+          onNavigateArena={() => navigate('arena')}
+          onNavigateTracker={() => navigate('tracker')}
+          onNavigateProfile={() => navigate('profile')}
+          onNavigateLibrary={() => navigate('library')}
+          onNavigateHumanities={() => navigate('humanities')}
+          onNavigateObservatory={() => navigate('observatory')}
+          onNavigateLeaderboard={() => navigate('leaderboard')}
+          onNavigateManifesto={() => setShowManifesto(true)}
+          onNavigateLegal={openLegal}
+          onLaunchConveyor={() => setShowChallenge(true)}
+          candidatePreferences={preferences}
+        />
+      );
+    }
+    switch (tab) {
+      case 'profile':
+        return (
+          <Profile
             userEmail={userEmail}
-            isExpanded={railExpanded}
+            userId={userId}
+            userName={userName}
             candidatePreferences={preferences}
-            onToggleExpand={handleToggleRailExpand}
-            onNavigateTab={navigateToTab}
-            onNavigateHome={handleNavigateHome}
-            onOpenLogin={() => setGameState('login')}
-            onSwitchToHorizontal={() => setNavOrientation('horizontal')}
             onRecalibrateTrack={() => setShowOnboarding(true)}
-            onStartTour={() => setIsTourOpen(true)}
+            onLogout={handleLogout}
           />
-        </div>
-      )}
-
-      {/* ── Mode 2: Top Horizontal Header (Mobile or when Horizontal is chosen) ── */}
-      {gameState !== 'login' && !legalDocumentType && (
-        <header
-          className={`fixed top-0 left-0 w-full z-40 bg-[rgba(4,25,54,0.75)] backdrop-blur-md border-b border-[rgba(19,108,153,0.5)] ${
-            navOrientation === 'vertical' ? 'md:hidden' : ''
-          }`}
-        >
-          <div className="flex flex-col md:flex-row md:items-center justify-between px-4 py-3 md:px-8 gap-3 md:gap-0">
-            {/* Brand Logo & Mobile Action */}
-            <div className="flex items-center justify-between w-full md:w-auto">
-              <BrandLogo
-                size="md"
-                showSubtitle={false}
-                onClick={handleNavigateHome}
-              />
-
-              {!userEmail && (
-                <button
-                  onClick={() => setGameState('login')}
-                  className="md:hidden flex items-center gap-1 px-3 py-1 bg-surface-elevated border border-border text-[#e0d0ab] rounded-sm text-xs font-sans font-medium"
-                >
-                  <LogIn className="w-3.5 h-3.5" />
-                  Sign In
-                </button>
-              )}
-            </div>
-
-            {/* Navigation Tabs - Animated Pill */}
-            <nav
-              className="flex items-center gap-1 overflow-x-auto pb-1 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 scroll-smooth"
-              style={{
-                scrollbarWidth: 'none',
-                msOverflowStyle: 'none',
-              }}
-            >
-              <LayoutGroup id="app-nav-pills">
-                {NAV_ITEMS.map((item) => {
-                  const isActive = item.id === 'home' ? gameState === 'landing' : gameState !== 'landing' && activeTab === item.id;
-                  const isItemHovered = hoveredNavId === item.id;
-                  const handleClick = () => {
-                    if (item.id === 'home') {
-                      handleNavigateHome();
-                    } else {
-                      navigateToTab(item.id as NavTab);
-                    }
-                  };
-
-                  return (
-                    <motion.button
-                      key={item.id}
-                      data-tour={`nav-${item.id}`}
-                      onClick={handleClick}
-                      onMouseEnter={() => setHoveredNavId(item.id)}
-                      onMouseLeave={() => setHoveredNavId(null)}
-                      whileTap={{ scale: 0.98 }}
-                      aria-current={isActive ? 'page' : undefined}
-                      aria-label={item.label}
-                      className="relative px-2.5 sm:px-3 py-1.5 flex items-center justify-center shrink-0 rounded-md outline-none group cursor-pointer focus-visible:ring-2 focus-visible:ring-[#e0d0ab]/80"
-                      title={`${item.label} (Alt+${item.hotkey})`}
-                    >
-                      {isActive && (
-                        <motion.div
-                          layoutId="active-nav-pill"
-                          className="absolute inset-0 bg-[#e0d0ab] rounded-md z-0 shadow-xs"
-                          transition={{ type: 'spring', bounce: 0.15, duration: 0.45 }}
-                        />
-                      )}
-                      <span className={`relative z-10 flex items-center gap-1.5 font-sans text-xs transition-all duration-150 ease-out ${isActive ? 'text-[#072e63] font-semibold' : 'text-[#8fa2bd] group-hover:text-[#e0d0ab]'}`}>
-                        <AnimatedNavIcon
-                          id={item.id}
-                          isActive={isActive}
-                          isHovered={isItemHovered}
-                          size={16}
-                          className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0 transition-transform duration-150 ease-out"
-                        />
-                        <span className="hidden sm:inline">{item.label}</span>
-                        <span className="sm:hidden">{item.shortLabel}</span>
-                      </span>
-                    </motion.button>
-                  );
-                })}
-
-                {/* Profile tab only exists when signed in */}
-                {userEmail && (
-                  <motion.button
-                    onClick={() => navigateToTab('profile')}
-                    onMouseEnter={() => setHoveredNavId('profile')}
-                    onMouseLeave={() => setHoveredNavId(null)}
-                    whileTap={{ scale: 0.98 }}
-                    aria-current={gameState !== 'landing' && activeTab === 'profile' ? 'page' : undefined}
-                    aria-label={PROFILE_NAV_ITEM.label}
-                    className="relative px-2.5 sm:px-3 py-1.5 flex items-center justify-center shrink-0 rounded-md outline-none group cursor-pointer focus-visible:ring-2 focus-visible:ring-[#e0d0ab]/80"
-                    title={`${PROFILE_NAV_ITEM.label} (Alt+${PROFILE_NAV_ITEM.hotkey})`}
-                  >
-                    {gameState !== 'landing' && activeTab === 'profile' && (
-                      <motion.div
-                        layoutId="active-nav-pill"
-                        className="absolute inset-0 bg-[#e0d0ab] rounded-md z-0 shadow-xs"
-                        transition={{ type: 'spring', bounce: 0.15, duration: 0.45 }}
-                      />
-                    )}
-                    <span className={`relative z-10 flex items-center gap-1.5 font-sans text-xs transition-all duration-150 ease-out ${gameState !== 'landing' && activeTab === 'profile' ? 'text-[#072e63] font-semibold' : 'text-[#8fa2bd] group-hover:text-[#e0d0ab]'}`}>
-                      <AnimatedNavIcon
-                        id="profile"
-                        isActive={gameState !== 'landing' && activeTab === 'profile'}
-                        isHovered={hoveredNavId === 'profile'}
-                        size={16}
-                        className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0 transition-transform duration-150 ease-out"
-                      />
-                      <span className="hidden sm:inline">{PROFILE_NAV_ITEM.label}</span>
-                      <span className="sm:hidden">{PROFILE_NAV_ITEM.shortLabel}</span>
-                    </span>
-                  </motion.button>
-                )}
-              </LayoutGroup>
-
-              {/* Exam Countdown Pill */}
-              {preferences && (
-                <button
-                  data-tour="candidate-track"
-                  type="button"
-                  onClick={() => setShowOnboarding(true)}
-                  title={`UPSC Prep Clock: ${calculateExamCountdown(preferences.targetYear).daysRemaining} days remaining (${calculateExamCountdown(preferences.targetYear).label}). Click to recalibrate dossier.`}
-                  className="hidden sm:inline-flex items-center gap-1.5 ml-2 px-3 py-1.5 bg-[rgba(11,61,120,0.3)] hover:bg-[rgba(11,61,120,0.5)] border border-[rgba(19,108,153,0.35)] hover:border-[#e0d0ab]/50 text-[#e0d0ab] rounded-md text-xs font-sans transition-all duration-150 cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e0d0ab]/80"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#34d399] animate-pulse shrink-0" />
-                  <span className="font-mono tabular-nums font-bold">{calculateExamCountdown(preferences.targetYear).daysRemaining}d</span>
-                  <span className="text-[#8fa2bd] hidden lg:inline">to {calculateExamCountdown(preferences.targetYear).label}</span>
-                </button>
-              )}
-
-              {/* Product Tour Trigger (Horizontal mode) */}
-              <button
-                type="button"
-                onClick={() => setIsTourOpen(true)}
-                title="Start Interactive Product Tour"
-                className="hidden sm:inline-flex items-center gap-1.5 ml-1.5 px-3 py-1.5 bg-slate-900/60 hover:bg-slate-850 border border-slate-750 hover:border-[#e0d0ab]/40 text-[#8fa2bd] hover:text-[#e0d0ab] rounded-md text-xs font-sans transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e0d0ab]/80"
-              >
-                <Compass className="w-3.5 h-3.5 text-[#e0d0ab]" />
-                <span className="hidden lg:inline">Tour</span>
-              </button>
-
-              {/* Layout Switcher Button (Switch to Left Vertical Rail) */}
-              <button
-                type="button"
-                onClick={() => setNavOrientation('vertical')}
-                title="Switch to Left Vertical Command Rail (Alt+[)"
-                className="hidden md:inline-flex items-center gap-1.5 ml-1.5 px-3 py-1.5 bg-slate-900/60 hover:bg-slate-850 border border-slate-750 hover:border-[#e0d0ab]/40 text-[#8fa2bd] hover:text-[#e0d0ab] rounded-md text-xs font-sans transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e0d0ab]/80"
-              >
-                <PanelLeftOpen className="w-3.5 h-3.5 text-[#0194a8]" />
-                <span className="hidden lg:inline">Vertical Rail</span>
-              </button>
-
-              {!userEmail && (
-                <button
-                  type="button"
-                  onClick={() => setGameState('login')}
-                  className="hidden md:inline-flex items-center gap-1.5 ml-2 px-3.5 py-1.5 bg-[#e0d0ab] hover:bg-white text-[#072e63] font-sans font-semibold rounded-md text-xs shadow-xs transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e0d0ab]"
-                >
-                  <LogIn className="w-3.5 h-3.5" />
-                  Sign In
-                </button>
-              )}
-            </nav>
-          </div>
-        </header>
-      )}
-
-      {/* Screen Routing */}
-      {legalDocumentType ? (
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="min-h-screen bg-[#050b1a] text-[#f4ecd8] pt-6 pb-16 px-4 sm:px-6 md:px-8 outline-none"
-        >
-          <div className="max-w-4xl mx-auto mb-6 flex items-center justify-between border-b border-[rgba(224,208,171,0.15)] pb-4">
-            <button
-              onClick={handleCloseLegalModal}
-              className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#e0d0ab] hover:text-white transition-colors cursor-pointer bg-[#071630] border border-[rgba(224,208,171,0.2)] px-3.5 py-1.5 rounded-sm shadow-xs"
-            >
-              ← Return to Tark War Room
-            </button>
-            <div className="text-[11px] font-mono text-[#7d8ca4]">
-              TARK STATUTORY COMPLIANCE SUITE
-            </div>
-          </div>
-          <Suspense fallback={<ChamberSuspenseFallback />}>
-            <LegalModal
-              documentType={legalDocumentType}
-              onClose={handleCloseLegalModal}
-              onSelectType={(type) => {
-                setLegalDocumentType(type);
-                updateDocumentMeta(ROUTE_META_DEFAULTS[type]);
-                if (typeof window !== 'undefined') {
-                  window.history.replaceState(null, '', `/${type}`);
-                }
-              }}
-            />
-          </Suspense>
-        </main>
-      ) : (
-        <>
-          {gameState === 'login' && (
-            <Suspense fallback={<ChamberSuspenseFallback />}>
-              <Login
-                onAuthenticated={handleAuthenticated}
-                onNavigateManifesto={handleNavigateManifesto}
-                onNavigateLegal={handleNavigateLegal}
-              />
-            </Suspense>
-          )}
-
-      {gameState === 'landing' && (
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className={`transition-all duration-300 outline-none pt-[108px] md:pt-0 ${
-            navOrientation === 'vertical'
-              ? isRailExpanded
-                ? 'md:pl-56'
-                : 'md:pl-16'
-              : 'md:pt-24'
-          }`}
-          style={{ transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)' }}
-        >
-          <Landing
-            onNavigateArena={() => navigateToTab('arena')}
-            onNavigateTracker={() => navigateToTab('tracker')}
-            onNavigateProfile={() => {
-              if (userEmail) {
-                navigateToTab('profile');
-              } else {
-                setGameState('login');
-              }
-            }}
-            onNavigateLibrary={() => navigateToTab('library')}
-            onNavigateHumanities={() => navigateToTab('humanities')}
-            onNavigateObservatory={() => navigateToTab('observatory')}
-            onNavigateLeaderboard={() => navigateToTab('leaderboard')}
-            onNavigateManifesto={handleNavigateManifesto}
-            onNavigateLegal={handleNavigateLegal}
-            onLaunchConveyor={() => setIsConveyorActive(true)}
+        );
+      case 'leaderboard':
+        return <Leaderboard onAnalystClick={setViewingAnalystId} />;
+      case 'tracker':
+        return (
+          <CurrentAffairs
+            userId={userId || 'guest'}
             candidatePreferences={preferences}
-          />
-        </main>
-      )}
-
-      {gameState !== 'login' && gameState !== 'landing' && (
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className={`w-full transition-all duration-300 outline-none pt-[108px] ${
-            activeTab === 'globe'
-              ? navOrientation === 'vertical'
-                ? railExpanded
-                  ? 'md:pl-56 md:pt-0 pb-0'
-                  : 'md:pl-16 md:pt-0 pb-0'
-                : 'md:pt-24 pb-0'
-              : navOrientation === 'vertical'
-              ? railExpanded
-                ? 'md:pl-56 md:pt-6 pb-12'
-                : 'md:pl-16 md:pt-6 pb-12'
-              : 'md:pt-24 pb-12'
-          } ${activeTab === 'humanities' || activeTab === 'observatory' || activeTab === 'globe' ? 'max-w-none px-0' : 'max-w-7xl mx-auto px-4 md:px-8'}`}
-          style={{ transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)' }}
-        >
-          <Suspense fallback={<ChamberSuspenseFallback />}>
-            {activeTab === 'profile' && userEmail ? (
-            <Profile
-              userEmail={userEmail}
-              userId={userId}
-              userName={userName}
-              candidatePreferences={preferences}
-              onRecalibrateTrack={() => setShowOnboarding(true)}
-              onLogout={handleLogout}
-            />
-          ) : activeTab === 'leaderboard' ? (
-            <Leaderboard onAnalystClick={setViewingAnalystId} />
-          ) : activeTab === 'tracker' ? (
-            <CurrentAffairs
-              userId={userId || 'guest'}
-              candidatePreferences={preferences}
-              onLaunchPractice={(categoryOrId) => {
-                localStorage.removeItem('tark_arena_results');
-                setTargetPillar({ id: 'CURRENT_AFFAIRS', title: 'Daily Current Affairs' });
-                setArenaConfig({
+            onLaunchPractice={() =>
+              startDrill(
+                {
                   mode: 'daily_brief',
-                  title: 'Daily Current Affairs Drill',
-                  subtitle: '10 Questions · Grounded PIB & Cabinet Policy Dispatches',
+                  title: 'Daily current affairs drill',
+                  subtitle: '10 questions from the latest briefs',
                   targetId: 'CURRENT_AFFAIRS',
                   questionCount: 10,
                   isRanked: false,
@@ -1043,135 +484,184 @@ export default function App() {
                   autoStart: true,
                   contextTag: 'Daily Current Affairs',
                   originTab: 'tracker',
-                });
-                setGameState('arena');
-                setActiveTab('arena');
-              }}
-              onLaunchConveyor={() => setIsConveyorActive(true)}
-            />
-          ) : activeTab === 'observatory' ? (
-            <Observatory
-              onNavigateArena={() => {
-                localStorage.removeItem('tark_arena_results');
-                setTargetPillar(null);
-                setArenaConfig({
+                },
+                { id: 'CURRENT_AFFAIRS', title: 'Daily Current Affairs' }
+              )
+            }
+            onLaunchConveyor={() => setShowChallenge(true)}
+          />
+        );
+      case 'observatory':
+        return (
+          <Observatory
+            onNavigateArena={() =>
+              startDrill(
+                {
                   mode: 'full_mock',
-                  title: 'UPSC CSE Mock Arena',
-                  subtitle: 'Timed recall under authentic Prelims conditions',
+                  title: 'Timed drill',
+                  subtitle: '25 questions at Prelims pace',
                   questionCount: 25,
                   isRanked: true,
                   timePerQuestionSeconds: 60,
                   autoStart: false,
                   originTab: 'observatory',
-                });
-                setGameState('arena');
-                setActiveTab('arena');
-              }}
-              onLaunchPractice={(categoryOrId) => {
-                localStorage.removeItem('tark_arena_results');
-                setTargetPillar({ id: categoryOrId, title: categoryOrId });
-                setArenaConfig({
+                },
+                null
+              )
+            }
+            onLaunchPractice={(subject) =>
+              startDrill(
+                {
                   mode: 'topic_drill',
-                  title: `${categoryOrId} Practice Drill`,
-                  subtitle: 'Targeted High-Yield Matrix & 25-Year PYQ Bank',
-                  targetId: categoryOrId,
+                  title: `${subject} drill`,
+                  subtitle: '10 questions from past papers',
+                  targetId: subject,
                   questionCount: 10,
                   isRanked: false,
                   timePerQuestionSeconds: 60,
                   autoStart: true,
-                  contextTag: `${categoryOrId} Practice`,
+                  contextTag: `${subject} Practice`,
                   originTab: 'observatory',
-                });
-                setGameState('arena');
-                setActiveTab('arena');
-              }}
-            />
-          ) : activeTab === 'library' ? (
-            <SubjectPillars
-              candidatePreferences={preferences}
-              onNavigateArena={() => {
-                localStorage.removeItem('tark_arena_results');
-                setTargetPillar(null);
-                setArenaConfig(null);
-                setGameState('arena');
-                setActiveTab('arena');
-              }}
-              onLaunchPractice={(categoryOrId) => {
-                localStorage.removeItem('tark_arena_results');
-                setTargetPillar({ id: categoryOrId, title: categoryOrId });
-                setArenaConfig({
+                },
+                { id: subject, title: subject }
+              )
+            }
+          />
+        );
+      case 'library':
+        return (
+          <SubjectPillars
+            candidatePreferences={preferences}
+            onNavigateArena={() => openTab('arena', { pillar: null, config: null })}
+            onLaunchPractice={(subject) =>
+              startDrill(
+                {
                   mode: 'subject_drill',
-                  title: `${categoryOrId} Syllabus Drill`,
-                  subtitle: 'Core General Studies Syllabus & Past Trends',
-                  targetId: categoryOrId,
+                  title: `${subject} drill`,
+                  subtitle: '15 questions across the syllabus',
+                  targetId: subject,
                   questionCount: 15,
                   isRanked: false,
                   timePerQuestionSeconds: 60,
                   autoStart: true,
-                  contextTag: `${categoryOrId} Syllabus`,
+                  contextTag: `${subject} Syllabus`,
                   originTab: 'library',
-                });
-                setGameState('arena');
-                setActiveTab('arena');
-              }}
-            />
-          ) : activeTab === 'humanities' ? (
-            <HumanitiesReader />
-          ) : activeTab === 'globe' ? (
-            <EarthSystemsGlobe navOrientation={navOrientation} />
-          ) : gameState === 'arena' ? (
-            <Arena
-              onComplete={handleArenaComplete}
-              userId={userId || 'guest'}
-              candidateName={userEmail ? userEmail.split('@')[0] : null}
-              onRequestLogin={() => setGameState('login')}
-              targetPillar={targetPillar}
-              arenaConfig={arenaConfig}
-              candidatePreferences={preferences}
-              initialExamLaunch={examLaunchRequest}
-              onClearExamLaunch={() => setExamLaunchRequest(null)}
-              onClearTargetPillar={() => {
+                },
+                { id: subject, title: subject }
+              )
+            }
+          />
+        );
+      case 'humanities':
+        return <HumanitiesReader />;
+      case 'globe':
+        return <EarthSystemsGlobe navOrientation={navOnTop ? 'horizontal' : 'vertical'} />;
+      default:
+        return screen === 'results' ? (
+          <Autopsy
+            stats={results.stats}
+            percentile={results.percentile}
+            onNavigateManifesto={() => setShowManifesto(true)}
+            onReturnToDashboard={() => {
+              store(RESULTS_KEY, null);
+              openTab(signedIn ? 'profile' : 'tracker');
+            }}
+            onDeployNext={() => openTab('arena', { pillar: null, config: null })}
+          />
+        ) : (
+          <Arena
+            onComplete={(stats, percentile) => {
+              setResults({ stats, percentile });
+              startTransition(() => setScreen('results'));
+            }}
+            userId={userId || 'guest'}
+            candidateName={userEmail ? userEmail.split('@')[0] : null}
+            onRequestLogin={() => openLogin()}
+            targetPillar={targetPillar}
+            arenaConfig={arenaConfig}
+            candidatePreferences={preferences}
+            initialExamLaunch={examLaunch}
+            onClearExamLaunch={() => setExamLaunch(null)}
+            onHallChange={setHallOpen}
+            onClearTargetPillar={() => {
+              setTargetPillar(null);
+              setArenaConfig(null);
+            }}
+            onReturnToDashboard={(originTab) => {
+              setActiveTest(null);
+              const back = originTab as NavTab | undefined;
+              if (back && back !== 'arena') openTab(back);
+              else {
                 setTargetPillar(null);
                 setArenaConfig(null);
-              }}
-              onReturnToDashboard={(originTab) => {
-                setTargetPillar(null);
-                setArenaConfig(null);
-                setIsArenaQuizActive(false);
-                setActiveTestKind(null);
-                setGameState('arena');
-                setActiveTab((originTab as any) || 'arena');
-              }}
-              onNavigateManifesto={handleNavigateManifesto}
-              onTestStatusChange={(active, kind) => {
-                setIsArenaQuizActive(active);
-                setActiveTestKind(active ? (kind ?? 'drill') : null);
-              }}
-            />
-          ) : (
-            <Autopsy
-              stats={arenaStats}
-              percentile={percentile}
-              onNavigateManifesto={handleNavigateManifesto}
-              onReturnToDashboard={() => {
-                localStorage.removeItem('tark_arena_results');
-                setGameState('arena');
-                setActiveTab(userEmail ? 'profile' : 'tracker');
-              }}
-              onDeployNext={() => {
-                localStorage.removeItem('tark_arena_results');
-                setGameState('arena');
-                setActiveTab('arena');
-              }}
-            />
-          )}
-          </Suspense>
-        </main>
+              }
+            }}
+            onNavigateManifesto={() => setShowManifesto(true)}
+            onTestStatusChange={(active, kind) => setActiveTest(active ? kind ?? 'drill' : null)}
+          />
+        );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [legal, screen, tab, signedIn, userEmail, userId, userName, preferences, results, targetPillar, arenaConfig, examLaunch, navOnTop, activeTest]);
+
+  return (
+    <div className="relative min-h-dvh font-sans text-ink selection:bg-gold selection:text-[#072e63]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[9999] focus:rounded-md focus:bg-gold focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-on-gold"
+      >
+        Skip to content
+      </a>
+
+      {!navOnTop && (
+        <Dock
+          activeId={activeId}
+          signedIn={signedIn}
+          pinned={pinned}
+          quiet={activeTest !== null}
+          preferences={preferences}
+          onTogglePin={togglePin}
+          onNavigate={navigate}
+          onIntent={preloadPage}
+          onSignIn={() => guard(() => openLogin())}
+          onUseTopBar={() => moveNav(true)}
+          onEditTrack={() => setShowOnboarding(true)}
+          onStartTour={() => setShowTour(true)}
+        />
       )}
-        </>
+      <TopBar
+        activeId={activeId}
+        signedIn={signedIn}
+        preferences={preferences}
+        desktop={navOnTop}
+        withLinksOnMobile={inHall}
+        onNavigate={navigate}
+        onIntent={preloadPage}
+        onSignIn={() => guard(() => openLogin())}
+        onUseDock={() => moveNav(false)}
+        onEditTrack={() => setShowOnboarding(true)}
+        onStartTour={() => setShowTour(true)}
+      />
+      {/* A drill puts its own controls at the bottom of a phone screen. */}
+      {!inHall && activeTest === null && (
+        <TabBar
+          activeId={activeId}
+          signedIn={signedIn}
+          onNavigate={navigate}
+          onSignIn={() => guard(() => openLogin())}
+          onStartTour={() => setShowTour(true)}
+        />
       )}
 
-      {/* Analyst Dossier Overlay */}
+      <main ref={mainRef} id="main-content" tabIndex={-1} className={mainClass}>
+        {/* The boundary sits outside the keyed page, so the current page stays up until the next one is ready. */}
+        <Suspense fallback={fullWidth ? <div className="min-h-dvh" /> : <div className={PAGE_FRAME}><PagePlaceholder /></div>}>
+          <div key={pageKey} className={inHall ? undefined : `page-enter ${fullWidth ? '' : PAGE_FRAME}`}>
+            {page}
+          </div>
+        </Suspense>
+      </main>
+
       <AnimatePresence>
         {viewingAnalystId && (
           <Suspense fallback={null}>
@@ -1181,35 +671,31 @@ export default function App() {
               onClose={() => setViewingAnalystId(null)}
               onNavigateProfile={() => {
                 setViewingAnalystId(null);
-                navigateToTab('profile');
+                navigate('profile');
               }}
               onViewScorecard={(attemptId) => {
                 setViewingAnalystId(null);
-                setExamLaunchRequest({ kind: 'result', attemptId });
-                setGameState('arena');
-                setActiveTab('arena');
+                setExamLaunch({ kind: 'result', attemptId });
+                openTab('arena', { pillar: null, config: null });
               }}
             />
           </Suspense>
         )}
       </AnimatePresence>
 
-      {/* Password Reset Overlay */}
       <AnimatePresence>
         {showPasswordReset && (
           <Suspense fallback={null}>
-            <PasswordReset onClose={() => {
-              setShowPasswordReset(false);
-              if (userEmail) {
-                setGameState('landing');
-                setActiveTab('arena');
-              }
-            }} />
+            <PasswordReset
+              onClose={() => {
+                setShowPasswordReset(false);
+                if (signedIn) openHome();
+              }}
+            />
           </Suspense>
         )}
       </AnimatePresence>
 
-      {/* Manifesto Modal Overlay */}
       <AnimatePresence>
         {showManifesto && (
           <Suspense fallback={null}>
@@ -1217,12 +703,18 @@ export default function App() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="fixed inset-0 z-50 overflow-y-auto bg-surface/90 backdrop-blur-sm flex justify-center items-start pt-12"
+              transition={{ duration: 0.16 }}
+              className="fixed inset-0 z-50 overflow-y-auto bg-canvas"
             >
               <Manifesto
-                onNavigateArena={() => { setGameState('arena'); setActiveTab('arena'); setShowManifesto(false); }}
-                onNavigateSignup={() => { setShowManifesto(false); setGameState('login'); }}
+                onNavigateArena={() => {
+                  setShowManifesto(false);
+                  navigate('arena');
+                }}
+                onNavigateSignup={() => {
+                  setShowManifesto(false);
+                  openLogin();
+                }}
                 onClose={() => setShowManifesto(false)}
                 userId={userId}
               />
@@ -1231,19 +723,12 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Adversarial Conveyor Belt Overlay */}
-      {isConveyorActive && (
+      {showChallenge && (
         <Suspense fallback={null}>
-          <AdversarialConveyorBelt
-            onExit={() => setIsConveyorActive(false)}
-            onComplete={() => {
-              // refresh any state if needed
-            }}
-          />
+          <AdversarialConveyorBelt onExit={() => setShowChallenge(false)} />
         </Suspense>
       )}
 
-      {/* Onboarding Crucible Modal */}
       {showOnboarding && (
         <Suspense fallback={null}>
           <Onboarding
@@ -1254,57 +739,37 @@ export default function App() {
             onComplete={(profile) => {
               if (profile.name) setUserName(profile.name);
               if (profile.preferences) setPreferences(profile.preferences);
-              try { localStorage.setItem('tark_onboarding_completed', 'true'); } catch {}
-              setShowOnboarding(false);
+              finishOnboarding();
             }}
-            onSkip={() => {
-              try { localStorage.setItem('tark_onboarding_completed', 'true'); } catch {}
-              setShowOnboarding(false);
-            }}
+            onSkip={finishOnboarding}
           />
         </Suspense>
       )}
 
-      {/* ── First-Time Visitor Guided Website Tour ── */}
-      {isTourOpen && (
+      {showTour && (
         <Suspense fallback={null}>
-          <WebsiteTour
-            isOpen={isTourOpen}
-            onClose={() => setIsTourOpen(false)}
-            onNavigateTab={navigateToTab}
-          />
+          <WebsiteTour isOpen onClose={() => setShowTour(false)} onNavigateTab={navigate} />
         </Suspense>
       )}
 
-      {/* ── Abandon Active Assessment Navigation Modal ── */}
-      <Modal
-        isOpen={showNavAbandonModal}
-        onClose={handleCancelAbandonNavigation}
-        title={activeTestKind === 'exam' ? 'Leave the exam hall?' : 'Abandon Active Crucible?'}
-        subtitle={activeTestKind === 'exam' ? 'Your paper keeps running' : 'Unsaved assessment progress will be discarded'}
-      >
-        <div className="space-y-4 font-sans text-left">
-          <p className="text-xs text-primary leading-relaxed">
-            {activeTestKind === 'exam'
-              ? "The clock doesn't stop when you leave. Your answers are saved; come back to Arena to continue before time runs out."
-              : 'You are currently engaged in an active test session. Navigating away to another feature will permanently discard your progress in this crucible.'}
-          </p>
-          <div className="flex gap-3 pt-2">
-            <button
-              onClick={handleCancelAbandonNavigation}
-              className="flex-1 py-2.5 bg-surface-elevated hover:bg-surface-elevated border border-border text-primary font-sans text-xs font-medium uppercase rounded-sm transition-all cursor-pointer"
-            >
-              {activeTestKind === 'exam' ? 'Stay in the hall' : 'Resume Test'}
-            </button>
-            <button
-              onClick={handleConfirmAbandonNavigation}
-              className="flex-1 py-2.5 bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 font-sans text-xs font-medium uppercase rounded-sm transition-all cursor-pointer"
-            >
-              {activeTestKind === 'exam' ? 'Leave' : 'Abandon & Leave'}
-            </button>
-          </div>
-        </div>
-      </Modal>
+      <Dialog
+        isOpen={pendingLeave !== null}
+        onClose={() => setPendingLeave(null)}
+        title={activeTest === 'exam' ? 'Leave the exam hall?' : 'Leave this test?'}
+        description={
+          activeTest === 'exam'
+            ? "The clock doesn't stop when you leave. Your answers are saved, so come back to the Arena before time runs out."
+            : 'Your answers so far will be lost, and this test will not count.'
+        }
+        footer={
+          <>
+            <Button variant="danger" onClick={leaveTest}>{activeTest === 'exam' ? 'Leave the hall' : 'Leave test'}</Button>
+            <Button variant="primary" data-autofocus onClick={() => setPendingLeave(null)}>
+              {activeTest === 'exam' ? 'Stay in the hall' : 'Keep going'}
+            </Button>
+          </>
+        }
+      />
     </div>
   );
 }

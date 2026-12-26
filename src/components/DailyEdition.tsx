@@ -300,27 +300,27 @@ export default function DailyEdition({ userId, compactModeDefault = false, onOpe
   const quizCount = items.filter((i) => i.summary.has_quiz).length;
 
   return (
-    <section className="mb-10 font-sans text-primary">
+    <section className="mb-10 font-sans text-ink">
       {/* ── Masthead & Completion Bar ── */}
-      <div className="p-4 sm:p-5 rounded-sm border border-[rgba(19,108,153,0.45)] bg-[rgba(4,25,54,0.6)] backdrop-blur-sm mb-6">
+      <div className="p-4 sm:p-5 rounded-md border border-line bg-panel mb-6">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
           <div className="flex items-center gap-2.5 flex-wrap">
-            <span className="px-2.5 py-1 bg-[#e0d0ab] text-[#072e63] text-[10px] font-mono font-bold uppercase tracking-[0.16em] rounded-xs flex items-center gap-1.5 shadow-sm">
+            <span className="px-2.5 py-1 bg-gold text-on-gold text-xs tabular-nums font-semibold rounded-md flex items-center gap-1.5">
               <Sparkles className="w-3 h-3" />
               Daily Edition
             </span>
-            <span className="text-[11.5px] font-mono text-[#9fb0c8] flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-[#0194a8]" />
+            <span className="text-xs tabular-nums text-ink-2 flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-cyan" />
               {new Date(currentDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
             </span>
-            <div className="flex items-center gap-1 text-[11px] font-mono">
+            <div className="flex items-center gap-1 text-xs tabular-nums">
               <a
                 href={`/daily-edition/${prevDate}`}
                 onClick={(e) => {
                   e.preventDefault();
                   setCurrentDate(prevDate);
                 }}
-                className="px-2 py-0.5 rounded-xs bg-[rgba(3,18,42,0.8)] border border-[rgba(19,108,153,0.4)] text-[#8fa2bd] hover:text-[#e0d0ab] hover:border-[#e0d0ab]/40 transition-colors"
+                className="px-2 py-0.5 rounded-md bg-well border border-line text-ink-3 hover:text-gold hover:border-gold/40 transition-colors"
                 title={`Previous Day (${prevDate})`}
               >
                 &larr; Prev
@@ -332,7 +332,7 @@ export default function DailyEdition({ userId, compactModeDefault = false, onOpe
                     e.preventDefault();
                     setCurrentDate(nextDate);
                   }}
-                  className="px-2 py-0.5 rounded-xs bg-[rgba(3,18,42,0.8)] border border-[rgba(19,108,153,0.4)] text-[#8fa2bd] hover:text-[#e0d0ab] hover:border-[#e0d0ab]/40 transition-colors"
+                  className="px-2 py-0.5 rounded-md bg-well border border-line text-ink-3 hover:text-gold hover:border-gold/40 transition-colors"
                   title={`Next Day (${nextDate})`}
                 >
                   Next &rarr;
@@ -345,25 +345,25 @@ export default function DailyEdition({ userId, compactModeDefault = false, onOpe
                     e.preventDefault();
                     setCurrentDate(today);
                   }}
-                  className="px-2 py-0.5 rounded-xs bg-[#e0d0ab]/10 border border-[#e0d0ab]/40 text-[#e0d0ab] hover:bg-[#e0d0ab] hover:text-[#072e63] transition-colors"
+                  className="px-2 py-0.5 rounded-md bg-gold/10 border border-gold/40 text-gold hover:bg-gold hover:text-on-gold transition-colors"
                 >
                   Today
                 </a>
               )}
             </div>
-            <span className="text-muted hidden sm:inline">&bull;</span>
-            <span className="text-[11.5px] font-mono text-[#8fa2bd]">
+            <span className="text-ink-3 hidden sm:inline">&bull;</span>
+            <span className="text-xs tabular-nums text-ink-3">
               {items.length} curated briefs &bull; ~{minutes} min
             </span>
           </div>
 
           <div className="flex items-center gap-2.5">
             {/* View Density Switcher */}
-            <div className="flex items-center border border-[rgba(19,108,153,0.4)] rounded-xs bg-[rgba(3,18,42,0.6)] p-0.5">
+            <div className="flex items-center border border-line rounded-md bg-well p-0.5">
               <button
                 onClick={() => setIsDensityCompact(false)}
                 title="Detailed View"
-                className={`p-1.5 rounded-xs text-xs transition-colors cursor-pointer ${!isDensityCompact ? 'bg-[#e0d0ab] text-[#072e63]' : 'text-[#8fa2bd] hover:text-[#e0d0ab]'
+                className={`p-1.5 rounded-md text-xs transition-colors cursor-pointer ${!isDensityCompact ? 'bg-gold text-on-gold' : 'text-ink-3 hover:text-gold'
                   }`}
               >
                 <Rows3 className="w-3.5 h-3.5" />
@@ -371,7 +371,7 @@ export default function DailyEdition({ userId, compactModeDefault = false, onOpe
               <button
                 onClick={() => setIsDensityCompact(true)}
                 title="Compact Scannable View"
-                className={`p-1.5 rounded-xs text-xs transition-colors cursor-pointer ${isDensityCompact ? 'bg-[#e0d0ab] text-[#072e63]' : 'text-[#8fa2bd] hover:text-[#e0d0ab]'
+                className={`p-1.5 rounded-md text-xs transition-colors cursor-pointer ${isDensityCompact ? 'bg-gold text-on-gold' : 'text-ink-3 hover:text-gold'
                   }`}
               >
                 <LayoutList className="w-3.5 h-3.5" />
@@ -381,7 +381,7 @@ export default function DailyEdition({ userId, compactModeDefault = false, onOpe
             {quizCount > 0 && (
               <button
                 onClick={openQuiz}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xs border border-[rgba(224,208,171,0.5)] text-[#e0d0ab] bg-[rgba(224,208,171,0.08)] hover:bg-[#e0d0ab] hover:text-[#072e63] text-[11px] font-mono font-semibold uppercase tracking-wider transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-gold/60 text-gold bg-gold/10 hover:bg-gold hover:text-on-gold text-xs tabular-nums font-semibold transition-all cursor-pointer"
               >
                 <BrainCircuit className="w-3.5 h-3.5" />
                 <span>Test Today ({quizCount})</span>
@@ -392,11 +392,11 @@ export default function DailyEdition({ userId, compactModeDefault = false, onOpe
 
         {/* Progress Bar */}
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#8fa2bd]">
+          <div className="flex items-center justify-between text-xs tabular-nums text-ink-3">
             <span>{allDone ? '✓ All 10 Briefs Completed' : `${doneCount} of ${items.length} read`}</span>
             <span>{Math.round((doneCount / items.length) * 100)}%</span>
           </div>
-          <div className="h-1.5 w-full bg-[rgba(3,18,42,0.8)] rounded-full overflow-hidden border border-[rgba(19,108,153,0.3)]">
+          <div className="h-1.5 w-full bg-well rounded-full overflow-hidden border border-line">
             <motion.div
               className="h-full rounded-full"
               style={{ background: allDone ? '#34d399' : 'linear-gradient(90deg, #0194a8, #e0d0ab)' }}
@@ -424,9 +424,9 @@ export default function DailyEdition({ userId, compactModeDefault = false, onOpe
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: prefersReducedMotion ? 0 : idx * 0.025, duration: 0.25 }}
-              className={`group relative rounded-xs border transition-all duration-200 overflow-hidden ${isRead
-                  ? 'border-[rgba(19,108,153,0.3)] bg-[rgba(4,25,54,0.3)] opacity-70'
-                  : 'border-[rgba(19,108,153,0.45)] bg-[rgba(4,25,54,0.55)] hover:border-[rgba(224,208,171,0.5)] hover:bg-[rgba(11,61,120,0.35)] shadow-sm'
+              className={`group relative rounded-md border transition-all duration-200 overflow-hidden ${isRead
+                  ? 'border-line bg-panel/60 opacity-70'
+                  : 'border-line bg-panel hover:border-gold/60 hover:bg-raised'
                 }`}
             >
               {/* Left Category Accent Strip */}
@@ -439,21 +439,21 @@ export default function DailyEdition({ userId, compactModeDefault = false, onOpe
                 {/* Meta Header */}
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="font-mono text-[11px] font-bold text-[#e0d0ab]">
+                    <span className="tabular-nums text-xs font-semibold text-gold">
                       §{String(idx + 1).padStart(2, '0')}
                     </span>
                     <span
-                      className="px-2 py-0.5 text-[9.5px] font-mono font-semibold uppercase tracking-wider rounded-xs border border-[rgba(19,108,153,0.5)]"
+                      className="px-2 py-0.5 text-xs tabular-nums font-semibold rounded-md border border-line"
                       style={{ background: 'rgba(3,18,42,0.6)', color: colors.tagColor }}
                     >
                       {articleIssuerLabel(item)}
                     </span>
-                    <span className="text-[9px] font-mono uppercase tracking-wider text-[#8fa2bd]">
+                    <span className="text-xs tabular-nums text-ink-3">
                       {item.source}
                     </span>
                     {corroboration > 0 && (
                       <span
-                        className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-emerald-500/10 text-emerald-300 text-[9px] font-mono font-semibold uppercase tracking-wider rounded-xs border border-emerald-500/25"
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-good/10 text-good text-xs tabular-nums font-semibold rounded-md border border-good/25"
                         title={`Corroborated by ${s.sources?.join(', ')}`}
                       >
                         <Layers className="w-2.5 h-2.5" />+{corroboration} src
@@ -465,7 +465,7 @@ export default function DailyEdition({ userId, compactModeDefault = false, onOpe
                     <RadarCardExtras dispatchId={item.id} nodeId={item.node_id} variant="edition" />
                   </div>
 
-                  {classification.primary && <p className="text-xs leading-relaxed text-[#c8b998]">
+                  {classification.primary && <p className="text-xs leading-relaxed text-gold">
                     {classification.primary.paper} · {classification.primary.topic}
                   </p>}
                 </div>
@@ -473,7 +473,7 @@ export default function DailyEdition({ userId, compactModeDefault = false, onOpe
                 {/* Headline */}
                 <h3
                   onClick={() => isDensityCompact && toggleCardExpand(item.url)}
-                  className={`font-serif font-bold text-[15px] sm:text-[16.5px] text-[#e8e0cf] group-hover:text-[#e0d0ab] transition-colors leading-[1.38] mb-2.5 ${isDensityCompact ? 'cursor-pointer' : ''
+                  className={`font-sans font-semibold text-base sm:text-base text-ink group-hover:text-gold transition-colors leading-[1.38] mb-2.5 ${isDensityCompact ? 'cursor-pointer' : ''
                     }`}
                 >
                   {item.headline}
@@ -494,8 +494,8 @@ export default function DailyEdition({ userId, compactModeDefault = false, onOpe
                         {(s.bullets || []).slice(0, 3).map((b, i) => {
                           const claim = (s.claims || []).find((c) => c.text?.trim() === b?.trim()) || (s.claims || [])[i];
                           return (
-                            <div key={i} className="flex items-start gap-2 text-[12.5px] sm:text-[13px] text-[#9fb0c8] leading-[1.65]">
-                              <span className="text-[#0194a8] font-bold mt-0.5 select-none text-[11px]">&bull;</span>
+                            <div key={i} className="flex items-start gap-2 text-xs sm:text-ui text-ink-2 leading-[1.65]">
+                              <span className="text-cyan font-semibold mt-0.5 select-none text-xs">&bull;</span>
                               <p className="flex-1 m-0">
                                 {b}
                                 {claim && <SourceAnchor claim={claim} />}
@@ -512,19 +512,19 @@ export default function DailyEdition({ userId, compactModeDefault = false, onOpe
                       {(s.prelims || s.mains) && (
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3.5 pt-1">
                           {s.prelims && (
-                            <div className="rounded-xs bg-[rgba(3,18,42,0.55)] border border-[rgba(19,108,153,0.35)] px-3 py-2">
-                              <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-[#e0d0ab] flex items-center gap-1.5 mb-1">
-                                <Zap className="w-3 h-3 text-[#0194a8]" /> Prelims Takeaway
+                            <div className="rounded-md bg-well border border-line px-3 py-2">
+                              <span className="text-xs tabular-nums font-semibold text-gold flex items-center gap-1.5 mb-1">
+                                <Zap className="w-3 h-3 text-cyan" /> Prelims Takeaway
                               </span>
-                              <p className="text-[11.5px] text-[#9fb0c8] leading-[1.55] m-0">{s.prelims}</p>
+                              <p className="text-xs text-ink-2 leading-[1.55] m-0">{s.prelims}</p>
                             </div>
                           )}
                           {s.mains && (
-                            <div className="rounded-xs bg-[rgba(3,18,42,0.55)] border border-[rgba(19,108,153,0.35)] px-3 py-2">
-                              <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-[#e0d0ab] flex items-center gap-1.5 mb-1">
-                                <ChevronRight className="w-3 h-3 text-[#0194a8]" /> Mains Dimension
+                            <div className="rounded-md bg-well border border-line px-3 py-2">
+                              <span className="text-xs tabular-nums font-semibold text-gold flex items-center gap-1.5 mb-1">
+                                <ChevronRight className="w-3 h-3 text-cyan" /> Mains Dimension
                               </span>
-                              <p className="text-[11.5px] text-[#9fb0c8] leading-[1.55] m-0">{s.mains}</p>
+                              <p className="text-xs text-ink-2 leading-[1.55] m-0">{s.mains}</p>
                             </div>
                           )}
                         </div>
@@ -534,17 +534,17 @@ export default function DailyEdition({ userId, compactModeDefault = false, onOpe
                 </AnimatePresence>
 
                 {/* Footer Controls */}
-                <div className="flex items-center justify-between pt-2.5 border-t border-[rgba(19,108,153,0.3)]">
+                <div className="flex items-center justify-between pt-2.5 border-t border-line">
                   <button
                     onClick={(e) => toggleRead(item.url, e)}
-                    className={`inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider transition-colors cursor-pointer ${isRead ? 'text-emerald-400' : 'text-[#8fa2bd] hover:text-[#e0d0ab]'
+                    className={`inline-flex items-center gap-1.5 text-xs tabular-nums font-semibold transition-colors cursor-pointer ${isRead ? 'text-good' : 'text-ink-3 hover:text-gold'
                       }`}
                   >
-                    <span className={`w-4 h-4 rounded-xs border flex items-center justify-center transition-all ${isRead
-                        ? 'bg-emerald-400/20 border-emerald-400'
-                        : 'border-[rgba(19,108,153,0.6)] bg-[rgba(3,18,42,0.6)]'
+                    <span className={`w-4 h-4 rounded-md border flex items-center justify-center transition-all ${isRead
+                        ? 'bg-good/25 border-good'
+                        : 'border-line bg-well'
                       }`}>
-                      {isRead && <Check className="w-3 h-3 text-emerald-400" />}
+                      {isRead && <Check className="w-3 h-3 text-good" />}
                     </span>
                     <span>{isRead ? 'Completed' : 'Mark as Read'}</span>
                   </button>
@@ -553,7 +553,7 @@ export default function DailyEdition({ userId, compactModeDefault = false, onOpe
                     {isDensityCompact && (
                       <button
                         onClick={() => toggleCardExpand(item.url)}
-                        className="inline-flex items-center gap-1 text-[11px] font-mono text-[#8fa2bd] hover:text-[#e0d0ab] cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs tabular-nums text-ink-3 hover:text-gold cursor-pointer"
                       >
                         <span>{isCardExpanded ? 'Collapse' : 'Expand'}</span>
                         <ChevronDown className={`w-3 h-3 transition-transform ${isCardExpanded ? 'rotate-180' : ''}`} />
@@ -565,7 +565,7 @@ export default function DailyEdition({ userId, compactModeDefault = false, onOpe
                         href={item.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] font-mono text-[#e0d0ab] hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs tabular-nums text-gold hover:underline cursor-pointer"
                       >
                         <span>Primary Source</span>
                         <ArrowUpRight className="w-3 h-3" />
@@ -583,26 +583,26 @@ export default function DailyEdition({ userId, compactModeDefault = false, onOpe
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mt-6 rounded-xs border border-emerald-500/35 bg-emerald-500/10 p-5 text-center"
+          className="mt-6 rounded-md border border-good/40 bg-good/10 p-5 text-center"
         >
-          <CheckCircle2 className="w-6 h-6 text-emerald-400 mx-auto mb-2" />
-          <p className="font-serif text-base text-[#e8e0cf] m-0">You're caught up on today's complete edition.</p>
-          <p className="text-[12px] text-[#9fb0c8] mt-1 m-0">Consolidate your retention by taking the daily current affairs test.</p>
+          <CheckCircle2 className="w-6 h-6 text-good mx-auto mb-2" />
+          <p className="font-serif text-base text-ink m-0">You're caught up on today's complete edition.</p>
+          <p className="text-xs text-ink-2 mt-1 m-0">Consolidate your retention by taking the daily current affairs test.</p>
           {quizCount > 0 && (
             <div className="mt-3.5 flex flex-wrap items-center justify-center gap-3">
               <button
                 onClick={openQuiz}
-                className="inline-flex items-center gap-2 px-3.5 py-2 bg-surface-elevated/90 text-primary border border-border font-mono font-bold text-xs uppercase tracking-wider rounded-xs hover:bg-surface-elevated transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 py-2 bg-raised text-ink border border-line tabular-nums font-semibold text-xs rounded-md hover:bg-raised transition-colors cursor-pointer"
               >
-                <BrainCircuit className="w-4 h-4 text-emerald-400" />
+                <BrainCircuit className="w-4 h-4 text-good" />
                 Quick Review ({quizCount} MCQs)
               </button>
               {onOpenArenaQuiz && (
                 <button
                   onClick={onOpenArenaQuiz}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-[#e0d0ab] text-[#072e63] font-mono font-bold text-xs uppercase tracking-wider rounded-xs hover:bg-white transition-colors cursor-pointer shadow-sm"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-gold text-on-gold tabular-nums font-semibold text-xs rounded-md hover:bg-ink transition-colors cursor-pointer"
                 >
-                  <Zap className="w-4 h-4 text-[#072e63]" />
+                  <Zap className="w-4 h-4 text-on-gold" />
                   Launch Timed Arena Battle
                 </button>
               )}
@@ -689,59 +689,59 @@ function QuizModal({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md font-sans"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-canvas/80 font-sans"
     >
       <motion.div
         initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 8 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 8 }}
-        className="w-full max-w-2xl rounded-xs border border-[rgba(19,108,153,0.5)] bg-[#072e63] p-6 shadow-2xl text-primary"
+        className="w-full max-w-2xl rounded-md border border-line bg-raised p-6 shadow-pop text-ink"
       >
-        <div className="flex items-center justify-between pb-3 mb-4 border-b border-[rgba(19,108,153,0.4)]">
+        <div className="flex items-center justify-between pb-3 mb-4 border-b border-line">
           <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 bg-[#e0d0ab] text-[#072e63] text-[9.5px] font-mono font-bold uppercase tracking-wider rounded-xs">
+            <span className="px-2 py-0.5 bg-gold text-on-gold text-xs tabular-nums font-semibold rounded-md">
               Daily Quiz
             </span>
             {!finished && mcqs.length > 0 && (
-              <span className="text-xs font-mono text-[#9fb0c8]">
+              <span className="text-xs tabular-nums text-ink-2">
                 Question {idx + 1} of {mcqs.length}
               </span>
             )}
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-xs text-[#8fa2bd] hover:text-[#e0d0ab] transition-colors cursor-pointer"
+            className="p-1 rounded-md text-ink-3 hover:text-gold transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {loading ? (
-          <div className="py-12 text-center text-xs font-mono text-[#9fb0c8]">Loading questions…</div>
+          <div className="py-12 text-center text-xs tabular-nums text-ink-2">Loading questions…</div>
         ) : mcqs.length === 0 ? (
-          <div className="py-12 text-center text-xs font-mono text-[#8fa2bd]">
+          <div className="py-12 text-center text-xs tabular-nums text-ink-3">
             No practice MCQs available for today's edition yet.
           </div>
         ) : finished ? (
           <div className="py-8 text-center">
-            <h4 className="font-serif text-2xl font-bold text-[#e0d0ab] mb-2">Practice Session Finished</h4>
-            <p className="text-sm text-[#9fb0c8] mb-6">
-              You scored <strong className="text-emerald-400">{score}</strong> out of{' '}
+            <h4 className="font-serif text-2xl font-medium text-gold mb-2">Practice Session Finished</h4>
+            <p className="text-sm text-ink-2 mb-6">
+              You scored <strong className="text-good">{score}</strong> out of{' '}
               <strong>{mcqs.length}</strong> ({Math.round((score / mcqs.length) * 100)}%).
             </p>
             <button
               onClick={onClose}
-              className="px-5 py-2 rounded-xs bg-[#e0d0ab] text-[#072e63] text-xs font-mono font-bold uppercase tracking-wider hover:bg-white transition-colors cursor-pointer"
+              className="px-5 py-2 rounded-md bg-gold text-on-gold text-xs tabular-nums font-semibold hover:bg-ink transition-colors cursor-pointer"
             >
               Close
             </button>
           </div>
         ) : (
           <div>
-            <div className="mb-2 text-[10.5px] font-mono text-[#0194a8] uppercase tracking-wider">
+            <div className="mb-2 text-xs tabular-nums text-cyan">
               {q.subject || 'General Studies'} &bull; From today's brief
             </div>
-            <h4 className="font-serif text-base sm:text-lg font-semibold text-[#e8e0cf] mb-4 leading-snug">
+            <h4 className="font-sans text-base sm:text-lg font-semibold text-ink mb-4 leading-snug">
               {q.question}
             </h4>
 
@@ -750,15 +750,15 @@ function QuizModal({
                 const isSelected = picked === i;
                 const optLetter = String.fromCharCode(65 + i);
                 const isCorrect = revealedData?.correct_option === optLetter;
-                let optStyle = 'border-[rgba(19,108,153,0.4)] bg-[rgba(3,18,42,0.5)] text-[#e8e0cf] hover:border-[#e0d0ab]/60';
+                let optStyle = 'border-line bg-well text-ink hover:border-gold/60';
                 if (picked !== null) {
                   if (revealedData) {
-                    if (isCorrect) optStyle = 'border-emerald-500 bg-emerald-500/15 text-emerald-200';
-                    else if (isSelected) optStyle = 'border-rose-500 bg-rose-500/15 text-rose-200';
-                    else optStyle = 'border-border bg-surface-elevated/30 text-muted';
+                    if (isCorrect) optStyle = 'border-good bg-good/15 text-good';
+                    else if (isSelected) optStyle = 'border-bad bg-bad/15 text-bad';
+                    else optStyle = 'border-line bg-raised/60 text-ink-3';
                   } else {
-                    if (isSelected) optStyle = 'border-[#e0d0ab] bg-[#e0d0ab]/10 text-primary';
-                    else optStyle = 'border-border bg-surface-elevated/30 text-muted';
+                    if (isSelected) optStyle = 'border-gold bg-gold/10 text-ink';
+                    else optStyle = 'border-line bg-raised/60 text-ink-3';
                   }
                 }
                 return (
@@ -766,9 +766,9 @@ function QuizModal({
                     key={i}
                     onClick={() => choose(i)}
                     disabled={picked !== null}
-                    className={`w-full text-left p-3 rounded-xs border text-xs sm:text-sm font-sans transition-colors flex items-start gap-2.5 cursor-pointer disabled:cursor-default ${optStyle}`}
+                    className={`w-full text-left p-3 rounded-md border text-xs sm:text-sm font-sans transition-colors flex items-start gap-2.5 cursor-pointer disabled:cursor-default ${optStyle}`}
                   >
-                    <span className="font-mono text-xs font-bold shrink-0 opacity-70">
+                    <span className="tabular-nums text-xs font-semibold shrink-0 opacity-70">
                       {optLetter}.
                     </span>
                     <span className="flex-1">{opt}</span>
@@ -781,13 +781,13 @@ function QuizModal({
               <motion.div
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="p-3.5 rounded-xs bg-[rgba(3,18,42,0.6)] border border-[rgba(19,108,153,0.4)] text-xs text-[#9fb0c8] mb-4 leading-relaxed"
+                className="p-3.5 rounded-md bg-well border border-line text-xs text-ink-2 mb-4 leading-relaxed"
               >
-                <div className="font-mono text-[10.5px] uppercase font-bold text-[#e0d0ab] mb-1">
+                <div className="tabular-nums text-xs font-semibold text-gold mb-1">
                   {revealing ? 'Verifying with server…' : (revealedData ? (revealedData.correct_option === String.fromCharCode(65 + (picked ?? 0)) ? '✓ Correct' : '✕ Incorrect') : 'Answer Locked')}
                 </div>
                 {revealing ? (
-                  <p className="m-0 text-[#8fa2bd]">Contacting evaluation engine…</p>
+                  <p className="m-0 text-ink-3">Contacting evaluation engine…</p>
                 ) : (
                   <ConceptInsightRenderer
                     content={revealedData?.explanation || q.explanation}
@@ -801,7 +801,7 @@ function QuizModal({
               <button
                 onClick={next}
                 disabled={picked === null}
-                className="px-4 py-2 rounded-xs bg-[#e0d0ab] text-[#072e63] text-xs font-mono font-bold uppercase tracking-wider hover:bg-white transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                className="px-4 py-2 rounded-md bg-gold text-on-gold text-xs tabular-nums font-semibold hover:bg-ink transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {idx + 1 === mcqs.length ? 'See Results' : 'Next Question →'}
               </button>

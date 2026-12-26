@@ -47,10 +47,10 @@ export function RadarCardExtras({
         {/* Surge pill for DailyEdition */}
         {hasSurge && signal && (
           <span
-            className="inline-flex items-center gap-1 px-2 py-0.5 bg-rose-500/15 text-rose-300 text-[9px] font-mono font-bold uppercase tracking-wider rounded-xs border border-rose-500/40 shadow-xs"
+            className="inline-flex items-center gap-1 px-2 py-0.5 bg-bad/15 text-bad text-xs tabular-nums font-semibold rounded-md border border-bad/40"
             title={`${signal.x_recent} items in the last 14 days vs ${signal.expected.toFixed(1)} expected for this syllabus node`}
           >
-            <Flame className="w-2.5 h-2.5 text-rose-400" />
+            <Flame className="w-2.5 h-2.5 text-bad" />
             TOPIC RESURGENCE // {signal.x_recent} ITEMS / 14D (EXP {signal.expected.toFixed(1)}) · EXAM WEIGHT {signal.exam_weight.toFixed(2)}
           </span>
         )}
@@ -60,10 +60,10 @@ export function RadarCardExtras({
           <a
             href={`/observatory?tab=ripple&program=${encodeURIComponent(lineage.program_slug)}`}
             onClick={(e) => navigateToRadar(e, lineage.program_slug)}
-            className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-[rgba(1,148,168,0.2)] text-[#5fe3f5] hover:bg-[rgba(1,148,168,0.35)] hover:text-white border border-[rgba(1,148,168,0.5)] text-[9px] font-mono font-bold tracking-wider rounded-xs transition-colors cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-teal/25 text-cyan hover:bg-teal/40 hover:text-ink border border-cyan/60 text-xs tabular-nums font-semibold rounded-md transition-colors cursor-pointer"
             title={`View policy lineage: ${lineage.program_name}`}
           >
-            <GitFork className="w-2.5 h-2.5 text-[#0194a8]" />
+            <GitFork className="w-2.5 h-2.5 text-cyan" />
             <span>
               [LINEAGE r{lineage.ring} // {lineage.program_name.toUpperCase()} → VIEW RADAR]
             </span>
@@ -83,16 +83,16 @@ export function RadarCardExtras({
   const sHost = lineage ? sourceLabel(lineage.evidence.source_url) : "";
 
   return (
-    <div className="space-y-2 pt-2 border-t border-[rgba(19,108,153,0.25)] text-xs">
+    <div className="space-y-2 pt-2 border-t border-line text-xs">
       {/* Topic Resurgence */}
       {hasSurge && signal && (
-        <div className="flex items-start gap-2 text-rose-300 font-mono text-[11px]">
-          <Flame className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-2 text-bad tabular-nums text-xs">
+          <Flame className="w-3.5 h-3.5 text-bad shrink-0 mt-0.5" />
           <div>
-            <div className="font-bold uppercase tracking-wider text-rose-200">
+            <div className="font-semibold text-bad">
               Topic resurgence
             </div>
-            <div className="text-[10.5px] text-[#9fb0c8]">
+            <div className="text-xs text-ink-2">
               {signal.x_recent} items in the last 14 days vs{" "}
               {signal.expected.toFixed(1)} expected for this syllabus node · Exam
               weight {signal.exam_weight.toFixed(2)}
@@ -103,22 +103,22 @@ export function RadarCardExtras({
 
       {/* Policy Lineage */}
       {hasLineage && lineage && (
-        <div className="space-y-1 bg-[rgba(4,18,40,0.5)] p-2.5 rounded border border-[rgba(1,148,168,0.25)]">
+        <div className="space-y-1 bg-well p-2.5 rounded-md border border-cyan/25">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-bold text-[#e0d0ab] text-[11.5px]">
+            <span className="font-semibold text-gold text-xs">
               {lineage.program_name} · {instName} ({ringName})
             </span>
             <a
               href={`/observatory?tab=ripple&program=${encodeURIComponent(lineage.program_slug)}`}
               onClick={(e) => navigateToRadar(e, lineage.program_slug)}
-              className="inline-flex items-center gap-1 text-[10px] font-mono text-[#5fe3f5] hover:underline"
+              className="inline-flex items-center gap-1 text-xs tabular-nums text-cyan hover:underline"
             >
               Open in Policy Radar <ArrowUpRight className="w-3 h-3" />
             </a>
           </div>
 
           {lineage.gap_sentence && (
-            <p className="text-[11px] text-[#9fb0c8] italic">
+            <p className="text-xs text-ink-2 italic">
               {lineage.gap_sentence}
             </p>
           )}
@@ -130,7 +130,7 @@ export function RadarCardExtras({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Open source: ${sHost}`}
-                className="inline-flex items-center gap-1 text-[10px] font-mono text-[#5fe3f5] hover:underline"
+                className="inline-flex items-center gap-1 text-xs tabular-nums text-cyan hover:underline"
               >
                 <span>Source: {sHost}</span>
                 <span aria-hidden="true">↗</span>

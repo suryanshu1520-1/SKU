@@ -35,33 +35,34 @@ export function getDefaultPreferences(): CandidatePreferences {
   return { ...DEFAULT_PREFERENCES };
 }
 
-/**
- * Load preferences optimistically from localStorage, then verify against Supabase.
- */
-export async function loadStoredPreferences(userId?: string): Promise<CandidatePreferences> {
-  let localPrefs: CandidatePreferences | null = null;
+/** Preferences saved on this device, read synchronously so the first paint is already right. */
+export function readLocalPreferences(): CandidatePreferences | null {
   try {
     const raw = localStorage.getItem(CANDIDATE_PROFILE_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      // Support migration from legacy shape
-      if (parsed.preferences) {
-        localPrefs = parsed.preferences;
-      } else if (parsed.targetYear) {
-        localPrefs = {
-          ...DEFAULT_PREFERENCES,
-          ...parsed,
-          focusPillars: Array.isArray(parsed.focusPillars)
-            ? parsed.focusPillars.map((p: string) => (p.startsWith('gs') ? p : p === 'polity' ? 'gs2' : p === 'economy' ? 'gs3' : p === 'history' ? 'gs1' : p === 'ethics' ? 'gs4' : 'gs2'))
-            : DEFAULT_PREFERENCES.focusPillars
-        };
-      }
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed.preferences) return parsed.preferences;
+    if (parsed.targetYear) {
+      return {
+        ...DEFAULT_PREFERENCES,
+        ...parsed,
+        focusPillars: Array.isArray(parsed.focusPillars)
+          ? parsed.focusPillars.map((p: string) => (p.startsWith('gs') ? p : p === 'polity' ? 'gs2' : p === 'economy' ? 'gs3' : p === 'history' ? 'gs1' : p === 'ethics' ? 'gs4' : 'gs2'))
+          : DEFAULT_PREFERENCES.focusPillars
+      };
     }
   } catch (e) {
     console.warn('Failed to parse local candidate profile:', e);
   }
+  return null;
+}
 
-  // If we have a logged-in user, fetch authoritative copy from Supabase
+/**
+ * Load preferences optimistically from localStorage, then verify against Supabase.
+ */
+export async function loadStoredPreferences(userId?: string): Promise<CandidatePreferences> {
+  const localPrefs = readLocalPreferences();
+
   if (userId) {
     try {
       const { data, error } = await supabase

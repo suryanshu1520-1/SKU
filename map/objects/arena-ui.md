@@ -1,6 +1,6 @@
 ---
 type: object
-status: verified 2026-08-18
+status: verified 2026-12-26
 universe: live
 ---
 
@@ -14,9 +14,10 @@ The high-stakes examination interface comprising the timed quiz player, question
 - **Sterile Focus**: High-contrast, minimal distraction aesthetic tailored for intense analytical examination conditions.
 
 ## 3. Shape & Citations
-- **Arena Component**: [`src/components/Arena.tsx:L1-L200`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/Arena.tsx#L1-L200)
-- **Autopsy Component**: [`src/components/Autopsy.tsx:L1-L150`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/Autopsy.tsx#L1-L150)
-- **App Controller**: [`src/App.tsx:L30-L120`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/App.tsx#L30-L120)
+- **Arena Component**: [`src/components/Arena.tsx`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/Arena.tsx), [`src/components/arena/ArenaLobby.tsx`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/arena/ArenaLobby.tsx), [`src/components/arena/DrillScreen.tsx`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/arena/DrillScreen.tsx), [`src/components/arena/QuestionNavigator.tsx`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/arena/QuestionNavigator.tsx), [`src/components/arena/AnswerOption.tsx`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/arena/AnswerOption.tsx), [`src/components/arena/useArenaSession.ts`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/arena/useArenaSession.ts) *(rebuilt via `claude/project-thread-iu05lp` / `0c2b2f2`, replacing `QuestionBody.tsx`, `QuestionHeader.tsx`, `QuestionPalette.tsx`, `ReviewControls.tsx`, `TimerStrip.tsx`, and `TrainingSetup.tsx`)*
+- **Unified Shell & Design Kit**: [`src/components/ui/index.tsx`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/ui/index.tsx), [`src/components/shell/Dock.tsx`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/shell/Dock.tsx), [`src/components/shell/TopBar.tsx`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/shell/TopBar.tsx), [`src/components/shell/TabBar.tsx`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/shell/TabBar.tsx), [`src/lib/routes.ts`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/lib/routes.ts), [`src/lib/navItems.ts`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/lib/navItems.ts), [`src/styles/fonts.css`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/styles/fonts.css), and [`src/styles/exam-hall-fonts.css`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/styles/exam-hall-fonts.css) *(self-hosted fonts under `public/fonts/`; replaces `AnimatedNavIcon.tsx` and `VerticalNavRail.tsx`)*
+- **Autopsy Component**: [`src/components/Autopsy.tsx`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/components/Autopsy.tsx)
+- **App Controller**: [`src/App.tsx`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/src/App.tsx)
 
 ## 4. Connected To
 - **Consumes**: `static_questions`, `pyq_prelims` (from `/api/questions` or `/api/training-questions`).

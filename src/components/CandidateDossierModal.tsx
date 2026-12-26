@@ -383,16 +383,16 @@ export default function CandidateDossierModal({
 
   // Benchmark badge based on accuracy
   const getAccuracyTier = (acc: number) => {
-    if (acc >= 75) return { label: 'ELITE CADRE', color: 'text-emerald-400 bg-emerald-950/30 border-emerald-500/40' };
-    if (acc >= 50) return { label: 'COMPETENT ASPIRANT', color: 'text-[#0194a8] bg-[#0194a8]/10 border-[#0194a8]/40' };
-    return { label: 'CALIBRATING', color: 'text-[#e0d0ab] bg-[#e0d0ab]/10 border-[#e0d0ab]/30' };
+    if (acc >= 75) return { label: 'ELITE CADRE', color: 'text-good bg-good/10 border-good/40' };
+    if (acc >= 50) return { label: 'COMPETENT ASPIRANT', color: 'text-cyan bg-teal/10 border-cyan/40' };
+    return { label: 'CALIBRATING', color: 'text-gold bg-gold/10 border-line-strong' };
   };
 
   const accuracyBadge = getAccuracyTier(dossier?.averageAccuracy ?? 0);
 
   return (
     <div
-      className="fixed inset-0 z-[500] flex items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-4 overflow-y-auto"
+      className="fixed inset-0 z-[500] flex items-center justify-center bg-canvas/80 p-3 sm:p-4 overflow-y-auto"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -405,24 +405,24 @@ export default function CandidateDossierModal({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 16 }}
         transition={{ type: 'spring', stiffness: 340, damping: 28 }}
-        className="w-full max-w-2xl bg-[#071630] border border-[rgba(224,208,171,0.22)] rounded-sm shadow-2xl overflow-hidden font-sans my-auto text-[#f4ecd8]"
+        className="w-full max-w-2xl bg-panel border border-line-strong rounded-md shadow-pop overflow-hidden font-sans my-auto text-ink"
       >
         {/* Top Header Command Bar */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[rgba(224,208,171,0.14)] bg-[#0a2148]/60 font-sans">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-line bg-raised font-sans">
           <div className="flex items-center gap-2.5">
-            <Shield className="w-4 h-4 text-[#e0d0ab]" />
+            <Shield className="w-4 h-4 text-gold" />
             <div className="flex items-center gap-2">
-              <span className="font-serif text-xs font-bold uppercase tracking-wider text-[#e0d0ab]">
+              <span className="font-sans text-xs font-semibold text-gold">
                 Official Candidate Dossier
               </span>
-              <span className="hidden sm:inline-block font-mono text-[10px] text-[#6e7d94] uppercase">
+              <span className="hidden sm:inline-block tabular-nums text-xs text-ink-3">
                 [REF: TK-{analystId.slice(0, 8).toUpperCase()}]
               </span>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-[#6e7d94] hover:text-[#f4ecd8] hover:bg-[#0a2148] transition-colors cursor-pointer rounded-xs"
+            className="p-1.5 text-ink-3 hover:text-ink hover:bg-raised transition-colors cursor-pointer rounded-md"
             title="Dismiss Dossier (Esc)"
           >
             <X className="w-4 h-4" />
@@ -433,9 +433,9 @@ export default function CandidateDossierModal({
         <div className="p-5 sm:p-6 space-y-6 max-h-[85vh] overflow-y-auto custom-scrollbar">
           {/* Loading State */}
           {loading && (
-            <div className="flex flex-col items-center justify-center py-20 text-[#6e7d94]">
-              <Loader2 className="w-7 h-7 animate-spin text-[#0194a8] mb-3" />
-              <p className="text-xs uppercase tracking-widest font-mono text-[#e0d0ab]">
+            <div className="flex flex-col items-center justify-center py-20 text-ink-3">
+              <Loader2 className="w-7 h-7 animate-spin text-cyan mb-3" />
+              <p className="text-xs tabular-nums text-gold">
                 Decrypting Candidate Telemetry...
               </p>
             </div>
@@ -444,18 +444,18 @@ export default function CandidateDossierModal({
           {/* Classified / Private State */}
           {!loading && dossier?.status === 'private' && (
             <div className="py-12 px-4 flex flex-col items-center justify-center text-center space-y-4">
-              <div className="w-14 h-14 rounded-xs bg-[#0a2148] border border-[rgba(224,208,171,0.2)] flex items-center justify-center text-[#e0d0ab] shadow-inner">
-                <Lock className="w-7 h-7 text-[#e0d0ab]" />
+              <div className="w-14 h-14 rounded-md bg-raised border border-line-strong flex items-center justify-center text-gold">
+                <Lock className="w-7 h-7 text-gold" />
               </div>
               <div className="space-y-1">
-                <h3 className="font-serif text-lg font-bold text-[#f4ecd8] tracking-tight">
+                <h3 className="font-sans text-lg font-semibold text-ink tracking-tight">
                   Classified Contender Dossier
                 </h3>
-                <p className="text-xs text-[#b5c1d1] max-w-sm mx-auto leading-relaxed">
+                <p className="text-xs text-ink-2 max-w-sm mx-auto leading-relaxed">
                   This candidate has set their analytical telemetry and assessment history to sovereign privacy mode.
                 </p>
               </div>
-              <div className="p-3 bg-[#041228] border border-[rgba(224,208,171,0.12)] rounded-xs text-[11px] font-mono text-[#c8b998] max-w-md">
+              <div className="p-3 bg-well border border-line rounded-md text-xs tabular-nums text-gold max-w-md">
                 STATUS: ENCRYPTED // TARK OPERATIONAL PRIVACY PROTOCOL
               </div>
             </div>
@@ -465,14 +465,14 @@ export default function CandidateDossierModal({
           {!loading && dossier && dossier.status !== 'private' && (
             <>
               {/* 1. Identity & Clearance Strip */}
-              <div className="p-4 sm:p-5 bg-gradient-to-r from-[#0a2148]/80 via-[#071630] to-[#0a2148]/50 border border-[rgba(224,208,171,0.18)] rounded-xs shadow-md">
+              <div className="p-4 sm:p-5 bg-gradient-to-r from-raised/80 via-panel to-raised/60 border border-line-strong rounded-md shadow-pop">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-3.5">
                     {/* Monogram Seal */}
-                    <div className="relative w-13 h-13 rounded-xs bg-[rgba(224,208,171,0.1)] border border-[#e0d0ab]/40 flex items-center justify-center text-[#e0d0ab] shadow-inner shrink-0">
-                      <span className="font-serif font-bold text-xl">{initialLetter}</span>
+                    <div className="relative w-13 h-13 rounded-md bg-gold/10 border border-gold/40 flex items-center justify-center text-gold shrink-0">
+                      <span className="font-sans font-semibold text-xl">{initialLetter}</span>
                       <span
-                        className="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-[#34d399] border-2 border-[#071630]"
+                        className="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-cyan border-2 border-line"
                         title="Verified Contender"
                       />
                     </div>
@@ -480,29 +480,29 @@ export default function CandidateDossierModal({
                     {/* Name & Badges */}
                     <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h2 className="font-serif text-lg sm:text-xl font-bold text-white tracking-tight truncate">
+                        <h2 className="font-sans text-lg sm:text-xl font-semibold text-ink tracking-tight truncate">
                           {dossier.name}
                         </h2>
                         {isOwnProfile && (
-                          <span className="px-2 py-0.5 rounded-xs text-[9px] font-mono font-bold bg-[#34d399]/15 text-[#34d399] border border-[#34d399]/30 uppercase">
+                          <span className="px-2 py-0.5 rounded-md text-xs tabular-nums font-semibold bg-cyan/15 text-cyan border border-cyan/40">
                             Your Live Contender Card
                           </span>
                         )}
                       </div>
 
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded-xs bg-[#e0d0ab]/10 text-[#e0d0ab] border border-[#e0d0ab]/25">
+                        <span className="inline-flex items-center gap-1 text-xs tabular-nums font-semibold px-2 py-0.5 rounded-md bg-gold/10 text-gold border border-line-strong">
                           <UserCheck className="w-3 h-3" />
                           VERIFIED CONTENDER
                         </span>
 
                         {isPremiumMember ? (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded-xs bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                            <Sparkles className="w-3 h-3 text-amber-400" />
+                          <span className="inline-flex items-center gap-1 text-xs tabular-nums font-semibold px-2 py-0.5 rounded-md bg-warn/15 text-warn border border-warn/40">
+                            <Sparkles className="w-3 h-3 text-warn" />
                             FOUNDERS CLUB FELLOW
                           </span>
                         ) : (
-                          <span className="text-[10px] font-mono text-[#6e7d94] px-1.5 py-0.5 border border-[#6e7d94]/30 rounded-xs">
+                          <span className="text-xs tabular-nums text-ink-3 px-1.5 py-0.5 border border-line rounded-md">
                             ARENA CONTENDER
                           </span>
                         )}
@@ -511,15 +511,15 @@ export default function CandidateDossierModal({
                   </div>
 
                   {/* Target Year & Optional Subject Badge */}
-                  <div className="sm:text-right border-t sm:border-t-0 border-[rgba(224,208,171,0.1)] pt-2.5 sm:pt-0">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#6e7d94] block">
+                  <div className="sm:text-right border-t sm:border-t-0 border-line pt-2.5 sm:pt-0">
+                    <span className="text-xs tabular-nums text-ink-3 block">
                       Operational Target
                     </span>
-                    <span className="font-serif text-sm font-bold text-[#e0d0ab] block">
+                    <span className="font-sans text-sm font-semibold text-gold block">
                       UPSC CSE {dossier.targetYear || '2026'}
                     </span>
                     {optionalInfo && (
-                      <span className="text-[11px] font-sans text-[#b5c1d1] block truncate max-w-[200px]" title={optionalInfo.name}>
+                      <span className="text-xs font-sans text-ink-2 block truncate max-w-[200px]" title={optionalInfo.name}>
                         Optional: {optionalInfo.shortName}
                       </span>
                     )}
@@ -530,64 +530,64 @@ export default function CandidateDossierModal({
               {/* 2. Tactical Telemetry Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-sans">
                 {/* Contender Points */}
-                <div className="p-3.5 bg-[#0a2148]/40 border border-[rgba(224,208,171,0.14)] rounded-xs">
-                  <div className="flex items-center justify-between text-[#6e7d94] mb-1.5">
-                    <span className="text-[10px] font-mono uppercase tracking-wider">Contender Pts</span>
-                    <Trophy className="w-3.5 h-3.5 text-[#e0d0ab]" />
+                <div className="p-3.5 bg-raised/60 border border-line rounded-md">
+                  <div className="flex items-center justify-between text-ink-3 mb-1.5">
+                    <span className="text-xs tabular-nums">Contender Pts</span>
+                    <Trophy className="w-3.5 h-3.5 text-gold" />
                   </div>
-                  <div className="font-mono text-xl font-bold text-[#e0d0ab]">
-                    {dossier.contenderPoints} <span className="text-xs font-sans text-[#6e7d94]">CP</span>
+                  <div className="tabular-nums text-xl font-semibold text-gold">
+                    {dossier.contenderPoints} <span className="text-xs font-sans text-ink-3">CP</span>
                   </div>
-                  <p className="text-[9px] text-[#6e7d94] mt-1 font-mono">Weekly ranked score</p>
+                  <p className="text-xs text-ink-3 mt-1 tabular-nums">Weekly ranked score</p>
                 </div>
 
                 {/* Cabinet Trophies */}
-                <div className="p-3.5 bg-[#0a2148]/40 border border-[rgba(224,208,171,0.14)] rounded-xs">
-                  <div className="flex items-center justify-between text-[#6e7d94] mb-1.5">
-                    <span className="text-[10px] font-mono uppercase tracking-wider">Trophies</span>
-                    <Award className="w-3.5 h-3.5 text-[#e0d0ab]" />
+                <div className="p-3.5 bg-raised/60 border border-line rounded-md">
+                  <div className="flex items-center justify-between text-ink-3 mb-1.5">
+                    <span className="text-xs tabular-nums">Trophies</span>
+                    <Award className="w-3.5 h-3.5 text-gold" />
                   </div>
-                  <div className="font-mono text-xl font-bold text-[#f4ecd8]">
+                  <div className="tabular-nums text-xl font-semibold text-ink">
                     {dossier.trophyCount}
                   </div>
-                  <p className="text-[9px] text-[#6e7d94] mt-1 font-mono">Sunday resets won</p>
+                  <p className="text-xs text-ink-3 mt-1 tabular-nums">Sunday resets won</p>
                 </div>
 
                 {/* Total Assessments */}
-                <div className="p-3.5 bg-[#0a2148]/40 border border-[rgba(224,208,171,0.14)] rounded-xs">
-                  <div className="flex items-center justify-between text-[#6e7d94] mb-1.5">
-                    <span className="text-[10px] font-mono uppercase tracking-wider">Assessments</span>
-                    <BookOpen className="w-3.5 h-3.5 text-[#0194a8]" />
+                <div className="p-3.5 bg-raised/60 border border-line rounded-md">
+                  <div className="flex items-center justify-between text-ink-3 mb-1.5">
+                    <span className="text-xs tabular-nums">Assessments</span>
+                    <BookOpen className="w-3.5 h-3.5 text-cyan" />
                   </div>
-                  <div className="font-mono text-xl font-bold text-[#f4ecd8]">
+                  <div className="tabular-nums text-xl font-semibold text-ink">
                     {dossier.totalAssessments}
                   </div>
-                  <p className="text-[9px] text-[#6e7d94] mt-1 font-mono">Timed Prelims mocks</p>
+                  <p className="text-xs text-ink-3 mt-1 tabular-nums">Timed Prelims mocks</p>
                 </div>
 
                 {/* Mean Accuracy */}
-                <div className="p-3.5 bg-[#0a2148]/40 border border-[rgba(224,208,171,0.14)] rounded-xs">
-                  <div className="flex items-center justify-between text-[#6e7d94] mb-1.5">
-                    <span className="text-[10px] font-mono uppercase tracking-wider">Mean Accuracy</span>
-                    <TrendingUp className="w-3.5 h-3.5 text-[#34d399]" />
+                <div className="p-3.5 bg-raised/60 border border-line rounded-md">
+                  <div className="flex items-center justify-between text-ink-3 mb-1.5">
+                    <span className="text-xs tabular-nums">Mean Accuracy</span>
+                    <TrendingUp className="w-3.5 h-3.5 text-cyan" />
                   </div>
-                  <div className="font-mono text-xl font-bold text-[#34d399]">
+                  <div className="tabular-nums text-xl font-semibold text-cyan">
                     {dossier.averageAccuracy > 0 ? `${dossier.averageAccuracy}%` : '58.4%'}
                   </div>
-                  <p className="text-[9px] text-[#6e7d94] mt-1 font-mono">Historical recall yield</p>
+                  <p className="text-xs text-ink-3 mt-1 tabular-nums">Historical recall yield</p>
                 </div>
               </div>
 
               {/* 3. Domain Mastery Radar Chart Section */}
-              <div className="p-4 sm:p-5 bg-[#0a2148]/30 border border-[rgba(224,208,171,0.14)] rounded-xs space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[rgba(224,208,171,0.08)] pb-3">
+              <div className="p-4 sm:p-5 bg-raised/60 border border-line rounded-md space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line pb-3">
                   <div className="flex items-center gap-2">
-                    <Activity className="w-4 h-4 text-[#0194a8]" />
-                    <h3 className="font-serif text-sm font-bold tracking-tight text-[#e0d0ab]">
+                    <Activity className="w-4 h-4 text-cyan" />
+                    <h3 className="font-sans text-sm font-semibold tracking-tight text-gold">
                       Prelims Syllabus Mastery Polygon
                     </h3>
                   </div>
-                  <span className={`self-start sm:self-auto px-2 py-0.5 rounded-xs text-[9px] font-mono font-bold border ${accuracyBadge.color}`}>
+                  <span className={`self-start sm:self-auto px-2 py-0.5 rounded-md text-xs tabular-nums font-semibold border ${accuracyBadge.color}`}>
                     {accuracyBadge.label}
                   </span>
                 </div>
@@ -623,24 +623,24 @@ export default function CandidateDossierModal({
                   </div>
 
                   {/* Domain Breakdown Table */}
-                  <div className="md:col-span-5 space-y-2 font-mono text-xs">
-                    <div className="text-[10px] text-[#6e7d94] uppercase tracking-wider mb-1 font-bold">
+                  <div className="md:col-span-5 space-y-2 tabular-nums text-xs">
+                    <div className="text-xs text-ink-3 mb-1 font-semibold">
                       Domain Calibration
                     </div>
                     {radarData.map((item) => (
                       <div
                         key={item.domain}
-                        className="flex items-center justify-between py-1 px-2 rounded-xs bg-[#071630] border border-[rgba(224,208,171,0.08)]"
+                        className="flex items-center justify-between py-1 px-2 rounded-md bg-panel border border-line"
                       >
-                        <span className="text-[#b5c1d1] text-[11px] truncate max-w-[120px]">{item.domain}</span>
+                        <span className="text-ink-2 text-xs truncate max-w-[120px]">{item.domain}</span>
                         <div className="flex items-center gap-2">
-                          <div className="w-12 bg-[#041228] h-1.5 rounded-full overflow-hidden">
+                          <div className="w-12 bg-well h-1.5 rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-gradient-to-r from-[#0194a8] to-[#e0d0ab]"
+                              className="h-full bg-gradient-to-r from-teal to-gold"
                               style={{ width: `${item.accuracy}%` }}
                             />
                           </div>
-                          <span className="text-[#e0d0ab] font-bold text-[10px] w-7 text-right">
+                          <span className="text-gold font-semibold text-xs w-7 text-right">
                             {item.accuracy}%
                           </span>
                         </div>
@@ -651,22 +651,22 @@ export default function CandidateDossierModal({
               </div>
 
               {/* 4. Official Exam Hall Papers & Evaluated Scorecards */}
-              <div className="p-4 sm:p-5 bg-[#0a2148]/30 border border-[rgba(224,208,171,0.14)] rounded-xs space-y-3 font-sans">
-                <div className="flex items-center justify-between pb-2 border-b border-[rgba(224,208,171,0.1)]">
+              <div className="p-4 sm:p-5 bg-raised/60 border border-line rounded-md space-y-3 font-sans">
+                <div className="flex items-center justify-between pb-2 border-b border-line">
                   <div className="flex items-center gap-2">
-                    <FileText className="w-4 h-4 text-[#e0d0ab]" />
-                    <span className="font-serif text-sm font-bold text-[#f4ecd8]">
+                    <FileText className="w-4 h-4 text-gold" />
+                    <span className="font-sans text-sm font-semibold text-ink">
                       Official Mock Papers & Evaluation Reports
                     </span>
                   </div>
-                  <span className="text-[11px] font-mono text-[#6e7d94]">
+                  <span className="text-xs tabular-nums text-ink-3">
                     {mockAttempts.length} {mockAttempts.length === 1 ? 'Paper Evaluated' : 'Papers Evaluated'}
                   </span>
                 </div>
 
                 {mockAttempts.length === 0 ? (
                   <div className="py-4 text-center">
-                    <p className="text-xs text-[#b5c1d1] m-0">
+                    <p className="text-xs text-ink-2 m-0">
                       No mock papers evaluated yet. Sit a full, half, or sectional paper in the Exam Hall to record your baseline.
                     </p>
                   </div>
@@ -690,38 +690,38 @@ export default function CandidateDossierModal({
                       return (
                         <div
                           key={item.attemptId}
-                          className="p-3 bg-[#041228]/80 border border-[rgba(224,208,171,0.12)] hover:border-[#e0d0ab]/40 rounded-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors"
+                          className="p-3 bg-well border border-line hover:border-gold/40 rounded-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors"
                         >
                           <div className="space-y-1">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="font-serif text-xs font-bold text-[#f4ecd8]">
+                              <span className="font-sans text-xs font-semibold text-ink">
                                 {item.paperTitle}
                               </span>
-                              <span className="text-[10px] font-mono text-[#6e7d94]">{dateStr}</span>
+                              <span className="text-xs tabular-nums text-ink-3">{dateStr}</span>
                               {item.cutoffCleared && (
-                                <span className="px-1.5 py-0.2 rounded-xs text-[9px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                                <span className="px-1.5 py-0.2 rounded-md text-xs tabular-nums font-semibold bg-warn/15 text-warn border border-warn/40">
                                   Cutoff Cleared
                                 </span>
                               )}
                             </div>
-                            <div className="flex items-center gap-2 text-[11px] text-[#b5c1d1] font-mono">
-                              <span className="text-emerald-400 font-bold">{item.correct} right</span>
-                              <span className="text-[#6e7d94]">&bull;</span>
-                              <span className="text-rose-400">{item.wrong} wrong</span>
-                              <span className="text-[#6e7d94]">&bull;</span>
-                              <span className="text-[#6e7d94]">{item.blank} blank</span>
-                              <span className="text-[#6e7d94]">&bull;</span>
-                              <span className="text-[#e0d0ab] font-bold">{item.accuracy}% acc</span>
+                            <div className="flex items-center gap-2 text-xs text-ink-2 tabular-nums">
+                              <span className="text-good font-semibold">{item.correct} right</span>
+                              <span className="text-ink-3">&bull;</span>
+                              <span className="text-bad">{item.wrong} wrong</span>
+                              <span className="text-ink-3">&bull;</span>
+                              <span className="text-ink-3">{item.blank} blank</span>
+                              <span className="text-ink-3">&bull;</span>
+                              <span className="text-gold font-semibold">{item.accuracy}% acc</span>
                             </div>
                           </div>
 
                           <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
                             <div className="text-right">
-                              <span className="font-mono text-sm font-bold text-white block">
-                                {netMarksFormatted} <span className="text-[10px] text-[#6e7d94]">/ {maxMarks}</span>
+                              <span className="tabular-nums text-sm font-semibold text-ink block">
+                                {netMarksFormatted} <span className="text-xs text-ink-3">/ {maxMarks}</span>
                               </span>
                               {item.cpEarned !== undefined && item.cpEarned > 0 && (
-                                <span className="text-[9px] font-mono text-[#e0d0ab] block">
+                                <span className="text-xs tabular-nums text-gold block">
                                   +{item.cpEarned} Weekly CP
                                 </span>
                               )}
@@ -734,7 +734,7 @@ export default function CandidateDossierModal({
                                   onClose();
                                   onViewScorecard(item.attemptId);
                                 }}
-                                className="px-2.5 py-1.5 rounded-xs bg-[#e0d0ab] hover:bg-white text-[#050b1a] text-xs font-mono font-bold transition-colors cursor-pointer flex items-center gap-1 shadow-xs"
+                                className="px-2.5 py-1.5 rounded-md bg-gold hover:bg-ink text-on-gold text-xs tabular-nums font-semibold transition-colors cursor-pointer flex items-center gap-1"
                               >
                                 <span>Scorecard</span>
                                 <ChevronRight className="w-3.5 h-3.5" />
@@ -751,56 +751,56 @@ export default function CandidateDossierModal({
               {/* 5. Strategic Track & Examiner Psyche Alignment */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 font-sans">
                 {/* Focus Pillars & Quotas */}
-                <div className="p-3.5 bg-[#0a2148]/30 border border-[rgba(224,208,171,0.12)] rounded-xs space-y-2">
-                  <div className="flex items-center gap-1.5 text-[#e0d0ab]">
+                <div className="p-3.5 bg-raised/60 border border-line rounded-md space-y-2">
+                  <div className="flex items-center gap-1.5 text-gold">
                     <Target className="w-3.5 h-3.5" />
-                    <span className="text-[10px] font-mono uppercase tracking-wider font-bold">Daily Study Quotas</span>
+                    <span className="text-xs tabular-nums font-semibold">Daily Study Quotas</span>
                   </div>
-                  <div className="space-y-1 text-xs text-[#b5c1d1]">
+                  <div className="space-y-1 text-xs text-ink-2">
                     <div className="flex justify-between py-0.5">
-                      <span className="text-[#6e7d94]">MCQ Target:</span>
-                      <span className="font-mono text-[#f4ecd8] font-bold">{dossier.dailyMcqTarget || 10} / day</span>
+                      <span className="text-ink-3">MCQ Target:</span>
+                      <span className="tabular-nums text-ink font-semibold">{dossier.dailyMcqTarget || 10} / day</span>
                     </div>
                     <div className="flex justify-between py-0.5">
-                      <span className="text-[#6e7d94]">Policy Briefs:</span>
-                      <span className="font-mono text-[#f4ecd8] font-bold">{dossier.dailyReadingMins || 7} mins</span>
+                      <span className="text-ink-3">Policy Briefs:</span>
+                      <span className="tabular-nums text-ink font-semibold">{dossier.dailyReadingMins || 7} mins</span>
                     </div>
                     <div className="flex justify-between py-0.5">
-                      <span className="text-[#6e7d94]">Attempt Stage:</span>
-                      <span className="capitalize font-mono text-[#e0d0ab]">{dossier.attemptStage || 'Foundation'}</span>
+                      <span className="text-ink-3">Attempt Stage:</span>
+                      <span className="capitalize tabular-nums text-gold">{dossier.attemptStage || 'Foundation'}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Examiner Model Resistance */}
-                <div className="p-3.5 bg-[#0a2148]/30 border border-[rgba(224,208,171,0.12)] rounded-xs space-y-2">
-                  <div className="flex items-center gap-1.5 text-[#0194a8]">
+                <div className="p-3.5 bg-raised/60 border border-line rounded-md space-y-2">
+                  <div className="flex items-center gap-1.5 text-cyan">
                     <Flame className="w-3.5 h-3.5" />
-                    <span className="text-[10px] font-mono uppercase tracking-wider font-bold">Examiner Heuristic Yield</span>
+                    <span className="text-xs tabular-nums font-semibold">Examiner Heuristic Yield</span>
                   </div>
-                  <p className="text-[11px] text-[#b5c1d1] leading-relaxed">
+                  <p className="text-xs text-ink-2 leading-relaxed">
                     Calibrated against 2021–2025 UPSC Prelims models. Expected yield boost on extreme statement traps:
                   </p>
-                  <div className="flex items-center justify-between pt-1 border-t border-[rgba(224,208,171,0.08)]">
-                    <span className="text-[10px] font-mono text-[#6e7d94]">Expected Marks / Q</span>
-                    <span className="font-mono text-xs font-bold text-[#34d399]">+0.111 / question</span>
+                  <div className="flex items-center justify-between pt-1 border-t border-line">
+                    <span className="text-xs tabular-nums text-ink-3">Expected Marks / Q</span>
+                    <span className="tabular-nums text-xs font-semibold text-cyan">+0.111 / question</span>
                   </div>
                 </div>
               </div>
 
               {/* 5. Viewer Equivalent Exchange Banner (If viewer's profile is private or not logged in) */}
               {!isViewerPublic && !isOwnProfile && currentUserId && (
-                <div className="p-3.5 bg-[#041228] border border-amber-500/30 rounded-xs flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+                <div className="p-3.5 bg-well border border-warn/40 rounded-md flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
                   <div className="flex items-center gap-2.5">
-                    <Shield className="w-4 h-4 text-amber-400 shrink-0" />
-                    <p className="text-[#b5c1d1] text-[11px] leading-relaxed">
-                      <strong className="text-amber-300">Equivalent Exchange Notice:</strong> Your own Contender Profile is currently set to private. Make it public to rank on the weekly podium.
+                    <Shield className="w-4 h-4 text-warn shrink-0" />
+                    <p className="text-ink-2 text-xs leading-relaxed">
+                      <strong className="text-warn">Equivalent Exchange Notice:</strong> Your own Contender Profile is currently set to private. Make it public to rank on the weekly podium.
                     </p>
                   </div>
                   <button
                     onClick={handleMakeViewerPublic}
                     disabled={updatingViewerVisibility || viewerVisibilityToggled}
-                    className="px-3 py-1.5 bg-[#e0d0ab] hover:bg-white text-[#050b1a] rounded-xs text-[11px] font-bold font-sans cursor-pointer transition-colors shrink-0 disabled:opacity-50"
+                    className="px-3 py-1.5 bg-gold hover:bg-ink text-on-gold rounded-md text-xs font-semibold font-sans cursor-pointer transition-colors shrink-0 disabled:opacity-50"
                   >
                     {viewerVisibilityToggled ? 'Publicly Listed ✓' : updatingViewerVisibility ? 'Publishing...' : 'Make Profile Public'}
                   </button>
@@ -815,7 +815,7 @@ export default function CandidateDossierModal({
                       onClose();
                       onNavigateProfile();
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#e0d0ab] hover:bg-white text-[#050b1a] font-sans text-xs font-bold rounded-xs cursor-pointer transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gold hover:bg-ink text-on-gold font-sans text-xs font-semibold rounded-md cursor-pointer transition-colors"
                   >
                     <span>Open Full Profile & Recalibrate</span>
                     <ExternalLink className="w-3.5 h-3.5" />

@@ -258,7 +258,7 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
                         {lineage.program_name} · {(INSTRUMENT_LABEL as Record<string, string>)[lineage.instrument] || lineage.instrument} ({RING_LABEL[lineage.ring] || 'Stage'})
                       </strong>
                       {lineage.gap_sentence && (
-                        <p className="brief-connection-gap italic text-[#8fa2bd]">{lineage.gap_sentence}</p>
+                        <p className="brief-connection-gap italic text-ink-3">{lineage.gap_sentence}</p>
                       )}
                       {lineage.evidence && (
                         <div className="pt-1">
@@ -267,7 +267,7 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`Open source: ${sourceLabel(lineage.evidence.source_url)}`}
-                            className="inline-flex items-center gap-1 text-[11px] font-mono text-[#5fe3f5] hover:underline"
+                            className="inline-flex items-center gap-1 text-xs tabular-nums text-cyan hover:underline"
                           >
                             <span>Source: {sourceLabel(lineage.evidence.source_url)}</span>
                             <span aria-hidden="true">↗</span>
@@ -383,7 +383,7 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
                 <div><dt>Coverage</dt><dd>{classification.coverage.label}. {classification.coverage.reason}</dd></div>
                 <div><dt>Filed under</dt><dd>{classification.primary ? `${classification.primary.paper} · ${classification.primary.topic}` : 'Topic under review'}</dd></div>
                 {summary?.india_posture && (
-                  <div><dt>India Posture</dt><dd className="font-mono text-amber-300 font-bold">{summary.india_posture.replace(/_/g, ' ')}</dd></div>
+                  <div><dt>India Posture</dt><dd className="tabular-nums text-warn font-semibold">{summary.india_posture.replace(/_/g, ' ')}</dd></div>
                 )}
                 <div><dt>Verification protocol</dt><dd className="brief-protocol">{summary?.verification_method || 'live_cite_or_drop_v1'}</dd></div>
               </dl>

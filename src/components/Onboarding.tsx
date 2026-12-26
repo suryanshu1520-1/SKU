@@ -153,17 +153,17 @@ export default function Onboarding({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[rgba(3,16,38,0.94)] backdrop-blur-2xl flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto font-sans text-primary selection:bg-[#e0d0ab] selection:text-[#072e63]">
-      <div className="w-full max-w-2xl bg-[rgba(4,25,54,0.96)] border border-[rgba(224,208,171,0.35)] rounded-xs shadow-[0_24px_70px_rgba(0,0,0,0.9)] p-5 sm:p-7 md:p-8 relative overflow-hidden my-auto">
+    <div className="fixed inset-0 z-50 bg-panel flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto font-sans text-ink selection:bg-gold selection:text-on-gold">
+      <div className="w-full max-w-2xl bg-panel border border-gold/40 rounded-md shadow-pop p-5 sm:p-7 md:p-8 relative overflow-hidden my-auto">
         
         {/* Subtle decorative grid background */}
         <div className="absolute inset-0 pointer-events-none opacity-5 bg-[radial-gradient(#e0d0ab_1px,transparent_1px)] [background-size:16px_16px]" />
 
         {/* ── Top Stepper Ribbon ── */}
-        <div className="flex items-center justify-between gap-3 mb-6 pb-4 border-b border-[rgba(19,108,153,0.35)] relative z-10">
+        <div className="flex items-center justify-between gap-3 mb-6 pb-4 border-b border-line relative z-10">
           <div className="flex items-center gap-2.5">
-            <div className="w-2 h-2 rounded-full bg-[#34d399] animate-pulse" />
-            <span className="font-mono text-xs uppercase tracking-wider text-[#e0d0ab]">
+            <div className="w-2 h-2 rounded-full bg-cyan animate-pulse" />
+            <span className="tabular-nums text-xs text-gold">
               Induction Calibration &bull; Step {step} of 6
             </span>
           </div>
@@ -174,10 +174,10 @@ export default function Onboarding({
                 key={s}
                 className={`h-1.5 rounded-full transition-all duration-300 ${
                   s === step
-                    ? 'w-6 bg-[#e0d0ab]'
+                    ? 'w-6 bg-gold'
                     : s < step
-                    ? 'w-2.5 bg-[#34d399]'
-                    : 'w-2 bg-[rgba(19,108,153,0.4)]'
+                    ? 'w-2.5 bg-cyan'
+                    : 'w-2 bg-raised'
                 }`}
               />
             ))}
@@ -201,17 +201,17 @@ export default function Onboarding({
                 className="space-y-5"
               >
                 <div className="space-y-1">
-                  <h2 className="font-serif text-2xl font-bold text-[#e0d0ab] tracking-tight">
+                  <h2 className="font-serif text-2xl font-medium text-gold tracking-tight">
                     Welcome to Tark. Identify Your Profile.
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#9fb0c8]">
+                  <p className="text-xs sm:text-sm text-ink-2">
                     Tark is a sterile, zero-noise analytical engine. Let us calibrate your intelligence dossier.
                   </p>
                 </div>
 
                 {/* Candidate Call-Sign / Name */}
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-sans text-[#8fa2bd] font-medium uppercase tracking-wider">
+                  <label className="block text-xs font-sans text-ink-3 font-medium">
                     Candidate Call-Sign / Name
                   </label>
                   <input
@@ -219,13 +219,13 @@ export default function Onboarding({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Aspirant Arjun, Candidate Miller"
-                    className="w-full px-3.5 py-2.5 rounded-xs bg-[rgba(11,61,120,0.25)] border border-[rgba(19,108,153,0.45)] focus:border-[#e0d0ab] focus:outline-none text-sm text-[#e8e0cf] transition-all"
+                    className="w-full px-3.5 py-2.5 rounded-md bg-raised border border-line focus:border-gold focus:outline-none text-sm text-ink transition-all"
                   />
                 </div>
 
                 {/* Preparation Persona Selection */}
                 <div className="space-y-2">
-                  <label className="block text-xs font-sans text-[#8fa2bd] font-medium uppercase tracking-wider">
+                  <label className="block text-xs font-sans text-ink-3 font-medium">
                     Preparation Commitment & Persona
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -256,19 +256,19 @@ export default function Onboarding({
                           key={item.id}
                           type="button"
                           onClick={() => setPersona(item.id)}
-                          className={`p-3 rounded-xs border text-left flex flex-col justify-between transition-all cursor-pointer ${
+                          className={`p-3 rounded-md border text-left flex flex-col justify-between transition-all cursor-pointer ${
                             active
-                              ? 'bg-[rgba(224,208,171,0.15)] border-[#e0d0ab] text-[#e8e0cf] shadow-sm'
-                              : 'bg-[rgba(11,61,120,0.15)] border-[rgba(19,108,153,0.3)] text-[#9fb0c8] hover:border-[rgba(19,108,153,0.6)]'
+                              ? 'bg-gold/15 border-gold text-ink'
+                              : 'bg-raised/40 border-line text-ink-2 hover:border-line-strong'
                           }`}
                         >
                           <div className="flex items-center gap-2 mb-2">
-                            <div className={`p-1.5 rounded-xs ${active ? 'bg-[#e0d0ab] text-[#072e63]' : 'bg-[rgba(4,25,54,0.6)] text-[#8fa2bd]'}`}>
+                            <div className={`p-1.5 rounded-md ${active ? 'bg-gold text-on-gold' : 'bg-panel text-ink-3'}`}>
                               <Icon className="w-3.5 h-3.5" />
                             </div>
-                            <span className="font-serif text-xs font-bold leading-tight">{item.label}</span>
+                            <span className="font-sans text-xs font-semibold leading-tight">{item.label}</span>
                           </div>
-                          <p className="text-[11px] text-[#8fa2bd] leading-snug">{item.sub}</p>
+                          <p className="text-xs text-ink-3 leading-snug">{item.sub}</p>
                         </button>
                       );
                     })}
@@ -276,12 +276,12 @@ export default function Onboarding({
                 </div>
 
                 {/* Step 1 Actions */}
-                <div className="flex items-center justify-between pt-4 border-t border-[rgba(19,108,153,0.3)]">
+                <div className="flex items-center justify-between pt-4 border-t border-line">
                   {onSkip && (
                     <button
                       type="button"
                       onClick={onSkip}
-                      className="text-xs text-[#8fa2bd] hover:text-[#e0d0ab] transition-colors cursor-pointer"
+                      className="text-xs text-ink-3 hover:text-gold transition-colors cursor-pointer"
                     >
                       Skip induction
                     </button>
@@ -291,7 +291,7 @@ export default function Onboarding({
                     onClick={() => setStep(2)}
                     whileHover={{ scale: 1.02, y: -1 }}
                     whileTap={{ scale: 0.98 }}
-                    className="ml-auto inline-flex items-center gap-2 px-5 py-2.5 bg-[#e0d0ab] hover:bg-white text-[#072e63] text-xs font-sans font-bold uppercase tracking-wider rounded-md transition-colors cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e0d0ab]"
+                    className="ml-auto inline-flex items-center gap-2 px-5 py-2.5 bg-gold hover:bg-ink text-on-gold text-xs font-sans font-semibold rounded-md transition-colors cursor-pointer shadow-pop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                   >
                     <span>Proceed to Target Cycle</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -313,10 +313,10 @@ export default function Onboarding({
                 className="space-y-5"
               >
                 <div className="space-y-1">
-                  <h2 className="font-serif text-2xl font-bold text-[#e0d0ab] tracking-tight">
+                  <h2 className="font-serif text-2xl font-medium text-gold tracking-tight">
                     Target Exam Cycle & Countdown Clock
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#9fb0c8]">
+                  <p className="text-xs sm:text-sm text-ink-2">
                     Tark replaces manufactured gamification streaks with an authentic, unwavering exam countdown.
                   </p>
                 </div>
@@ -330,18 +330,18 @@ export default function Onboarding({
                         key={y.id}
                         type="button"
                         onClick={() => setTargetYear(y.id as TargetYear)}
-                        className={`p-3 rounded-xs border text-left flex items-start gap-3 transition-all cursor-pointer ${
+                        className={`p-3 rounded-md border text-left flex items-start gap-3 transition-all cursor-pointer ${
                           active
-                            ? 'bg-[rgba(224,208,171,0.15)] border-[#e0d0ab] text-[#e8e0cf] shadow-sm'
-                            : 'bg-[rgba(11,61,120,0.15)] border-[rgba(19,108,153,0.3)] text-[#9fb0c8] hover:border-[rgba(19,108,153,0.6)]'
+                            ? 'bg-gold/15 border-gold text-ink'
+                            : 'bg-raised/40 border-line text-ink-2 hover:border-line-strong'
                         }`}
                       >
-                        <div className={`p-2 rounded-xs shrink-0 ${active ? 'bg-[#e0d0ab] text-[#072e63]' : 'bg-[rgba(4,25,54,0.6)] text-[#8fa2bd]'}`}>
+                        <div className={`p-2 rounded-md shrink-0 ${active ? 'bg-gold text-on-gold' : 'bg-panel text-ink-3'}`}>
                           <Calendar className="w-4 h-4" />
                         </div>
                         <div className="min-w-0">
-                          <p className="font-serif text-xs font-bold text-[#e8e0cf]">{y.label}</p>
-                          <p className="text-[11px] text-[#8fa2bd] truncate mt-0.5">{y.desc}</p>
+                          <p className="font-sans text-xs font-semibold text-ink">{y.label}</p>
+                          <p className="text-xs text-ink-3 truncate mt-0.5">{y.desc}</p>
                         </div>
                       </button>
                     );
@@ -349,26 +349,26 @@ export default function Onboarding({
                 </div>
 
                 {/* Live Countdown Calibration Box */}
-                <div className="p-3.5 rounded-xs bg-[rgba(3,16,38,0.7)] border border-[rgba(19,108,153,0.4)] flex items-center justify-between gap-4">
+                <div className="p-3.5 rounded-md bg-panel border border-line flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <Clock className="w-5 h-5 text-[#34d399] shrink-0" />
+                    <Clock className="w-5 h-5 text-cyan shrink-0" />
                     <div>
-                      <p className="font-mono text-xs font-semibold text-[#e0d0ab]">
+                      <p className="tabular-nums text-xs font-semibold text-gold">
                         {countdown.daysRemaining} Days Remaining
                       </p>
-                      <p className="text-[11px] text-[#8fa2bd]">
+                      <p className="text-xs text-ink-3">
                         Projected Prelims: {countdown.dateFormatted} ({countdown.label})
                       </p>
                     </div>
                   </div>
-                  <span className="font-mono text-[10px] px-2 py-0.5 rounded-xs bg-[rgba(11,61,120,0.5)] border border-[rgba(19,108,153,0.4)] text-[#0194a8]">
+                  <span className="tabular-nums text-xs px-2 py-0.5 rounded-md bg-raised border border-line text-cyan">
                     LIVE CLOCK ACTIVE
                   </span>
                 </div>
 
                 {/* Attempt Maturity */}
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-sans text-[#8fa2bd] font-medium uppercase tracking-wider">
+                  <label className="block text-xs font-sans text-ink-3 font-medium">
                     Candidate Attempt Maturity
                   </label>
                   <div className="grid grid-cols-3 gap-2">
@@ -381,25 +381,25 @@ export default function Onboarding({
                         key={st.id}
                         type="button"
                         onClick={() => setAttemptStage(st.id)}
-                        className={`p-2.5 rounded-xs border text-center transition-all cursor-pointer ${
+                        className={`p-2.5 rounded-md border text-center transition-all cursor-pointer ${
                           attemptStage === st.id
-                            ? 'bg-[rgba(224,208,171,0.18)] border-[#e0d0ab] text-[#e8e0cf]'
-                            : 'bg-[rgba(11,61,120,0.12)] border-[rgba(19,108,153,0.3)] text-[#9fb0c8] hover:border-[rgba(19,108,153,0.5)]'
+                            ? 'bg-gold/15 border-gold text-ink'
+                            : 'bg-raised/40 border-line text-ink-2 hover:border-line-strong'
                         }`}
                       >
-                        <p className="font-serif text-xs font-bold">{st.label}</p>
-                        <p className="text-[10px] text-[#8fa2bd] mt-0.5">{st.sub}</p>
+                        <p className="font-sans text-xs font-semibold">{st.label}</p>
+                        <p className="text-xs text-ink-3 mt-0.5">{st.sub}</p>
                       </button>
                     ))}
                   </div>
                 </div>
 
                 {/* Step 2 Actions */}
-                <div className="flex items-center justify-between pt-4 border-t border-[rgba(19,108,153,0.3)]">
+                <div className="flex items-center justify-between pt-4 border-t border-line">
                   <button
                     type="button"
                     onClick={() => setStep(1)}
-                    className="text-xs text-[#8fa2bd] hover:text-[#e0d0ab] transition-colors cursor-pointer"
+                    className="text-xs text-ink-3 hover:text-gold transition-colors cursor-pointer"
                   >
                     &larr; Back
                   </button>
@@ -408,7 +408,7 @@ export default function Onboarding({
                     onClick={() => setStep(3)}
                     whileHover={{ scale: 1.02, y: -1 }}
                     whileTap={{ scale: 0.98 }}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#e0d0ab] hover:bg-white text-[#072e63] text-xs font-sans font-bold uppercase tracking-wider rounded-md transition-colors cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e0d0ab]"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-gold hover:bg-ink text-on-gold text-xs font-sans font-semibold rounded-md transition-colors cursor-pointer shadow-pop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                   >
                     <span>Select Optional Subject</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -431,32 +431,32 @@ export default function Onboarding({
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <h2 className="font-serif text-2xl font-bold text-[#e0d0ab] tracking-tight">
+                    <h2 className="font-serif text-2xl font-medium text-gold tracking-tight">
                       The Optional Subject Selection
                     </h2>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-xs bg-[rgba(224,208,171,0.15)] text-[#e0d0ab] border border-[rgba(224,208,171,0.4)]">
+                    <span className="text-xs tabular-nums px-2 py-0.5 rounded-md bg-gold/15 text-gold border border-gold/40">
                       500 MARKS
                     </span>
                   </div>
-                  <p className="text-xs text-[#9fb0c8]">
+                  <p className="text-xs text-ink-2">
                     Your optional subject accounts for ~29% of Mains written marks. Tark dynamically maps syllabus synergies.
                   </p>
                 </div>
 
                 {/* Optional Subject Search */}
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-[#8fa2bd] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-3.5 h-3.5 text-ink-3 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={searchOptional}
                     onChange={(e) => setSearchOptional(e.target.value)}
                     placeholder="Filter optional subjects (e.g. PSIR, Sociology, Geography, History)..."
-                    className="w-full pl-9 pr-3 py-2 rounded-xs bg-[rgba(11,61,120,0.2)] border border-[rgba(19,108,153,0.35)] focus:border-[#e0d0ab] focus:outline-none text-xs text-[#e8e0cf]"
+                    className="w-full pl-9 pr-3 py-2 rounded-md bg-raised/40 border border-line focus:border-gold focus:outline-none text-xs text-ink"
                   />
                 </div>
 
                 {/* Optionals Scrollable Matrix */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto pr-1 border border-[rgba(19,108,153,0.25)] rounded-xs p-1.5 bg-[rgba(3,16,38,0.4)]">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto pr-1 border border-line rounded-md p-1.5 bg-panel/60">
                   {filteredOptionals.map((opt) => {
                     const active = optionalSubject === opt.id;
                     return (
@@ -464,17 +464,17 @@ export default function Onboarding({
                         key={opt.id}
                         type="button"
                         onClick={() => setOptionalSubject(opt.id as OptionalSubjectId)}
-                        className={`p-2 rounded-xs border text-left transition-all cursor-pointer ${
+                        className={`p-2 rounded-md border text-left transition-all cursor-pointer ${
                           active
-                            ? 'bg-[rgba(224,208,171,0.2)] border-[#e0d0ab] text-[#e8e0cf]'
-                            : 'bg-[rgba(11,61,120,0.15)] border-[rgba(19,108,153,0.3)] text-[#9fb0c8] hover:border-[rgba(19,108,153,0.6)]'
+                            ? 'bg-gold/25 border-gold text-ink'
+                            : 'bg-raised/40 border-line text-ink-2 hover:border-line-strong'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1 mb-1">
-                          <span className="font-serif text-xs font-bold truncate">{opt.shortName}</span>
-                          {active && <Check className="w-3 h-3 text-[#e0d0ab] stroke-[3]" />}
+                          <span className="font-sans text-xs font-semibold truncate">{opt.shortName}</span>
+                          {active && <Check className="w-3 h-3 text-gold stroke-[3]" />}
                         </div>
-                        <p className="text-[10px] text-[#8fa2bd] line-clamp-1">{opt.name}</p>
+                        <p className="text-xs text-ink-3 line-clamp-1">{opt.name}</p>
                       </button>
                     );
                   })}
@@ -482,23 +482,23 @@ export default function Onboarding({
 
                 {/* Selected Optional Live Synergy Card */}
                 {selectedOptional && (
-                  <div className="p-3 rounded-xs bg-[rgba(3,16,38,0.7)] border border-[rgba(224,208,171,0.3)] space-y-1.5">
+                  <div className="p-3 rounded-md bg-panel border border-line-strong space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <span className="font-serif text-xs font-bold text-[#e0d0ab]">
+                      <span className="font-sans text-xs font-semibold text-gold">
                         {selectedOptional.name} &bull; Synergy Profile
                       </span>
-                      <span className="text-[9px] font-mono text-[#34d399] uppercase">
+                      <span className="text-xs tabular-nums text-cyan">
                         Paper 1 & 2 (500 Marks)
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#9fb0c8] leading-tight">
+                    <p className="text-xs text-ink-2 leading-tight">
                       {selectedOptional.description}
                     </p>
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {selectedOptional.gsSynergies.map((syn, idx) => (
                         <span
                           key={idx}
-                          className="text-[9.5px] font-mono px-1.5 py-0.5 rounded-xs bg-[rgba(11,61,120,0.4)] text-[#0194a8] border border-[rgba(19,108,153,0.3)]"
+                          className="text-xs tabular-nums px-1.5 py-0.5 rounded-md bg-raised text-cyan border border-line"
                         >
                           +{syn.paper}: {syn.domain.split(',')[0]}
                         </span>
@@ -509,7 +509,7 @@ export default function Onboarding({
 
                 {/* Optional Preparation Stage */}
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-sans text-[#8fa2bd] font-medium uppercase tracking-wider">
+                  <label className="block text-xs font-sans text-ink-3 font-medium">
                     Optional Preparation Stage
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
@@ -518,24 +518,24 @@ export default function Onboarding({
                         key={st.id}
                         type="button"
                         onClick={() => setOptionalStage(st.id as any)}
-                        className={`p-2 rounded-xs border text-center transition-all cursor-pointer ${
+                        className={`p-2 rounded-md border text-center transition-all cursor-pointer ${
                           optionalStage === st.id
-                            ? 'bg-[rgba(224,208,171,0.18)] border-[#e0d0ab] text-[#e8e0cf]'
-                            : 'bg-[rgba(11,61,120,0.1)] border-[rgba(19,108,153,0.3)] text-[#9fb0c8]'
+                            ? 'bg-gold/15 border-gold text-ink'
+                            : 'bg-raised/40 border-line text-ink-2'
                         }`}
                       >
-                        <p className="font-serif text-[11px] font-bold">{st.label}</p>
+                        <p className="font-sans text-xs font-semibold">{st.label}</p>
                       </button>
                     ))}
                   </div>
                 </div>
 
                 {/* Step 3 Actions */}
-                <div className="flex items-center justify-between pt-3 border-t border-[rgba(19,108,153,0.3)]">
+                <div className="flex items-center justify-between pt-3 border-t border-line">
                   <button
                     type="button"
                     onClick={() => setStep(2)}
-                    className="text-xs text-[#8fa2bd] hover:text-[#e0d0ab] transition-colors cursor-pointer"
+                    className="text-xs text-ink-3 hover:text-gold transition-colors cursor-pointer"
                   >
                     &larr; Back
                   </button>
@@ -544,7 +544,7 @@ export default function Onboarding({
                     onClick={() => setStep(4)}
                     whileHover={{ scale: 1.02, y: -1 }}
                     whileTap={{ scale: 0.98 }}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#e0d0ab] hover:bg-white text-[#072e63] text-xs font-sans font-bold uppercase tracking-wider rounded-md transition-colors cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e0d0ab]"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-gold hover:bg-ink text-on-gold text-xs font-sans font-semibold rounded-md transition-colors cursor-pointer shadow-pop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                   >
                     <span>Calibrate GS Pillars</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -566,10 +566,10 @@ export default function Onboarding({
                 className="space-y-5"
               >
                 <div className="space-y-1">
-                  <h2 className="font-serif text-2xl font-bold text-[#e0d0ab] tracking-tight">
+                  <h2 className="font-serif text-2xl font-medium text-gold tracking-tight">
                     Select Focus GS Pillars
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#9fb0c8]">
+                  <p className="text-xs sm:text-sm text-ink-2">
                     Choose 1 to 4 priority domains to weight your Daily Brief signal deck and Arena practice sets.
                   </p>
                 </div>
@@ -583,27 +583,27 @@ export default function Onboarding({
                         key={p.id}
                         type="button"
                         onClick={() => togglePillar(p.id as GsPillarId)}
-                        className={`p-3 rounded-xs border text-left flex items-start gap-2.5 transition-all cursor-pointer ${
+                        className={`p-3 rounded-md border text-left flex items-start gap-2.5 transition-all cursor-pointer ${
                           selected
-                            ? 'bg-[rgba(224,208,171,0.15)] border-[#e0d0ab] text-[#e8e0cf]'
-                            : 'bg-[rgba(11,61,120,0.15)] border-[rgba(19,108,153,0.3)] text-[#9fb0c8] hover:border-[rgba(19,108,153,0.6)]'
+                            ? 'bg-gold/15 border-gold text-ink'
+                            : 'bg-raised/40 border-line text-ink-2 hover:border-line-strong'
                         }`}
                       >
                         <span
-                          className={`w-4 h-4 rounded-xs border flex items-center justify-center shrink-0 mt-0.5 text-[9px] ${
+                          className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 mt-0.5 text-xs ${
                             selected
-                              ? 'bg-[#e0d0ab] text-[#072e63] border-[#e0d0ab]'
-                              : 'border-[rgba(19,108,153,0.4)]'
+                              ? 'bg-gold text-on-gold border-gold'
+                              : 'border-line'
                           }`}
                         >
                           {selected && <Check className="w-3 h-3 stroke-[3]" />}
                         </span>
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <p className="font-serif text-xs font-bold text-[#e8e0cf]">{p.label}</p>
-                            <span className="text-[9px] font-mono text-[#0194a8]">{p.code}</span>
+                            <p className="font-sans text-xs font-semibold text-ink">{p.label}</p>
+                            <span className="text-xs tabular-nums text-cyan">{p.code}</span>
                           </div>
-                          <p className="text-[10.5px] text-[#8fa2bd] leading-tight mt-0.5">{p.desc}</p>
+                          <p className="text-xs text-ink-3 leading-tight mt-0.5">{p.desc}</p>
                         </div>
                       </button>
                     );
@@ -611,11 +611,11 @@ export default function Onboarding({
                 </div>
 
                 {/* Step 4 Actions */}
-                <div className="flex items-center justify-between pt-4 border-t border-[rgba(19,108,153,0.3)]">
+                <div className="flex items-center justify-between pt-4 border-t border-line">
                   <button
                     type="button"
                     onClick={() => setStep(3)}
-                    className="text-xs text-[#8fa2bd] hover:text-[#e0d0ab] transition-colors cursor-pointer"
+                    className="text-xs text-ink-3 hover:text-gold transition-colors cursor-pointer"
                   >
                     &larr; Back
                   </button>
@@ -624,7 +624,7 @@ export default function Onboarding({
                     onClick={() => setStep(5)}
                     whileHover={{ scale: 1.02, y: -1 }}
                     whileTap={{ scale: 0.98 }}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#e0d0ab] hover:bg-white text-[#072e63] text-xs font-sans font-bold uppercase tracking-wider rounded-md transition-colors cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e0d0ab]"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-gold hover:bg-ink text-on-gold text-xs font-sans font-semibold rounded-md transition-colors cursor-pointer shadow-pop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                   >
                     <span>Configure Daily Cadence</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -646,17 +646,17 @@ export default function Onboarding({
                 className="space-y-5"
               >
                 <div className="space-y-1">
-                  <h2 className="font-serif text-2xl font-bold text-[#e0d0ab] tracking-tight">
+                  <h2 className="font-serif text-2xl font-medium text-gold tracking-tight">
                     Daily Operating Cadence
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#9fb0c8]">
+                  <p className="text-xs sm:text-sm text-ink-2">
                     Calibrate your daily MCQ recall volume and reading depth. Discipline over guilt mechanics.
                   </p>
                 </div>
 
                 {/* Daily MCQ Target */}
                 <div className="space-y-2">
-                  <label className="block text-xs font-sans text-[#8fa2bd] font-medium uppercase tracking-wider">
+                  <label className="block text-xs font-sans text-ink-3 font-medium">
                     Daily Question Recall Volume
                   </label>
                   <div className="grid grid-cols-3 gap-2.5">
@@ -671,15 +671,15 @@ export default function Onboarding({
                           key={m.target}
                           type="button"
                           onClick={() => setDailyMcqTarget(m.target)}
-                          className={`p-3 rounded-xs border text-left transition-all cursor-pointer ${
+                          className={`p-3 rounded-md border text-left transition-all cursor-pointer ${
                             active
-                              ? 'bg-[rgba(224,208,171,0.18)] border-[#e0d0ab] text-[#e8e0cf]'
-                              : 'bg-[rgba(11,61,120,0.15)] border-[rgba(19,108,153,0.3)] text-[#9fb0c8]'
+                              ? 'bg-gold/15 border-gold text-ink'
+                              : 'bg-raised/40 border-line text-ink-2'
                           }`}
                         >
-                          <p className="font-serif text-xs font-bold text-[#e8e0cf]">{m.label}</p>
-                          <p className="text-[10px] font-mono text-[#0194a8] mt-0.5">{m.sub}</p>
-                          <p className="text-[10px] text-[#8fa2bd] mt-1 leading-tight">{m.desc}</p>
+                          <p className="font-sans text-xs font-semibold text-ink">{m.label}</p>
+                          <p className="text-xs tabular-nums text-cyan mt-0.5">{m.sub}</p>
+                          <p className="text-xs text-ink-3 mt-1 leading-tight">{m.desc}</p>
                         </button>
                       );
                     })}
@@ -688,7 +688,7 @@ export default function Onboarding({
 
                 {/* Daily Reading Commitment */}
                 <div className="space-y-2">
-                  <label className="block text-xs font-sans text-[#8fa2bd] font-medium uppercase tracking-wider">
+                  <label className="block text-xs font-sans text-ink-3 font-medium">
                     Daily Intelligence Reading Bandwidth
                   </label>
                   <div className="grid grid-cols-3 gap-2.5">
@@ -703,14 +703,14 @@ export default function Onboarding({
                           key={r.mins}
                           type="button"
                           onClick={() => setDailyReadingMins(r.mins)}
-                          className={`p-3 rounded-xs border text-left transition-all cursor-pointer ${
+                          className={`p-3 rounded-md border text-left transition-all cursor-pointer ${
                             active
-                              ? 'bg-[rgba(224,208,171,0.18)] border-[#e0d0ab] text-[#e8e0cf]'
-                              : 'bg-[rgba(11,61,120,0.15)] border-[rgba(19,108,153,0.3)] text-[#9fb0c8]'
+                              ? 'bg-gold/15 border-gold text-ink'
+                              : 'bg-raised/40 border-line text-ink-2'
                           }`}
                         >
-                          <p className="font-serif text-xs font-bold text-[#e8e0cf]">{r.label}</p>
-                          <p className="text-[10px] text-[#8fa2bd] mt-1 leading-tight">{r.desc}</p>
+                          <p className="font-sans text-xs font-semibold text-ink">{r.label}</p>
+                          <p className="text-xs text-ink-3 mt-1 leading-tight">{r.desc}</p>
                         </button>
                       );
                     })}
@@ -718,11 +718,11 @@ export default function Onboarding({
                 </div>
 
                 {/* Step 5 Actions */}
-                <div className="flex items-center justify-between pt-4 border-t border-[rgba(19,108,153,0.3)]">
+                <div className="flex items-center justify-between pt-4 border-t border-line">
                   <button
                     type="button"
                     onClick={() => setStep(4)}
-                    className="text-xs text-[#8fa2bd] hover:text-[#e0d0ab] transition-colors cursor-pointer"
+                    className="text-xs text-ink-3 hover:text-gold transition-colors cursor-pointer"
                   >
                     &larr; Back
                   </button>
@@ -731,7 +731,7 @@ export default function Onboarding({
                     onClick={() => setStep(6)}
                     whileHover={{ scale: 1.02, y: -1 }}
                     whileTap={{ scale: 0.98 }}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#e0d0ab] hover:bg-white text-[#072e63] text-xs font-sans font-bold uppercase tracking-wider rounded-md transition-colors cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e0d0ab]"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-gold hover:bg-ink text-on-gold text-xs font-sans font-semibold rounded-md transition-colors cursor-pointer shadow-pop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                   >
                     <span>Proceed to Protocol Oath</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -753,43 +753,43 @@ export default function Onboarding({
                 className="space-y-4"
               >
                 <div className="space-y-1">
-                  <h2 className="font-serif text-2xl font-bold text-[#e0d0ab] tracking-tight">
+                  <h2 className="font-serif text-2xl font-medium text-gold tracking-tight">
                     The Tark Protocol Induction
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#9fb0c8]">
+                  <p className="text-xs sm:text-sm text-ink-2">
                     Tark is a sterile, zero-noise analytical instrument. We ask for your operational commitment:
                   </p>
                 </div>
 
                 {/* Covenant Cards */}
-                <div className="space-y-2.5 bg-[rgba(3,16,38,0.75)] border border-[rgba(19,108,153,0.35)] rounded-xs p-3.5 text-xs font-sans">
+                <div className="space-y-2.5 bg-panel border border-line rounded-md p-3.5 text-xs font-sans">
                   <div className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#34d399] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-cyan shrink-0 mt-0.5" />
                     <div>
-                      <span className="font-semibold text-[#e8e0cf]">Zero Fluff &bull; Verbatim Primary Sources</span>
-                      <p className="text-[#9fb0c8] text-[11px] mt-0.5">
+                      <span className="font-semibold text-ink">Zero Fluff &bull; Verbatim Primary Sources</span>
+                      <p className="text-ink-2 text-xs mt-0.5">
                         I will prioritize primary government notifications and canonical empirical texts over coaching summaries.
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#34d399] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-cyan shrink-0 mt-0.5" />
                     <div>
-                      <span className="font-semibold text-[#e8e0cf]">Zero-Trust Server Evaluation (+2.00 / -0.66)</span>
-                      <p className="text-[#9fb0c8] text-[11px] mt-0.5">
+                      <span className="font-semibold text-ink">Zero-Trust Server Evaluation (+2.00 / -0.66)</span>
+                      <p className="text-ink-2 text-xs mt-0.5">
                         I will test my retention under timed conditions and use AI autopsies to isolate cognitive traps.
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#34d399] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-cyan shrink-0 mt-0.5" />
                     <div>
-                      <span className="font-semibold text-[#e8e0cf]">
+                      <span className="font-semibold text-ink">
                         Daily Analytical Cadence ({dailyMcqTarget} MCQs &bull; {selectedOptional.shortName} Track)
                       </span>
-                      <p className="text-[#9fb0c8] text-[11px] mt-0.5">
+                      <p className="text-ink-2 text-xs mt-0.5">
                         I will hold myself to consistent daily calibration for the {countdown.label} cycle ({countdown.daysRemaining} days remaining).
                       </p>
                     </div>
@@ -799,28 +799,28 @@ export default function Onboarding({
                 {/* Pledge Checkbox */}
                 <label
                   onClick={() => setPledged(!pledged)}
-                  className="flex items-center gap-3 p-3 rounded-xs bg-[rgba(11,61,120,0.25)] border border-[rgba(19,108,153,0.4)] cursor-pointer select-none"
+                  className="flex items-center gap-3 p-3 rounded-md bg-raised border border-line cursor-pointer select-none"
                 >
                   <div
-                    className={`w-5 h-5 rounded-xs border flex items-center justify-center shrink-0 ${
+                    className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
                       pledged
-                        ? 'bg-[#e0d0ab] border-[#e0d0ab] text-[#072e63]'
-                        : 'border-[rgba(19,108,153,0.5)]'
+                        ? 'bg-gold border-gold text-on-gold'
+                        : 'border-line'
                     }`}
                   >
                     {pledged && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                   </div>
-                  <span className="text-xs text-[#e8e0cf] font-medium">
+                  <span className="text-xs text-ink font-medium">
                     I accept the Tark Candidate Protocol and am prepared to enter the testing arena.
                   </span>
                 </label>
 
                 {/* Step 6 Actions */}
-                <div className="flex items-center justify-between pt-3 border-t border-[rgba(19,108,153,0.3)]">
+                <div className="flex items-center justify-between pt-3 border-t border-line">
                   <button
                     type="button"
                     onClick={() => setStep(5)}
-                    className="text-xs text-[#8fa2bd] hover:text-[#e0d0ab] transition-colors cursor-pointer"
+                    className="text-xs text-ink-3 hover:text-gold transition-colors cursor-pointer"
                   >
                     &larr; Back
                   </button>
@@ -829,7 +829,7 @@ export default function Onboarding({
                     onClick={handleFinish}
                     whileHover={{ scale: 1.02, y: -1 }}
                     whileTap={{ scale: 0.98 }}
-                    className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#e0d0ab] hover:bg-white text-[#072e63] text-xs font-sans font-bold uppercase tracking-wider rounded-md transition-colors cursor-pointer shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e0d0ab]"
+                    className="inline-flex items-center gap-2 px-6 py-2.5 bg-gold hover:bg-ink text-on-gold text-xs font-sans font-semibold rounded-md transition-colors cursor-pointer shadow-pop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                   >
                     <span>Seal Protocol &amp; Enter Chamber</span>
                     <ArrowRight className="w-4 h-4" />
