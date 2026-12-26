@@ -1,6 +1,6 @@
 import React, { useId, useLayoutEffect, useRef } from 'react';
 import { useReducedMotion } from 'motion/react';
-import { ArrowUpRight, Bookmark, Check, ChevronDown, Share2 } from 'lucide-react';
+import { ArrowRight, Bookmark, Check, ChevronDown, Share2 } from 'lucide-react';
 import type { CurrentAffairsItem } from './CurrentAffairs';
 import { ContestedCard, GroundingBadge, SourceAnchor } from './TrustUI';
 import { articleIssuerLabel, classifyArticle } from '../lib/article-classification';
@@ -146,7 +146,7 @@ export default function NewsSignalCard({
       <div className="news-signal__byline-row">
         <div className="news-signal__byline">
           <a
-            className="news-signal__source"
+            className="news-signal__source tap"
             href={item.url}
             target="_blank"
             rel="noopener noreferrer"
@@ -160,6 +160,7 @@ export default function NewsSignalCard({
                 day: 'numeric',
                 month: 'short',
                 year: 'numeric',
+                timeZone: 'Asia/Kolkata',
               })}
             </time>
           )}
@@ -210,7 +211,7 @@ export default function NewsSignalCard({
       <div className="news-signal__footer">
         <button className="news-signal__read" type="button" onClick={onOpen}>
           Read brief
-          <ArrowUpRight size={17} strokeWidth={1.6} aria-hidden="true" />
+          <ArrowRight size={16} strokeWidth={1.6} aria-hidden="true" />
         </button>
         <button
           ref={toggleRef}
@@ -220,7 +221,7 @@ export default function NewsSignalCard({
           aria-controls={contextId}
           onClick={onToggleContext}
         >
-          Exam context
+          For the exam
           <ChevronDown size={16} strokeWidth={1.6} aria-hidden="true" />
         </button>
       </div>
@@ -241,19 +242,19 @@ export default function NewsSignalCard({
               />
             </div>
           </div>
+          <div className="news-signal__exam-content">{examContext}</div>
           <section className="news-signal__tag-explanation" aria-label="Article classification">
             <h4>How this brief is filed</h4>
             <dl>
               <div><dt>Coverage</dt><dd>{classification.coverage.label}<p>{classification.coverage.reason}</p></dd></div>
-              <div><dt>Main subject</dt><dd>{classification.primary ? `${classification.primary.paper} · ${classification.primary.topic}` : 'Topic under review'}
+              <div><dt>Main subject</dt><dd>{classification.primary ? `${classification.primary.paper}, ${classification.primary.topic}` : 'Not matched yet'}
                 {classification.primary && <p>Identified in the {classification.primary.evidence[0].basis}: “{classification.primary.evidence[0].quote}”.</p>}
               </dd></div>
-              {classification.secondary.length > 0 && <div><dt>Also connects to</dt><dd>{classification.secondary.map(subject => `${subject.paper} · ${subject.topic}`).join('; ')}</dd></div>}
+              {classification.secondary.length > 0 && <div><dt>Also connects to</dt><dd>{classification.secondary.map(subject => `${subject.paper}, ${subject.topic}`).join('; ')}</dd></div>}
               {item.summary?.india_posture && <div><dt>India’s role</dt><dd>{item.summary.india_posture.replace(/_/g, ' ')}</dd></div>}
             </dl>
             {classification.needsReview && <p className="news-signal__classification-review">{classification.reviewReasons.join(' ')}</p>}
           </section>
-          <div className="news-signal__exam-content">{examContext}</div>
           <div className="news-signal__context-actions">
             {saved && (
               <span className="news-signal__saved-note">

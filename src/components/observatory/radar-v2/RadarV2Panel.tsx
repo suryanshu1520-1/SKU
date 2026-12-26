@@ -217,9 +217,6 @@ export function RadarV2Panel({ initialData }: { initialData?: RadarV2 | null }) 
           since {cov.since ?? "earliest record"}. Updated{" "}
           {formatRelativeTime(cov.generated_at)}.
         </span>
-        <span className="text-xs text-cyan">
-          Radar v2 Verified
-        </span>
       </div>
 
       {/* ─── MAIN CONTENT: PROGRAM LIST + DETAILS ─────────────────── */}

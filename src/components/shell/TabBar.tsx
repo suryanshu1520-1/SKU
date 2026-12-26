@@ -47,6 +47,7 @@ export default function TabBar({ activeId, signedIn, onNavigate, onSignIn, onSta
     <>
       <nav
         aria-label="Pages"
+        data-tour="nav-brand"
         className="fixed inset-x-0 bottom-0 z-40 flex h-[calc(3.75rem+env(safe-area-inset-bottom))] border-t border-line bg-well pb-[env(safe-area-inset-bottom)] font-sans md:hidden"
       >
         {primary.map((item) => {

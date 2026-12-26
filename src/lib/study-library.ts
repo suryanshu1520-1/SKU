@@ -132,7 +132,7 @@ export const STUDY_KIND_LABEL: Record<StudyResourceKind, string> = {
   note: 'Concept note', 'exam-note': 'Study pointer', map: 'Concept explorer', reference: 'Reference table', answer: 'Answer outline',
 };
 export const STUDY_VIEW_LABEL: Record<StudyView, string> = {
-  notes: 'Study notes', explore: 'Compare & recall', writing: 'Answer writing',
+  notes: 'Notes', explore: 'Compare', writing: 'Writing',
 };
 
 export function resourcesForSubject(subjectId: string, view?: StudyView): StudyResource[] {

@@ -1,16 +1,10 @@
-import { useId, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { useState } from 'react';
 import type { MindMapNode } from '../../data/subject-pillars-data';
-import './ConceptExplorer.css';
+import { Button } from '../ui';
 
-export interface ConceptExplorerProps {
-  map: MindMapNode;
-}
-
-// Short navigation labels describe the existing editorial steps; the reading
-// panel keeps their full wording instead of repeating a paragraph in each button.
+// Short names for steps whose full text is a paragraph.
 const STEP_LABELS: Record<string, string[]> = {
-  'mm-case-study': ['Identify stakeholders', 'Name the dilemma', 'Compare options', 'Check duties & values', 'Choose & justify', 'Prevent recurrence'],
+  'mm-case-study': ['Identify stakeholders', 'Name the dilemma', 'Compare options', 'Check duties and values', 'Choose and justify', 'Prevent recurrence'],
   'mm-rc-rules': ['Stay within the passage', 'Test the assumption', 'Check the scope'],
 };
 
@@ -18,87 +12,44 @@ function choiceLabel(detail: string, sequential: boolean): string {
   const colon = detail.indexOf(':');
   if (colon < 0) return detail;
   const prefix = detail.slice(0, colon).trim();
-  // Generic numbered labels repeat the visible step number without explaining it.
-  if (sequential && /^(step|rule)\s+\d+$/i.test(prefix)) {
-    return detail.slice(colon + 1).trim();
-  }
+  // "Step 2: …" would only repeat the number beside it.
+  if (sequential && /^(step|rule)\s+\d+$/i.test(prefix)) return detail.slice(colon + 1).trim();
   return prefix || detail;
 }
 
-function Explorer({ map }: ConceptExplorerProps) {
-  const [selectedIndex, setSelectedIndex] = useState(0);
-  const reduceMotion = useReducedMotion();
-  const panelId = useId();
-  const questionId = useId();
+function Explorer({ map }: { map: MindMapNode }) {
+  const [index, setIndex] = useState(0);
   const sequential = map.structureType === 'sequential';
-  const selectedDetail = map.details[selectedIndex];
-  const example = map.examples?.[selectedIndex];
-
-  if (!map.details.length) {
-    return <p className="study-concept-empty">This explanation has no items to explore yet.</p>;
-  }
+  const example = map.examples?.[index]?.trim();
+  if (map.details.length === 0) return <p className="text-sm text-ink-2">There is nothing to explore here yet.</p>;
 
   return (
-    <div className="study-concept">
-      {map.rootQuestion && <p className="study-concept-question" id={questionId}>{map.rootQuestion}</p>}
-      <div className="study-concept-workspace">
-        <div
-          className="study-concept-choices"
-          role="group"
-          aria-label={sequential ? 'Choose a step' : 'Choose a category'}
-          aria-describedby={map.rootQuestion ? questionId : undefined}
-        >
-          {map.details.map((detail, index) => (
+    <div>
+      {map.rootQuestion && <p className="mb-5 max-w-[60ch] font-serif text-lg leading-relaxed text-ink-2">{map.rootQuestion}</p>}
+      <div className="grid gap-5 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-7">
+        <div role="group" aria-label={sequential ? 'Steps' : 'Categories'} className="flex flex-col gap-1">
+          {map.details.map((detail, at) => (
             <button
+              key={at}
               type="button"
-              key={`${map.id}-${index}`}
-              className="study-concept-choice"
-              aria-pressed={selectedIndex === index}
-              aria-controls={panelId}
-              onClick={() => setSelectedIndex(index)}
+              aria-pressed={index === at}
+              onClick={() => setIndex(at)}
+              className={`flex gap-2.5 rounded-md border px-3 py-2 text-left text-sm leading-snug transition-colors duration-150 cursor-pointer ${index === at ? 'border-gold/50 bg-gold/10 text-ink' : 'border-line text-ink-2 hover:border-line-strong hover:text-ink'}`}
             >
-              {sequential && <span className="study-concept-number" aria-hidden="true">{index + 1}</span>}
-              <span>{STEP_LABELS[map.id]?.[index] || choiceLabel(detail, sequential)}</span>
-              {sequential && <span className="study-concept-sr-only">, step {index + 1} of {map.details.length}</span>}
+              {sequential && <span className="tabular-nums text-ink-3">{at + 1}</span>}
+              {STEP_LABELS[map.id]?.[at] || choiceLabel(detail, sequential)}
             </button>
           ))}
         </div>
-
-        <div className="study-concept-reading" id={panelId}>
-          <p className="study-concept-position">
-            {sequential ? `Step ${selectedIndex + 1} of ${map.details.length}` : 'Selected category'}
-          </p>
-          <motion.div
-            key={`${map.id}-${selectedIndex}`}
-            className="study-concept-content"
-            initial={reduceMotion ? false : { opacity: 0.6, y: 5 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduceMotion ? 0 : 0.26, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <p className="study-concept-detail">{selectedDetail}</p>
-            {example?.trim() && (
-              <div className="study-concept-example">
-                <h4>Illustrative example</h4>
-                <p>{example}</p>
-              </div>
-            )}
-          </motion.div>
+        <div aria-live="polite">
+          <div key={index} className="page-enter">
+            <p className="max-w-[60ch] font-serif text-lg leading-relaxed text-ink">{map.details[index]}</p>
+            {example && <p className="mt-4 max-w-[60ch] text-sm leading-relaxed text-ink-2"><strong className="font-semibold text-ink">For example:</strong> {example}</p>}
+          </div>
           {sequential && (
-            <div className="study-concept-pagination" aria-label="Move between steps">
-              <button
-                type="button"
-                disabled={selectedIndex === 0}
-                onClick={() => setSelectedIndex((current) => Math.max(0, current - 1))}
-              >
-                Previous step
-              </button>
-              <button
-                type="button"
-                disabled={selectedIndex === map.details.length - 1}
-                onClick={() => setSelectedIndex((current) => Math.min(map.details.length - 1, current + 1))}
-              >
-                Next step
-              </button>
+            <div className="mt-6 flex gap-2">
+              <Button size="sm" disabled={index === 0} onClick={() => setIndex(index - 1)}>Previous step</Button>
+              <Button size="sm" disabled={index === map.details.length - 1} onClick={() => setIndex(index + 1)}>Next step</Button>
             </div>
           )}
         </div>
@@ -107,6 +58,6 @@ function Explorer({ map }: ConceptExplorerProps) {
   );
 }
 
-export default function ConceptExplorer({ map }: ConceptExplorerProps) {
+export default function ConceptExplorer({ map }: { map: MindMapNode }) {
   return <Explorer key={map.id} map={map} />;
 }

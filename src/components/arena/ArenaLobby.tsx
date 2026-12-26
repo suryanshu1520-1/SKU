@@ -60,8 +60,8 @@ const PAPERS: Array<{ code: PaperCode; label: string; note: string }> = [
 ];
 
 const TIMED_PACES: Array<{ id: PacingMode; label: string }> = [
-  { id: 'standard', label: '60 seconds each' },
-  { id: 'blitz', label: '20 seconds each' },
+  { id: 'standard', label: '60 seconds' },
+  { id: 'blitz', label: '20 seconds' },
 ];
 const ALL_PACES: Array<{ id: PacingMode; label: string }> = [{ id: 'untimed', label: 'No clock' }, ...TIMED_PACES];
 
@@ -152,12 +152,16 @@ function Facts({ items }: { items: string[] }) {
   );
 }
 
+/** On a phone the start button waits above the page bar, in reach of a thumb, while the choices scroll. */
 function StartBar({ note, children }: { note?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="mt-6 flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-ui text-ink-3">{note}</p>
-      {children}
-    </div>
+    <>
+      {note && <p className="mt-5 text-ui text-ink-3 md:hidden">{note}</p>}
+      <div className="z-10 mt-5 flex flex-col border-t border-line max-md:sticky max-md:bottom-[calc(3.75rem+env(safe-area-inset-bottom))] max-md:-mx-5 max-md:-mb-5 max-md:rounded-b-lg max-md:bg-panel max-md:px-5 max-md:py-3 md:mt-6 md:flex-row md:items-center md:justify-between md:gap-3 md:pt-5">
+        <p className="text-ui text-ink-3 max-md:hidden">{note}</p>
+        {children}
+      </div>
+    </>
   );
 }
 
@@ -499,6 +503,7 @@ export const ArenaLobby: React.FC<ArenaLobbyProps> = (props) => {
         <PageHeader
           title={targeted.title}
           description={targeted.subtitle}
+          actionsBelow
           actions={onClearTargetPillar && <Button variant="quiet" onClick={onClearTargetPillar}>Choose a different test</Button>}
         />
         {notices}
@@ -512,7 +517,7 @@ export const ArenaLobby: React.FC<ArenaLobbyProps> = (props) => {
       <PageHeader title="Test Arena" description="Sit a full paper under exam conditions, race the clock, or work on one subject at your own pace." />
       {notices}
       <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <Panel className="overflow-hidden">
+        <Panel className="overflow-clip">
           <div
             role="tablist"
             aria-label="Kind of test"

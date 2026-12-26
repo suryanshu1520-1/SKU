@@ -122,7 +122,6 @@ export function SignalsQuadrant({ signals }: SignalsQuadrantProps) {
             y={padT + 10}
             fill="#5fe3f5"
             fontSize="9"
-            fontFamily="monospace"
           >
             Median Weight
           </text>
@@ -189,7 +188,8 @@ export function SignalsQuadrant({ signals }: SignalsQuadrantProps) {
       </div>
 
       {/* Accessible Table Mirror */}
-      <table className="sr-only">
+      <div className="sr-only">
+      <table>
         <caption>Syllabus Node Signals Table</caption>
         <thead>
           <tr>
@@ -216,6 +216,7 @@ export function SignalsQuadrant({ signals }: SignalsQuadrantProps) {
           ))}
         </tbody>
       </table>
+      </div>
     </section>
   );
 }

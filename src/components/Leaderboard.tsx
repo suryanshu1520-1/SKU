@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { CircleAlert, Info, Trophy } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { Trophy, Shield, Loader2, Award, X, Info, Crown, Medal, Flame } from 'lucide-react';
-import { Modal, EmptyState } from './shared';
+import { EmptyState } from './shared';
+import { Badge, Button, Dialog, Notice, PageHeader, Skeleton } from './ui';
 
 interface LeaderboardEntry {
   id: string;
@@ -15,309 +15,133 @@ interface LeaderboardEntry {
 
 interface LeaderboardProps {
   onAnalystClick: (userId: string) => void;
+  onTakeTest?: () => void;
   currentUserId?: string;
 }
 
-export default function Leaderboard({ onAnalystClick, currentUserId }: LeaderboardProps) {
-  const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [showInfoModal, setShowInfoModal] = useState(false);
-  const prefersReduced = useReducedMotion();
+const DRILL_RULES: Array<[string, string]> = [
+  ['+3', 'for every right answer'],
+  ['−1', 'for every wrong answer. Blanks cost nothing.'],
+  ['+15', 'when you get 80% or more right'],
+];
 
-  useEffect(() => {
-    let cancelled = false;
+const PAPER_RULES: Array<[string, string]> = [
+  ['Full', 'Your net marks, and 25 more at 88 marks or better'],
+  ['Half', '60% of your net marks, and 15 more when you get 80% right'],
+  ['Section', '40% of your net marks, and 10 more when you get 85% right'],
+];
 
-    async function fetchLeaderboard() {
-      setLoading(true);
-      setError('');
+function RuleList({ rules }: { rules: Array<[string, string]> }) {
+  return (
+    <dl className="mt-2 divide-y divide-line border-y border-line">
+      {rules.map(([points, rule]) => (
+        <div key={points} className="flex items-baseline gap-4 py-2.5 text-sm">
+          <dt className="w-14 shrink-0 font-semibold tabular-nums text-gold">{points}</dt>
+          <dd className="text-ink-2">{rule}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
-      try {
-        const { data, error: fetchError } = await supabase
-          .from('public_leaderboard')
-          .select('*');
+const nameOf = (entry: LeaderboardEntry) => entry.name || 'Unnamed candidate';
 
-        if (cancelled) return;
+function Trophies({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <span className="inline-flex items-center gap-1 text-ui tabular-nums text-gold">
+      <Trophy className="size-3.5" />
+      {count}
+      <span className="sr-only">{count === 1 ? 'week won' : 'weeks won'}</span>
+    </span>
+  );
+}
 
-        if (fetchError) throw fetchError;
+export default function Leaderboard({ onAnalystClick, onTakeTest, currentUserId }: LeaderboardProps) {
+  const [entries, setEntries] = useState<LeaderboardEntry[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [showRules, setShowRules] = useState(false);
 
-        setEntries((data as LeaderboardEntry[]) || []);
-      } catch (err: any) {
-        console.error('[Leaderboard] Fetch error:', err);
-        if (!cancelled) {
-          setError(err.message || 'Failed to load leaderboard');
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
+  const load = useCallback(async () => {
+    setFailed(false);
+    setEntries(null);
+    const { data, error } = await supabase.from('public_leaderboard').select('*');
+    if (error) {
+      console.error('[Leaderboard] Fetch error:', error);
+      setFailed(true);
+    } else {
+      setEntries((data as LeaderboardEntry[]) || []);
     }
-
-    fetchLeaderboard();
-
-    return () => {
-      cancelled = true;
-    };
   }, []);
 
-  const displayName = (entry: LeaderboardEntry): string => {
-    return entry.name || 'Anonymous Candidate';
-  };
+  useEffect(() => {
+    load();
+  }, [load]);
 
-  const top3 = entries.slice(0, 3);
-  const regularEntries = entries.slice(3);
-
-  const getRankBadge = (rank: number) => {
-    if (rank === 1) return { color: 'text-gold border-gold/40 bg-gold/10', label: '1ST', icon: Trophy };
-    if (rank === 2) return { color: 'text-ink border-line bg-gold/10', label: '2ND', icon: Medal };
-    if (rank === 3) return { color: 'text-warn border-warn/40 bg-warn/10', label: '3RD', icon: Medal };
-    return { color: 'text-ink-3 border-line bg-raised', label: `${rank}`, icon: null };
-  };
+  const mine = entries?.findIndex((entry) => !!currentUserId && entry.user_id === currentUserId) ?? -1;
+  const leader = entries?.[0]?.contender_points || 1;
 
   return (
-    <div className="w-full max-w-4xl mx-auto space-y-8 font-sans pb-24">
-      
-      {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-line pb-6 font-sans">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="w-2 h-2 rounded-full bg-gold animate-pulse" />
-            <span className="text-xs font-sans text-gold font-medium">
-              This Week's Ranking
-            </span>
-          </div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-medium text-ink tracking-tight">
-            Tark Rankings
-          </h1>
-          <p className="text-xs font-sans text-ink-2 mt-1">
-            Resets every Sunday at 14:00 IST &bull; scored server-side
-          </p>
-        </div>
+    <div className="mx-auto w-full max-w-4xl">
+      <PageHeader
+        title="Leaderboard"
+        description="Points from ranked tests this week. It starts again every Sunday at 2 pm, and the leader keeps a trophy."
+        meta={mine >= 0 ? <>You are <strong className="font-semibold text-ink">number {mine + 1}</strong> of {entries!.length} with {entries![mine].contender_points} points.</> : undefined}
+        actions={<Button icon={Info} onClick={() => setShowRules(true)}>How points work</Button>}
+      />
 
-        <button
-          onClick={() => setShowInfoModal(true)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-raised border border-line hover:border-cyan text-ink hover:text-gold rounded-md text-xs font-sans font-medium transition-all self-start sm:self-auto cursor-pointer"
-        >
-          <Info className="w-3.5 h-3.5 text-cyan" />
-          <span>Scoring Rules</span>
-        </button>
-      </div>
-
-      {/* Loading State */}
-      {loading && (
-        <div className="flex flex-col items-center justify-center py-20 text-ink-3 font-sans">
-          <Loader2 className="w-6 h-6 animate-spin text-cyan mb-3" />
-          <p className="text-xs font-sans">Loading rankings...</p>
+      {failed ? (
+        <Notice tone="bad" icon={CircleAlert} role="alert">
+          The leaderboard didn't load. <button type="button" onClick={load} className="text-cyan hover:underline cursor-pointer">Try again</button>
+        </Notice>
+      ) : entries === null ? (
+        <div className="space-y-2" role="status">
+          <span className="sr-only">Loading the leaderboard</span>
+          {Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-14" />)}
         </div>
+      ) : entries.length === 0 ? (
+        <EmptyState icon={Trophy} title="No one has scored this week" description="Finish a timed drill or a paper in the exam hall to take the first place." actionText={onTakeTest && 'Go to the Test Arena'} onAction={onTakeTest} />
+      ) : (
+        <ol className="overflow-hidden rounded-lg border border-line bg-panel">
+          {entries.map((entry, index) => {
+            const isMe = index === mine;
+            const top = index < 3;
+            return (
+              <li key={entry.id} className="border-b border-line last:border-b-0">
+                <button
+                  type="button"
+                  onClick={() => onAnalystClick(entry.user_id)}
+                  aria-current={isMe ? 'true' : undefined}
+                  className={`flex w-full items-center gap-4 px-4 text-left transition-colors duration-150 cursor-pointer focus-visible:-outline-offset-2 md:gap-6 md:px-6 ${top ? 'py-4' : 'py-3'} ${isMe ? 'bg-gold/10' : 'hover:bg-raised/40'}`}
+                >
+                  <span className={`w-7 shrink-0 tabular-nums ${top ? 'font-serif text-2xl font-medium text-gold' : 'text-sm text-ink-3'}`}>{index + 1}</span>
+                  <span className="flex min-w-0 flex-1 items-center gap-2.5">
+                    <span className={`truncate font-medium text-ink ${top ? 'text-base' : 'text-sm'}`}>{nameOf(entry)}</span>
+                    {isMe && <Badge tone="gold">You</Badge>}
+                    <Trophies count={entry.trophy_count} />
+                  </span>
+                  <span className="hidden h-1 w-32 shrink-0 overflow-hidden rounded-full bg-raised sm:block" aria-hidden="true">
+                    <span className="block h-full rounded-full bg-gold/60" style={{ width: `${Math.max(2, (entry.contender_points / leader) * 100)}%` }} />
+                  </span>
+                  <span className="w-20 shrink-0 text-right text-sm tabular-nums text-ink-3">
+                    <span className={`font-semibold text-ink ${top ? 'text-lg' : 'text-base'}`}>{entry.contender_points}</span> pts
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
       )}
 
-      {/* Error State */}
-      {!loading && error && (
-        <div className="p-6 bg-bad/10 border border-bad/25 text-bad rounded-md text-center">
-          <Shield className="w-8 h-8 text-bad mx-auto mb-2" />
-          <p className="text-xs font-sans font-semibold">{error}</p>
-        </div>
-      )}
-
-      {/* Empty State */}
-      {!loading && !error && entries.length === 0 && (
-        <EmptyState
-          icon={Trophy}
-          title="No rankings yet this week"
-          description="A new assessment cycle has begun. Take a ranked test in the Arena to claim your spot."
-        />
-      )}
-
-      {/* Podium & Leaderboard Content */}
-      {!loading && !error && entries.length > 0 && (
-        <div className="space-y-8 font-sans">
-          
-          {/* Top 3 Contender Podium */}
-          {top3.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-              {top3.map((entry, idx) => {
-                const rank = idx + 1;
-                const badge = getRankBadge(rank);
-                const isCurrentUser = currentUserId && entry.user_id === currentUserId;
-
-                return (
-                  <motion.div
-                    key={entry.id}
-                    initial={prefersReduced ? undefined : { opacity: 0, y: 14 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3, delay: idx * 0.1 }}
-                    whileHover={prefersReduced ? undefined : { y: -3 }}
-                    onClick={() => onAnalystClick(entry.user_id)}
-                    className={`relative p-5 rounded-md border flex flex-col justify-between transition-all cursor-pointer ${
-                      rank === 1
-                        ? 'bg-gradient-to-b from-raised/60 via-raised/40 to-panel border-gold/60 shadow-pop order-first sm:order-2 sm:-translate-y-2'
-                        : rank === 2
-                        ? 'bg-raised/60 border-line hover:border-line-strong order-2 sm:order-1'
-                        : 'bg-raised/60 border-line hover:border-warn/40 order-3'
-                    } ${isCurrentUser ? 'ring-1 ring-teal' : ''}`}
-                  >
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className={`px-2 py-0.5 rounded-md border text-xs font-sans font-semibold ${badge.color}`}>
-                        {badge.label}
-                      </span>
-                      {entry.trophy_count > 0 && (
-                        <span className="inline-flex items-center gap-1 text-xs text-gold">
-                          <Trophy className="w-3.5 h-3.5 fill-gold/25" />
-                          <span className="tabular-nums">{entry.trophy_count}</span>
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="space-y-1">
-                      <h3 className="font-sans text-base font-semibold text-ink group-hover:text-gold transition-colors truncate">
-                        {displayName(entry)}
-                      </h3>
-                      <p className="text-xs font-sans text-ink-3">
-                        {isCurrentUser ? 'You (Current Session)' : 'Ranked Aspirant'}
-                      </p>
-                    </div>
-
-                    <div className="mt-4 pt-3 border-t border-line flex items-center justify-between">
-                      <span className="text-xs font-sans text-ink-3">Points</span>
-                      <span className="tabular-nums text-xl font-semibold text-gold">
-                        {entry.contender_points} CP
-                      </span>
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Full Contender Ledger Table */}
-          <div className="bg-raised/30 border border-line rounded-md overflow-hidden">
-            <div className="px-5 py-3 border-b border-line bg-raised/60 flex items-center justify-between">
-              <h3 className="font-sans text-sm font-semibold tracking-tight text-gold">
-                All Ranked Aspirants <span className="tabular-nums">({entries.length})</span>
-              </h3>
-              <span className="text-xs font-sans text-ink-3">
-                Click any row for full stats
-              </span>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-line text-ink-3 text-xs font-sans font-semibold">
-                    <th className="py-3 px-5 w-16">Rank</th>
-                    <th className="py-3 px-5">Candidate</th>
-                    <th className="py-3 px-5 text-center">Trophies</th>
-                    <th className="py-3 px-5 text-right">Rank Points</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line font-sans text-xs">
-                  {entries.map((entry, index) => {
-                    const rank = index + 1;
-                    const isCurrentUser = currentUserId && entry.user_id === currentUserId;
-
-                    return (
-                      <motion.tr
-                        key={entry.id}
-                        initial={prefersReduced ? undefined : { opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ duration: 0.2, delay: Math.min(index * 0.02, 0.3) }}
-                        onClick={() => onAnalystClick(entry.user_id)}
-                        className={`hover:bg-raised/60 text-ink transition-colors cursor-pointer group ${
-                          isCurrentUser ? 'bg-teal/10' : ''
-                        }`}
-                      >
-                        {/* Rank */}
-                        <td className="py-3.5 px-5 tabular-nums">
-                          <span
-                            className={`font-semibold ${
-                              rank === 1
-                                ? 'text-gold'
-                                : rank === 2
-                                ? 'text-ink'
-                                : rank === 3
-                                ? 'text-warn'
-                                : 'text-ink-3'
-                            }`}
-                          >
-                            #{rank}
-                          </span>
-                        </td>
-
-                        {/* Name */}
-                        <td className="py-3.5 px-5">
-                          <div className="flex items-center gap-2">
-                            <span className="font-medium text-ink group-hover:text-gold transition-colors">
-                              {displayName(entry)}
-                            </span>
-                            {isCurrentUser && (
-                              <span className="px-1.5 py-0.2 bg-teal/25 border border-cyan/40 text-cyan text-xs font-sans font-semibold rounded-md">
-                                You
-                              </span>
-                            )}
-                          </div>
-                        </td>
-
-                        {/* Trophies */}
-                        <td className="py-3.5 px-5 text-center">
-                          {entry.trophy_count > 0 ? (
-                            <span className="inline-flex items-center gap-1 text-gold tabular-nums text-xs">
-                              <Trophy className="w-3.5 h-3.5 fill-gold/25" />
-                              <span>{entry.trophy_count}</span>
-                            </span>
-                          ) : (
-                            <span className="text-ink-3 tabular-nums">&mdash;</span>
-                          )}
-                        </td>
-
-                        {/* Points */}
-                        <td className="py-3.5 px-5 text-right tabular-nums font-semibold text-ink group-hover:text-gold transition-colors">
-                          {entry.contender_points} CP
-                        </td>
-                      </motion.tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Scoring Rules Modal */}
-      <Modal
-        isOpen={showInfoModal}
-        onClose={() => setShowInfoModal(false)}
-        title="How Ranking & Points Work"
-        subtitle="Zero-Trust Competitive Protocol Rules"
-      >
-        <div className="space-y-4 text-xs text-ink leading-relaxed font-sans">
-          <div className="p-4 bg-raised border border-line rounded-md space-y-3">
-            <h4 className="font-sans text-sm font-semibold tracking-tight text-gold">
-              Tactical Yield Calculations
-            </h4>
-            <ul className="space-y-2 text-ink">
-              <li className="flex items-start gap-2">
-                <span className="text-good font-semibold mt-0.5">&bull;</span>
-                <span><strong>Correct Assessment Item:</strong> Earn <strong>+3 CP</strong> for every validated correct response.</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-bad font-semibold mt-0.5">&bull;</span>
-                <span><strong>Incorrect Response Penalty:</strong> Incur <strong>-1 CP</strong> penalty for false submissions.</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-cyan font-semibold mt-0.5">&bull;</span>
-                <span><strong>Accuracy Bonus:</strong> Attain <strong>80% or higher accuracy</strong> to secure a <strong>+15 CP bonus</strong>.</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-gold font-semibold mt-0.5">&bull;</span>
-                <span><strong>Weekly Reset:</strong> Leaderboard resets every <strong>Sunday at 14:00 IST</strong>. Highest ranking candidate earns a permanent Trophy.</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </Modal>
-
+      <Dialog isOpen={showRules} onClose={() => setShowRules(false)} title="How points work" description="Timed drills and papers in the exam hall earn points. Practice doesn't.">
+        <h3 className="text-sm font-semibold text-ink">Timed drills</h3>
+        <RuleList rules={DRILL_RULES} />
+        <h3 className="mt-6 text-sm font-semibold text-ink">Exam hall</h3>
+        <RuleList rules={PAPER_RULES} />
+        <p className="mt-5 text-sm leading-relaxed text-ink-2">
+          Our servers do the marking. The board clears every Sunday at 2 pm Indian time, and whoever is on top keeps a trophy for good.
+        </p>
+      </Dialog>
     </div>
   );
 }

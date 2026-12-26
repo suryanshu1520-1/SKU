@@ -49,9 +49,10 @@ export default function TopBar({
         <div className="flex items-center gap-2 md:hidden">
           <button
             type="button"
+            data-tour="candidate-track"
             onClick={onEditTrack}
             aria-label={`${countdown.daysRemaining} days to ${countdown.label}. Edit your exam year and optional subject.`}
-            className="h-8 rounded-md px-2 text-ui text-ink-2 cursor-pointer"
+            className="h-11 rounded-md px-2 text-ui text-ink-2 cursor-pointer"
           >
             <span className="font-semibold tabular-nums text-gold">{countdown.daysRemaining}</span> days
           </button>

@@ -475,7 +475,7 @@ export const OPTIONAL_PREP_STAGES = [
 export const TARGET_YEARS_CONFIG = [
   { id: '2025', label: 'CSE 2025', desc: 'Final Sprint & High-Yield Precision', targetDate: '2025-05-25' },
   { id: '2026', label: 'CSE 2026', desc: 'Comprehensive Foundation & Deep Mastery', targetDate: '2026-05-24' },
-  { id: '2027', label: 'CSE 2027+', desc: 'Multi-Year Long Range Architecture', targetDate: '2027-05-23' },
+  { id: '2027', label: 'CSE 2027', desc: 'Multi-Year Long Range Architecture', targetDate: '2027-05-23' },
   { id: 'state-psc', label: 'State PSCs', desc: 'State Civil Services Examination', targetDate: '2026-09-15' }
 ] as const;
 

@@ -1,52 +1,114 @@
-import { useRef, useState } from 'react';
-import { BookOpen, ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, Landmark, Search, SlidersHorizontal, X } from 'lucide-react';
 import { hasPersonalMinistrySwapRisk, type TrapVulnerabilityMetrics } from '../lib/vulnerabilityIndex';
-import './DailyBriefHeader.css';
+import { Button, Field, IconButton, PageHeader, Panel, Tabs, fieldClass } from './ui';
+
+export type BriefView = 'latest' | 'track' | 'edition' | 'international' | 'prs' | 'saved';
+
+const VIEW_NOTE: Record<BriefView, string> = {
+  latest: 'Government decisions and policy news, cut down to what UPSC and State PSC papers ask about.',
+  track: 'Stories that touch your optional subject and the papers you chose to focus on.',
+  edition: 'Ten stories picked for the day. Read them, tick them off, and you are done.',
+  international: 'Treaties, summits and foreign policy, with India’s part in each.',
+  prs: 'Bills, Acts and committee reports from PRS Legislative Research, explained in depth.',
+  saved: 'Briefs you kept to read again.',
+};
 
 interface DailyBriefHeaderProps {
-  count: number;
+  view: BriefView;
+  showTrack: boolean;
   metrics: TrapVulnerabilityMetrics;
+  onView: (view: BriefView) => void;
   onInspectGrounding: () => void;
+  onOpenPib: () => void;
   onLaunchPractice?: () => void;
   onLaunchConveyor?: () => void;
 }
 
-export default function DailyBriefHeader({ count, metrics, onInspectGrounding, onLaunchPractice, onLaunchConveyor }: DailyBriefHeaderProps) {
+export default function DailyBriefHeader({ view, showTrack, metrics, onView, onInspectGrounding, onOpenPib, onLaunchPractice, onLaunchConveyor }: DailyBriefHeaderProps) {
   const [toolsOpen, setToolsOpen] = useState(false);
   const hasAgencyHistory = !metrics.isColdStart && (metrics.ministryEvidenceCount || 0) >= 3;
-  const agencyReviewRecommended = hasPersonalMinistrySwapRisk(metrics);
+  const stats = [
+    {
+      label: 'A 50:50 guess is worth',
+      value: `${metrics.fiftyFiftyEV >= 0 ? '+' : ''}${metrics.fiftyFiftyEV} marks`,
+      note: 'On average, each time you guess between two options',
+    },
+    {
+      label: 'Caught by words like “only” and “all”',
+      value: `${metrics.qualifierVulnerabilityRate}%`,
+      note: 'Of questions that turn on one of these words',
+    },
+    {
+      label: 'Mixing up ministries and agencies',
+      value: !hasAgencyHistory ? 'Too early to say' : hasPersonalMinistrySwapRisk(metrics) ? 'Worth revising' : 'Looking fine',
+      note: hasAgencyHistory ? `From ${metrics.ministryEvidenceCount} of your answers` : 'Needs a few more answers from you',
+    },
+  ];
+
   return (
-    <header className="daily-brief-header">
-      <div className="daily-brief-masthead">
-        <div>
-          <h1>The Daily Brief <span lang="hi">दैनिक नीति संकेत</span></h1>
-          <p>Every press release, cabinet decision, and policy notification that matters, distilled into a few honest minutes for UPSC and State PSC prep.</p>
-        </div>
-        <button type="button" className="daily-brief-tools-toggle" aria-expanded={toolsOpen} aria-controls="daily-brief-tools" onClick={() => setToolsOpen(!toolsOpen)}>
-          <BookOpen size={16} aria-hidden="true" /> Study tools <ChevronDown size={15} aria-hidden="true" />
-        </button>
-      </div>
-      <div className="daily-brief-provenance">
-        <span><span className="daily-brief-count">{count}</span> dispatches indexed</span>
-        <span className="daily-brief-wire-list">PIB · The Hindu · RBI · PRS</span>
-        <button type="button" onClick={onInspectGrounding} data-tour="grounding-info">How grounding works</button>
-      </div>
-      {toolsOpen && <div id="daily-brief-tools" className="daily-brief-tools">
-        <div className="daily-brief-tools-heading">
-          <h2>Personal Trap Vulnerability Index <span>(PTVI)</span></h2>
-          <span>{metrics.isColdStart ? 'Empirical UPSC benchmark' : 'Candidate autopsy active'}</span>
-        </div>
-        <dl className="daily-brief-metrics">
-          <div><dt>50:50 expected value</dt><dd className={metrics.fiftyFiftyEV >= 0 ? 'is-positive' : 'is-negative'}>{metrics.fiftyFiftyEV >= 0 ? '+' : ''}{metrics.fiftyFiftyEV} <span>marks/call</span></dd></div>
-          <div><dt>Qualifier vulnerability</dt><dd>{metrics.qualifierVulnerabilityRate}%</dd></div>
-          <div><dt>Agency responsibilities</dt><dd>{!hasAgencyHistory ? 'Not enough evidence' : agencyReviewRecommended ? 'Review recommended' : 'No current review signal'}</dd>{hasAgencyHistory && <p>Based on {metrics.ministryEvidenceCount} relevant attempts.</p>}</div>
-        </dl>
-        {(onLaunchPractice || onLaunchConveyor) && <div className="daily-brief-practice-options">
-          {onLaunchPractice && <button type="button" onClick={onLaunchPractice}>Practice current affairs <span>Today’s arena battle</span></button>}
-          {onLaunchConveyor && <button type="button" onClick={onLaunchConveyor}>8-minute trap drill <span>Adversarial conveyor belt</span></button>}
-        </div>}
-      </div>}
-    </header>
+    <>
+      <PageHeader
+        className="mb-4 md:mb-5"
+        actionsBelow
+        title="Daily Brief"
+        description={VIEW_NOTE[view]}
+        meta={(
+          <>
+            From PIB, The Hindu, RBI and PRS.{' '}
+            <button type="button" onClick={onInspectGrounding} data-tour="grounding-info" className="tap text-cyan hover:underline cursor-pointer">How we check the facts</button>
+          </>
+        )}
+        actions={(
+          <>
+            <Button icon={Landmark} onClick={onOpenPib}>PIB digest</Button>
+            <Button aria-expanded={toolsOpen} aria-controls="daily-brief-tools" onClick={() => setToolsOpen(!toolsOpen)}>
+              Practice
+              <ChevronDown className={`size-4 transition-transform duration-150 ${toolsOpen ? 'rotate-180' : ''}`} />
+            </Button>
+          </>
+        )}
+      />
+
+      {toolsOpen && (
+        <Panel id="daily-brief-tools" className="mb-6 p-5 md:p-6">
+          <h2 className="text-base font-semibold text-ink">Where current affairs questions cost marks</h2>
+          <p className="mt-0.5 text-sm text-ink-3">
+            {metrics.isColdStart ? 'Averages from past UPSC papers. They become yours once you have answered some questions.' : 'Worked out from your own answers.'}
+          </p>
+          <dl className="mt-5 grid gap-5 md:grid-cols-3 md:gap-8">
+            {stats.map((stat) => (
+              <div key={stat.label}>
+                <dt className="text-ui text-ink-2">{stat.label}</dt>
+                <dd className="mt-1 text-xl font-semibold tabular-nums text-ink">{stat.value}</dd>
+                <dd className="mt-0.5 text-xs text-ink-3">{stat.note}</dd>
+              </div>
+            ))}
+          </dl>
+          {(onLaunchPractice || onLaunchConveyor) && (
+            <div className="mt-6 flex flex-wrap gap-2">
+              {onLaunchPractice && <Button variant="primary" onClick={onLaunchPractice}>Practise current affairs</Button>}
+              {onLaunchConveyor && <Button onClick={onLaunchConveyor}>Eight-minute trap drill</Button>}
+            </div>
+          )}
+        </Panel>
+      )}
+
+      <Tabs<BriefView>
+        label="Daily Brief views"
+        className="mb-6"
+        value={view}
+        onChange={onView}
+        items={[
+          { id: 'latest', label: 'Latest' },
+          ...(showTrack ? [{ id: 'track' as const, label: 'For you' }] : []),
+          { id: 'edition', label: "Today's edition" },
+          { id: 'international', label: 'International' },
+          { id: 'prs', label: 'Bills and Acts' },
+          { id: 'saved', label: 'Saved' },
+        ]}
+      />
+    </>
   );
 }
 
@@ -54,13 +116,14 @@ export type BriefTimePreset = 'ALL' | 'TODAY' | 'WEEK' | 'MONTH' | 'CUSTOM';
 export type BriefTrustFilter = 'ALL' | 'HIGH_GROUNDING' | 'CONTESTED';
 
 interface DailyBriefFiltersProps {
-  categories: { id: string; label: string }[];
+  topics: { id: string; label: string }[];
   ministries: string[];
   ministryCounts: Record<string, number>;
-  indexedCount: number;
   sources: string[];
-  category: string;
+  topic: string;
   source: string;
+  /** Bills and Acts have one source, so the choice is hidden there. */
+  fixedSource: boolean;
   ministry: string;
   time: BriefTimePreset;
   trust: BriefTrustFilter;
@@ -70,7 +133,7 @@ interface DailyBriefFiltersProps {
   open: boolean;
   resultCount: number;
   loading: boolean;
-  onCategory: (value: string) => void;
+  onTopic: (value: string) => void;
   onSource: (value: string) => void;
   onMinistry: (value: string) => void;
   onTime: (value: BriefTimePreset) => void;
@@ -82,88 +145,106 @@ interface DailyBriefFiltersProps {
   onReset: () => void;
 }
 
-const timeLabels: Record<BriefTimePreset, string> = { ALL: 'Any time', TODAY: 'Today', WEEK: 'Past 7 days', MONTH: 'Past 30 days', CUSTOM: 'Custom dates' };
-const cleanLabel = (label: string) => label.replace(/^[^\p{L}\p{N}]+/u, '');
+const TIME_LABEL: Record<BriefTimePreset, string> = { ALL: 'Any time', TODAY: 'Today', WEEK: 'Past 7 days', MONTH: 'Past 30 days', CUSTOM: 'Between two dates' };
+const TRUST_LABEL: Record<BriefTrustFilter, string> = { ALL: 'All briefs', HIGH_GROUNDING: 'At least 90% checked', CONTESTED: 'Sources disagree' };
+const SOURCE_LABEL: Record<string, string> = { PIB: 'PIB', PRS: 'PRS Legislative Research', RBI: 'RBI', 'THE HINDU': 'The Hindu' };
 
 export function DailyBriefFilters(props: DailyBriefFiltersProps) {
+  const { topic, source, fixedSource, ministry, time, trust, search, open, topics } = props;
   const toggleRef = useRef<HTMLButtonElement>(null);
-  const closeFilters = () => {
-    props.onToggle();
-    toggleRef.current?.focus();
-  };
-  const { category, source, ministry, time, trust, search, open } = props;
-  const specialView = category === 'TRACK' || category === 'SAVED';
-  const topics = props.categories.filter(option => option.id !== 'TRACK' && option.id !== 'SAVED');
-  const sourceOptions = Array.from(new Set(['PIB', 'THE HINDU', 'RBI', 'PRS', ...props.sources, ...(source !== 'ALL' ? [source] : [])]));
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    if (wasOpen.current && !open) toggleRef.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
+
+  const sourceOptions = Array.from(new Set(['PIB', 'THE HINDU', 'RBI', ...props.sources.filter((value) => value !== 'PRS'), ...(source !== 'ALL' ? [source] : [])]));
   const ministryOptions = Array.from(new Set([...props.ministries, ...(ministry !== 'ALL' ? [ministry] : [])])).sort();
-  const activeFilters: { label: string; clear: () => void }[] = [
-    ...(!specialView && category !== 'ALL' ? [{ label: cleanLabel(props.categories.find(option => option.id === category)?.label || category), clear: () => props.onCategory('ALL') }] : []),
-    ...(source !== 'ALL' ? [{ label: source, clear: () => props.onSource('ALL') }] : []),
+  const active: { label: string; clear: () => void }[] = [
+    ...(topic !== 'ALL' ? [{ label: topics.find((option) => option.id === topic)?.label || topic, clear: () => props.onTopic('ALL') }] : []),
+    ...(!fixedSource && source !== 'ALL' ? [{ label: SOURCE_LABEL[source] || source, clear: () => props.onSource('ALL') }] : []),
     ...(ministry !== 'ALL' ? [{ label: ministry, clear: () => props.onMinistry('ALL') }] : []),
-    ...(time !== 'ALL' ? [{ label: time === 'CUSTOM' ? `${props.startDate || 'Start'} – ${props.endDate || 'End'}` : timeLabels[time], clear: () => props.onTime('ALL') }] : []),
-    ...(trust !== 'ALL' ? [{ label: trust === 'HIGH_GROUNDING' ? 'Grounding ≥90%' : 'Contested claims', clear: () => props.onTrust('ALL') }] : []),
+    ...(time !== 'ALL' ? [{ label: time === 'CUSTOM' ? `${props.startDate || 'Any date'} to ${props.endDate || 'today'}` : TIME_LABEL[time], clear: () => props.onTime('ALL') }] : []),
+    ...(trust !== 'ALL' ? [{ label: TRUST_LABEL[trust], clear: () => props.onTrust('ALL') }] : []),
   ];
+
   return (
-    <div className="daily-brief-discovery">
-      <div className="daily-brief-browse-bar">
-        <nav className="daily-brief-views" aria-label="Brief reading views">
-          <button type="button" aria-pressed={!specialView} onClick={() => props.onCategory('ALL')}>Latest</button>
-          {props.categories.some(option => option.id === 'TRACK') && <button type="button" aria-pressed={category === 'TRACK'} onClick={() => props.onCategory('TRACK')}>For you</button>}
-          <button type="button" aria-pressed={category === 'SAVED'} onClick={() => props.onCategory('SAVED')}>Saved</button>
-        </nav>
-        <div className="daily-brief-search-controls">
-          <div className="daily-brief-search">
-            <Search size={17} aria-hidden="true" />
-            <input type="search" aria-label="Search briefs" placeholder="Search briefs…" value={search} onChange={event => props.onSearch(event.target.value)} />
-            {search && <button type="button" aria-label="Clear search" onClick={() => props.onSearch('')}><X size={16} aria-hidden="true" /></button>}
-          </div>
-          <button ref={toggleRef} type="button" className="daily-brief-filter-toggle" aria-expanded={open} aria-controls="daily-brief-filters" onClick={props.onToggle}>
-            <SlidersHorizontal size={16} aria-hidden="true" />Filters{activeFilters.length > 0 && <span className="daily-brief-filter-count">{activeFilters.length}</span>}
-          </button>
+    <div className="mb-6">
+      <div className="flex items-center gap-2">
+        <div className="relative min-w-0 flex-1 md:max-w-sm">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" />
+          <input type="search" aria-label="Search briefs" placeholder="Search briefs" value={search} onChange={(event) => props.onSearch(event.target.value)} className={`${fieldClass} px-9 [&::-webkit-search-cancel-button]:hidden`} />
+          {search && <IconButton label="Clear search" icon={X} onClick={() => props.onSearch('')} className="absolute right-0.5 top-0.5" />}
         </div>
+        <Button ref={toggleRef} icon={SlidersHorizontal} aria-expanded={open} aria-controls="daily-brief-filters" onClick={props.onToggle}>
+          Filters{active.length > 0 && <span className="tabular-nums text-gold">{active.length}</span>}
+        </Button>
       </div>
 
-      {open && <section id="daily-brief-filters" className="daily-brief-filters" aria-label="Filter briefs" onKeyDown={event => {
-        if (event.key === 'Escape') { event.preventDefault(); closeFilters(); }
-      }}>
-        <div className="daily-brief-filter-heading"><h2>Refine your reading</h2><button type="button" onClick={closeFilters} aria-label="Close filters"><X size={18} aria-hidden="true" /></button></div>
-        <div className="daily-brief-filter-fields">
-          <label>Topic<select value={specialView ? 'ALL' : category} onChange={event => props.onCategory(event.target.value)}>
-            {topics.map(option => <option key={option.id} value={option.id}>{option.id === 'ALL' ? 'All topics' : cleanLabel(option.label)}</option>)}
-          </select></label>
-          <label>Source<select value={source} onChange={event => props.onSource(event.target.value)}>
-            <option value="ALL">All sources</option>{sourceOptions.map(value => <option key={value} value={value}>{value === 'PIB' ? 'PIB Official' : value === 'PRS' ? 'PRS Legislative Research' : value === 'RBI' ? 'RBI notifications' : value === 'THE HINDU' ? 'The Hindu' : value}</option>)}
-          </select></label>
-          <label>Published<select value={time} onChange={event => props.onTime(event.target.value as BriefTimePreset)}>
-            {Object.entries(timeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select></label>
-          <label>Ministry or department<select value={ministry} onChange={event => props.onMinistry(event.target.value)}>
-            <option value="ALL">All ministries ({props.indexedCount})</option>{ministryOptions.map(value => <option key={value} value={value}>{value}{props.ministryCounts[value] ? ` (${props.ministryCounts[value]})` : ''}</option>)}
-          </select></label>
-        </div>
-        {time === 'CUSTOM' && <div className="daily-brief-date-range">
-          <label>From<input type="date" value={props.startDate} max={props.endDate || undefined} onChange={event => props.onStartDate(event.target.value)} /></label>
-          <label>To<input type="date" value={props.endDate} min={props.startDate || undefined} onChange={event => props.onEndDate(event.target.value)} /></label>
-        </div>}
-        <details className="daily-brief-evidence-filter" open={trust !== 'ALL' || undefined}>
-          <summary>Evidence & grounding <ChevronDown size={15} aria-hidden="true" /></summary>
-          <label>Verification<select value={trust} onChange={event => props.onTrust(event.target.value as BriefTrustFilter)}>
-            <option value="ALL">All dispatches</option><option value="HIGH_GROUNDING">High grounding (≥90%)</option><option value="CONTESTED">Contested claims</option>
-          </select></label>
-        </details>
-        <div className="daily-brief-filter-footer">
-          <span role="status">{props.loading ? 'Updating briefs…' : `${props.resultCount} dispatches match`}</span>
-          <button type="button" onClick={props.onReset}>Reset all</button>
-          <button type="button" className="daily-brief-filter-done" onClick={closeFilters}>Done</button>
-        </div>
-      </section>}
+      {open && (
+        <Panel
+          id="daily-brief-filters"
+          role="region"
+          aria-label="Filter briefs"
+          className="mt-3 p-5"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              event.preventDefault();
+              props.onToggle();
+            }
+          }}
+        >
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Field label="Topic">
+              {(id) => <select id={id} value={topic} onChange={(event) => props.onTopic(event.target.value)} className={fieldClass}>
+                {topics.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
+              </select>}
+            </Field>
+            {!fixedSource && <Field label="Source">
+              {(id) => <select id={id} value={source} onChange={(event) => props.onSource(event.target.value)} className={fieldClass}>
+                <option value="ALL">All sources</option>
+                {sourceOptions.map((value) => <option key={value} value={value}>{SOURCE_LABEL[value] || value}</option>)}
+              </select>}
+            </Field>}
+            <Field label="Ministry or department">
+              {(id) => <select id={id} value={ministry} onChange={(event) => props.onMinistry(event.target.value)} className={fieldClass}>
+                <option value="ALL">All ministries</option>
+                {ministryOptions.map((value) => <option key={value} value={value}>{value}{props.ministryCounts[value] ? ` (${props.ministryCounts[value]})` : ''}</option>)}
+              </select>}
+            </Field>
+            <Field label="Published">
+              {(id) => <select id={id} value={time} onChange={(event) => props.onTime(event.target.value as BriefTimePreset)} className={fieldClass}>
+                {Object.entries(TIME_LABEL).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>}
+            </Field>
+            {time === 'CUSTOM' && <>
+              <Field label="From">{(id) => <input id={id} type="date" value={props.startDate} max={props.endDate || undefined} onChange={(event) => props.onStartDate(event.target.value)} className={fieldClass} />}</Field>
+              <Field label="To">{(id) => <input id={id} type="date" value={props.endDate} min={props.startDate || undefined} onChange={(event) => props.onEndDate(event.target.value)} className={fieldClass} />}</Field>
+            </>}
+            <Field label="Fact check">
+              {(id) => <select id={id} value={trust} onChange={(event) => props.onTrust(event.target.value as BriefTrustFilter)} className={fieldClass}>
+                {Object.entries(TRUST_LABEL).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>}
+            </Field>
+          </div>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <span role="status" className="text-ui tabular-nums text-ink-3">{props.loading ? 'Looking…' : props.resultCount === 1 ? '1 brief matches' : `${props.resultCount} briefs match`}</span>
+            <div className="flex gap-2">
+              <Button variant="quiet" onClick={props.onReset}>Clear all</Button>
+              <Button variant="primary" onClick={props.onToggle}>Done</Button>
+            </div>
+          </div>
+        </Panel>
+      )}
 
-      {activeFilters.length > 0 && <div className="daily-brief-applied" aria-label="Active filters">
-        <span>Filtered by</span>{activeFilters.map(filter => <button type="button" key={filter.label} onClick={filter.clear} aria-label={`Remove filter: ${filter.label}`}>
-          {filter.label}<X size={13} aria-hidden="true" />
-        </button>)}
-        <button type="button" className="daily-brief-reset" onClick={props.onReset}>Reset all</button>
-      </div>}
+      {!open && active.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="Active filters">
+          {active.map((filter) => (
+            <Button key={filter.label} size="sm" iconRight={X} aria-label={`Remove filter: ${filter.label}`} onClick={filter.clear}>{filter.label}</Button>
+          ))}
+          <Button size="sm" variant="quiet" onClick={props.onReset}>Clear all</Button>
+        </div>
+      )}
     </div>
   );
 }
