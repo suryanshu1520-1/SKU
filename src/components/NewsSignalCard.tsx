@@ -2,6 +2,7 @@ import React, { useId, useLayoutEffect, useRef } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { ArrowRight, Bookmark, Check, ChevronDown, Share2 } from 'lucide-react';
 import type { CurrentAffairsItem } from './CurrentAffairs';
+import { PolicyStoryLink } from './policy-story/PolicyStory';
 import { ContestedCard, GroundingBadge, SourceAnchor } from './TrustUI';
 import { articleIssuerLabel, classifyArticle } from '../lib/article-classification';
 import './NewsSignalCard.css';
@@ -207,6 +208,8 @@ export default function NewsSignalCard({
       )}
 
       <ContestedCard contested={item.summary?.contested} />
+
+      <div className="news-signal__story"><PolicyStoryLink item={item} /></div>
 
       <div className="news-signal__footer">
         <button className="news-signal__read" type="button" onClick={onOpen}>
