@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useLoader, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { Atlas, MapLayerKey } from './globeAtlas';
@@ -16,6 +16,7 @@ import {
 } from './globeFlat';
 import { POLITICAL_GLSL_BODY, POLITICAL_GLSL_HEAD } from './globePolitical';
 import { BIOME_GLSL_BODY, BIOME_GLSL_HEAD } from './globeBiomes';
+import { TILE_GLSL_BODY, TILE_GLSL_HEAD, tileStatus, tileUniforms } from './globeTiles';
 import { SOIL_GLSL_BODY, SOIL_GLSL_HEAD } from './globeSoil';
 
 /* ------------------------------------------------------------------ */
@@ -63,14 +64,14 @@ export const planetUniforms = {
 const DETAIL_PATCH_URL = '/assets/globe/detail_south_asia.webp';
 
 /**
- * Loads the South Asia detail patch the first time the camera comes close, so a student who
- * never zooms in never pays for it. Renders nothing.
+ * The single South Asia picture is the understudy for the ground tiles (globeTiles.tsx): it is
+ * loaded only when they cannot be, and the camera is close. Renders nothing.
  */
 export function DetailPatchLoader() {
   const { gl } = useThree();
   const started = useRef(false);
   useFrame(() => {
-    if (started.current || flatState.viewDist > 2.4) return;
+    if (started.current || !tileStatus.failed || flatState.viewDist > 2.4) return;
     started.current = true;
     new THREE.TextureLoader().load(DETAIL_PATCH_URL, (tex) => {
       tex.colorSpace = THREE.SRGBColorSpace;
@@ -214,6 +215,7 @@ varying vec3 vGlobePos;
 ${POLITICAL_GLSL_HEAD}
 ${BIOME_GLSL_HEAD}
 ${SOIL_GLSL_HEAD}
+${TILE_GLSL_HEAD}
 `;
 
 const PLANET_DETAIL_BODY = /* glsl */ `
@@ -228,6 +230,7 @@ if (uHasDetail > 0.5) {
     diffuseColor.rgb = mix(diffuseColor.rgb, det.rgb, det.a);
   }
 }
+${TILE_GLSL_BODY}
 ${BIOME_GLSL_BODY}
 ${SOIL_GLSL_BODY}
 ${POLITICAL_GLSL_BODY}
@@ -247,11 +250,6 @@ const PLANET_FRAGMENT_BODY = /* glsl */ `
   vec4 mask = uHasMask > 0.5 ? texture2D(uSurfaceMask, suv) : vec4(0.0);
   float land = uHasMask > 0.5 ? mask.g : 0.5;
 
-  // Sun glint on open water only, softened so it reads as sheen rather than glare
-  vec3 V = normalize(cameraPosition - vGlobePos);
-  vec3 H = normalize(uSunDir + V);
-  float glint = pow(max(dot(gd, H), 0.0), 420.0) * (1.0 - land) * (1.0 - night) * 0.16 * (1.0 - uDim) * (1.0 - uFlat);
-  outgoingLight += vec3(1.0, 0.94, 0.82) * glint;
 
   // The map is lit evenly from the front, so its night shadow is painted here
   outgoingLight *= 1.0 - 0.8 * night * uFlat;
@@ -278,7 +276,7 @@ export function applyPlanetShading(mat: THREE.MeshStandardMaterial) {
   if (mat.userData._tarkPlanet) return;
   mat.userData._tarkPlanet = true;
   mat.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, planetUniforms);
+    Object.assign(shader.uniforms, planetUniforms, tileUniforms);
     shader.vertexShader = PLANET_VERTEX_HEAD + shader.vertexShader.replace('#include <project_vertex>', PLANET_VERTEX_BODY);
     shader.fragmentShader =
       PLANET_FRAGMENT_HEAD +
@@ -289,7 +287,7 @@ export function applyPlanetShading(mat: THREE.MeshStandardMaterial) {
     injectFlatBuiltin(shader);
   };
   mat.userData._tarkFlat = true;
-  mat.customProgramCacheKey = () => 'tark-planet-v10';
+  mat.customProgramCacheKey = () => 'tark-planet-v13';
   mat.needsUpdate = true;
 }
 
@@ -611,6 +609,50 @@ function SegmentLines({
   return <lineSegments geometry={geom} material={mat} visible={visible} raycast={() => null} renderOrder={1} />;
 }
 
+interface FineBorders {
+  borders: number[][];
+  coast: number[][];
+  states: number[][];
+}
+
+/** Borders to about 0.8 km, fetched the first time the camera comes close (build_borders_fine.py). */
+function useFineBorders(): FineBorders | null {
+  const [fine, setFine] = useState<FineBorders | null>(null);
+  const asked = useRef(false);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+  useFrame(() => {
+    if (asked.current || flatState.viewDist > 1.9) return;
+    asked.current = true;
+    fetch('/assets/globe/borders_fine.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: ({ q: number } & FineBorders) | null) => {
+        if (!d || !alive.current) return;
+        const unpack = (lines: number[][]) =>
+          lines.map((l) => {
+            const out = new Array<number>(l.length);
+            let x = 0;
+            let y = 0;
+            for (let i = 0; i < l.length; i += 2) {
+              out[i] = (x += l[i]) / d.q;
+              out[i + 1] = (y += l[i + 1]) / d.q;
+            }
+            return out;
+          });
+        setFine({ borders: unpack(d.borders), coast: unpack(d.coast), states: unpack(d.states) });
+      })
+      .catch(() => {
+        /* the coarse borders stay */
+      });
+  });
+  return fine;
+}
+
 export function ReferenceLines({
   atlas,
   layers,
@@ -635,13 +677,15 @@ export function ReferenceLines({
     [morphInfluence, elevGrid]
   );
 
+  const fine = useFineBorders();
   const borders = useMemo(
-    () => (atlas ? ringsToSegments(atlas.countries.flatMap((c) => c.rings), true, radiusAt) : null),
-    [atlas, radiusAt]
+    () => (fine ? ringsToSegments(fine.borders, false, radiusAt) : atlas ? ringsToSegments(atlas.countries.flatMap((c) => c.rings), true, radiusAt) : null),
+    [atlas, fine, radiusAt]
   );
+  const coast = useMemo(() => (fine ? ringsToSegments(fine.coast, false, radiusAt) : null), [fine, radiusAt]);
   const states = useMemo(
-    () => (atlas ? ringsToSegments(atlas.stateLines, false, radiusAt) : null),
-    [atlas, radiusAt]
+    () => (atlas ? ringsToSegments(fine?.states ?? atlas.stateLines, false, radiusAt) : null),
+    [atlas, fine, radiusAt]
   );
   const lakes = useMemo(
     () => (atlas ? ringsToSegments(atlas.lakes.filter((l) => l.rank <= 5).flatMap((l) => l.rings), true, radiusAt) : null),
@@ -675,6 +719,7 @@ export function ReferenceLines({
   return (
     <group>
       <SegmentLines positions={borders} color="#f1e6c8" opacity={0.42 * k} visible={layers.borders} />
+      <SegmentLines positions={coast} color="#f1e6c8" opacity={0.3 * k} visible={layers.borders} />
       <SegmentLines positions={states} color="#e0d0ab" opacity={0.26 * k} visible={layers.states && layers.borders} />
       <SegmentLines positions={lakes} color="#8fc7e8" opacity={0.5 * k} visible={layers.water} />
       <SegmentLines positions={riverLines} color="#7fbfe6" opacity={0.55 * k} visible={layers.water} nearOnly />

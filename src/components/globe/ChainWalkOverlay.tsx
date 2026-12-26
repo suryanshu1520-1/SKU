@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import type { CausalChainStep } from '../../types/earthSystems';
 
@@ -27,6 +27,9 @@ interface ChainWalkOverlayProps {
 
 export default function ChainWalkOverlay({ title, chain, step, onStep, onExit }: ChainWalkOverlayProps) {
   const current = WALK_STEPS[step];
+  // The button that started the walk has gone: the walk takes the focus, and its arrow keys with it
+  const box = useRef<HTMLElement | null>(null);
+  useEffect(() => box.current?.focus({ preventScroll: true }), []);
   const isFirst = step === 0;
   const isLast = step === WALK_STEPS.length - 1;
 
@@ -50,8 +53,10 @@ export default function ChainWalkOverlay({ title, chain, step, onStep, onExit }:
 
   return (
     <section
+      ref={box}
+      tabIndex={-1}
       aria-label={`Walking the causal chain: ${title}`}
-      className="w-full bg-[#071630] border border-[rgba(224,208,171,0.2)] text-[#f4ecd8] motion-safe:animate-[tark-fade-in_240ms_ease-out]"
+      className="w-full outline-none bg-[#071630] border border-[rgba(224,208,171,0.2)] text-[#f4ecd8] motion-safe:animate-[tark-fade-in_240ms_ease-out]"
     >
       <header className="flex items-center gap-3 px-4 md:px-5 pt-3">
         <p className="flex-1 min-w-0 font-sans text-[12px] text-[#8fa0b8] truncate">

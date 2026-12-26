@@ -2,21 +2,24 @@ import type { EarthSystemLayer, HistoricalAnchor, SpatialFeature } from '../../t
 import { FEATURE_REGISTRY, HISTORICAL_ANCHOR_REGISTRY } from '../../data/earth-systems';
 
 /**
- * Lenses turn seven overlapping layers into five questions. Each lens shows only the layers
- * that answer its question, one control to play with, and the labels worth reading.
+ * Seven topics hold everything on the globe. Each shows only the layers that answer its question.
+ * The keys predate the names a student sees ('rain' is Climate, 'biomes' is Soil & plants): test ids
+ * and saved questions use them, so they stay.
  */
-export type LensKey = 'land' | 'rain' | 'ocean' | 'rivers' | 'biomes' | 'history' | 'all';
+export type LensKey = 'land' | 'rain' | 'ocean' | 'rivers' | 'biomes' | 'people' | 'history';
 
 export interface LensDef {
   key: LensKey;
+  label: string;
+  /** For a phone, where seven share the width. */
   short: string;
+  /** Mid-sentence: "More on climate". */
+  low: string;
   question: string;
-  /** One sentence telling the learner what they are looking at right now. */
-  seeing: string;
   layers: EarthSystemLayer[];
   swatch: string;
-  /** Where the camera goes when the lens opens, so the first view already demonstrates it. */
-  focus: [number, number];
+  /** Where the camera goes when the topic opens, so the first view already demonstrates it. */
+  focus: [lat: number, lon: number, distance: number];
   /** One guided walk that answers the question end to end. */
   walkId: string;
 }
@@ -24,87 +27,80 @@ export interface LensDef {
 export const LENSES: LensDef[] = [
   {
     key: 'land',
+    label: 'Land',
     short: 'Land',
+    low: 'land',
     question: 'Why is the land shaped this way?',
-    seeing:
-      'Red lines are plate boundaries. Where plates collide, mountains rise and volcanoes cluster; where they pull apart, rifts and ocean ridges open.',
     layers: ['relief_bathymetry', 'tectonics'],
     swatch: '#f87171',
-    focus: [28, 84],
+    focus: [28, 84, 2.7],
     walkId: 'feat_east_african_rift',
   },
   {
     key: 'rain',
-    short: 'Rain',
+    label: 'Climate',
+    short: 'Climate',
+    low: 'climate',
     question: 'Why does it rain here and not there?',
-    seeing:
-      'Arrows are prevailing winds for the chosen month. Move the month and watch the rain belt (ITCZ) and the monsoon swing north and south.',
-    layers: ['relief_bathymetry', 'wind_belts', 'orographic'],
-    swatch: '#0194a8',
-    focus: [18, 76],
+    layers: ['relief_bathymetry', 'wind_belts'],
+    swatch: '#38bdf8',
+    focus: [15, 77, 2.7],
     walkId: 'feat_western_ghats_barrier',
   },
   {
     key: 'ocean',
+    label: 'Oceans',
     short: 'Oceans',
+    low: 'oceans',
     question: 'How do the oceans move heat around the planet?',
-    seeing:
-      'Warm currents are amber, cold ones blue. Switch to El Niño and the Pacific warm pool slides east, reshaping rainfall a hemisphere away.',
     layers: ['relief_bathymetry', 'ocean_currents'],
     swatch: '#34d399',
-    focus: [2, 178],
+    focus: [2, 178, 3.1],
     walkId: 'feat_somali_current',
   },
   {
     key: 'rivers',
+    label: 'Rivers',
     short: 'Rivers',
+    low: 'rivers',
     question: 'Where does the water go?',
-    seeing:
-      'Blue lines are rivers, thicker where more tributaries have joined. Trace a basin to follow it from the sea back to its source.',
     layers: ['relief_bathymetry', 'rivers_basins'],
-    swatch: '#38bdf8',
-    focus: [26, 86],
+    swatch: '#7fd6e4',
+    focus: [26, 84, 2.2],
     walkId: 'feat_river_ganga',
   },
   {
-    key: 'history',
-    short: 'History',
-    question: 'Why did history happen here?',
-    seeing:
-      'Each pin is a strait, pass or crossroads that geography made inevitable. Open one to see the physical reason behind the human story.',
-    layers: ['relief_bathymetry', 'historical_chokepoints'],
-    swatch: '#e0d0ab',
-    focus: [30, 55],
-    walkId: 'hist_khyber_pass',
-  },
-  {
     key: 'biomes',
-    short: 'Biomes',
-    question: 'Why does the land look like this here?',
-    seeing:
-      'Each colour is a biome: the climate made visible. Tap one to see which winds, currents, mountains and latitudes combine to make it, and what grows there.',
-    layers: ['relief_bathymetry', 'wind_belts'],
-    swatch: '#8aa83e',
-    focus: [18, 40],
+    label: 'Soil & plants',
+    short: 'Soil',
+    low: 'soil and plants',
+    question: 'What grows here, and why?',
+    layers: ['relief_bathymetry'],
+    swatch: '#a3c558',
+    focus: [20, 78, 2.5],
     walkId: '',
   },
   {
-    key: 'all',
-    short: 'Everything',
-    question: 'Every system at once',
-    seeing: 'All seven layers together. Busy by design: pick a question above to focus.',
-    layers: [
-      'relief_bathymetry',
-      'tectonics',
-      'wind_belts',
-      'ocean_currents',
-      'orographic',
-      'rivers_basins',
-      'historical_chokepoints',
-    ],
-    swatch: '#b5c1d1',
-    focus: [20, 78],
-    walkId: 'feat_sw_monsoon',
+    key: 'people',
+    label: 'People & trade',
+    short: 'People',
+    low: 'people and trade',
+    question: 'What does each country sell, and who buys it?',
+    layers: ['relief_bathymetry'],
+    swatch: '#fbbf24',
+    focus: [22, 78, 3.6],
+    walkId: '',
+  },
+  {
+    key: 'history',
+    label: 'History',
+    short: 'History',
+    low: 'history',
+    question: 'Why did history happen here?',
+    layers: ['relief_bathymetry', 'historical_chokepoints'],
+    swatch: '#d9a77c',
+    focus: [28, 60, 2.8],
+    walkId: 'hist_khyber_pass',
   },
 ];
 
@@ -159,6 +155,7 @@ const NAME_OVERRIDES: Record<string, string> = {
   feat_alpine_himalayan_belt: 'Tethyan belt',
   feat_karakoram_pamir: 'Karakoram & Pamir',
   feat_gulf_stream: 'Gulf Stream',
+  feat_east_african_rift: 'East African Rift',
   feat_arctic_lomonosov_ridge: 'Lomonosov Ridge',
   hist_hippalus_monsoon_trade: 'Muziris sea lanes',
   hist_mohenjo_daro: 'Mohenjo-daro',

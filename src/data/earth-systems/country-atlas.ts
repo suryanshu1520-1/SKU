@@ -188,6 +188,14 @@ export const COUNTRY_ATLAS: CountryAtlas[] = [
         note: 'Digboi in Assam (1901) is the oldest working refinery. Jamnagar in Gujarat is the world’s largest refining complex. India still imports most of its crude.',
       },
       {
+        item: 'Power stations',
+        where: [
+          P('Vindhyachal (coal)', 24.1, 82.67), P('Mundra (coal)', 22.82, 69.55), P('Ratnagiri (gas)', 17.56, 73.17), P('Koyna (hydro)', 17.46, 73.68),
+          P('Nathpa Jhakri (hydro)', 31.56, 77.98), P('Kudankulam (nuclear)', 8.17, 77.71), P('Tarapur (nuclear)', 19.83, 72.66),
+        ],
+        note: 'Coal stations sit on the coalfields (Vindhyachal, 4,760 MW) or at ports that land imported coal (Mundra, 4,620 MW). Dams use steep falls in the Western Ghats (Koyna, 1,956 MW) and the Himalaya (Nathpa Jhakri, 1,500 MW). Nuclear plants need plenty of cooling water, so several stand by the sea (Kudankulam, 2,000 MW). Sizes from the World Resources Institute’s 2021 database.',
+      },
+      {
         item: 'Mica',
         where: [P('Koderma', 24.47, 85.6), P('Nellore', 14.44, 79.99)],
         note: 'Found in pegmatite veins. India has long been a leading producer of sheet mica.',
@@ -1037,4 +1045,4 @@ export const COUNTRY_ATLAS_BY_ISO: Readonly<Record<string, CountryAtlas>> = Obje
 );
 
 export const ATLAS_DRAFT_NOTE =
-  'Draft: rankings and trade partners are qualitative and still to be checked against FAOSTAT, WITS and DGCI&S.';
+  'Draft: our own rankings of crops, minerals and goods are still to be checked against FAOSTAT, IBM and DGCI&S.';

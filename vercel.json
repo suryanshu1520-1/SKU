@@ -78,6 +78,12 @@
       ]
     },
     {
+      "source": "/assets/globe/ground/(.*).webp",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=2592000" }
+      ]
+    },
+    {
       "source": "/sitemap.xml",
       "headers": [
         { "key": "Content-Type", "value": "application/xml; charset=utf-8" },
