@@ -40,7 +40,7 @@ export function PageHeader({ title, description, meta, actions, actionsBelow, cl
         (description || meta) && (React.createElement("div", { className: "max-md:col-span-2 max-md:row-start-2 md:col-start-1" },
             description && React.createElement("p", { className: "mt-2 max-w-[62ch] text-pretty text-sm leading-relaxed text-ink-2 md:text-base" }, description),
             meta && React.createElement("div", { className: "mt-2 text-ui text-ink-3" }, meta))),
-        actions && (React.createElement("div", { className: cx('flex items-center gap-2 md:col-start-2 md:row-span-2 md:row-start-1 md:self-end', actionsBelow && 'max-md:col-span-2 max-md:row-start-3 max-md:mt-4 max-md:*:flex-1') }, actions))));
+        actions && (React.createElement("div", { className: cx('flex items-center gap-2 md:col-start-2 md:row-span-2 md:row-start-1 md:self-end', actionsBelow && 'max-md:col-span-2 max-md:row-start-3 max-md:mt-4 max-md:flex-wrap max-md:*:flex-1') }, actions))));
 }
 export function SectionHeading({ title, description, actions, className }) {
     return (React.createElement("div", { className: cx('mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2', className) },

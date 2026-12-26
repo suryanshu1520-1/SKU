@@ -3,7 +3,7 @@ import './react.js';
  * The one switch for contributions. Set it to false and the site stays free for everyone,
  * the support panel and its buttons disappear, and the server refuses to open a payment.
  */
-export let SUPPORT_OPEN = true; export const setSupportOpen = v => { SUPPORT_OPEN = v; };
+export let SUPPORT_OPEN = false; export const setSupportOpen = v => { SUPPORT_OPEN = v; };
 /** Whole rupees. The browser offers these limits and the server enforces them. */
 export const SUPPORT_MIN = 10;
 export const SUPPORT_MAX = 50_000;

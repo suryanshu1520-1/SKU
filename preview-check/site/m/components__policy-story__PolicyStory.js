@@ -1,6 +1,7 @@
 import './react.js';
 import { useState } from './react.js';
-import { ArrowUpRight, History } from './lucide.js';
+import { ArrowLeft, ArrowUpRight, ChevronRight, History } from './lucide.js';
+import { POLICY_FILES } from './data__policy-files.js';
 import { formatStepDate, howManyCorrect, policyFileFor } from './lib__policy-files.js';
 import { Button, Dialog } from './components__ui__index.js';
 
@@ -76,4 +77,25 @@ export function PolicyStoryLink({ item }) {
         React.createElement(Button, { size: "sm", icon: History, "aria-haspopup": "dialog", onClick: () => setOpen(true) }, "The story so far"),
         React.createElement(Dialog, { isOpen: open, onClose: () => setOpen(false), title: file.name, description: "The story so far", size: "lg" },
             React.createElement(PolicyStory, { file: file, titled: false }))));
+}
+const latestStep = (file) => file.steps[file.steps.length - 1];
+const BY_LATEST = [...POLICY_FILES].sort((a, b) => latestStep(b).date.localeCompare(latestStep(a).date));
+/** Every policy history in one place, the most recently changed first. */
+export function PolicyStoryIndex() {
+    const [open, setOpen] = useState(false);
+    const [file, setFile] = useState(null);
+    const show = () => { setFile(null); setOpen(true); };
+    return (React.createElement(React.Fragment, null,
+        React.createElement(Button, { icon: History, "aria-haspopup": "dialog", onClick: show }, "Policy stories"),
+        React.createElement(Dialog, { isOpen: open, onClose: () => setOpen(false), title: file ? file.name : 'Policy stories', description: file ? 'The story so far' : `The story so far on ${POLICY_FILES.length} policies: what happened, in order, with a source for each step.`, size: "lg", scrollKey: file?.id ?? 'all' }, file ? (React.createElement(React.Fragment, null,
+            React.createElement(Button, { size: "sm", variant: "quiet", icon: ArrowLeft, className: "-ml-3 mb-3", onClick: () => setFile(null) }, "All policies"),
+            React.createElement(PolicyStory, { file: file, titled: false }))) : (React.createElement("ul", { className: "story-index" }, BY_LATEST.map((entry) => (React.createElement("li", { key: entry.id },
+            React.createElement("button", { type: "button", onClick: () => setFile(entry) },
+                React.createElement("span", null,
+                    React.createElement("strong", null, entry.name),
+                    React.createElement("span", null,
+                        formatStepDate(latestStep(entry).date),
+                        ": ",
+                        latestStep(entry).text)),
+                React.createElement(ChevronRight, { size: 16, "aria-hidden": "true" }))))))))));
 }

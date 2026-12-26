@@ -19,6 +19,48 @@ const MATCHERS = {
         subject: /semiconductor|\bchip(?:s|making)?\b|सेमीकंडक्टर/i,
         alongside: /\bOSAT\b|outsourced semiconductor assembly|\bATMP\b|\bfabs?\b|semicon (?:india|2\.0)|semiconductor mission/i,
     },
+    'womens-reservation': {
+        // “Nari Shakti” alone is also the name of rallies, awards and a youth event.
+        names: /delimitation|women[’']?s[’']? reservation|nari shakti vandan|परिसीमन|महिला आरक्षण|नारी शक्ति वंदन/i,
+        headlineOnly: true,
+        subject: /\bwom[ae]n\b|\bbills?\b/i,
+        alongside: /delimitation|women[’']?s[’']? reservation|nari shakti vandan|one[- ]third (?:of )?(?:the )?(?:seats|reservation)/i,
+    },
+    'labour-codes': {
+        names: /labour codes?\b|code on wages|industrial relations code|code on social security|श्रम संहिता/i,
+    },
+    pmgsy: {
+        names: /\bPMGSY\b|gram sadak yojana|ग्राम सड़क योजना/i,
+    },
+    pesa: {
+        // Capitals only: “pesa” is money in Hindi.
+        names: /\bPESA\b|Panchayats? \(?Extension to (?:the )?Scheduled Areas|पेसा (?:अधिनियम|कानून|नियम)/,
+    },
+    treds: {
+        names: /\bTReDS\b|trade receivables (?:e-)?discounting/i,
+    },
+    'electric-cars': {
+        names: /\bSPMEPCI\b|scheme to promote (?:the )?manufactur\w+ of electric passenger cars/i,
+        subject: /electric (?:passenger )?cars?\b/i,
+        alongside: /\bSPMEPCI\b|4,?150 crore/i,
+    },
+    namaste: {
+        // Capitals, because the greeting is a word too. “Namaste Scheme” is safe either way.
+        names: /\bNAMASTE\b|\b[Nn]amaste[’'”"]? [Ss]cheme|mechani[sz]ed sanitation ecosystem|नमस्ते योजना/,
+        subject: /septic|sewer|sanitation workers?/i,
+        alongside: /\bNAMASTE\b|manual scaveng|hazardous cleaning/,
+    },
+    caqm: {
+        // Some briefs shorten the name to AQMC.
+        names: /\bCAQM\b|\bAQMC\b|commission for air quality management|graded response action plan|वायु गुणवत्ता प्रबंधन आयोग/i,
+        subject: /\bGRAP\b|air (?:quality|pollution)/,
+        alongside: /\bCAQM\b|commission for air quality management/i,
+    },
+    'rural-jobs': {
+        names: /G[ .-]?RAM[ .-]?G\b|guarantee for rozgar and ajeevika|जी[ -]राम[ -]जी/i,
+        subject: /MGNREGA?S?\b|rural (?:jobs|employment)/i,
+        alongside: /G[ .-]?RAM[ .-]?G\b|guarantee for rozgar and ajeevika/i,
+    },
 };
 const FOREIGN = /^international$/i;
 /** The policy file a story belongs to, or null. Null is the usual answer. */
@@ -32,7 +74,8 @@ export function policyFileFor(story) {
         if (!matcher)
             continue;
         // A name in one line of the summary is a passing mention. In two, the story is about it.
-        const named = matcher.names.test(headline) || bullets.filter((bullet) => matcher.names.test(bullet)).length >= 2;
+        const named = matcher.names.test(headline)
+            || (!matcher.headlineOnly && bullets.filter((bullet) => matcher.names.test(bullet)).length >= 2);
         const implied = matcher.subject?.test(headline) && bullets.some((bullet) => matcher.alongside?.test(bullet));
         if (named || implied)
             return file;
@@ -45,6 +88,8 @@ export function howManyCorrect(truth) {
     return ['None', 'Only one', 'Only two', 'All three'][count];
 }
 export function formatStepDate(date) {
+    if (date.length === 4)
+        return date;
     const monthOnly = date.length === 7;
     return new Date(`${date}${monthOnly ? '-01' : ''}T00:00:00Z`).toLocaleDateString('en-GB', {
         day: monthOnly ? undefined : 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',

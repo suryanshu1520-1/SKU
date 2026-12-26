@@ -13,17 +13,22 @@ const shot=async(n,full)=>{const w=await ev(`JSON.stringify({w:innerWidth,sw:doc
  const d=(await cmd('Page.captureScreenshot',o)).data||'';for(let i=0;i<d.length;i+=3000)console.log('IMG',n,d.slice(i,i+3000))};
 const size=(width,height,mobile)=>cmd('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile});
 const click=l=>ev(`(()=>{const b=[...document.querySelectorAll('button,a')].filter(x=>x.textContent.trim()===${JSON.stringify(l)}).pop();if(!b)return 'none: ${l}';b.click();return 'ok'})()`);
+
+const esc=async()=>{await ev(`document.querySelector('[role=dialog] button[aria-label^=Close]')?.click()`);await sleep(300)};
 for(const[k,w,h,m]of[['phone',390,844,true],['wide',1280,900,false]]){await size(w,h,m);await cmd('Page.navigate',{url:'http://127.0.0.1:8123/'});await sleep(6000);
- await ev(`document.querySelector('form')?.scrollIntoView({block:'center'})`);await sleep(400);await shot(k+'-home-support');
- await ev(`document.querySelector('#bar input').click()`);await sleep(400);await shot(k+'-home-off');console.log('FORM when off',await ev(`document.querySelectorAll('form').length+' '+/Support Tark|keep it running/.test(document.getElementById('root').innerText)`));await ev(`document.querySelector('#bar input').click()`);
- await ev(`location.hash='why'`);await sleep(600);await shot(k+'-why',m?.6:.5);
- await ev(`location.hash='brief'`);await sleep(1500);await ev('scrollTo(0,0)');await shot(k+'-brief',.8);
- console.log(await click('The story so far'));await sleep(700);await shot(k+'-story-dialog');
- await ev(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);await ev(`document.activeElement?.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);await sleep(500);
- console.log('dialog left',await ev(`document.querySelectorAll('[role=dialog]').length`));if(await ev(`document.querySelectorAll('[role=dialog]').length`))await ev(`document.querySelector('[role=dialog] button[aria-label^=Close]')?.click()`);await sleep(400);
- console.log(await click('Open the full brief'));await sleep(700);await shot(k+'-full-top');console.log(await click('Story so far'));await sleep(1500);await shot(k+'-full-story');
- await ev(`document.querySelector('.brief-reader').scrollBy(0,900)`);await sleep(500);await shot(k+'-full-story2');
- await ev(`document.querySelector('.story-question').scrollIntoView({block:'center'})`);console.log(await click('Show the answer'));await sleep(500);await shot(k+'-full-question');
- console.log('NAV',await ev(`(()=>{const n=document.querySelector('.brief-navigation');return n.scrollWidth+'/'+n.clientWidth})()`));
+ console.log('HOME off',await ev(`/Support Tark|keep it running/.test(document.getElementById('root').innerText)`));
+ await ev(`location.hash='brief'`);await sleep(1500);await ev('scrollTo(0,0)');await shot(k+'-brief');
+ console.log('CARDS',await ev(`document.querySelectorAll('.news-signal').length+' cards, buttons visible '+[...document.querySelectorAll('.news-signal__story button')].filter(b=>b.checkVisibility()).length`));
+ await ev(`document.querySelector('.news-signal__story button').scrollIntoView({block:'center'})`);await sleep(300);await shot(k+'-card');
+ await ev(`document.querySelector('.news-signal__story button').click()`);await sleep(500);await shot(k+'-dialog');await esc();
+ console.log(await click('Policy stories'));await sleep(500);await shot(k+'-index');
+ const n=await ev(`document.querySelectorAll('.story-index li').length`);console.log('INDEX',n);
+ for(let i=0;i<n;i++){await ev(`document.querySelectorAll('.story-index button')[${i}].click()`);await sleep(250);
+  console.log('STORY',i,await ev(`(()=>{const d=document.querySelector('[role=dialog]'),s=d.querySelector('.custom-scrollbar');[...d.querySelectorAll('button')].find(b=>b.textContent==='Show the answer').click();return d.querySelector('h2').textContent+' top='+s.scrollTop+' over='+(s.scrollWidth-s.clientWidth)})()`),await ev(`new Promise(r=>setTimeout(()=>r(document.querySelector('.story-answer')?.textContent),100))`));
+  if(i===1){await shot(k+'-one')}
+  if(i===3){await ev(`document.querySelector('.story-question').scrollIntoView({block:'center'})`);await sleep(200);await shot(k+'-question')}
+  await click('All policies');await sleep(200)}
+ await esc();console.log('dialogs left',await ev(`document.querySelectorAll('[role=dialog]').length`));
+ console.log(await click('Read brief'));await sleep(700);await shot(k+'-reader');
 }
 process.exit(0);

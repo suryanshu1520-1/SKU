@@ -11,4 +11,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node preview-check/feed.mjs
+      - run: node preview-check/shots.mjs preview-check/site
+      - run: node preview-check/links.mjs
