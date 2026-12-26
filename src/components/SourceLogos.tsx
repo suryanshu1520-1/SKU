@@ -84,7 +84,7 @@ export function PibLogo({
       width={size}
       height={size}
       style={{ width: size, height: size }}
-      className={`shrink-0 rounded-full select-none object-contain shadow-xs transition-transform duration-200 ${className}`}
+      className={`shrink-0 rounded-full select-none object-contain transition-transform duration-200 ${className}`}
       loading="eager"
       draggable={false}
     />
@@ -106,15 +106,15 @@ export function PibLogo({
         )}
         <div className="flex flex-col text-left leading-none font-sans">
           <div className="flex items-center gap-1.5">
-            <span className="font-serif text-xs sm:text-sm font-bold tracking-wider text-white">
+            <span className="font-sans text-xs sm:text-sm font-semibold text-ink">
               PIB
             </span>
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-good animate-pulse" />
           </div>
-          <span className="text-[9px] font-mono text-[#e0d0ab] uppercase tracking-wider mt-0.5">
+          <span className="text-xs tabular-nums text-gold mt-0.5">
             Press Information Bureau
           </span>
-          <span className="text-[8px] font-mono text-secondary uppercase tracking-widest">
+          <span className="text-xs tabular-nums text-ink-2">
             Government of India
           </span>
         </div>
@@ -124,10 +124,10 @@ export function PibLogo({
 
   if (variant === 'badge') {
     return (
-      <div className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-xs bg-surface-elevated/90 border border-border text-[#e0d0ab] ${className}`}>
+      <div className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-raised border border-line text-gold ${className}`}>
         {sealImage}
-        <span className="text-[10px] font-mono font-bold tracking-wider">PIB OFFICIAL</span>
-        <span className="w-1 h-1 rounded-full bg-emerald-400 animate-pulse" />
+        <span className="text-xs tabular-nums font-semibold">PIB OFFICIAL</span>
+        <span className="w-1 h-1 rounded-full bg-good animate-pulse" />
       </div>
     );
   }
@@ -173,10 +173,10 @@ export function SourceBadge({
   const isRbi = norm.includes('RBI');
   const isPrs = norm.includes('PRS');
 
-  const baseStyle = `inline-flex items-center gap-2 px-2.5 py-1 rounded-sm border transition-all cursor-pointer font-sans select-none ${
+  const baseStyle = `inline-flex items-center gap-2 px-2.5 py-1 rounded-md border transition-all cursor-pointer font-sans select-none ${
     active
-      ? 'border-[#e0d0ab] bg-[#e0d0ab]/15 text-[#e0d0ab] shadow-sm shadow-[#e0d0ab]/10'
-      : 'border-border/80 bg-surface-elevated/60 text-primary hover:border-[#e0d0ab]/50 hover:text-white hover:bg-surface-elevated/60'
+      ? 'border-gold bg-gold/15 text-gold'
+      : 'border-line bg-raised text-ink hover:border-gold/60 hover:text-ink hover:bg-raised'
   } ${className}`;
 
   if (isTheHindu) {
@@ -189,7 +189,7 @@ export function SourceBadge({
         className={baseStyle}
         title="The Hindu — National Newspaper of Record"
       >
-        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+        <span className="w-1.5 h-1.5 rounded-full bg-good animate-pulse shrink-0" />
         <TheHinduLogo
           height={size === 'xs' ? 10 : size === 'sm' ? 12 : 14}
           color={active ? '#e0d0ab' : '#ffffff'}
@@ -209,8 +209,8 @@ export function SourceBadge({
         title="Press Information Bureau — Sovereign Wire of Government of India"
       >
         <PibLogo size={size === 'xs' ? 15 : size === 'sm' ? 18 : 22} animated={false} />
-        <span className="text-[11px] font-bold tracking-wider font-mono">PIB OFFICIAL</span>
-        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+        <span className="text-xs font-semibold tabular-nums">PIB OFFICIAL</span>
+        <span className="w-1.5 h-1.5 rounded-full bg-good animate-pulse shrink-0" />
       </motion.button>
     );
   }
@@ -218,8 +218,8 @@ export function SourceBadge({
   if (isRbi) {
     return (
       <button type="button" onClick={onClick} className={baseStyle} title="Reserve Bank of India">
-        <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
-        <span className="text-[11px] font-bold font-mono text-amber-300">RBI WIRE</span>
+        <span className="w-1.5 h-1.5 rounded-full bg-warn shrink-0" />
+        <span className="text-xs font-semibold tabular-nums text-warn">RBI WIRE</span>
       </button>
     );
   }
@@ -227,15 +227,15 @@ export function SourceBadge({
   if (isPrs) {
     return (
       <button type="button" onClick={onClick} className={baseStyle} title="PRS Legislative Research">
-        <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0" />
-        <span className="text-[11px] font-bold font-mono text-cyan-300">⚖️ PRS LEGISLATIVE</span>
+        <span className="w-1.5 h-1.5 rounded-full bg-cyan shrink-0" />
+        <span className="text-xs font-semibold tabular-nums text-cyan">⚖️ PRS LEGISLATIVE</span>
       </button>
     );
   }
 
   return (
     <button type="button" onClick={onClick} className={baseStyle}>
-      <span className="text-xs font-mono">{source}</span>
+      <span className="text-xs tabular-nums">{source}</span>
     </button>
   );
 }

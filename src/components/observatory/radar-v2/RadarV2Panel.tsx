@@ -125,18 +125,18 @@ export function RadarV2Panel({ initialData }: { initialData?: RadarV2 | null }) 
     return (
       <div
         data-testid="radar-loading"
-        className="space-y-4 p-6 rounded-xl bg-[rgba(4,18,40,0.5)] border border-[rgba(224,208,171,0.12)] animate-pulse"
+        className="space-y-4 p-6 rounded-lg bg-well border border-line animate-pulse"
       >
-        <div className="h-4 w-48 rounded bg-[rgba(224,208,171,0.15)]" />
+        <div className="h-4 w-48 rounded-md bg-gold/15" />
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-4">
           <div className="space-y-3">
-            <div className="h-10 rounded bg-[rgba(224,208,171,0.08)]" />
-            <div className="h-10 rounded bg-[rgba(224,208,171,0.08)]" />
-            <div className="h-10 rounded bg-[rgba(224,208,171,0.08)]" />
+            <div className="h-10 rounded-md bg-gold/10" />
+            <div className="h-10 rounded-md bg-gold/10" />
+            <div className="h-10 rounded-md bg-gold/10" />
           </div>
           <div className="md:col-span-3 space-y-3">
-            <div className="h-32 rounded bg-[rgba(224,208,171,0.08)]" />
-            <div className="h-24 rounded bg-[rgba(224,208,171,0.08)]" />
+            <div className="h-32 rounded-md bg-gold/10" />
+            <div className="h-24 rounded-md bg-gold/10" />
           </div>
         </div>
       </div>
@@ -148,12 +148,12 @@ export function RadarV2Panel({ initialData }: { initialData?: RadarV2 | null }) 
     return (
       <div
         data-testid="radar-paused"
-        className="p-8 rounded-xl bg-[rgba(4,18,40,0.65)] border border-[rgba(224,208,171,0.2)] text-center space-y-3"
+        className="p-8 rounded-lg bg-well border border-line-strong text-center space-y-3"
       >
-        <div className="w-8 h-8 mx-auto rounded-full border border-amber-400/40 flex items-center justify-center text-amber-300 font-mono text-sm">
+        <div className="w-8 h-8 mx-auto rounded-full border border-warn/40 flex items-center justify-center text-warn tabular-nums text-sm">
           !
         </div>
-        <p className="text-sm font-medium text-[#f4ecd8] max-w-lg mx-auto">
+        <p className="text-sm font-medium text-ink max-w-lg mx-auto">
           Policy Radar is being rebuilt on verified sources. It returns when it
           passes its accuracy checks.
         </p>
@@ -166,12 +166,12 @@ export function RadarV2Panel({ initialData }: { initialData?: RadarV2 | null }) 
     return (
       <div
         data-testid="radar-unavailable"
-        className="p-8 rounded-xl bg-[rgba(4,18,40,0.65)] border border-red-500/20 text-center space-y-3"
+        className="p-8 rounded-lg bg-well border border-bad/25 text-center space-y-3"
       >
-        <div className="w-8 h-8 mx-auto rounded-full border border-red-400/40 flex items-center justify-center text-red-300 font-mono text-sm">
+        <div className="w-8 h-8 mx-auto rounded-full border border-bad/40 flex items-center justify-center text-bad tabular-nums text-sm">
           ✕
         </div>
-        <p className="text-sm font-medium text-[#f4ecd8] max-w-lg mx-auto">
+        <p className="text-sm font-medium text-ink max-w-lg mx-auto">
           Policy Radar could not load. Nothing is shown rather than old data.
         </p>
       </div>
@@ -183,9 +183,9 @@ export function RadarV2Panel({ initialData }: { initialData?: RadarV2 | null }) 
     return (
       <div
         data-testid="radar-empty"
-        className="p-8 rounded-xl bg-[rgba(4,18,40,0.65)] border border-[rgba(224,208,171,0.2)] text-center space-y-3"
+        className="p-8 rounded-lg bg-well border border-line-strong text-center space-y-3"
       >
-        <p className="text-sm font-medium text-[#8fa2bd]">
+        <p className="text-sm font-medium text-ink-3">
           No verified policy events yet.
         </p>
       </div>
@@ -201,9 +201,9 @@ export function RadarV2Panel({ initialData }: { initialData?: RadarV2 | null }) 
       {isStale && cov.last_event_at && (
         <div
           data-testid="radar-stale-banner"
-          className="p-3 rounded-lg bg-amber-950/40 border border-amber-500/30 text-amber-200 text-xs font-mono flex items-center gap-2"
+          className="p-3 rounded-lg bg-warn/10 border border-warn/40 text-warn text-xs tabular-nums flex items-center gap-2"
         >
-          <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" aria-hidden="true" />
+          <span className="w-2 h-2 rounded-full bg-warn shrink-0" aria-hidden="true" />
           <span>
             Stale since {new Date(cov.last_event_at).toLocaleDateString()}
           </span>
@@ -211,13 +211,13 @@ export function RadarV2Panel({ initialData }: { initialData?: RadarV2 | null }) 
       )}
 
       {/* ─── COVERAGE LINE ────────────────────────────────────────── */}
-      <div className="text-xs font-mono text-[#8fa2bd] flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(224,208,171,0.12)] pb-2.5">
+      <div className="text-xs tabular-nums text-ink-3 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2.5">
         <span>
           Built from {cov.events} verified events across {cov.programs} programs
           since {cov.since ?? "earliest record"}. Updated{" "}
           {formatRelativeTime(cov.generated_at)}.
         </span>
-        <span className="text-[10px] text-[#5fe3f5] uppercase tracking-wider">
+        <span className="text-xs text-cyan">
           Radar v2 Verified
         </span>
       </div>
@@ -226,7 +226,7 @@ export function RadarV2Panel({ initialData }: { initialData?: RadarV2 | null }) 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
         {/* Left Program List (4 cols) */}
         <aside className="md:col-span-4 space-y-2">
-          <h3 className="text-xs font-mono uppercase tracking-wider text-[#e0d0ab] pb-1">
+          <h3 className="text-xs tabular-nums text-gold pb-1">
             Tracked Programs ({data.programs.length})
           </h3>
           <div className="space-y-1.5 max-h-[640px] overflow-y-auto pr-1">
@@ -244,20 +244,20 @@ export function RadarV2Panel({ initialData }: { initialData?: RadarV2 | null }) 
                   onClick={() => handleSelectProgram(prog.slug)}
                   className={`w-full text-left p-3 rounded-lg border text-xs transition-all cursor-pointer ${
                     isSelected
-                      ? "border-[#5fe3f5] bg-[#0194a8]/15 shadow-sm"
-                      : "border-[rgba(224,208,171,0.12)] bg-[#031124]/70 hover:bg-[#031124] hover:border-[rgba(224,208,171,0.25)]"
+                      ? "border-cyan bg-teal/15"
+                      : "border-line bg-well hover:bg-well hover:border-line-strong"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <span className="font-semibold text-[#f4ecd8] line-clamp-1">
+                    <span className="font-semibold text-ink line-clamp-1">
                       {prog.name}
                     </span>
-                    <span className="shrink-0 text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-[rgba(224,208,171,0.1)] text-[#e0d0ab]">
+                    <span className="shrink-0 text-xs tabular-nums px-1.5 py-0.5 rounded-md bg-gold/10 text-gold">
                       {prog.kind}
                     </span>
                   </div>
                   {lastStep && (
-                    <div className="mt-1 text-[11px] font-mono text-[#8fa2bd]">
+                    <div className="mt-1 text-xs tabular-nums text-ink-3">
                       Last update: {lastStep.event_date}
                     </div>
                   )}
@@ -272,17 +272,17 @@ export function RadarV2Panel({ initialData }: { initialData?: RadarV2 | null }) 
           {selectedProgram && (
             <>
               {/* Program Header */}
-              <div className="p-4 rounded-lg bg-[rgba(4,18,40,0.6)] border border-[rgba(224,208,171,0.18)] space-y-1">
+              <div className="p-4 rounded-lg bg-well border border-line-strong space-y-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-lg font-serif font-normal text-[#f4ecd8]">
+                  <h2 className="text-lg font-serif font-normal text-ink">
                     {selectedProgram.name}
                   </h2>
-                  <span className="text-xs font-mono uppercase px-2 py-0.5 rounded bg-[#0194a8]/20 text-[#5fe3f5] border border-[#5fe3f5]/30">
+                  <span className="text-xs tabular-nums px-2 py-0.5 rounded-md bg-teal/25 text-cyan border border-cyan/40">
                     {selectedProgram.kind}
                   </span>
                 </div>
                 {selectedProgram.nodal && (
-                  <div className="text-xs text-[#8fa2bd] font-mono">
+                  <div className="text-xs text-ink-3 tabular-nums">
                     Nodal Authority: {selectedProgram.nodal}
                   </div>
                 )}

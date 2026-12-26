@@ -279,39 +279,39 @@ export default function PolicyRippleRadar() {
   const activePoint = geometry.points[currentStepIndex] || { x: 320, y: 320, angle: -90 };
 
   return (
-    <div className="w-full text-[#f4ecd8] font-sans space-y-6">
+    <div className="w-full text-ink font-sans space-y-6">
       {/* ══════════════════════════════════════════════════════════════════
           HERO & SUB-NAV: RADAR VS LEGAL TIERS
           ══════════════════════════════════════════════════════════════════ */}
-      <div className="flex flex-wrap justify-between items-start gap-4 pb-5 border-b border-[rgba(224,208,171,0.14)]">
+      <div className="flex flex-wrap justify-between items-start gap-4 pb-5 border-b border-line">
         <div className="space-y-1.5 max-w-2xl">
           <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded-sm bg-[#e0d0ab]/10 text-[#e0d0ab] border border-[#e0d0ab]/30 text-[10px] font-mono uppercase tracking-wider font-semibold">
+            <span className="px-2 py-0.5 rounded-md bg-gold/10 text-gold border border-line-strong text-xs tabular-nums font-semibold">
               Sovereign Knowledge Web
             </span>
             {chains.length > 0 && (
-              <span className="text-xs text-[#8fa2bd] font-mono">
+              <span className="text-xs text-ink-3 tabular-nums">
                 {chains.length} Chains
               </span>
             )}
           </div>
-          <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#e0d0ab] tracking-tight">
+          <h2 className="text-2xl sm:text-3xl font-serif font-medium text-gold tracking-tight">
             Policy Ripple Radar
           </h2>
-          <p className="text-xs sm:text-sm text-[#b5c1d1] leading-relaxed max-w-2xl">
+          <p className="text-xs sm:text-sm text-ink-2 leading-relaxed max-w-2xl">
             Trace how a single Union policy trigger cascades across collaborating ministries, and verify the exact constitutional parentage of every authority behind the action.
           </p>
         </div>
 
         {/* View Switcher: Radar vs Legal Tiers vs Lineage */}
-        <div className="flex items-center gap-1.5 bg-[#041228] p-1 rounded-sm border border-[rgba(224,208,171,0.16)] shrink-0 flex-wrap">
+        <div className="flex items-center gap-1.5 bg-well p-1 rounded-md border border-line shrink-0 flex-wrap">
           <button
             type="button"
             onClick={() => handleViewChange('ripple')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-sm text-xs font-semibold cursor-pointer transition-all duration-150 ${
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-all duration-150 ${
               view === 'ripple'
-                ? 'bg-[#e0d0ab] text-[#072e63] shadow-sm'
-                : 'text-[#8fa2bd] hover:text-[#f4ecd8]'
+                ? 'bg-gold text-on-gold'
+                : 'text-ink-3 hover:text-ink'
             }`}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -324,10 +324,10 @@ export default function PolicyRippleRadar() {
           <button
             type="button"
             onClick={() => handleViewChange('entities')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-sm text-xs font-semibold cursor-pointer transition-all duration-150 ${
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-all duration-150 ${
               view === 'entities'
-                ? 'bg-[#e0d0ab] text-[#072e63] shadow-sm'
-                : 'text-[#8fa2bd] hover:text-[#f4ecd8]'
+                ? 'bg-gold text-on-gold'
+                : 'text-ink-3 hover:text-ink'
             }`}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -342,10 +342,10 @@ export default function PolicyRippleRadar() {
           <button
             type="button"
             onClick={() => handleViewChange('lineage')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-sm text-xs font-semibold cursor-pointer transition-all duration-150 ${
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-all duration-150 ${
               view === 'lineage'
-                ? 'bg-[#e0d0ab] text-[#072e63] shadow-sm'
-                : 'text-[#8fa2bd] hover:text-[#f4ecd8]'
+                ? 'bg-gold text-on-gold'
+                : 'text-ink-3 hover:text-ink'
             }`}
           >
             <GitFork className="w-3.5 h-3.5" />
@@ -359,30 +359,30 @@ export default function PolicyRippleRadar() {
           ══════════════════════════════════════════════════════════════════ */}
       {view === 'ripple' && (
         radarStatus === 'loading' ? (
-          <div className="p-12 text-center rounded-sm bg-[#041228] border border-[rgba(224,208,171,0.14)] text-[#8fa2bd]">
-            <p className="text-sm font-mono text-[#e0d0ab]">Loading policy radar...</p>
+          <div className="p-12 text-center rounded-md bg-well border border-line text-ink-3">
+            <p className="text-sm tabular-nums text-gold">Loading policy radar...</p>
           </div>
         ) : !currentChain || chains.length === 0 ? (
-          <div className="p-12 text-center rounded-sm bg-[#041228] border border-[rgba(224,208,171,0.14)] text-[#8fa2bd]">
-            <p className="text-sm font-mono text-[#e0d0ab]">No source-backed policy chains yet</p>
-            <p className="text-xs text-[#8fa2bd] mt-1">Observed policy dispatches will appear here once verified.</p>
+          <div className="p-12 text-center rounded-md bg-well border border-line text-ink-3">
+            <p className="text-sm tabular-nums text-gold">No source-backed policy chains yet</p>
+            <p className="text-xs text-ink-3 mt-1">Observed policy dispatches will appear here once verified.</p>
           </div>
         ) : (
           <div className="space-y-6">
           {/* Chain Selection Ribbon */}
-          <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-sm bg-[#041228] border border-[rgba(224,208,171,0.14)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-md bg-well border border-line">
             <div className="flex items-center gap-3 flex-1 min-w-[240px]">
-              <label htmlFor="chain-selector" className="text-xs font-mono uppercase tracking-wider text-[#e0d0ab] font-bold shrink-0">
+              <label htmlFor="chain-selector" className="text-xs tabular-nums text-gold font-semibold shrink-0">
                 Policy Chain:
               </label>
               <select
                 id="chain-selector"
                 value={chainIndex}
                 onChange={(e) => handleSelectChain(Number(e.target.value))}
-                className="w-full max-w-xl py-2 px-3 rounded-sm bg-[#071630] border border-[rgba(224,208,171,0.2)] text-xs sm:text-sm text-[#f4ecd8] focus:outline-none focus:border-[#e0d0ab] cursor-pointer"
+                className="w-full max-w-xl py-2 px-3 rounded-md bg-panel border border-line-strong text-xs sm:text-sm text-ink focus:outline-none focus:border-gold cursor-pointer"
               >
                 {chains.map((c, i) => (
-                  <option key={c.chain_id} value={i} className="bg-[#041228] text-[#f4ecd8]">
+                  <option key={c.chain_id} value={i} className="bg-well text-ink">
                     {String(i + 1).padStart(2, '0')} · {c.title}
                   </option>
                 ))}
@@ -394,7 +394,7 @@ export default function PolicyRippleRadar() {
                 type="button"
                 disabled={chainIndex === 0}
                 onClick={() => handleSelectChain(chainIndex - 1)}
-                className="p-2 rounded-sm bg-[#071630] border border-[rgba(224,208,171,0.2)] text-[#e0d0ab] hover:bg-[#e0d0ab] hover:text-[#072e63] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                className="p-2 rounded-md bg-panel border border-line-strong text-gold hover:bg-gold hover:text-on-gold disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
                 title="Previous Policy Chain"
               >
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -405,7 +405,7 @@ export default function PolicyRippleRadar() {
                 type="button"
                 disabled={chainIndex === chains.length - 1}
                 onClick={() => handleSelectChain(chainIndex + 1)}
-                className="p-2 rounded-sm bg-[#071630] border border-[rgba(224,208,171,0.2)] text-[#e0d0ab] hover:bg-[#e0d0ab] hover:text-[#072e63] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                className="p-2 rounded-md bg-panel border border-line-strong text-gold hover:bg-gold hover:text-on-gold disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
                 title="Next Policy Chain"
               >
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -417,55 +417,55 @@ export default function PolicyRippleRadar() {
 
           {/* Active Chain Title & Badges */}
           <div className="space-y-1">
-            <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#f4ecd8]">
+            <h3 className="text-xl sm:text-2xl font-serif font-medium text-ink">
               {currentChain.title}
             </h3>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2 py-0.5 rounded-sm bg-[rgba(1,148,168,0.15)] text-[#0194a8] border border-[rgba(1,148,168,0.3)] text-[10px] font-mono uppercase font-bold">
+              <span className="px-2 py-0.5 rounded-md bg-teal/15 text-cyan border border-cyan/40 text-xs tabular-nums font-semibold">
                 {currentChain.primary_pillar}
               </span>
               {currentChain.node_id && (
-                <span className="px-2 py-0.5 rounded-sm bg-[#e0d0ab]/10 text-[#e0d0ab] border border-[#e0d0ab]/30 text-[10px] font-mono font-semibold" title="Master Syllabus Link">
+                <span className="px-2 py-0.5 rounded-md bg-gold/10 text-gold border border-line-strong text-xs tabular-nums font-semibold" title="Master Syllabus Link">
                   Syllabus: {currentChain.node_id}
                 </span>
               )}
               {currentChain.has_sync_debt && (
-                <span className="px-2 py-0.5 rounded-sm bg-amber-500/15 text-amber-300 border border-amber-500/40 text-[10px] font-mono uppercase font-bold flex items-center gap-1" title="Downstream fact mutation / Sync debt detected">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                <span className="px-2 py-0.5 rounded-md bg-warn/15 text-warn border border-warn/40 text-xs tabular-nums font-semibold flex items-center gap-1" title="Downstream fact mutation / Sync debt detected">
+                  <span className="w-1.5 h-1.5 rounded-full bg-warn animate-pulse" />
                   Sync Debt Active
                 </span>
               )}
               {currentChain.historical_twin_pyq_id && (
-                <span className="px-2 py-0.5 rounded-sm bg-purple-500/15 text-purple-300 border border-purple-500/30 text-[10px] font-mono">
+                <span className="px-2 py-0.5 rounded-md bg-iris/15 text-iris border border-iris/40 text-xs tabular-nums">
                   Twin PYQ: {currentChain.historical_twin_pyq_id}
                 </span>
               )}
-              <span className="text-xs text-[#8fa2bd]">
+              <span className="text-xs text-ink-3">
                 {steps.length} sequential checkpoints
               </span>
             </div>
           </div>
 
           {/* Radar Main Console: Left Radar Display + Right Inspector */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 bg-[#041228] border border-[rgba(224,208,171,0.14)] rounded-sm overflow-hidden shadow-sm">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 bg-well border border-line rounded-md overflow-hidden">
             {/* LEFT COLUMN: SONAR RADAR CANVAS (Cols 1-7) */}
-            <div className="lg:col-span-7 flex flex-col justify-between p-4 sm:p-6 border-b lg:border-b-0 lg:border-r border-[rgba(224,208,171,0.14)] relative">
+            <div className="lg:col-span-7 flex flex-col justify-between p-4 sm:p-6 border-b lg:border-b-0 lg:border-r border-line relative">
               {/* Radar status telemetry header */}
-              <div className="flex items-center justify-between gap-3 text-xs text-[#b5c1d1] pb-2 border-b border-[rgba(224,208,171,0.08)]">
-                <div className="flex items-center gap-4 flex-wrap text-[11px]">
+              <div className="flex items-center justify-between gap-3 text-xs text-ink-2 pb-2 border-b border-line">
+                <div className="flex items-center gap-4 flex-wrap text-xs">
                   <span className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[#e0d0ab]" />
+                    <span className="w-2 h-2 rounded-full bg-gold" />
                     <span>Origin Trigger</span>
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[#b5c1d1]" />
+                    <span className="w-2 h-2 rounded-full bg-ink-2" />
                     <span>Propagation Vector</span>
                   </span>
                 </div>
-                <div className="flex items-center gap-2 font-mono text-[11px] text-[#e0d0ab]">
+                <div className="flex items-center gap-2 tabular-nums text-xs text-gold">
                   <span
                     className={`w-2 h-2 rounded-full ${
-                      tracing ? 'bg-emerald-400 animate-ping' : 'bg-[#e0d0ab]'
+                      tracing ? 'bg-good animate-ping' : 'bg-gold'
                     }`}
                   />
                   <span>
@@ -618,19 +618,19 @@ export default function PolicyRippleRadar() {
                     >
                       {/* Active Contact Target Ping */}
                       {isActive && (
-                        <span className="absolute inset-0 rounded-full border border-[#e0d0ab] radar-node-ping pointer-events-none" />
+                        <span className="absolute inset-0 rounded-full border border-gold radar-node-ping pointer-events-none" />
                       )}
 
                       {/* Blip Circle */}
                       <span
-                        className={`rounded-full flex items-center justify-center font-mono font-bold transition-all duration-200 text-xs ${
+                        className={`rounded-full flex items-center justify-center tabular-nums font-semibold transition-all duration-200 text-xs ${
                           isOrigin
-                            ? 'w-11 h-11 bg-[#071630] text-[#e0d0ab] border-2 border-[#e0d0ab]'
+                            ? 'w-11 h-11 bg-panel text-gold border-2 border-gold'
                             : isLit
-                            ? 'w-8 h-8 bg-[#e0d0ab] text-[#072e63] border border-[#e0d0ab] scale-110 shadow-md'
+                            ? 'w-8 h-8 bg-gold text-on-gold border border-gold scale-110 shadow-pop'
                             : isTraced
-                            ? 'w-7 h-7 bg-[#041228] text-[#e0d0ab] border border-[#e0d0ab]'
-                            : 'w-7 h-7 bg-[#041228] text-[#8fa2bd] border border-[#8fa2bd]/40 group-hover:border-[#e0d0ab]'
+                            ? 'w-7 h-7 bg-well text-gold border border-gold'
+                            : 'w-7 h-7 bg-well text-ink-3 border border-line group-hover:border-gold'
                         }`}
                       >
                         {isOrigin ? (
@@ -646,7 +646,7 @@ export default function PolicyRippleRadar() {
 
                       {/* Ministry Floating Label */}
                       <span
-                        className={`absolute top-full mt-1 w-32 text-[11px] leading-tight font-medium bg-[#041228]/95 px-1.5 py-0.5 rounded border border-[rgba(224,208,171,0.18)] pointer-events-none transition-colors duration-150 ${
+                        className={`absolute top-full mt-1 w-32 text-xs leading-tight font-medium bg-well px-1.5 py-0.5 rounded-md border border-line-strong pointer-events-none transition-colors duration-150 ${
                           align === 'start'
                             ? 'left-0 text-left'
                             : align === 'end'
@@ -654,8 +654,8 @@ export default function PolicyRippleRadar() {
                             : 'left-1/2 -translate-x-1/2 text-center'
                         } ${
                           isActive || isHov
-                            ? 'text-[#e0d0ab] border-[#e0d0ab]/50'
-                            : 'text-[#8fa2bd]'
+                            ? 'text-gold border-gold/60'
+                            : 'text-ink-3'
                         }`}
                       >
                         {st.ministry}
@@ -666,25 +666,25 @@ export default function PolicyRippleRadar() {
               </div>
 
               {/* Sub-radar explanatory footer */}
-              <div className="flex justify-between items-center text-[10px] text-[#8fa2bd] pt-2 border-t border-[rgba(224,208,171,0.08)]">
+              <div className="flex justify-between items-center text-xs text-ink-3 pt-2 border-t border-line">
                 <span>4 concentric rings: Hub (R0 Sovereign) → Inner (R1 Regulatory) → Middle (R2 Inter-Ministerial) → Outer (R3 Rollout)</span>
-                <span className="font-mono">Tark 2026 Executive Intelligence</span>
+                <span className="tabular-nums">Tark 2026 Executive Intelligence</span>
               </div>
             </div>
 
             {/* RIGHT COLUMN: INSPECTION SIDEBAR (Cols 8-12) */}
-            <div className="lg:col-span-5 p-5 sm:p-6 bg-[#071630] flex flex-col justify-between space-y-5">
+            <div className="lg:col-span-5 p-5 sm:p-6 bg-panel flex flex-col justify-between space-y-5">
               <div className="space-y-4">
                 {/* Current Position & Counter */}
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-mono font-bold uppercase tracking-wider text-[#e0d0ab]">
+                  <span className="tabular-nums font-semibold text-gold">
                     {currentStepIndex === 0
                       ? 'Policy Trigger Point'
                       : currentStepIndex === n - 1
                       ? 'Terminal Executive Step'
                       : `Downstream Ripple ${currentStepIndex}`}
                   </span>
-                  <span className="font-mono text-[#8fa2bd]">
+                  <span className="tabular-nums text-ink-3">
                     Step {currentStepIndex + 1} of {n}
                   </span>
                 </div>
@@ -696,10 +696,10 @@ export default function PolicyRippleRadar() {
                       key={i}
                       type="button"
                       onClick={() => handleSelectStep(i)}
-                      className={`h-1.5 flex-1 rounded-sm transition-all cursor-pointer ${
+                      className={`h-1.5 flex-1 rounded-md transition-all cursor-pointer ${
                         i <= currentStepIndex
-                          ? 'bg-[#e0d0ab]'
-                          : 'bg-[rgba(224,208,171,0.15)] hover:bg-[rgba(224,208,171,0.3)]'
+                          ? 'bg-gold'
+                          : 'bg-gold/15 hover:bg-gold/40'
                       }`}
                       title={`Jump to step ${i + 1}`}
                     />
@@ -707,32 +707,32 @@ export default function PolicyRippleRadar() {
                 </div>
 
                 {/* Active Ministry & Action Card */}
-                <div className="p-4 rounded-sm bg-[#041228] border border-[rgba(224,208,171,0.18)] space-y-2.5">
+                <div className="p-4 rounded-md bg-well border border-line-strong space-y-2.5">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <span className="text-[10px] uppercase font-mono text-[#0194a8] font-bold block">
+                    <span className="text-xs tabular-nums text-cyan font-semibold block">
                       Executing Authority / Ministry
                     </span>
                     {typeof currentStep.ring_depth === 'number' && (
-                      <span className="px-1.5 py-0.5 rounded bg-[#e0d0ab]/10 border border-[#e0d0ab]/25 text-[10px] font-mono text-[#e0d0ab] font-bold">
+                      <span className="px-1.5 py-0.5 rounded-md bg-gold/10 border border-line-strong text-xs tabular-nums text-gold font-semibold">
                         {RING_META[currentStep.ring_depth]?.label || `Ring ${currentStep.ring_depth}`}
                       </span>
                     )}
                   </div>
-                  <h4 className="text-lg sm:text-xl font-serif font-bold text-[#f4ecd8] leading-snug">
+                  <h4 className="text-lg sm:text-xl font-sans font-semibold text-ink leading-snug">
                     {currentStep.ministry}
                   </h4>
-                  <p className="text-xs sm:text-sm text-[#b5c1d1] leading-relaxed pt-1 border-t border-[rgba(224,208,171,0.1)]">
+                  <p className="text-xs sm:text-sm text-ink-2 leading-relaxed pt-1 border-t border-line">
                     {currentStep.action}
                   </p>
                   {currentStep.mutates_prior_fact && (
-                    <div className="p-2 rounded bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 flex items-center gap-1.5">
-                      <span className="text-amber-400 font-bold">⚠️ Sync Debt:</span>
+                    <div className="p-2 rounded-md bg-warn/10 border border-warn/40 text-xs text-warn flex items-center gap-1.5">
+                      <span className="text-warn font-semibold">⚠️ Sync Debt:</span>
                       <span>This step mutates an earlier baseline fact or target in the chain.</span>
                     </div>
                   )}
                   {currentStep.examiner_operator && (
-                    <div className="text-[10px] font-mono text-[#8fa2bd] pt-1">
-                      Examiner Trap: <span className="text-[#e0d0ab]">{currentStep.examiner_operator}</span>
+                    <div className="text-xs tabular-nums text-ink-3 pt-1">
+                      Examiner Trap: <span className="text-gold">{currentStep.examiner_operator}</span>
                     </div>
                   )}
                 </div>
@@ -743,10 +743,10 @@ export default function PolicyRippleRadar() {
                     type="button"
                     disabled={currentStepIndex === 0}
                     onClick={() => handleSelectStep(currentStepIndex - 1)}
-                    className="p-2.5 rounded-sm bg-[#041228] border border-[rgba(224,208,171,0.18)] text-left hover:border-[#e0d0ab] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-all"
+                    className="p-2.5 rounded-md bg-well border border-line-strong text-left hover:border-gold disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-all"
                   >
-                    <span className="block text-[10px] text-[#8fa2bd] font-mono">← Previous</span>
-                    <strong className="block text-xs text-[#e0d0ab] truncate">
+                    <span className="block text-xs text-ink-3 tabular-nums">← Previous</span>
+                    <strong className="block text-xs text-gold truncate">
                       {currentStepIndex > 0 ? steps[currentStepIndex - 1].ministry : 'Origin'}
                     </strong>
                   </button>
@@ -755,10 +755,10 @@ export default function PolicyRippleRadar() {
                     type="button"
                     disabled={currentStepIndex === n - 1}
                     onClick={() => handleSelectStep(currentStepIndex + 1)}
-                    className="p-2.5 rounded-sm bg-[#041228] border border-[rgba(224,208,171,0.18)] text-right hover:border-[#e0d0ab] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-all"
+                    className="p-2.5 rounded-md bg-well border border-line-strong text-right hover:border-gold disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-all"
                   >
-                    <span className="block text-[10px] text-[#8fa2bd] font-mono">Next Ripple →</span>
-                    <strong className="block text-xs text-[#e0d0ab] truncate">
+                    <span className="block text-xs text-ink-3 tabular-nums">Next Ripple →</span>
+                    <strong className="block text-xs text-gold truncate">
                       {currentStepIndex < n - 1 ? steps[currentStepIndex + 1].ministry : 'Terminal'}
                     </strong>
                   </button>
@@ -769,7 +769,7 @@ export default function PolicyRippleRadar() {
                   <button
                     type="button"
                     onClick={toggleTrace}
-                    className="flex-1 py-2.5 px-4 rounded-sm bg-[#e0d0ab] hover:bg-white text-[#072e63] font-sans font-bold text-xs uppercase tracking-wider transition-all duration-150 shadow-md flex items-center justify-center gap-2 cursor-pointer relative overflow-hidden"
+                    className="flex-1 py-2.5 px-4 rounded-md bg-gold hover:bg-ink text-on-gold font-sans font-semibold text-xs transition-all duration-150 shadow-pop flex items-center justify-center gap-2 cursor-pointer relative overflow-hidden"
                   >
                     {tracing ? (
                       <>
@@ -795,7 +795,7 @@ export default function PolicyRippleRadar() {
                     type="button"
                     onClick={() => handleSelectStep(0)}
                     disabled={currentStepIndex === 0 && !tracing}
-                    className="p-2.5 rounded-sm bg-[#041228] border border-[rgba(224,208,171,0.2)] text-[#e0d0ab] hover:border-[#e0d0ab] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                    className="p-2.5 rounded-md bg-well border border-line-strong text-gold hover:border-gold disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
                     title="Reset to Policy Trigger (Step 0)"
                   >
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -807,11 +807,11 @@ export default function PolicyRippleRadar() {
               </div>
 
               {/* Lead Policy Catalyst Callout */}
-              <div className="p-3.5 rounded-sm bg-[#041228]/80 border border-[rgba(224,208,171,0.15)] space-y-1 text-xs">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-[#e0d0ab] font-bold block">
+              <div className="p-3.5 rounded-md bg-well border border-line space-y-1 text-xs">
+                <span className="text-xs tabular-nums text-gold font-semibold block">
                   Lead Policy Catalyst:
                 </span>
-                <p className="text-[#b5c1d1] text-xs leading-relaxed">
+                <p className="text-ink-2 text-xs leading-relaxed">
                   {currentChain.lead_driver}
                 </p>
               </div>
@@ -827,9 +827,9 @@ export default function PolicyRippleRadar() {
                       setBossSelectedOption(null);
                       setBossStruckOptions(new Set());
                     }}
-                    className="w-full py-2.5 px-4 rounded-sm bg-gradient-to-r from-[#e0d0ab] via-[#f4ecd8] to-[#e0d0ab] hover:brightness-110 active:scale-[0.99] text-[#072e63] font-mono font-bold text-xs uppercase tracking-wider transition-all duration-150 shadow-md flex items-center justify-center gap-2 cursor-pointer border border-[#e0d0ab]"
+                    className="w-full py-2.5 px-4 rounded-md bg-gradient-to-r from-gold via-ink to-gold hover:brightness-110 active:scale-[0.99] text-on-gold tabular-nums font-semibold text-xs transition-all duration-150 shadow-pop flex items-center justify-center gap-2 cursor-pointer border border-gold"
                   >
-                    <Swords className="w-4 h-4 text-[#072e63]" />
+                    <Swords className="w-4 h-4 text-on-gold" />
                     <span>[FIGHT FULL-CHAIN BOSS MCQ (+2.00 / −0.66)]</span>
                   </button>
                 </div>
@@ -851,27 +851,27 @@ export default function PolicyRippleRadar() {
               : null;
 
             return (
-              <div className="rounded-sm bg-[#050b1a] border-2 border-[#e0d0ab]/50 p-5 sm:p-6 space-y-5 shadow-lg relative my-4">
+              <div className="rounded-md bg-canvas border-2 border-gold/60 p-5 sm:p-6 space-y-5 shadow-pop relative my-4">
                 {/* Header Strip */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(224,208,171,0.15)] pb-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3.5">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-2 py-0.5 rounded bg-[#e0d0ab] text-[#072e63] font-mono text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
-                        <Swords className="w-3 h-3 text-[#072e63]" />
+                      <span className="px-2 py-0.5 rounded-md bg-gold text-on-gold tabular-nums text-xs font-semibold flex items-center gap-1">
+                        <Swords className="w-3 h-3 text-on-gold" />
                         FULL-CHAIN BOSS MCQ // MULTI-RING
                       </span>
-                      <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 font-mono text-[10px] font-bold uppercase">
+                      <span className="px-2 py-0.5 rounded-md bg-good/10 text-good border border-good/40 tabular-nums text-xs font-semibold">
                         FACT HALF-LIFE: T_1/2 = {boss.claim_half_life_days.toFixed(1)} DAYS
                       </span>
                     </div>
-                    <div className="text-xs text-[#8fa2bd] font-mono">
+                    <div className="text-xs text-ink-3 tabular-nums">
                       r0 Origin Mandate + r1 Statutory Swap [PSY_01] + r2 Legal Tier Trap [PSY_03]
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => setBossMcqOpen(false)}
-                    className="p-1.5 rounded bg-[#071630] border border-[rgba(224,208,171,0.2)] text-[#8fa2bd] hover:text-[#f4ecd8] cursor-pointer"
+                    className="p-1.5 rounded-md bg-panel border border-line-strong text-ink-3 hover:text-ink cursor-pointer"
                     title="Close Boss MCQ"
                   >
                     <X className="w-4 h-4" />
@@ -879,16 +879,16 @@ export default function PolicyRippleRadar() {
                 </div>
 
                 {/* Stem & Statements */}
-                <div className="space-y-3 font-serif text-[#e8e0cf] text-sm sm:text-base leading-relaxed">
+                <div className="space-y-3 font-serif text-ink text-sm sm:text-base leading-relaxed">
                   <p className="font-semibold">{boss.stem}</p>
-                  <div className="space-y-2.5 pl-2 sm:pl-4 border-l-2 border-[#0194a8]/40">
+                  <div className="space-y-2.5 pl-2 sm:pl-4 border-l-2 border-cyan/40">
                     {boss.statements.map((stmt, sIdx) => (
-                      <p key={sIdx} className="text-sm text-[#f4ecd8] leading-relaxed">
+                      <p key={sIdx} className="text-sm text-ink leading-relaxed">
                         {stmt}
                       </p>
                     ))}
                   </div>
-                  <p className="text-xs font-mono font-bold uppercase text-[#e0d0ab] pt-1">
+                  <p className="text-xs tabular-nums font-semibold text-gold pt-1">
                     How many of the above statements are correct?
                   </p>
                 </div>
@@ -903,18 +903,18 @@ export default function PolicyRippleRadar() {
                     return (
                       <div
                         key={optKey}
-                        className={`p-3 rounded-sm border flex items-center justify-between gap-3 transition-all ${
+                        className={`p-3 rounded-md border flex items-center justify-between gap-3 transition-all ${
                           bossSubmitted
                             ? optIdx === correctIdx
-                              ? 'bg-emerald-950/40 border-emerald-500/60 text-emerald-200'
+                              ? 'bg-good/10 border-good/60 text-good'
                               : isSelected
-                              ? 'bg-rose-950/40 border-rose-500/60 text-rose-200'
-                              : 'bg-[#071630]/40 border-[rgba(224,208,171,0.1)] opacity-50'
+                              ? 'bg-bad/10 border-bad/60 text-bad'
+                              : 'bg-panel/60 border-line opacity-50'
                             : isSelected
-                            ? 'bg-[#e0d0ab]/15 border-[#e0d0ab] text-[#f4ecd8]'
+                            ? 'bg-gold/15 border-gold text-ink'
                             : isStruck
-                            ? 'bg-[#071630]/30 border-dashed border-red-500/40 text-red-300 line-through opacity-60'
-                            : 'bg-[#071630]/70 border-[rgba(224,208,171,0.2)] text-[#e8e0cf] hover:border-[#e0d0ab]/60'
+                            ? 'bg-panel/60 border-dashed border-bad/40 text-bad line-through opacity-60'
+                            : 'bg-panel border-line-strong text-ink hover:border-gold/60'
                         }`}
                       >
                         <button
@@ -925,10 +925,10 @@ export default function PolicyRippleRadar() {
                           }}
                           className="flex-1 text-left flex items-center gap-2 cursor-pointer font-sans text-xs sm:text-sm font-medium"
                         >
-                          <span className="font-mono text-xs font-bold text-[#e0d0ab]">
+                          <span className="tabular-nums text-xs font-semibold text-gold">
                             ({optKey})
                           </span>
-                          <span className={isStruck ? 'line-through text-red-300' : ''}>
+                          <span className={isStruck ? 'line-through text-bad' : ''}>
                             {optText}
                           </span>
                         </button>
@@ -947,10 +947,10 @@ export default function PolicyRippleRadar() {
                               }
                               setBossStruckOptions(next);
                             }}
-                            className={`p-1 rounded text-[10px] font-mono border transition-colors cursor-pointer shrink-0 ${
+                            className={`p-1 rounded-md text-xs tabular-nums border transition-colors cursor-pointer shrink-0 ${
                               isStruck
-                                ? 'bg-red-500/20 text-red-300 border-red-500/40 hover:bg-red-500/30'
-                                : 'bg-[#041228] text-[#8fa2bd] border-[rgba(224,208,171,0.2)] hover:text-[#f4ecd8]'
+                                ? 'bg-bad/25 text-bad border-bad/40 hover:bg-bad/40'
+                                : 'bg-well text-ink-3 border-line-strong hover:text-ink'
                             }`}
                             title="Strike out option (Elimination)"
                           >
@@ -963,10 +963,10 @@ export default function PolicyRippleRadar() {
                 </div>
 
                 {/* Submit / Retake Controls */}
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[rgba(224,208,171,0.12)]">
-                  <div className="text-[11px] font-mono text-[#8fa2bd]">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-line">
+                  <div className="text-xs tabular-nums text-ink-3">
                     {bossStruckOptions.size === 2 ? (
-                      <span className="text-purple-300 font-bold">
+                      <span className="text-iris font-semibold">
                         ★ 50:50 PROTOCOL ACTIVE (2 Options Eliminated)
                       </span>
                     ) : (
@@ -979,7 +979,7 @@ export default function PolicyRippleRadar() {
                       type="button"
                       disabled={bossSelectedOption === null}
                       onClick={() => setBossSubmitted(true)}
-                      className="px-5 py-2 rounded-sm bg-[#e0d0ab] hover:bg-white text-[#072e63] font-mono text-xs font-bold uppercase tracking-wider disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                      className="px-5 py-2 rounded-md bg-gold hover:bg-ink text-on-gold tabular-nums text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
                     >
                       Lock In Answer
                     </button>
@@ -991,7 +991,7 @@ export default function PolicyRippleRadar() {
                         setBossSelectedOption(null);
                         setBossStruckOptions(new Set());
                       }}
-                      className="px-4 py-1.5 rounded-sm bg-[#071630] border border-[rgba(224,208,171,0.3)] text-[#e0d0ab] hover:text-white font-mono text-xs flex items-center gap-1.5 cursor-pointer"
+                      className="px-4 py-1.5 rounded-md bg-panel border border-line-strong text-gold hover:text-ink tabular-nums text-xs flex items-center gap-1.5 cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       <span>Re-fight Boss MCQ</span>
@@ -1001,57 +1001,57 @@ export default function PolicyRippleRadar() {
 
                 {/* Instant Forensic BAY_02 Dissection & BAY_03 Synthesis */}
                 {bossSubmitted && (
-                  <div className="pt-4 border-t border-[rgba(224,208,171,0.15)] space-y-4">
+                  <div className="pt-4 border-t border-line space-y-4">
                     {/* Verdict Banner */}
-                    <div className="flex items-center justify-between gap-3 p-3.5 rounded-sm bg-[#041228] border border-[rgba(224,208,171,0.2)]">
+                    <div className="flex items-center justify-between gap-3 p-3.5 rounded-md bg-well border border-line-strong">
                       <div className="flex items-center gap-3">
-                        <span className={`text-3xl font-mono font-black ${isCorrect ? 'text-emerald-400' : 'text-rose-400'}`}>
+                        <span className={`text-3xl tabular-nums font-semibold ${isCorrect ? 'text-good' : 'text-bad'}`}>
                           {isCorrect ? '+2.00' : '−0.66'}
                         </span>
                         <div>
-                          <span className={`text-xs font-bold uppercase font-mono block ${isCorrect ? 'text-emerald-300' : 'text-rose-300'}`}>
+                          <span className={`text-xs font-semibold tabular-nums block ${isCorrect ? 'text-good' : 'text-bad'}`}>
                             {isCorrect ? 'FULL-CHAIN SYNTHESIS VALIDATED' : 'TRAPPED IN MULTI-RING DECEPTION'}
                           </span>
-                          <span className="text-[11px] font-mono text-[#8fa2bd]">
+                          <span className="text-xs tabular-nums text-ink-3">
                             Official Key: <strong>({boss.official_key})</strong> • Primary Operator: <strong>{boss.primary_operator}</strong>
                           </span>
                         </div>
                       </div>
-                      <span className="px-2.5 py-1 rounded-xs bg-[#e0d0ab]/10 border border-[#e0d0ab]/30 text-[#e0d0ab] font-mono text-[10px] font-bold uppercase">
+                      <span className="px-2.5 py-1 rounded-md bg-gold/10 border border-line-strong text-gold tabular-nums text-xs font-semibold">
                         BAY_02 AUTOPSY
                       </span>
                     </div>
 
                     {/* Statement Dissection Grid */}
                     <div className="space-y-2">
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-[#e0d0ab] font-bold block">
+                      <span className="text-xs tabular-nums text-gold font-semibold block">
                         Statement-by-Statement Ring Dissection:
                       </span>
                       {boss.statement_dissection.map((sd) => (
                         <div
                           key={sd.stmt_num}
-                          className={`p-3 rounded-sm border text-xs font-mono space-y-1 ${
+                          className={`p-3 rounded-md border text-xs tabular-nums space-y-1 ${
                             sd.is_true
-                              ? 'bg-emerald-950/20 border-emerald-500/30 text-emerald-200'
-                              : 'bg-rose-950/20 border-rose-500/30 text-rose-200'
+                              ? 'bg-good/10 border-good/40 text-good'
+                              : 'bg-bad/10 border-bad/40 text-bad'
                           }`}
                         >
-                          <div className="flex items-center justify-between font-bold">
+                          <div className="flex items-center justify-between font-semibold">
                             <span>Statement {sd.stmt_num}: {sd.is_true ? 'TRUE (Sovereign Anchor)' : 'FALSE (Examiner Trap)'}</span>
                             {sd.operator && (
-                              <span className="px-1.5 py-0.2 rounded bg-rose-900/50 text-rose-300 text-[9.5px]">
+                              <span className="px-1.5 py-0.2 rounded-md bg-bad/10 text-bad text-xs">
                                 {sd.operator}
                               </span>
                             )}
                           </div>
                           {sd.anchor && (
-                            <div className="text-[11px] text-[#f4ecd8] font-sans">
+                            <div className="text-xs text-ink font-sans">
                               <strong>Anchor:</strong> {sd.anchor}
                             </div>
                           )}
                           {sd.marked_trap && (
-                            <div className="text-[11px] font-sans text-rose-100">
-                              <span className="line-through text-rose-400 font-bold">{sd.marked_trap}</span> &rarr; Truth: <strong className="text-emerald-300">{sd.truth_key}</strong>
+                            <div className="text-xs font-sans text-bad">
+                              <span className="line-through text-bad font-semibold">{sd.marked_trap}</span> &rarr; Truth: <strong className="text-good">{sd.truth_key}</strong>
                             </div>
                           )}
                         </div>
@@ -1062,21 +1062,21 @@ export default function PolicyRippleRadar() {
                     {/* Calibrated 50:50 EV Degradation Ledger */}
                     {is5050 && evMetrics && (
                       evMetrics.isEvInverted ? (
-                        <div className="p-3.5 rounded-sm bg-rose-950/70 border border-rose-500/60 text-rose-200 space-y-1">
-                          <div className="font-mono text-[11px] font-bold text-rose-300 uppercase flex items-center gap-1.5">
-                            <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />
+                        <div className="p-3.5 rounded-md bg-bad/10 border border-bad/60 text-bad space-y-1">
+                          <div className="tabular-nums text-xs font-semibold text-bad flex items-center gap-1.5">
+                            <AlertTriangle className="w-3.5 h-3.5 text-bad" />
                             <span>EV INVERSION ALERT [{evMetrics.operator}]: STRICT ABSTENTION</span>
                           </div>
-                          <p className="font-sans text-xs text-rose-100 m-0 leading-relaxed">
+                          <p className="font-sans text-xs text-bad m-0 leading-relaxed">
                             Your calibrated 50:50 accuracy on {op} is {(evMetrics.empiricalAccuracy * 100).toFixed(1)}% (EV: {evMetrics.calibratedEvPerCall > 0 ? `+${evMetrics.calibratedEvPerCall}` : evMetrics.calibratedEvPerCall} marks/call). Continuous trap attraction exceeds the 75.2% breakeven horizon. Protocol: <strong>STRICT ABSTENTION</strong>.
                           </p>
                         </div>
                       ) : (
-                        <div className="p-3 rounded-sm font-mono text-xs border bg-[rgba(168,85,247,0.10)] border-[rgba(168,85,247,0.35)] text-[#d8b4fe] space-y-1">
+                        <div className="p-3 rounded-md tabular-nums text-xs border bg-iris/10 border-iris/40 text-iris space-y-1">
                           <div>
                             <strong>CALIBRATED 50:50 EV [{evMetrics.operator}]:</strong> {evMetrics.calibratedEvPerCall > 0 ? `+${evMetrics.calibratedEvPerCall}` : evMetrics.calibratedEvPerCall} marks/call (Naive: +0.67 marks).
                           </div>
-                          <div className="text-[11px] text-[#c4b5fd]">
+                          <div className="text-xs text-iris">
                             Protocol: <strong>{evMetrics.protocol}</strong> • Projected 15 Calls: {evMetrics.cumulativeEv15Calls > 0 ? `+${evMetrics.cumulativeEv15Calls}` : evMetrics.cumulativeEv15Calls} marks.
                           </div>
                         </div>
@@ -1089,15 +1089,15 @@ export default function PolicyRippleRadar() {
           })()}
 
           {/* Collapsible Section 1: Full Propagation Path Timeline */}
-          <div className="rounded-sm bg-[#041228] border border-[rgba(224,208,171,0.14)] overflow-hidden">
+          <div className="rounded-md bg-well border border-line overflow-hidden">
             <button
               type="button"
               onClick={() => setPathOpen(!pathOpen)}
-              className="w-full p-4 flex items-center justify-between text-left text-xs sm:text-sm font-semibold text-[#e0d0ab] hover:bg-[#071630] cursor-pointer transition-colors"
+              className="w-full p-4 flex items-center justify-between text-left text-xs sm:text-sm font-semibold text-gold hover:bg-panel cursor-pointer transition-colors"
             >
               <span className="flex items-center gap-2">
                 <span>View Full Chronological Propagation Vector</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#e0d0ab]/10 text-[#e0d0ab] border border-[#e0d0ab]/20">
+                <span className="text-xs tabular-nums px-2 py-0.5 rounded-md bg-gold/10 text-gold border border-line-strong">
                   {steps.length} Steps
                 </span>
               </span>
@@ -1117,25 +1117,25 @@ export default function PolicyRippleRadar() {
             </button>
 
             {pathOpen && (
-              <div className="p-4 pt-1 space-y-2 border-t border-[rgba(224,208,171,0.1)]">
+              <div className="p-4 pt-1 space-y-2 border-t border-line">
                 {steps.map((st, i) => (
                   <div
                     key={i}
                     onClick={() => handleSelectStep(i)}
-                    className={`p-3 rounded-sm flex items-start gap-3 cursor-pointer transition-colors ${
+                    className={`p-3 rounded-md flex items-start gap-3 cursor-pointer transition-colors ${
                       i === currentStepIndex
-                        ? 'bg-[#e0d0ab]/15 border border-[#e0d0ab]/50'
-                        : 'bg-[#071630]/60 hover:bg-[#071630] border border-transparent'
+                        ? 'bg-gold/15 border border-gold/60'
+                        : 'bg-panel hover:bg-panel border border-transparent'
                     }`}
                   >
-                    <span className="font-mono text-xs font-bold text-[#e0d0ab] shrink-0 w-6 pt-0.5">
+                    <span className="tabular-nums text-xs font-semibold text-gold shrink-0 w-6 pt-0.5">
                       {i === 0 ? 'TRG' : String(i).padStart(2, '0')}
                     </span>
                     <div className="space-y-0.5 text-xs">
-                      <strong className={`block ${i === currentStepIndex ? 'text-[#e0d0ab]' : 'text-[#f4ecd8]'}`}>
+                      <strong className={`block ${i === currentStepIndex ? 'text-gold' : 'text-ink'}`}>
                         {st.ministry}
                       </strong>
-                      <p className="text-[#b5c1d1] leading-relaxed">
+                      <p className="text-ink-2 leading-relaxed">
                         {st.action}
                       </p>
                     </div>
@@ -1146,15 +1146,15 @@ export default function PolicyRippleRadar() {
           </div>
 
           {/* Collapsible Section 2: Compendium References */}
-          <div className="rounded-sm bg-[#041228] border border-[rgba(224,208,171,0.14)] overflow-hidden">
+          <div className="rounded-md bg-well border border-line overflow-hidden">
             <button
               type="button"
               onClick={() => setRefsOpen(!refsOpen)}
-              className="w-full p-4 flex items-center justify-between text-left text-xs sm:text-sm font-semibold text-[#e0d0ab] hover:bg-[#071630] cursor-pointer transition-colors"
+              className="w-full p-4 flex items-center justify-between text-left text-xs sm:text-sm font-semibold text-gold hover:bg-panel cursor-pointer transition-colors"
             >
               <span className="flex items-center gap-2">
                 <span>Associated PIB Compendium Dossiers</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[rgba(1,148,168,0.15)] text-[#0194a8] border border-[rgba(1,148,168,0.3)]">
+                <span className="text-xs tabular-nums px-2 py-0.5 rounded-md bg-teal/15 text-cyan border border-cyan/40">
                   {currentChain.linked_dispatches.length} Sources
                 </span>
               </span>
@@ -1174,15 +1174,15 @@ export default function PolicyRippleRadar() {
             </button>
 
             {refsOpen && (
-              <div className="p-4 pt-1 space-y-2 border-t border-[rgba(224,208,171,0.1)] text-xs">
-                <p className="text-[#8fa2bd] text-[11px] pb-1">
+              <div className="p-4 pt-1 space-y-2 border-t border-line text-xs">
+                <p className="text-ink-3 text-xs pb-1">
                   Primary source releases filed in the 2026 Master Chronicle grounding this ripple chain:
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {currentChain.linked_dispatches.map((ref, i) => (
                     <div
                       key={i}
-                      className="p-2.5 rounded-sm bg-[#071630] border border-[rgba(224,208,171,0.12)] text-[#e8e0cf] font-mono text-[11px]"
+                      className="p-2.5 rounded-md bg-panel border border-line text-ink tabular-nums text-xs"
                     >
                       {ref}
                     </div>
@@ -1201,23 +1201,23 @@ export default function PolicyRippleRadar() {
         <div className="space-y-6">
           {/* Header intro */}
           <div className="space-y-1">
-            <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#f4ecd8]">
+            <h3 className="text-xl sm:text-2xl font-serif font-medium text-ink">
               Know the Authority Behind the Action
             </h3>
-            <p className="text-xs sm:text-sm text-[#b5c1d1] leading-relaxed max-w-3xl">
+            <p className="text-xs sm:text-sm text-ink-2 leading-relaxed max-w-3xl">
               UPSC Prelims repeatedly tests whether an entity is a <strong>Constitutional organ</strong>, a <strong>Statutory regulator</strong>, an <strong>Executive division</strong>, or a <strong>Registered society</strong>. Use this matrix to instantly eliminate institutional swap traps.
             </p>
           </div>
 
           {/* Search & Tier Filter Bar */}
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 p-4 rounded-sm bg-[#041228] border border-[rgba(224,208,171,0.14)]">
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 p-4 rounded-md bg-well border border-line">
             <div className="sm:col-span-8 relative">
               <input
                 type="search"
                 value={entitySearch}
                 onChange={(e) => setEntitySearch(e.target.value)}
                 placeholder="Search authority name, parent Act, or trap keyword (e.g. 'Article 324', 'SEBI', 'ISM')..."
-                className="w-full py-2.5 px-3 rounded-sm bg-[#071630] border border-[rgba(224,208,171,0.2)] text-xs sm:text-sm text-[#f4ecd8] focus:outline-none focus:border-[#e0d0ab]"
+                className="w-full py-2.5 px-3 rounded-md bg-panel border border-line-strong text-xs sm:text-sm text-ink focus:outline-none focus:border-gold"
               />
             </div>
 
@@ -1225,7 +1225,7 @@ export default function PolicyRippleRadar() {
               <select
                 value={tierFilter}
                 onChange={(e) => setTierFilter(e.target.value)}
-                className="w-full py-2.5 px-3 rounded-sm bg-[#071630] border border-[rgba(224,208,171,0.2)] text-xs sm:text-sm text-[#f4ecd8] focus:outline-none focus:border-[#e0d0ab] cursor-pointer"
+                className="w-full py-2.5 px-3 rounded-md bg-panel border border-line-strong text-xs sm:text-sm text-ink focus:outline-none focus:border-gold cursor-pointer"
               >
                 <option value="all">All 5 Legal Tiers</option>
                 {TIERS.map((t, i) => (
@@ -1239,15 +1239,15 @@ export default function PolicyRippleRadar() {
 
           {/* Entity Grid: Left List + Right Detail with 5-Tier Ladder */}
           {filteredEntities.length === 0 ? (
-            <div className="p-10 rounded-sm bg-[#041228] border border-[rgba(224,208,171,0.14)] text-center space-y-3">
-              <p className="text-sm text-[#b5c1d1]">No authorities match your query.</p>
+            <div className="p-10 rounded-md bg-well border border-line text-center space-y-3">
+              <p className="text-sm text-ink-2">No authorities match your query.</p>
               <button
                 type="button"
                 onClick={() => {
                   setEntitySearch('');
                   setTierFilter('all');
                 }}
-                className="text-xs text-[#0194a8] hover:text-[#e0d0ab] underline cursor-pointer font-medium"
+                className="text-xs text-cyan hover:text-gold underline cursor-pointer font-medium"
               >
                 Reset Search Filters
               </button>
@@ -1256,7 +1256,7 @@ export default function PolicyRippleRadar() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               {/* Left Column: Authority Selector List (Cols 1-5) */}
               <div className="lg:col-span-5 space-y-2 max-h-[580px] overflow-y-auto pr-1">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-[#8fa2bd] block pb-1">
+                <span className="text-xs tabular-nums text-ink-3 block pb-1">
                   Showing {filteredEntities.length} Authorities
                 </span>
                 {filteredEntities.map((ent) => {
@@ -1266,21 +1266,21 @@ export default function PolicyRippleRadar() {
                       key={ent.authority}
                       type="button"
                       onClick={() => setEntityAuthority(ent.authority)}
-                      className={`w-full p-3.5 rounded-sm text-left transition-all cursor-pointer border ${
+                      className={`w-full p-3.5 rounded-md text-left transition-all cursor-pointer border ${
                         isSelected
-                          ? 'bg-[#071630] border-[#e0d0ab] shadow-sm'
-                          : 'bg-[#041228] border-[rgba(224,208,171,0.12)] hover:border-[rgba(224,208,171,0.3)]'
+                          ? 'bg-panel border-gold'
+                          : 'bg-well border-line hover:border-line-strong'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <strong className={`text-xs sm:text-sm font-semibold truncate ${isSelected ? 'text-[#e0d0ab]' : 'text-[#f4ecd8]'}`}>
+                        <strong className={`text-xs sm:text-sm font-semibold truncate ${isSelected ? 'text-gold' : 'text-ink'}`}>
                           {ent.authority}
                         </strong>
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[rgba(11,61,120,0.5)] text-[#e0d0ab] shrink-0 font-bold">
+                        <span className="text-xs tabular-nums px-1.5 py-0.5 rounded-md bg-raised text-gold shrink-0 font-semibold">
                           Tier {ent.tier_number}
                         </span>
                       </div>
-                      <span className="text-[11px] text-[#8fa2bd] block pt-1">
+                      <span className="text-xs text-ink-3 block pt-1">
                         {ent.tier_name}
                       </span>
                     </button>
@@ -1290,24 +1290,24 @@ export default function PolicyRippleRadar() {
 
               {/* Right Column: Authority Dossier & 5-Tier Ladder (Cols 6-12) */}
               {selectedEntity ? (
-                <div className="lg:col-span-7 p-6 rounded-sm bg-[#041228] border border-[rgba(224,208,171,0.18)] space-y-5">
+                <div className="lg:col-span-7 p-6 rounded-md bg-well border border-line-strong space-y-5">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded-sm bg-[#e0d0ab]/10 text-[#e0d0ab] border border-[#e0d0ab]/30 text-[10px] font-mono uppercase font-bold">
+                    <span className="px-2 py-0.5 rounded-md bg-gold/10 text-gold border border-line-strong text-xs tabular-nums font-semibold">
                       Tier {selectedEntity.tier_number} · {selectedEntity.tier_name}
                     </span>
-                    <span className="text-[11px] font-mono text-[#8fa2bd]">
+                    <span className="text-xs tabular-nums text-ink-3">
                       {selectedEntity.appearances_count} Compendium Mentions
                     </span>
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#f4ecd8] pt-1">
+                  <h3 className="text-xl sm:text-2xl font-serif font-medium text-ink pt-1">
                     {selectedEntity.authority}
                   </h3>
                 </div>
 
                 {/* THE 5-TIER VERTICAL LADDER (Interactive visual ladder) */}
-                <div className="p-4 rounded-sm bg-[#071630] border border-[rgba(224,208,171,0.14)] space-y-2">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-[#0194a8] font-bold block pb-1">
+                <div className="p-4 rounded-md bg-panel border border-line space-y-2">
+                  <span className="text-xs tabular-nums text-cyan font-semibold block pb-1">
                     Constitutional & Legal Hierarchy
                   </span>
                   <div className="space-y-2">
@@ -1317,33 +1317,33 @@ export default function PolicyRippleRadar() {
                       return (
                         <div
                           key={tNum}
-                          className={`flex items-center gap-3 p-2 rounded-sm transition-all ${
+                          className={`flex items-center gap-3 p-2 rounded-md transition-all ${
                             isCurrentTier
-                              ? 'bg-[#e0d0ab]/15 border-l-2 border-[#e0d0ab]'
+                              ? 'bg-gold/15 border-l-2 border-gold'
                               : 'opacity-50'
                           }`}
                         >
                           <span
-                            className={`font-mono text-xs font-bold w-6 ${
-                              isCurrentTier ? 'text-[#e0d0ab]' : 'text-[#8fa2bd]'
+                            className={`tabular-nums text-xs font-semibold w-6 ${
+                              isCurrentTier ? 'text-gold' : 'text-ink-3'
                             }`}
                           >
                             T{tNum}
                           </span>
                           <span
-                            className={`h-1.5 rounded-sm transition-all ${
-                              isCurrentTier ? 'w-10 bg-[#e0d0ab]' : 'w-4 bg-[rgba(224,208,171,0.2)]'
+                            className={`h-1.5 rounded-md transition-all ${
+                              isCurrentTier ? 'w-10 bg-gold' : 'w-4 bg-gold/25'
                             }`}
                           />
                           <span
                             className={`text-xs ${
-                              isCurrentTier ? 'font-bold text-[#f4ecd8]' : 'text-[#8fa2bd]'
+                              isCurrentTier ? 'font-semibold text-ink' : 'text-ink-3'
                             }`}
                           >
                             {tName}
                           </span>
                           {isCurrentTier && (
-                            <span className="ml-auto text-[10px] font-mono text-[#e0d0ab] font-bold">
+                            <span className="ml-auto text-xs tabular-nums text-gold font-semibold">
                               ← ACTIVE
                             </span>
                           )}
@@ -1357,15 +1357,15 @@ export default function PolicyRippleRadar() {
                 {(selectedEntity.parent_ministry || selectedEntity.parent_statute_or_article) && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                     {selectedEntity.parent_ministry && (
-                      <div className="p-2.5 rounded-sm bg-[#071630] border border-[rgba(224,208,171,0.1)]">
-                        <span className="text-[10px] font-mono uppercase text-[#8fa2bd] block">Nodal Ministry</span>
-                        <span className="text-[#f4ecd8] font-medium">{selectedEntity.parent_ministry}</span>
+                      <div className="p-2.5 rounded-md bg-panel border border-line">
+                        <span className="text-xs tabular-nums text-ink-3 block">Nodal Ministry</span>
+                        <span className="text-ink font-medium">{selectedEntity.parent_ministry}</span>
                       </div>
                     )}
                     {selectedEntity.parent_statute_or_article && (
-                      <div className="p-2.5 rounded-sm bg-[#071630] border border-[rgba(224,208,171,0.1)]">
-                        <span className="text-[10px] font-mono uppercase text-[#8fa2bd] block">Parent Statute / Article</span>
-                        <span className="text-[#e0d0ab] font-mono font-semibold">{selectedEntity.parent_statute_or_article}</span>
+                      <div className="p-2.5 rounded-md bg-panel border border-line">
+                        <span className="text-xs tabular-nums text-ink-3 block">Parent Statute / Article</span>
+                        <span className="text-gold tabular-nums font-semibold">{selectedEntity.parent_statute_or_article}</span>
                       </div>
                     )}
                   </div>
@@ -1373,24 +1373,24 @@ export default function PolicyRippleRadar() {
 
                 {/* Legal Origin & Mandate */}
                 <div className="space-y-1.5">
-                  <h4 className="text-xs font-mono uppercase tracking-wider text-[#e0d0ab] font-bold">
+                  <h4 className="text-xs tabular-nums text-gold font-semibold">
                     Legal Origin & Constitutional Grounding
                   </h4>
-                  <p className="text-xs sm:text-sm text-[#b5c1d1] leading-relaxed p-3.5 rounded-sm bg-[#071630] border border-[rgba(224,208,171,0.1)]">
+                  <p className="text-xs sm:text-sm text-ink-2 leading-relaxed p-3.5 rounded-md bg-panel border border-line">
                     {selectedEntity.tier_description}
                   </p>
                 </div>
 
                 {/* Neutralized UPSC Trap */}
-                <div className="p-3.5 rounded-sm bg-red-950/20 border border-red-500/35 space-y-1.5 text-xs">
-                  <span className="text-red-400 font-bold block text-[11px] font-mono uppercase">
+                <div className="p-3.5 rounded-md bg-bad/10 border border-bad/40 space-y-1.5 text-xs">
+                  <span className="text-bad font-semibold block text-xs tabular-nums">
                     Examiner Trap Neutralized:
                   </span>
-                  <p className="text-red-200 text-xs leading-relaxed font-semibold">
+                  <p className="text-bad text-xs leading-relaxed font-semibold">
                     {selectedEntity.neutralized_trap}
                   </p>
                   {selectedEntity.trap_explanation && (
-                    <p className="text-red-300/80 text-[11px] leading-relaxed pt-1.5 border-t border-red-500/20">
+                    <p className="text-bad text-xs leading-relaxed pt-1.5 border-t border-bad/25">
                       {selectedEntity.trap_explanation}
                     </p>
                   )}

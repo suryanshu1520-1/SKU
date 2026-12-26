@@ -383,21 +383,21 @@ export default function Profile({
   const initialLetter = (localUserName || userEmail || 'C').charAt(0).toUpperCase();
 
   return (
-    <div className="w-full max-w-6xl mx-auto space-y-6 font-sans text-primary pb-20">
+    <div className="w-full max-w-6xl mx-auto space-y-6 font-sans text-ink pb-20">
       
       {/* ══════════════════════════════════════════════════════════════════
           1. COMPACT CANDIDATE DOSSIER & INTEGRATED TELEMETRY STRIP
           ══════════════════════════════════════════════════════════════════ */}
-      <div className="bg-[rgba(4,25,54,0.65)] backdrop-blur-md border border-[rgba(19,108,153,0.4)] rounded-xs overflow-hidden shadow-[0_8px_32px_-6px_rgba(0,0,0,0.45)]">
+      <div className="bg-panel border border-line rounded-md overflow-hidden shadow-pop">
         
         {/* Upper Identity Bar */}
-        <div className="p-5 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5 border-b border-[rgba(19,108,153,0.3)]">
+        <div className="p-5 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5 border-b border-line">
           <div className="flex items-center gap-4">
             
             {/* Monogram Seal */}
-            <div className="relative w-12 h-12 rounded-xs bg-[rgba(224,208,171,0.12)] border border-[rgba(224,208,171,0.4)] flex items-center justify-center text-[#e0d0ab] shadow-inner shrink-0">
-              <span className="font-serif font-bold text-lg">{initialLetter}</span>
-              <span className="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-[#34d399] border-2 border-[#041d40]" title="Active Candidate" />
+            <div className="relative w-12 h-12 rounded-md bg-gold/10 border border-gold/40 flex items-center justify-center text-gold shrink-0">
+              <span className="font-sans font-semibold text-lg">{initialLetter}</span>
+              <span className="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-cyan border-2 border-line" title="Active Candidate" />
             </div>
 
             {/* Name, Email & Tier Tag */}
@@ -410,7 +410,7 @@ export default function Profile({
                       type="text"
                       value={editNameValue}
                       onChange={(e) => setEditNameValue(e.target.value)}
-                      className="px-2 py-0.5 bg-[rgba(3,16,38,0.9)] border border-[#e0d0ab] rounded-xs text-sm font-serif font-bold text-[#e0d0ab] focus:outline-none"
+                      className="px-2 py-0.5 bg-panel border border-gold rounded-md text-sm font-sans font-semibold text-gold focus:outline-none"
                     />
                     <button
                       onClick={async () => {
@@ -426,14 +426,14 @@ export default function Profile({
                           setSavingName(false);
                         }
                       }}
-                      className="p-1 bg-[#e0d0ab] text-[#072e63] rounded-xs cursor-pointer hover:bg-white transition-colors"
+                      className="p-1 bg-gold text-on-gold rounded-md cursor-pointer hover:bg-ink transition-colors"
                       title="Save Name"
                     >
                       <Check className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => setEditingName(false)}
-                      className="p-1 bg-surface-elevated text-secondary rounded-xs cursor-pointer hover:text-white"
+                      className="p-1 bg-raised text-ink-2 rounded-md cursor-pointer hover:text-ink"
                       title="Cancel"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -441,7 +441,7 @@ export default function Profile({
                   </div>
                 ) : (
                   <div className="flex items-center gap-2">
-                    <h1 className="font-serif text-lg md:text-xl font-bold text-[#e8e0cf] tracking-tight">
+                    <h1 className="font-sans text-lg md:text-xl font-semibold text-ink tracking-tight">
                       {localUserName || 'Anonymous Candidate'}
                     </h1>
                     <button
@@ -450,7 +450,7 @@ export default function Profile({
                         setEditingName(true);
                         setTimeout(() => nameInputRef.current?.focus(), 50);
                       }}
-                      className="p-1 text-[#8fa2bd] hover:text-[#e0d0ab] transition-colors cursor-pointer"
+                      className="p-1 text-ink-3 hover:text-gold transition-colors cursor-pointer"
                       title="Edit display name"
                     >
                       <Pencil className="w-3.5 h-3.5" />
@@ -460,19 +460,19 @@ export default function Profile({
 
                 {/* Membership Badge */}
                 {isPro ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-sans font-semibold uppercase tracking-wider bg-[rgba(224,208,171,0.12)] border border-[rgba(224,208,171,0.35)] text-[#e0d0ab]">
-                    <Shield className="w-3 h-3 text-[#e0d0ab]" />
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-sans font-semibold bg-gold/10 border border-gold/40 text-gold">
+                    <Shield className="w-3 h-3 text-gold" />
                     Founders Club
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-sans font-medium uppercase tracking-wider bg-[rgba(19,108,153,0.2)] border border-[rgba(19,108,153,0.4)] text-[#8fa2bd]">
-                    <Award className="w-3 h-3 text-[#0194a8]" />
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-sans font-medium bg-raised/40 border border-line text-ink-3">
+                    <Award className="w-3 h-3 text-cyan" />
                     Candidate Ledger
                   </span>
                 )}
               </div>
 
-              <p className="text-[11.5px] font-mono text-[#8fa2bd] mt-0.5 truncate">{userEmail}</p>
+              <p className="text-xs tabular-nums text-ink-3 mt-0.5 truncate">{userEmail}</p>
             </div>
           </div>
 
@@ -484,10 +484,10 @@ export default function Profile({
                 onClick={() => setShowDossierModal(true)}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-sans font-medium transition-colors cursor-pointer bg-[rgba(224,208,171,0.12)] border-[rgba(224,208,171,0.35)] text-[#e0d0ab] hover:bg-[#e0d0ab] hover:text-[#072e63] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e0d0ab]"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-sans font-medium transition-colors cursor-pointer bg-gold/10 border-gold/40 text-gold hover:bg-gold hover:text-on-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                 title="Preview your live Candidate Dossier as seen on the leaderboard"
               >
-                <Shield className="w-3.5 h-3.5 text-[#e0d0ab]" />
+                <Shield className="w-3.5 h-3.5 text-gold" />
                 <span>Preview Dossier</span>
               </motion.button>
             )}
@@ -498,14 +498,14 @@ export default function Profile({
               disabled={savingVisibility}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-sans font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e0d0ab] ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-sans font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
                 isPublic
-                  ? 'bg-[rgba(52,211,153,0.1)] border-[rgba(52,211,153,0.4)] text-[#34d399] hover:bg-[rgba(52,211,153,0.2)]'
-                  : 'bg-[rgba(11,61,120,0.25)] border-[rgba(19,108,153,0.4)] text-[#8fa2bd] hover:text-[#e8e0cf]'
+                  ? 'bg-cyan/10 border-cyan/40 text-cyan hover:bg-cyan/25'
+                  : 'bg-raised border-line text-ink-3 hover:text-ink'
               }`}
               title="Toggle public visibility on the cohort leaderboard"
             >
-              {isPublic ? <Eye className="w-3.5 h-3.5 text-[#34d399]" /> : <EyeOff className="w-3.5 h-3.5" />}
+              {isPublic ? <Eye className="w-3.5 h-3.5 text-cyan" /> : <EyeOff className="w-3.5 h-3.5" />}
               <span>{isPublic ? 'Public Dossier' : 'Private Mode'}</span>
             </motion.button>
 
@@ -515,10 +515,10 @@ export default function Profile({
               disabled={history.length === 0 || loadingTier}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-sans font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e0d0ab] ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-sans font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
                 isPro
-                  ? 'bg-[rgba(224,208,171,0.1)] border-[rgba(224,208,171,0.35)] text-[#e0d0ab] hover:bg-[#e0d0ab] hover:text-[#072e63]'
-                  : 'bg-[rgba(11,61,120,0.25)] border-[rgba(19,108,153,0.4)] text-[#8fa2bd] hover:text-[#e8e0cf]'
+                  ? 'bg-gold/10 border-gold/40 text-gold hover:bg-gold hover:text-on-gold'
+                  : 'bg-raised border-line text-ink-3 hover:text-ink'
               }`}
               title={isPro ? 'Export complete assessment history to CSV' : 'Export CSV (Founders Tier)'}
             >
@@ -531,7 +531,7 @@ export default function Profile({
               onClick={onLogout}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[rgba(225,78,78,0.12)] hover:bg-[rgba(225,78,78,0.22)] border border-[rgba(225,78,78,0.35)] text-[#e14e4e] rounded-md text-xs font-sans font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e14e4e]"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-bad/10 hover:bg-bad/25 border border-bad/40 text-bad rounded-md text-xs font-sans font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bad"
               title="Sign out of current workstation session"
             >
               <LogOut className="w-3.5 h-3.5" />
@@ -541,60 +541,60 @@ export default function Profile({
         </div>
 
         {/* Integrated 4-Metric Telemetry Ribbon */}
-        <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-y md:divide-y-0 divide-[rgba(19,108,153,0.25)] bg-[rgba(3,16,38,0.4)]">
+        <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-y md:divide-y-0 divide-line bg-panel/60">
           
           {/* Total Assessments */}
           <div className="p-4 flex flex-col justify-between">
-            <div className="flex items-center justify-between text-[#8fa2bd] text-xs font-sans font-semibold uppercase tracking-wider">
+            <div className="flex items-center justify-between text-ink-3 text-xs font-sans font-semibold">
               <span>Assessments</span>
-              <Layers className="w-3.5 h-3.5 text-[#0194a8]" />
+              <Layers className="w-3.5 h-3.5 text-cyan" />
             </div>
             <div className="mt-2">
-              <span className="font-serif text-2xl font-bold text-[#e0d0ab]">{totalAttempts}</span>
-              <p className="text-xs font-sans text-[#8fa2bd] mt-0.5">Processed sessions</p>
+              <span className="font-serif text-2xl font-medium text-gold">{totalAttempts}</span>
+              <p className="text-xs font-sans text-ink-3 mt-0.5">Processed sessions</p>
             </div>
           </div>
 
           {/* Mean Accuracy */}
           <div className="p-4 flex flex-col justify-between">
-            <div className="flex items-center justify-between text-[#8fa2bd] text-xs font-sans font-semibold uppercase tracking-wider">
+            <div className="flex items-center justify-between text-ink-3 text-xs font-sans font-semibold">
               <span>Cohort Accuracy</span>
-              <TrendingUp className="w-3.5 h-3.5 text-[#34d399]" />
+              <TrendingUp className="w-3.5 h-3.5 text-cyan" />
             </div>
             <div className="mt-2">
-              <span className={`font-serif text-2xl font-bold ${averageAccuracy >= 70 ? 'text-[#34d399]' : 'text-[#0194a8]'}`}>
+              <span className={`font-serif text-2xl font-medium ${averageAccuracy >= 70 ? 'text-cyan' : 'text-cyan'}`}>
                 {averageAccuracy}%
               </span>
-              <p className="text-xs font-sans text-[#8fa2bd] mt-0.5">All-time aggregate</p>
+              <p className="text-xs font-sans text-ink-3 mt-0.5">All-time aggregate</p>
             </div>
           </div>
 
           {/* Peak Score */}
           <div className="p-4 flex flex-col justify-between">
-            <div className="flex items-center justify-between text-[#8fa2bd] text-xs font-sans font-semibold uppercase tracking-wider">
+            <div className="flex items-center justify-between text-ink-3 text-xs font-sans font-semibold">
               <span>Peak Single Test</span>
-              <Target className="w-3.5 h-3.5 text-[#e0d0ab]" />
+              <Target className="w-3.5 h-3.5 text-gold" />
             </div>
             <div className="mt-2">
               <div className="flex items-baseline gap-1">
-                <span className="font-serif text-2xl font-bold text-[#e0d0ab]">{bestScore}</span>
-                <span className="text-xs font-sans text-[#8fa2bd]">/ 25</span>
+                <span className="font-serif text-2xl font-medium text-gold">{bestScore}</span>
+                <span className="text-xs font-sans text-ink-3">/ 25</span>
               </div>
-              <p className="text-xs font-sans text-[#8fa2bd] mt-0.5">Highest single test</p>
+              <p className="text-xs font-sans text-ink-3 mt-0.5">Highest single test</p>
             </div>
           </div>
 
           {/* Recent Momentum */}
           <div className="p-4 flex flex-col justify-between">
-            <div className="flex items-center justify-between text-[#8fa2bd] text-xs font-sans font-semibold uppercase tracking-wider">
+            <div className="flex items-center justify-between text-ink-3 text-xs font-sans font-semibold">
               <span>Momentum</span>
-              <Sparkles className="w-3.5 h-3.5 text-[#e0d0ab]" />
+              <Sparkles className="w-3.5 h-3.5 text-gold" />
             </div>
             <div className="mt-2">
-              <span className={`font-serif text-xl font-bold ${trajectoryTrend.positive ? 'text-[#34d399]' : 'text-[#e14e4e]'}`}>
+              <span className={`font-sans text-xl font-semibold ${trajectoryTrend.positive ? 'text-cyan' : 'text-bad'}`}>
                 {trajectoryTrend.label}
               </span>
-              <p className="text-xs font-sans text-[#8fa2bd] mt-0.5">Last 3 tests vs mean</p>
+              <p className="text-xs font-sans text-ink-3 mt-0.5">Last 3 tests vs mean</p>
             </div>
           </div>
 
@@ -603,23 +603,23 @@ export default function Profile({
 
       {/* ── Candidate Track & Calibration Dossier ── */}
       {candidatePreferences && (
-        <div className="mb-6 p-5 md:p-6 bg-gradient-to-br from-[rgba(4,25,54,0.85)] via-[rgba(7,36,75,0.7)] to-[rgba(4,25,54,0.9)] border border-[rgba(19,108,153,0.45)] rounded-md shadow-xl backdrop-blur-xl font-sans">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[rgba(19,108,153,0.3)] pb-4 mb-5">
+        <div className="mb-6 p-5 md:p-6 bg-gradient-to-br from-panel/80 via-raised/80 to-panel border border-line rounded-md shadow-pop font-sans">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-line pb-4 mb-5">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-md bg-[rgba(224,208,171,0.15)] border border-[rgba(224,208,171,0.35)] text-[#e0d0ab]">
+              <div className="p-2.5 rounded-md bg-gold/15 border border-gold/40 text-gold">
                 <Compass className="w-5 h-5" />
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs font-sans uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-md bg-[#e0d0ab] text-[#072e63]">
+                  <span className="text-xs font-sans font-semibold px-2.5 py-0.5 rounded-md bg-gold text-on-gold">
                     Candidate Track Dossier
                   </span>
-                  <span className="text-xs font-sans text-[#34d399] font-medium flex items-center gap-1.5">
+                  <span className="text-xs font-sans text-cyan font-medium flex items-center gap-1.5">
                     <Clock className="w-3.5 h-3.5" />
-                    <span className="font-mono tabular-nums font-bold">{calculateExamCountdown(candidatePreferences.targetYear).daysRemaining}</span> Days to {calculateExamCountdown(candidatePreferences.targetYear).label}
+                    <span className="tabular-nums font-semibold">{calculateExamCountdown(candidatePreferences.targetYear).daysRemaining}</span> Days to {calculateExamCountdown(candidatePreferences.targetYear).label}
                   </span>
                 </div>
-                <h3 className="font-serif text-lg font-bold text-white mt-1">
+                <h3 className="font-sans text-lg font-semibold text-ink mt-1">
                   Active Battle Station Calibration
                 </h3>
               </div>
@@ -630,7 +630,7 @@ export default function Profile({
                 onClick={onRecalibrateTrack}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[rgba(3,18,42,0.8)] hover:bg-[#e0d0ab] text-[#e0d0ab] hover:text-[#072e63] border border-[rgba(19,108,153,0.4)] hover:border-[#e0d0ab] rounded-md text-xs font-sans font-bold uppercase tracking-wider transition-colors cursor-pointer self-start lg:self-auto shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e0d0ab]"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-well hover:bg-gold text-gold hover:text-on-gold border border-line hover:border-gold rounded-md text-xs font-sans font-semibold transition-colors cursor-pointer self-start lg:self-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                 title="Recalibrate candidate persona, optional subject, target year, and daily cadence"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -641,31 +641,31 @@ export default function Profile({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* 1. Target & Stage */}
-            <div className="p-4 bg-[rgba(3,18,42,0.6)] border border-[rgba(19,108,153,0.25)] rounded-md space-y-1">
-              <span className="text-xs font-sans text-[#8fa2bd] uppercase tracking-wider block font-medium">Target Horizon</span>
-              <p className="text-sm font-serif font-bold text-[#e0d0ab]">{calculateExamCountdown(candidatePreferences.targetYear).label}</p>
-              <p className="text-xs font-sans text-[#8fa2bd] capitalize">
+            <div className="p-4 bg-well border border-line rounded-md space-y-1">
+              <span className="text-xs font-sans text-ink-3 block font-medium">Target Horizon</span>
+              <p className="text-sm font-sans font-semibold text-gold">{calculateExamCountdown(candidatePreferences.targetYear).label}</p>
+              <p className="text-xs font-sans text-ink-3 capitalize">
                 {candidatePreferences.aspirantPersona ? candidatePreferences.aspirantPersona.replace('-', ' ') : 'Candidate'} &bull; {candidatePreferences.attemptStage ? candidatePreferences.attemptStage.replace('-', ' ') : 'Attempt 1'}
               </p>
             </div>
 
             {/* 2. Optional Subject */}
-            <div className="p-4 bg-[rgba(3,18,42,0.6)] border border-[rgba(19,108,153,0.25)] rounded-md space-y-1">
-              <span className="text-xs font-sans text-[#8fa2bd] uppercase tracking-wider block font-medium">Optional Subject (500 M)</span>
-              <p className="text-sm font-serif font-bold text-white truncate">
+            <div className="p-4 bg-well border border-line rounded-md space-y-1">
+              <span className="text-xs font-sans text-ink-3 block font-medium">Optional Subject (500 M)</span>
+              <p className="text-sm font-sans font-semibold text-ink truncate">
                 {getOptionalSubject(candidatePreferences.optionalSubject)?.name || candidatePreferences.optionalSubject.toUpperCase()}
               </p>
-              <p className="text-xs font-sans text-[#34d399] capitalize">
+              <p className="text-xs font-sans text-cyan capitalize">
                 {candidatePreferences.optionalStage ? candidatePreferences.optionalStage.replace(/-/g, ' ') : 'In Progress'}
               </p>
             </div>
 
             {/* 3. Focus GS Pillars */}
-            <div className="p-4 bg-[rgba(3,18,42,0.6)] border border-[rgba(19,108,153,0.25)] rounded-md space-y-1">
-              <span className="text-xs font-sans text-[#8fa2bd] uppercase tracking-wider block font-medium">Priority Pillars</span>
+            <div className="p-4 bg-well border border-line rounded-md space-y-1">
+              <span className="text-xs font-sans text-ink-3 block font-medium">Priority Pillars</span>
               <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
                 {candidatePreferences.focusPillars?.map((p) => (
-                  <span key={p} className="px-2 py-0.5 rounded-md bg-[rgba(11,61,120,0.4)] border border-[rgba(19,108,153,0.35)] text-xs font-sans text-[#e0d0ab] font-bold uppercase">
+                  <span key={p} className="px-2 py-0.5 rounded-md bg-raised border border-line text-xs font-sans text-gold font-semibold">
                     {p}
                   </span>
                 ))}
@@ -673,12 +673,12 @@ export default function Profile({
             </div>
 
             {/* 4. Daily Cadence */}
-            <div className="p-4 bg-[rgba(3,18,42,0.6)] border border-[rgba(19,108,153,0.25)] rounded-md space-y-1">
-              <span className="text-xs font-sans text-[#8fa2bd] uppercase tracking-wider block font-medium">Operating Cadence</span>
-              <p className="text-sm font-serif font-bold text-[#34d399]">
+            <div className="p-4 bg-well border border-line rounded-md space-y-1">
+              <span className="text-xs font-sans text-ink-3 block font-medium">Operating Cadence</span>
+              <p className="text-sm font-sans font-semibold text-cyan">
                 {candidatePreferences.dailyMcqTarget} MCQs / day
               </p>
-              <p className="text-xs font-sans text-[#8fa2bd]">
+              <p className="text-xs font-sans text-ink-3">
                 {candidatePreferences.dailyReadingMins} mins intelligence reading
               </p>
             </div>
@@ -695,16 +695,16 @@ export default function Profile({
         <div className="lg:col-span-5 flex flex-col gap-6">
           
           {/* Accuracy Trajectory Area Chart */}
-          <div className="p-5 bg-[rgba(4,25,54,0.6)] backdrop-blur-md border border-[rgba(19,108,153,0.4)] rounded-xs flex-1 flex flex-col justify-between shadow-md">
+          <div className="p-5 bg-panel border border-line rounded-md flex-1 flex flex-col justify-between shadow-pop">
             <div>
-              <div className="flex items-center justify-between mb-3 border-b border-[rgba(19,108,153,0.3)] pb-2.5">
+              <div className="flex items-center justify-between mb-3 border-b border-line pb-2.5">
                 <div className="flex items-center gap-2">
-                  <Activity className="w-4 h-4 text-[#0194a8]" />
-                  <h3 className="font-serif text-xs uppercase tracking-wider font-bold text-[#e0d0ab]">
+                  <Activity className="w-4 h-4 text-cyan" />
+                  <h3 className="font-sans text-xs font-semibold text-gold">
                     Accuracy Trajectory
                   </h3>
                 </div>
-                <span className="text-[9.5px] font-mono px-1.5 py-0.5 rounded-xs bg-[rgba(1,148,168,0.15)] border border-[rgba(1,148,168,0.35)] text-[#0194a8]">
+                <span className="text-xs tabular-nums px-1.5 py-0.5 rounded-md bg-teal/15 border border-cyan/40 text-cyan">
                   Target: 80%
                 </span>
               </div>
@@ -754,40 +754,40 @@ export default function Profile({
                   </ResponsiveContainer>
                 </div>
               ) : (
-                <div className="h-44 flex flex-col items-center justify-center text-center p-4 text-[#8fa2bd]">
-                  <Activity className="w-8 h-8 text-[rgba(19,108,153,0.5)] mb-2 animate-pulse" />
-                  <p className="text-xs font-mono">Telemetry Requires &ge; 2 Assessment Sessions</p>
+                <div className="h-44 flex flex-col items-center justify-center text-center p-4 text-ink-3">
+                  <Activity className="w-8 h-8 text-ink-3 mb-2 animate-pulse" />
+                  <p className="text-xs tabular-nums">Telemetry Requires &ge; 2 Assessment Sessions</p>
                 </div>
               )}
             </div>
 
             {/* Precision Spectrum Ribbon */}
-            <div className="mt-4 pt-3 border-t border-[rgba(19,108,153,0.25)] space-y-2">
-              <div className="flex items-center justify-between text-[10px] font-mono text-[#8fa2bd]">
+            <div className="mt-4 pt-3 border-t border-line space-y-2">
+              <div className="flex items-center justify-between text-xs tabular-nums text-ink-3">
                 <span>PRECISION SPECTRUM</span>
                 <span>{history.length} Logs</span>
               </div>
-              <div className="w-full h-2 rounded-xs overflow-hidden flex bg-[rgba(3,16,38,0.8)] border border-[rgba(19,108,153,0.3)]">
+              <div className="w-full h-2 rounded-md overflow-hidden flex bg-panel border border-line">
                 <div
                   style={{ width: `${precisionDistribution.high}%` }}
-                  className="bg-[#34d399] transition-all duration-500"
+                  className="bg-cyan transition-all duration-500"
                   title={`High Accuracy (≥70%): ${precisionDistribution.high}%`}
                 />
                 <div
                   style={{ width: `${precisionDistribution.moderate}%` }}
-                  className="bg-[#0194a8] transition-all duration-500"
+                  className="bg-teal transition-all duration-500"
                   title={`Moderate (40-69%): ${precisionDistribution.moderate}%`}
                 />
                 <div
                   style={{ width: `${precisionDistribution.review}%` }}
-                  className="bg-[#e14e4e] transition-all duration-500"
+                  className="bg-bad transition-all duration-500"
                   title={`Needs Review (<40%): ${precisionDistribution.review}%`}
                 />
               </div>
-              <div className="flex items-center justify-between text-[9px] font-mono text-[#8fa2bd]">
-                <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-[#34d399]" /> ≥70%</span>
-                <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-[#0194a8]" /> 40–69%</span>
-                <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-[#e14e4e]" /> &lt;40%</span>
+              <div className="flex items-center justify-between text-xs tabular-nums text-ink-3">
+                <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-cyan" /> ≥70%</span>
+                <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-teal" /> 40–69%</span>
+                <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-bad" /> &lt;40%</span>
               </div>
             </div>
 
@@ -796,34 +796,34 @@ export default function Profile({
         </div>
 
         {/* Right Column: Saved Intelligence & Dispatches (7 cols) */}
-        <div className="lg:col-span-7 bg-[rgba(4,25,54,0.6)] backdrop-blur-md border border-[rgba(19,108,153,0.4)] rounded-xs p-5 flex flex-col justify-between shadow-md">
+        <div className="lg:col-span-7 bg-panel border border-line rounded-md p-5 flex flex-col justify-between shadow-pop">
           <div>
             {/* Header & Segmented Pill */}
-            <div className="flex items-center justify-between gap-3 border-b border-[rgba(19,108,153,0.3)] pb-3 mb-4">
+            <div className="flex items-center justify-between gap-3 border-b border-line pb-3 mb-4">
               <div className="flex items-center gap-2">
-                <Bookmark className="w-4 h-4 text-[#e0d0ab]" />
-                <h3 className="font-serif text-xs uppercase tracking-wider font-bold text-[#e0d0ab]">
+                <Bookmark className="w-4 h-4 text-gold" />
+                <h3 className="font-sans text-xs font-semibold text-gold">
                   Saved Vault
                 </h3>
               </div>
 
-              <div className="flex items-center p-0.5 bg-[rgba(3,16,38,0.8)] border border-[rgba(19,108,153,0.4)] rounded-xs font-mono text-[10px]">
+              <div className="flex items-center p-0.5 bg-panel border border-line rounded-md tabular-nums text-xs">
                 <button
                   onClick={() => setViewMode('insights')}
-                  className={`px-2.5 py-1 rounded-xs transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${
                     viewMode === 'insights'
-                      ? 'bg-[#e0d0ab] text-[#072e63] font-bold shadow-xs'
-                      : 'text-[#8fa2bd] hover:text-[#e8e0cf]'
+                      ? 'bg-gold text-on-gold font-semibold'
+                      : 'text-ink-3 hover:text-ink'
                   }`}
                 >
                   Insights ({savedInsights.length})
                 </button>
                 <button
                   onClick={() => setViewMode('articles')}
-                  className={`px-2.5 py-1 rounded-xs transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${
                     viewMode === 'articles'
-                      ? 'bg-[#e0d0ab] text-[#072e63] font-bold shadow-xs'
-                      : 'text-[#8fa2bd] hover:text-[#e8e0cf]'
+                      ? 'bg-gold text-on-gold font-semibold'
+                      : 'text-ink-3 hover:text-ink'
                   }`}
                 >
                   Dispatches ({savedArticles.length})
@@ -835,8 +835,8 @@ export default function Profile({
             {viewMode === 'insights' && (
               <div>
                 {loadingSaved ? (
-                  <div className="py-12 flex items-center justify-center text-[#8fa2bd] font-mono text-xs">
-                    <Loader2 className="w-4 h-4 animate-spin text-[#0194a8] mr-2" />
+                  <div className="py-12 flex items-center justify-center text-ink-3 tabular-nums text-xs">
+                    <Loader2 className="w-4 h-4 animate-spin text-cyan mr-2" />
                     <span>Retrieving conceptual flashcards...</span>
                   </div>
                 ) : savedInsights.length === 0 ? (
@@ -854,17 +854,17 @@ export default function Profile({
                       return (
                         <div
                           key={insight.id}
-                          className="bg-[rgba(11,61,120,0.2)] border border-[rgba(19,108,153,0.35)] hover:border-[#0194a8]/60 rounded-xs p-3.5 transition-all"
+                          className="bg-raised/40 border border-line hover:border-cyan/60 rounded-md p-3.5 transition-all"
                         >
                           <div
                             onClick={() => setExpandedInsightId(isExpanded ? null : insight.id)}
                             className="cursor-pointer space-y-1.5"
                           >
-                            <div className="flex items-center justify-between text-[10px] font-mono text-[#8fa2bd]">
-                              <span className="text-[#0194a8]">CONCEPT FLASHCARD</span>
+                            <div className="flex items-center justify-between text-xs tabular-nums text-ink-3">
+                              <span className="text-cyan">CONCEPT FLASHCARD</span>
                               <span>{formatDate(insight.created_at)}</span>
                             </div>
-                            <p className="text-xs font-serif text-[#e8e0cf] line-clamp-2 leading-relaxed">
+                            <p className="text-xs font-serif text-ink line-clamp-2 leading-relaxed">
                               {insight.question_text}
                             </p>
                           </div>
@@ -875,17 +875,17 @@ export default function Profile({
                                 initial={{ height: 0, opacity: 0 }}
                                 animate={{ height: 'auto', opacity: 1 }}
                                 exit={{ height: 0, opacity: 0 }}
-                                className="overflow-hidden pt-3 mt-3 border-t border-[rgba(19,108,153,0.3)]"
+                                className="overflow-hidden pt-3 mt-3 border-t border-line"
                               >
                                 <ConceptInsightRenderer content={insight.insight_text} showBadges={true} />
                               </motion.div>
                             )}
                           </AnimatePresence>
 
-                          <div className="flex items-center justify-between pt-2.5 mt-2.5 border-t border-[rgba(19,108,153,0.25)] text-xs font-mono">
+                          <div className="flex items-center justify-between pt-2.5 mt-2.5 border-t border-line text-xs tabular-nums">
                             <button
                               onClick={() => setExpandedInsightId(isExpanded ? null : insight.id)}
-                              className="text-[#0194a8] hover:text-[#e0d0ab] flex items-center gap-1 transition-colors cursor-pointer text-[11px]"
+                              className="text-cyan hover:text-gold flex items-center gap-1 transition-colors cursor-pointer text-xs"
                             >
                               <span>{isExpanded ? 'Collapse' : 'Read Full Insight'}</span>
                               <ChevronRight className={`w-3 h-3 transition-transform ${isExpanded ? 'rotate-90' : ''}`} />
@@ -893,7 +893,7 @@ export default function Profile({
                             <button
                               onClick={() => deleteBookmark(insight.id)}
                               disabled={isDeleting}
-                              className="text-[#8fa2bd] hover:text-[#e14e4e] transition-colors p-1 cursor-pointer"
+                              className="text-ink-3 hover:text-bad transition-colors p-1 cursor-pointer"
                               title="Delete bookmark"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -911,8 +911,8 @@ export default function Profile({
             {viewMode === 'articles' && (
               <div>
                 {loadingArticles ? (
-                  <div className="py-12 flex items-center justify-center text-[#8fa2bd] font-mono text-xs">
-                    <Loader2 className="w-4 h-4 animate-spin text-[#0194a8] mr-2" />
+                  <div className="py-12 flex items-center justify-center text-ink-3 tabular-nums text-xs">
+                    <Loader2 className="w-4 h-4 animate-spin text-cyan mr-2" />
                     <span>Retrieving saved dispatches...</span>
                   </div>
                 ) : savedArticles.length === 0 ? (
@@ -930,27 +930,27 @@ export default function Profile({
                       return (
                         <div
                           key={saved.id}
-                          className="bg-[rgba(11,61,120,0.2)] border border-[rgba(19,108,153,0.35)] hover:border-[#0194a8]/60 rounded-xs p-3.5 transition-all flex flex-col justify-between"
+                          className="bg-raised/40 border border-line hover:border-cyan/60 rounded-md p-3.5 transition-all flex flex-col justify-between"
                         >
                           <div className="space-y-1.5">
-                            <div className="flex items-center gap-2 flex-wrap text-[9.5px] font-mono">
-                              <span className="px-1.5 py-0.2 rounded-xs bg-[rgba(224,208,171,0.12)] border border-[rgba(224,208,171,0.35)] text-[#e0d0ab]">
+                            <div className="flex items-center gap-2 flex-wrap text-xs tabular-nums">
+                              <span className="px-1.5 py-0.2 rounded-md bg-gold/10 border border-gold/40 text-gold">
                                 {article.ministry}
                               </span>
-                              <span className="text-[#8fa2bd]">{article.source}</span>
+                              <span className="text-ink-3">{article.source}</span>
                             </div>
-                            <h4 className="font-serif text-xs font-bold text-[#e8e0cf] leading-snug line-clamp-2">
+                            <h4 className="font-sans text-xs font-semibold text-ink leading-snug line-clamp-2">
                               {article.headline}
                             </h4>
                           </div>
 
-                          <div className="flex items-center justify-between pt-2.5 mt-2.5 border-t border-[rgba(19,108,153,0.25)] text-xs font-mono">
+                          <div className="flex items-center justify-between pt-2.5 mt-2.5 border-t border-line text-xs tabular-nums">
                             {article.url ? (
                               <a
                                 href={article.url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-[#0194a8] hover:text-[#e0d0ab] flex items-center gap-1 cursor-pointer text-[11px]"
+                                className="text-cyan hover:text-gold flex items-center gap-1 cursor-pointer text-xs"
                               >
                                 <span>Gov Source</span>
                                 <ExternalLink className="w-3 h-3" />
@@ -960,7 +960,7 @@ export default function Profile({
                             <button
                               onClick={() => removeSavedArticle(saved.id)}
                               disabled={isRemoving}
-                              className="text-[#8fa2bd] hover:text-[#e14e4e] transition-colors p-1 cursor-pointer"
+                              className="text-ink-3 hover:text-bad transition-colors p-1 cursor-pointer"
                               title="Remove dispatch"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -982,16 +982,16 @@ export default function Profile({
       {/* ══════════════════════════════════════════════════════════════════
           3. HISTORICAL ASSESSMENT LEDGER (COMPACT TABULAR VIEW)
           ══════════════════════════════════════════════════════════════════ */}
-      <div className="bg-[rgba(4,25,54,0.65)] backdrop-blur-md border border-[rgba(19,108,153,0.4)] rounded-xs p-5 shadow-md space-y-4">
+      <div className="bg-panel border border-line rounded-md p-5 shadow-pop space-y-4">
         
         {/* Table Title Bar */}
-        <div className="flex items-center justify-between border-b border-[rgba(19,108,153,0.3)] pb-3">
+        <div className="flex items-center justify-between border-b border-line pb-3">
           <div className="flex items-center gap-2">
-            <History className="w-4 h-4 text-[#e0d0ab]" />
-            <h3 className="font-serif text-xs uppercase tracking-wider font-bold text-[#e0d0ab]">
+            <History className="w-4 h-4 text-gold" />
+            <h3 className="font-sans text-xs font-semibold text-gold">
               Historical Assessment Ledger
             </h3>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded-xs bg-[rgba(11,61,120,0.4)] border border-[rgba(19,108,153,0.4)] text-[#8fa2bd]">
+            <span className="text-xs tabular-nums px-2 py-0.5 rounded-md bg-raised border border-line text-ink-3">
               {history.length} attempts
             </span>
           </div>
@@ -999,10 +999,10 @@ export default function Profile({
           <button
             onClick={handleExportClick}
             disabled={history.length === 0 || loadingTier}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-mono font-bold uppercase tracking-wider rounded-xs border transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs tabular-nums font-semibold rounded-md border transition-all cursor-pointer ${
               isPro
-                ? 'bg-[rgba(52,211,153,0.12)] border-[rgba(52,211,153,0.4)] text-[#34d399] hover:bg-[#34d399] hover:text-[#041d40]'
-                : 'bg-[rgba(11,61,120,0.3)] border-[rgba(19,108,153,0.4)] text-[#8fa2bd] hover:text-[#e8e0cf]'
+                ? 'bg-cyan/10 border-cyan/40 text-cyan hover:bg-cyan hover:text-on-gold'
+                : 'bg-raised border-line text-ink-3 hover:text-ink'
             }`}
           >
             <FileSpreadsheet className="w-3 h-3" />
@@ -1014,7 +1014,7 @@ export default function Profile({
         {loading ? (
           <SkeletonCard variant="feed" count={3} />
         ) : errorMsg ? (
-          <p className="text-xs text-[#e14e4e] font-mono py-4 text-center">{errorMsg}</p>
+          <p className="text-xs text-bad tabular-nums py-4 text-center">{errorMsg}</p>
         ) : history.length === 0 ? (
           <EmptyState
             icon={History}
@@ -1025,7 +1025,7 @@ export default function Profile({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse font-sans">
               <thead>
-                <tr className="border-b border-[rgba(19,108,153,0.3)] text-[#8fa2bd] text-[10px] font-mono uppercase tracking-wider">
+                <tr className="border-b border-line text-ink-3 text-xs tabular-nums">
                   <th className="py-2.5 px-3">Session</th>
                   <th className="py-2.5 px-3">Timestamp</th>
                   <th className="py-2.5 px-3">Mode</th>
@@ -1033,7 +1033,7 @@ export default function Profile({
                   <th className="py-2.5 px-3 text-right">Accuracy</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[rgba(19,108,153,0.2)] text-xs">
+              <tbody className="divide-y divide-line text-xs">
                 {history.map((attempt, index) => {
                   const totalCount = attempt.correct_count + attempt.incorrect_count + attempt.unattempted_count;
                   const maxPossible = totalCount > 0 ? totalCount : 25;
@@ -1048,34 +1048,34 @@ export default function Profile({
                   return (
                     <tr
                       key={attempt.id || index}
-                      className="hover:bg-[rgba(11,61,120,0.25)] text-[#e8e0cf] transition-colors"
+                      className="hover:bg-raised text-ink transition-colors"
                     >
-                      <td className="py-3 px-3 font-mono text-[#0194a8] text-[11px]">
+                      <td className="py-3 px-3 tabular-nums text-cyan text-xs">
                         AT-{attempt.id ? attempt.id.substring(0, 8).toUpperCase() : `LOG${history.length - index}`}
                       </td>
-                      <td className="py-3 px-3 font-mono text-[#8fa2bd] text-[11px]">
+                      <td className="py-3 px-3 tabular-nums text-ink-3 text-xs">
                         {formatDate(attempt.created_at)}
                       </td>
-                      <td className="py-3 px-3 font-mono text-[#8fa2bd] text-[11px]">
-                        <span className="px-1.5 py-0.5 rounded-xs bg-[rgba(3,16,38,0.6)] border border-[rgba(19,108,153,0.3)]">
+                      <td className="py-3 px-3 tabular-nums text-ink-3 text-xs">
+                        <span className="px-1.5 py-0.5 rounded-md bg-panel border border-line">
                           {attempt.subject_stats ? 'Ranked Arena' : 'Training Ground'}
                         </span>
                       </td>
                       <td className="py-3 px-3">
-                        <div className="w-24 h-1.5 rounded-full overflow-hidden flex bg-[rgba(3,16,38,0.8)] border border-[rgba(19,108,153,0.25)]" title={`Correct: ${attempt.correct_count}, Incorrect: ${attempt.incorrect_count}, Skipped: ${attempt.unattempted_count}`}>
-                          <div style={{ width: `${correctPct}%` }} className="bg-[#34d399]" />
-                          <div style={{ width: `${incorrectPct}%` }} className="bg-[#e14e4e]" />
-                          <div style={{ width: `${unattemptedPct}%` }} className="bg-[#8fa2bd]" />
+                        <div className="w-24 h-1.5 rounded-full overflow-hidden flex bg-panel border border-line" title={`Correct: ${attempt.correct_count}, Incorrect: ${attempt.incorrect_count}, Skipped: ${attempt.unattempted_count}`}>
+                          <div style={{ width: `${correctPct}%` }} className="bg-cyan" />
+                          <div style={{ width: `${incorrectPct}%` }} className="bg-bad" />
+                          <div style={{ width: `${unattemptedPct}%` }} className="bg-ink-3" />
                         </div>
                       </td>
                       <td className="py-3 px-3 text-right">
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-xs font-mono font-bold text-[10px] uppercase ${
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md tabular-nums font-semibold text-xs ${
                             isExcellent
-                              ? 'bg-[rgba(52,211,153,0.12)] text-[#34d399] border border-[rgba(52,211,153,0.35)]'
+                              ? 'bg-cyan/10 text-cyan border border-cyan/40'
                               : isPass
-                              ? 'bg-[rgba(1,148,168,0.15)] text-[#0194a8] border border-[rgba(1,148,168,0.35)]'
-                              : 'bg-[rgba(225,78,78,0.12)] text-[#e14e4e] border border-[rgba(225,78,78,0.35)]'
+                              ? 'bg-teal/15 text-cyan border border-cyan/40'
+                              : 'bg-bad/10 text-bad border border-bad/40'
                           }`}
                         >
                           {attempt.correct_count}/{maxPossible} ({ratio}%)
@@ -1097,9 +1097,9 @@ export default function Profile({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
-            className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[300] px-5 py-2.5 bg-[#041d40] border border-[#0194a8] rounded-xs shadow-2xl flex items-center gap-2 text-xs font-mono text-[#e0d0ab]"
+            className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[300] px-5 py-2.5 bg-panel border border-cyan rounded-md shadow-pop flex items-center gap-2 text-xs tabular-nums text-gold"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#e0d0ab]" />
+            <Sparkles className="w-3.5 h-3.5 text-gold" />
             <span>{exportToast}</span>
           </motion.div>
         )}

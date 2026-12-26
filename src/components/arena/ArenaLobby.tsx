@@ -1,20 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { motion } from 'motion/react';
-import {
-  Swords,
-  Target,
-  Clock,
-  Zap,
-  BookOpen,
-  ArrowRight,
-  ChevronDown,
-  ShieldCheck,
-  Timer,
-  FileText,
-} from 'lucide-react';
-import { Modal } from '../shared';
-import type { ArenaLaunchConfig } from '../../types';
-import type { CachedSession } from './useArenaSession';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, BookOpen, Check, CircleAlert, FileText, Timer } from 'lucide-react';
+import { Badge, Button, Notice, PageHeader, Panel, Segmented, Skeleton, fieldClass } from '../ui';
+import type { ArenaLaunchConfig, CandidatePreferences } from '../../types';
+import type { CachedSession, PacingMode } from './useArenaSession';
 import type {
   ActiveResponse,
   AttemptSummary,
@@ -28,799 +16,550 @@ import { examApi } from '../exam/lib/examApi';
 import { getLocalScorecards } from '../exam/lib/scorecardStorage';
 import { formatMarks, formatTimeLeft, secondsLeft, serverOffsetMs } from '../exam/lib/clock';
 
+export type ArenaMode = 'exam' | 'drill' | 'practice';
+
 export interface ArenaLobbyProps {
   arenaConfig?: ArenaLaunchConfig | null;
   targetPillar?: { id: string; title: string } | null;
+  candidatePreferences?: CandidatePreferences;
+  errorMsg?: string;
   cachedSessionAvailable: CachedSession | null;
   examTrack: 'upsc' | 'ssc';
   setExamTrack: (track: 'upsc' | 'ssc') => void;
-  pacingMode: 'standard' | 'blitz' | 'untimed';
-  setPacingMode: (mode: 'standard' | 'blitz' | 'untimed') => void;
-  prefersReduced: boolean | null;
-  showPreflightModal: boolean;
-  setShowPreflightModal: (show: boolean) => void;
-  motivation: string;
+  pacingMode: PacingMode;
+  setPacingMode: (mode: PacingMode) => void;
   isGuest: boolean;
+  allSubjects: string[];
+  loadingSubjects: boolean;
+  selectedSubjects: Set<string>;
+  setSelectedSubjects: (subjects: Set<string>) => void;
+  toggleSubject: (subject: string) => void;
+  loadSubjects: () => void;
+  trainingLength: number;
+  setTrainingLength: (length: number) => void;
   onOpenExam: (launch: ExamLaunch) => void;
   onRequestLogin?: () => void;
   onClearTargetPillar?: () => void;
   onResumeSavedSession: () => void;
   onDiscardSavedSession: () => void;
   onStartTargetedDrill: () => void;
-  onBeginAssessment: () => void;
-  onTrainingGround: () => void;
-  onReady: () => void;
+  onStartTimedDrill: () => void;
+  onStartPractice: () => void;
 }
 
-export const ArenaLobby: React.FC<ArenaLobbyProps> = ({
-  arenaConfig,
-  targetPillar,
-  cachedSessionAvailable,
-  examTrack,
-  setExamTrack,
-  pacingMode,
-  setPacingMode,
-  prefersReduced,
-  showPreflightModal,
-  setShowPreflightModal,
-  motivation,
-  isGuest,
-  onOpenExam,
-  onRequestLogin,
-  onClearTargetPillar,
-  onResumeSavedSession,
-  onDiscardSavedSession,
-  onStartTargetedDrill,
-  onBeginAssessment,
-  onTrainingGround,
-  onReady,
-}) => {
+const MODES: Array<{ id: ArenaMode; label: string; note: string; icon: typeof FileText }> = [
+  { id: 'exam', label: 'Exam hall', note: 'A full UPSC paper on one clock', icon: FileText },
+  { id: 'drill', label: 'Timed drill', note: '25 mixed questions, ranked', icon: Timer },
+  { id: 'practice', label: 'Practice', note: 'Your subjects, your pace', icon: BookOpen },
+];
+
+const PAPERS: Array<{ code: PaperCode; label: string; note: string }> = [
+  { code: 'GS1_FULL', label: 'Full paper', note: '100 questions, 2 hours' },
+  { code: 'GS1_HALF', label: 'Half paper', note: '50 questions, 1 hour' },
+  { code: 'GS1_SECTION', label: 'Sectional', note: '25 questions on one subject, 30 minutes' },
+];
+
+const TIMED_PACES: Array<{ id: PacingMode; label: string }> = [
+  { id: 'standard', label: '60 seconds each' },
+  { id: 'blitz', label: '20 seconds each' },
+];
+const ALL_PACES: Array<{ id: PacingMode; label: string }> = [{ id: 'untimed', label: 'No clock' }, ...TIMED_PACES];
+
+const TRACKS = [
+  { id: 'upsc' as const, label: 'UPSC CSE' },
+  { id: 'ssc' as const, label: 'SSC CGL' },
+];
+
+function toSummary(card: ReturnType<typeof getLocalScorecards>[number]): AttemptSummary {
+  return {
+    attemptId: card.attemptId,
+    paperCode: card.paperCode,
+    subject: card.subject ?? null,
+    submittedAt: card.submittedAt,
+    submitMode: 'manual',
+    questionCount: card.questionCount,
+    correct: card.correct,
+    wrong: card.wrong,
+    blank: card.blank,
+    netHundredths: card.netHundredths,
+    maxHundredths: card.maxHundredths,
+    cpEarned: card.cpEarned,
+    cutoffCleared: card.cutoffCleared,
+  };
+}
+
+/** The paper catalogue, any paper still running, and past results. */
+function useExamRecords(isGuest: boolean) {
   const [catalog, setCatalog] = useState<CatalogResponse | null>(null);
-  const [activeAttempt, setActiveAttempt] = useState<ActiveResponse | null>(null);
+  const [running, setRunning] = useState<ActiveResponse | null>(null);
   const [attempts, setAttempts] = useState<AttemptSummary[] | null>(null);
 
-  const [selectedPaper, setSelectedPaper] = useState<PaperCode>('GS1_FULL');
-  const [selectedSubject, setSelectedSubject] = useState<SectionSubject>('Mixed');
-
-  // Fetch catalog, active attempts and attempt history on mount
   useEffect(() => {
     let mounted = true;
-    const promises: Promise<unknown>[] = [
-      examApi.catalog().then((c) => {
-        if (mounted) setCatalog(c);
-      }),
-    ];
-
-    const localList = getLocalScorecards();
-    const mappedLocal: AttemptSummary[] = localList.map((m) => ({
-      attemptId: m.attemptId,
-      paperCode: m.paperCode,
-      subject: m.subject ?? null,
-      submittedAt: m.submittedAt,
-      submitMode: 'manual',
-      questionCount: m.questionCount,
-      correct: m.correct,
-      wrong: m.wrong,
-      blank: m.blank,
-      netHundredths: m.netHundredths,
-      maxHundredths: m.maxHundredths,
-      cpEarned: m.cpEarned,
-      cutoffCleared: m.cutoffCleared,
-    }));
-
-    if (!isGuest) {
-      promises.push(
-        examApi.active().then((a) => {
-          if (mounted) setActiveAttempt(a);
-        }),
-        examApi.attempts().then((res) => {
-          if (mounted) {
-            const map = new Map<string, AttemptSummary>();
-            res.attempts.forEach((a) => map.set(a.attemptId, a));
-            mappedLocal.forEach((l) => {
-              if (!map.has(l.attemptId)) map.set(l.attemptId, l);
-            });
-            setAttempts(Array.from(map.values()));
-          }
-        }).catch(() => {
-          if (mounted) setAttempts(mappedLocal);
-        })
-      );
+    const local = getLocalScorecards().map(toSummary);
+    examApi.catalog().then((c) => mounted && setCatalog(c)).catch(() => {});
+    if (isGuest) {
+      setAttempts(local);
     } else {
-      setAttempts(mappedLocal);
+      examApi.active().then((a) => mounted && setRunning(a)).catch(() => {});
+      examApi
+        .attempts()
+        .then((res) => {
+          const known = new Set(res.attempts.map((a) => a.attemptId));
+          if (mounted) setAttempts([...res.attempts, ...local.filter((l) => !known.has(l.attemptId))]);
+        })
+        .catch(() => mounted && setAttempts(local));
     }
-
-    Promise.allSettled(promises);
     return () => {
       mounted = false;
     };
   }, [isGuest]);
 
-  // Compute remaining seconds once if an attempt is currently running
-  const runningSeconds = useMemo(() => {
-    if (!activeAttempt?.active) return 0;
-    const offset = serverOffsetMs(activeAttempt.active.serverNow, Date.now());
-    return secondsLeft(activeAttempt.active.deadlineAt, Date.now(), offset);
-  }, [activeAttempt]);
+  return { catalog, running, attempts };
+}
+
+function Resume({ children, actions }: { children: React.ReactNode; actions: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-3 rounded-lg border border-line-strong bg-gold/5 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <p className="text-sm text-ink">{children}</p>
+      <div className="flex shrink-0 items-center gap-2">{actions}</div>
+    </div>
+  );
+}
+
+function Setting({ label, hint, children }: { label: string; hint?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="grid gap-2.5 py-4 sm:grid-cols-[8.5rem_1fr] sm:gap-6">
+      <div className="pt-1 text-sm font-medium text-ink sm:pt-1.5">
+        {label}
+        {hint && <div className="mt-0.5 text-xs font-normal text-ink-3">{hint}</div>}
+      </div>
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}
+
+function Facts({ items }: { items: string[] }) {
+  return (
+    <ul className="mt-5 grid gap-x-6 gap-y-2 text-sm text-ink-2 sm:grid-cols-2">
+      {items.map((item) => (
+        <li key={item} className="flex items-start gap-2">
+          <Check className="mt-0.5 size-4 shrink-0 text-ink-3" />
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function StartBar({ note, children }: { note?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="mt-6 flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-ui text-ink-3">{note}</p>
+      {children}
+    </div>
+  );
+}
+
+function PaperHistory({ attempts, onOpen }: { attempts: AttemptSummary[] | null; onOpen: (attemptId: string) => void }) {
+  const [showAll, setShowAll] = useState(false);
+  const shown = attempts ? (showAll ? attempts : attempts.slice(0, 6)) : [];
+  return (
+    <section aria-labelledby="papers-title">
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <h2 id="papers-title" className="text-lg font-semibold text-ink">Your papers</h2>
+        {attempts && attempts.length > 6 && (
+          <button type="button" onClick={() => setShowAll((v) => !v)} className="text-ui text-cyan hover:underline cursor-pointer">
+            {showAll ? 'Show fewer' : `Show all ${attempts.length}`}
+          </button>
+        )}
+      </div>
+      {attempts === null ? (
+        <div className="space-y-2">
+          <Skeleton className="h-14" />
+          <Skeleton className="h-14" />
+        </div>
+      ) : attempts.length === 0 ? (
+        <p className="rounded-lg border border-dashed border-line-strong px-4 py-6 text-sm leading-relaxed text-ink-2">
+          Papers you finish in the exam hall are kept here with their scorecards. Your first full paper sets the score to beat.
+        </p>
+      ) : (
+        <ul className="divide-y divide-line rounded-lg border border-line bg-panel">
+          {shown.map((a) => (
+            <li key={a.attemptId}>
+              <button
+                type="button"
+                onClick={() => onOpen(a.attemptId)}
+                className="group flex w-full items-center gap-3 px-4 py-3 text-left transition-colors duration-150 hover:bg-raised/40 cursor-pointer"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-ink">
+                    {PAPER_SHORT_TITLES[a.paperCode] ?? a.paperCode}
+                    {a.subject && a.subject !== 'Mixed' ? `, ${SUBJECT_LABELS[a.subject] ?? a.subject}` : ''}
+                  </span>
+                  <span className="text-xs text-ink-3">
+                    {new Date(a.submittedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  </span>
+                </span>
+                <span className="shrink-0 text-right text-sm tabular-nums">
+                  <span className="font-semibold text-ink">{formatMarks(a.netHundredths)}</span>
+                  <span className="text-ink-3"> / {a.questionCount * 2}</span>
+                </span>
+                <ArrowRight className="size-4 shrink-0 text-ink-3 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-ink" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function ExamSetup({ catalog, isGuest, onOpenExam, onRequestLogin }: { catalog: CatalogResponse | null } & Pick<ArenaLobbyProps, 'isGuest' | 'onOpenExam' | 'onRequestLogin'>) {
+  const [paper, setPaper] = useState<PaperCode>('GS1_FULL');
+  const [subject, setSubject] = useState<SectionSubject>('Mixed');
+  const subjects = (catalog?.sectionSubjects ?? []).filter((s) => s.subject !== 'Mixed');
 
   return (
-    <div className="w-full max-w-4xl mx-auto font-sans flex flex-col items-center justify-center p-4 sm:p-6 min-h-[75vh]">
-      {/* Unfinished Session Detected Banner */}
-      {cachedSessionAvailable && (
-        <motion.div
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="w-full mb-6 p-4 rounded-xs bg-[rgba(11,61,120,0.35)] border border-[rgba(19,108,153,0.5)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-md text-left"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-2.5 h-2.5 rounded-full bg-[#0194a8] animate-pulse shrink-0" />
-            <div>
-              <div className="text-xs font-serif font-bold text-white">
-                Unfinished Session Detected &bull; Question{' '}
-                {cachedSessionAvailable.currentQuestionIndex + 1} of{' '}
-                {cachedSessionAvailable.questions.length}
+    <>
+      <h2 className="font-serif text-2xl font-medium leading-snug text-ink">Sit the paper the way UPSC sets it</h2>
+      <p className="mt-1.5 max-w-[60ch] text-sm leading-relaxed text-ink-2">
+        One clock for the whole paper. Read in the booklet, bubble on the answer sheet, and see your result only after you hand in.
+      </p>
+      <fieldset className="mt-5">
+        <legend className="sr-only">Choose a paper</legend>
+        <div className="divide-y divide-line overflow-hidden rounded-md border border-line-strong">
+          {PAPERS.map((p) => {
+            const checked = p.code === paper;
+            return (
+              <div key={p.code} className={checked ? 'bg-raised/60' : 'transition-colors duration-150 hover:bg-raised/30'}>
+                <label className="flex items-center gap-3.5 px-4 py-3.5 cursor-pointer has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-gold">
+                  <input type="radio" name="paper" value={p.code} checked={checked} onChange={() => setPaper(p.code)} className="size-4 shrink-0 accent-gold outline-none" />
+                  <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                    <span className={`text-base font-medium ${checked ? 'text-ink' : 'text-ink-2'}`}>{p.label}</span>
+                    <span className="text-ui text-ink-3">{p.note}</span>
+                  </span>
+                </label>
+                {checked && p.code === 'GS1_SECTION' && (
+                  <div className="px-4 pb-4 pl-11.5">
+                    <label htmlFor="exam-section-subject" className="mb-1.5 block text-ui font-medium text-ink-2">Subject</label>
+                    <select id="exam-section-subject" value={subject} onChange={(e) => setSubject(e.target.value as SectionSubject)} className={`${fieldClass} max-w-sm cursor-pointer`}>
+                      <option value="Mixed">All subjects, mixed</option>
+                      {subjects.map((s) => (
+                        <option key={s.subject} value={s.subject}>
+                          {SUBJECT_LABELS[s.subject] ?? s.subject} ({s.available} questions)
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
               </div>
-              <div className="text-[11px] text-[#9fb0c8] font-sans">
-                You have an active drill in local storage. Would you like to resume?
-              </div>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
-            <button
-              type="button"
-              onClick={onResumeSavedSession}
-              className="px-3.5 py-1.5 bg-[#e0d0ab] hover:bg-white text-[#072e63] font-sans text-xs font-bold uppercase tracking-wider rounded-xs transition-colors shadow-sm cursor-pointer"
-            >
-              Resume Test &rarr;
-            </button>
-            <button
-              type="button"
-              onClick={onDiscardSavedSession}
-              className="px-2.5 py-1.5 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-sans text-xs font-medium uppercase rounded-xs transition-colors cursor-pointer"
-            >
-              Discard
-            </button>
-          </div>
-        </motion.div>
-      )}
-
-      {/* If targeted drill active: Show dedicated preflight card */}
-      {arenaConfig && arenaConfig.mode !== 'full_mock' ? (
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="w-full mb-6 p-6 rounded-md bg-[rgba(4,25,54,0.85)] border border-[rgba(224,208,171,0.35)] shadow-2xl backdrop-blur-xl space-y-5 text-left"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-            <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-sm bg-[#e0d0ab]/10 border border-[#e0d0ab]/30 text-[#e0d0ab] text-[10px] font-mono font-bold uppercase tracking-wider">
-                <Target className="w-3.5 h-3.5" />
-                <span>
-                  {arenaConfig.mode === 'daily_brief'
-                    ? 'Daily Intelligence Drill'
-                    : arenaConfig.mode === 'topic_drill'
-                    ? 'Topic Mastery Drill'
-                    : 'Syllabus Pillar Drill'}
-                </span>
-              </div>
-              <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#e8e0cf]">
-                {arenaConfig.title}
-              </h2>
-              <p className="text-xs text-[#9fb0c8] font-sans">
-                {arenaConfig.subtitle || 'Targeted analytical assessment with zero-trust evaluation.'}
-              </p>
-            </div>
-
-            {onClearTargetPillar && (
-              <button
-                type="button"
-                onClick={onClearTargetPillar}
-                className="self-start text-[11px] font-mono text-[#8fa2bd] hover:text-[#e0d0ab] border border-[rgba(19,108,153,0.35)] bg-[rgba(3,18,42,0.6)] px-2.5 py-1 rounded-sm cursor-pointer transition-colors"
-              >
-                Comprehensive Mock [×]
-              </button>
-            )}
-          </div>
-
-          {/* Drill Parameters */}
-          <div className="grid grid-cols-3 gap-2.5 py-2 border-y border-[rgba(19,108,153,0.3)] text-center text-xs font-sans">
-            <div className="p-2.5 rounded-sm bg-[rgba(3,18,42,0.5)] border border-[rgba(19,108,153,0.2)]">
-              <span className="text-[10px] uppercase font-mono text-[#8fa2bd] block mb-0.5">MCQ Count</span>
-              <span className="font-mono text-base font-bold text-[#e0d0ab]">
-                {arenaConfig.questionCount || 10} Questions
-              </span>
-            </div>
-            <div className="p-2.5 rounded-sm bg-[rgba(3,18,42,0.5)] border border-[rgba(19,108,153,0.2)]">
-              <span className="text-[10px] uppercase font-mono text-[#8fa2bd] block mb-0.5">Evaluation</span>
-              <span className="font-mono text-base font-bold text-emerald-400">+2.00 / -0.66</span>
-            </div>
-            <div className="p-2.5 rounded-sm bg-[rgba(3,18,42,0.5)] border border-[rgba(19,108,153,0.2)]">
-              <span className="text-[10px] uppercase font-mono text-[#8fa2bd] block mb-0.5">Selected Pace</span>
-              <span className="font-mono text-base font-bold text-[#0194a8]">
-                {pacingMode === 'blitz' ? '20s speed' : pacingMode === 'untimed' ? 'Self-Paced' : '60s Prelims'}
-              </span>
-            </div>
-          </div>
-
-          {/* Pacing Mode Selector */}
-          <div className="space-y-1.5">
-            <label className="text-[10px] uppercase font-mono tracking-wider text-[#0194a8] font-bold block">
-              Select Your Test Pacing
-            </label>
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => setPacingMode('standard')}
-                className={`p-2.5 rounded-sm border text-xs font-sans font-semibold flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
-                  pacingMode === 'standard'
-                    ? 'bg-[rgba(224,208,171,0.15)] border-[#e0d0ab] text-[#e0d0ab] shadow-sm'
-                    : 'bg-[rgba(3,16,38,0.7)] border-[rgba(19,108,153,0.3)] text-[#8fa2bd] hover:text-white'
-                }`}
-              >
-                <Clock className="w-3.5 h-3.5" />
-                <span>Standard (60s)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setPacingMode('blitz')}
-                className={`p-2.5 rounded-sm border text-xs font-sans font-semibold flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
-                  pacingMode === 'blitz'
-                    ? 'bg-[rgba(224,208,171,0.15)] border-[#e0d0ab] text-[#e0d0ab] shadow-sm'
-                    : 'bg-[rgba(3,16,38,0.7)] border-[rgba(19,108,153,0.3)] text-[#8fa2bd] hover:text-white'
-                }`}
-              >
-                <Zap className="w-3.5 h-3.5 text-amber-400" />
-                <span>Speed Blitz (20s)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setPacingMode('untimed')}
-                className={`p-2.5 rounded-sm border text-xs font-sans font-semibold flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
-                  pacingMode === 'untimed'
-                    ? 'bg-[rgba(224,208,171,0.15)] border-[#e0d0ab] text-[#e0d0ab] shadow-sm'
-                    : 'bg-[rgba(3,16,38,0.7)] border-[rgba(19,108,153,0.3)] text-[#8fa2bd] hover:text-white'
-                }`}
-              >
-                <BookOpen className="w-3.5 h-3.5 text-[#0194a8]" />
-                <span>Untimed Practice</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Primary Action Button */}
-          <button
-            type="button"
-            onClick={onStartTargetedDrill}
-            className="w-full py-3.5 bg-[#e0d0ab] hover:bg-white text-[#072e63] font-sans text-sm font-bold uppercase tracking-wider rounded-sm transition-all cursor-pointer shadow-lg flex items-center justify-center gap-2 hover:shadow-[0_0_20px_rgba(224,208,171,0.4)]"
+            );
+          })}
+        </div>
+      </fieldset>
+      <Facts
+        items={[
+          'Real GS Paper I questions, 2011 to 2023',
+          '2 marks for a right answer, 0.66 off for a wrong one',
+          'Your answer sheet saves as you go',
+          'Close the tab and come back while the clock is running',
+        ]}
+      />
+      <StartBar note={isGuest ? 'Sign in first, so your answer sheet is saved to your account.' : 'The clock starts after you read the instructions.'}>
+        {isGuest ? (
+          <Button variant="primary" size="lg" iconRight={ArrowRight} onClick={() => onRequestLogin?.()}>Sign in to sit a paper</Button>
+        ) : (
+          <Button
+            variant="primary"
+            size="lg"
+            iconRight={ArrowRight}
+            onClick={() => onOpenExam({ kind: 'new', paperCode: paper, subject: paper === 'GS1_SECTION' ? subject : undefined })}
           >
-            <Swords className="w-4 h-4" />
-            <span>Begin {arenaConfig.title} &rarr;</span>
-          </button>
-        </motion.div>
-      ) : (
-        <div className="w-full flex flex-col gap-4">
-          {/* Targeted Syllabus Pillar Drill Banner (if active without arenaConfig) */}
-          {targetPillar && (
-            <div className="w-full p-4 rounded-sm bg-[#e0d0ab]/10 border border-[#e0d0ab]/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 backdrop-blur-sm">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-sm bg-[#e0d0ab]/20 text-[#e0d0ab]">
-                  <Target className="w-5 h-5" />
-                </div>
-                <div>
-                  <div className="text-[10px] font-mono uppercase text-[#e0d0ab] font-bold tracking-wider">
-                    Targeted Syllabus Pillar Drill
-                  </div>
-                  <div className="text-sm font-serif font-bold text-white">
-                    {targetPillar.title} ({targetPillar.id})
-                  </div>
-                </div>
-              </div>
+            Enter the exam hall
+          </Button>
+        )}
+      </StartBar>
+    </>
+  );
+}
+
+function DrillSetup({ examTrack, setExamTrack, pacingMode, setPacingMode, targetPillar, onClearTargetPillar, onStartTimedDrill }: Pick<ArenaLobbyProps, 'examTrack' | 'setExamTrack' | 'pacingMode' | 'setPacingMode' | 'targetPillar' | 'onClearTargetPillar' | 'onStartTimedDrill'>) {
+  return (
+    <>
+      <h2 className="font-serif text-2xl font-medium leading-snug text-ink">25 questions against the clock</h2>
+      <p className="mt-1.5 max-w-[60ch] text-sm leading-relaxed text-ink-2">
+        A mixed set with a separate clock on every question. You see the right answer and why as soon as you commit to yours.
+      </p>
+      <div className="mt-3 divide-y divide-line">
+        {targetPillar && (
+          <Setting label="Subject">
+            <div className="flex flex-wrap items-center gap-3">
+              <Badge tone="gold">{targetPillar.title}</Badge>
               {onClearTargetPillar && (
-                <button
-                  type="button"
-                  onClick={onClearTargetPillar}
-                  className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider bg-surface-elevated border border-border hover:border-border text-primary rounded-sm cursor-pointer transition-colors"
-                >
-                  Comprehensive Mock [×]
-                </button>
+                <button type="button" onClick={onClearTargetPillar} className="text-ui text-cyan hover:underline cursor-pointer">Use all subjects instead</button>
               )}
             </div>
-          )}
+          </Setting>
+        )}
+        <Setting label="Clock">
+          <Segmented label="Time for each question" items={TIMED_PACES} value={pacingMode === 'blitz' ? 'blitz' : 'standard'} onChange={setPacingMode} />
+        </Setting>
+        <Setting label="Exam">
+          <Segmented label="Exam" items={TRACKS} value={examTrack} onChange={setExamTrack} />
+        </Setting>
+      </div>
+      <Facts
+        items={[
+          'Counts towards the leaderboard',
+          '3 points for a right answer, 1 off for a wrong one',
+          '15 extra points at 80% or better',
+          'Leave blanks where you are unsure',
+        ]}
+      />
+      <StartBar note={`The first ${pacingMode === 'blitz' ? '20' : '60'} seconds start as soon as the questions load.`}>
+        <Button variant="primary" size="lg" iconRight={ArrowRight} onClick={onStartTimedDrill}>Start the drill</Button>
+      </StartBar>
+    </>
+  );
+}
 
-          {/* 1. Resume / Finalized Banner */}
-          {activeAttempt?.active && (
-            <div className="w-full p-3 sm:p-3.5 rounded-lg border border-[rgba(1,148,168,0.45)] bg-[rgba(11,61,120,0.35)] flex flex-wrap items-center justify-between gap-3 text-left">
-              <span className="text-[13.5px] text-secondary">
-                Your paper is still running ·{' '}
-                <b className="text-primary font-mono font-bold">
-                  {formatTimeLeft(runningSeconds)}
-                </b>{' '}
-                left
-              </span>
-              <button
-                type="button"
-                onClick={() => onOpenExam({ kind: 'resume' })}
-                className="px-3.5 py-1.5 rounded-md border border-[rgba(1,148,168,0.5)] bg-surface text-xs font-sans font-medium text-primary hover:bg-surface-elevated cursor-pointer transition-colors"
-              >
-                Return to the paper
+function PracticeSetup({
+  candidatePreferences,
+  allSubjects,
+  loadingSubjects,
+  selectedSubjects,
+  setSelectedSubjects,
+  toggleSubject,
+  loadSubjects,
+  trainingLength,
+  setTrainingLength,
+  examTrack,
+  setExamTrack,
+  pacingMode,
+  setPacingMode,
+  onStartPractice,
+}: Pick<
+  ArenaLobbyProps,
+  | 'candidatePreferences' | 'allSubjects' | 'loadingSubjects' | 'selectedSubjects' | 'setSelectedSubjects' | 'toggleSubject' | 'loadSubjects'
+  | 'trainingLength' | 'setTrainingLength' | 'examTrack' | 'setExamTrack' | 'pacingMode' | 'setPacingMode' | 'onStartPractice'
+>) {
+  const target = candidatePreferences?.dailyMcqTarget;
+  const lengths = Array.from(new Set([trainingLength, target, 25, 35, 50].filter((n): n is number => !!n))).sort((a, b) => a - b);
+  const allSelected = allSubjects.length > 0 && selectedSubjects.size === allSubjects.length;
+  const [tried, setTried] = useState(false);
+  useEffect(() => {
+    if (loadingSubjects) setTried(true);
+  }, [loadingSubjects]);
+
+  return (
+    <>
+      <h2 className="font-serif text-2xl font-medium leading-snug text-ink">Practise what needs work</h2>
+      <p className="mt-1.5 max-w-[60ch] text-sm leading-relaxed text-ink-2">
+        Choose the subjects and how many questions. Every answer comes with its explanation, and nothing here touches your rank.
+      </p>
+      <div className="mt-3 divide-y divide-line">
+        <Setting
+          label="Subjects"
+          hint={
+            allSubjects.length > 0 && (
+              <button type="button" onClick={() => setSelectedSubjects(allSelected ? new Set() : new Set(allSubjects))} className="text-ui text-cyan hover:underline cursor-pointer">
+                {allSelected ? 'Clear all' : 'Select all'}
               </button>
-            </div>
-          )}
-
-          {!activeAttempt?.active && activeAttempt?.finalized && (
-            <div className="w-full p-3 sm:p-3.5 rounded-lg border border-[rgba(1,148,168,0.45)] bg-[rgba(11,61,120,0.35)] flex flex-wrap items-center justify-between gap-3 text-left">
-              <span className="text-[13.5px] text-secondary">
-                Your last paper was collected when time ran out.
-              </span>
-              <button
-                type="button"
-                onClick={() =>
-                  onOpenExam({
-                    kind: 'result',
-                    attemptId: activeAttempt.finalized!.result.attemptId,
-                  })
-                }
-                className="px-3.5 py-1.5 rounded-md border border-[rgba(1,148,168,0.5)] bg-surface text-xs font-sans font-medium text-primary hover:bg-surface-elevated cursor-pointer transition-colors"
-              >
-                See your result
-              </button>
-            </div>
-          )}
-
-          {/* 2. Exam Hall Card */}
-          <section
-            aria-labelledby="hall-title"
-            className="w-full relative border border-[rgba(224,208,171,0.25)] bg-gradient-to-b from-[#0a234d] via-[#071936] to-[#041228] rounded-2xl p-6 sm:p-8 grid gap-5 text-left shadow-[0_16px_48px_rgba(0,0,0,0.45)] overflow-hidden"
-          >
-            {/* Top accent line */}
-            <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[var(--gold,#e0d0ab)]/40 to-transparent" />
-
-            {/* Header: OMR Eyebrow & Arena badge */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[rgba(224,208,171,0.08)] border border-[rgba(224,208,171,0.2)] text-[11px] font-mono tracking-wider text-[var(--gold,#e0d0ab)]">
-                <span className="flex items-center gap-1 font-mono text-[9px] font-bold text-muted/70" aria-hidden="true">
-                  <span className="w-3.5 h-3.5 rounded-full border border-current grid place-items-center">A</span>
-                  <span className="w-3.5 h-3.5 rounded-full bg-[var(--gold,#e0d0ab)] text-[#041228] font-bold grid place-items-center">B</span>
-                  <span className="w-3.5 h-3.5 rounded-full border border-current grid place-items-center">C</span>
-                  <span className="w-3.5 h-3.5 rounded-full border border-current grid place-items-center">D</span>
-                </span>
-                <span className="text-muted/40">|</span>
-                <span className="font-semibold uppercase tracking-wider">UPSC CSE Prelims · GS Paper I</span>
-              </div>
-              <span className="text-[11px] font-mono text-[#8fa2bd] uppercase tracking-wider hidden sm:inline-block">
-                Simulation Hall
-              </span>
-            </div>
-
-            <div>
-              <h2
-                id="hall-title"
-                className="m-0 font-serif font-semibold text-[26px] sm:text-[30px] leading-[1.2] text-[#f4ecd8] tracking-tight"
-              >
-                Sit the paper the way UPSC sets it
-              </h2>
-              <p className="mt-2 text-secondary text-[14px] sm:text-[15px] max-w-[64ch] leading-relaxed">
-                One clock for the whole paper. Read in the booklet, bubble on the answer sheet, lose 0.66 for every wrong answer. Results only after you hand in.
-              </p>
-            </div>
-
-            {/* Paper Selection Cards */}
-            <div
-              className="grid grid-cols-1 sm:grid-cols-3 gap-3"
-              role="radiogroup"
-              aria-label="Choose a paper"
-            >
-              {/* Full Paper */}
-              <button
-                type="button"
-                role="radio"
-                aria-checked={selectedPaper === 'GS1_FULL'}
-                onClick={() => setSelectedPaper('GS1_FULL')}
-                className={`p-4 rounded-xl text-left flex flex-col justify-between border transition-all cursor-pointer ${
-                  selectedPaper === 'GS1_FULL'
-                    ? 'border-[var(--gold,#e0d0ab)] bg-[rgba(224,208,171,0.08)] shadow-[0_0_0_1px_rgba(224,208,171,0.4),0_8px_20px_rgba(0,0,0,0.3)]'
-                    : 'border-[rgba(19,108,153,0.3)] bg-[#031228]/50 hover:border-[rgba(224,208,171,0.3)] hover:bg-[#031228]/80'
-                }`}
-              >
-                <div className="flex items-center justify-between w-full">
-                  <b className="text-[15px] font-sans font-bold text-primary">Full paper</b>
-                  <span
-                    className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${
-                      selectedPaper === 'GS1_FULL'
-                        ? 'border-[var(--gold,#e0d0ab)] bg-[var(--gold,#e0d0ab)]'
-                        : 'border-[rgba(19,108,153,0.5)] bg-transparent'
+            )
+          }
+        >
+          {allSubjects.length > 0 ? (
+            <div className="flex flex-wrap gap-2">
+              {allSubjects.map((subject) => {
+                const on = selectedSubjects.has(subject);
+                return (
+                  <button
+                    key={subject}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => toggleSubject(subject)}
+                    className={`inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-ui font-medium transition-colors duration-150 cursor-pointer ${
+                      on ? 'border-gold/60 bg-gold/10 text-ink' : 'border-line text-ink-2 hover:border-line-strong hover:text-ink'
                     }`}
                   >
-                    {selectedPaper === 'GS1_FULL' && <span className="w-1.5 h-1.5 rounded-full bg-[#041228]" />}
-                  </span>
-                </div>
-                <small className="text-[#8fa2bd] font-mono text-xs mt-2 block">
-                  100 questions · 2 hours
-                </small>
-              </button>
-
-              {/* Half Paper */}
-              <button
-                type="button"
-                role="radio"
-                aria-checked={selectedPaper === 'GS1_HALF'}
-                onClick={() => setSelectedPaper('GS1_HALF')}
-                className={`p-4 rounded-xl text-left flex flex-col justify-between border transition-all cursor-pointer ${
-                  selectedPaper === 'GS1_HALF'
-                    ? 'border-[var(--gold,#e0d0ab)] bg-[rgba(224,208,171,0.08)] shadow-[0_0_0_1px_rgba(224,208,171,0.4),0_8px_20px_rgba(0,0,0,0.3)]'
-                    : 'border-[rgba(19,108,153,0.3)] bg-[#031228]/50 hover:border-[rgba(224,208,171,0.3)] hover:bg-[#031228]/80'
-                }`}
-              >
-                <div className="flex items-center justify-between w-full">
-                  <b className="text-[15px] font-sans font-bold text-primary">Half paper</b>
-                  <span
-                    className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${
-                      selectedPaper === 'GS1_HALF'
-                        ? 'border-[var(--gold,#e0d0ab)] bg-[var(--gold,#e0d0ab)]'
-                        : 'border-[rgba(19,108,153,0.5)] bg-transparent'
-                    }`}
-                  >
-                    {selectedPaper === 'GS1_HALF' && <span className="w-1.5 h-1.5 rounded-full bg-[#041228]" />}
-                  </span>
-                </div>
-                <small className="text-[#8fa2bd] font-mono text-xs mt-2 block">
-                  50 questions · 1 hour
-                </small>
-              </button>
-
-              {/* Sectional */}
-              <button
-                type="button"
-                role="radio"
-                aria-checked={selectedPaper === 'GS1_SECTION'}
-                onClick={() => setSelectedPaper('GS1_SECTION')}
-                className={`p-4 rounded-xl text-left flex flex-col justify-between border transition-all cursor-pointer ${
-                  selectedPaper === 'GS1_SECTION'
-                    ? 'border-[var(--gold,#e0d0ab)] bg-[rgba(224,208,171,0.08)] shadow-[0_0_0_1px_rgba(224,208,171,0.4),0_8px_20px_rgba(0,0,0,0.3)]'
-                    : 'border-[rgba(19,108,153,0.3)] bg-[#031228]/50 hover:border-[rgba(224,208,171,0.3)] hover:bg-[#031228]/80'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between w-full">
-                    <b className="text-[15px] font-sans font-bold text-primary">Sectional</b>
-                    <span
-                      className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${
-                        selectedPaper === 'GS1_SECTION'
-                          ? 'border-[var(--gold,#e0d0ab)] bg-[var(--gold,#e0d0ab)]'
-                          : 'border-[rgba(19,108,153,0.5)] bg-transparent'
-                      }`}
-                    >
-                      {selectedPaper === 'GS1_SECTION' && <span className="w-1.5 h-1.5 rounded-full bg-[#041228]" />}
-                    </span>
-                  </div>
-                  <small className="text-[#8fa2bd] font-mono text-xs mt-2 block">
-                    25 questions · 30 minutes
-                  </small>
-                </div>
-
-                {/* Sleek subject selector revealed ONLY when Sectional is active */}
-                {selectedPaper === 'GS1_SECTION' && (
-                  <div
-                    className="mt-3 pt-2.5 border-t border-[rgba(224,208,171,0.2)] w-full"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <div className="flex items-center justify-between mb-1">
-                      <label htmlFor="exam-section-subject" className="text-[10px] uppercase font-mono tracking-wider text-[var(--gold,#e0d0ab)] font-bold">
-                        Subject
-                      </label>
-                      <span className="text-[10px] font-mono text-muted">
-                        {selectedSubject === 'Mixed' ? 'All GS' : (catalog?.sectionSubjects?.find(s => s.subject === selectedSubject)?.available ?? '') + ' Qs'}
-                      </span>
-                    </div>
-                    <div className="relative w-full">
-                      <select
-                        id="exam-section-subject"
-                        value={selectedSubject}
-                        onChange={(e) => setSelectedSubject(e.target.value as SectionSubject)}
-                        className="w-full pl-2.5 pr-7 py-1 bg-[#031228] text-primary border border-[rgba(224,208,171,0.35)] rounded-md text-xs font-sans cursor-pointer focus:outline-none focus:border-[var(--gold,#e0d0ab)] focus:ring-1 focus:ring-[var(--gold,#e0d0ab)] transition-colors appearance-none"
-                      >
-                        <option value="Mixed">Mixed (All Subjects)</option>
-                        {(catalog?.sectionSubjects ?? [])
-                          .filter((s) => s.subject !== 'Mixed')
-                          .map((s) => (
-                            <option key={s.subject} value={s.subject}>
-                              {SUBJECT_LABELS[s.subject] ?? s.subject} ({s.available})
-                            </option>
-                          ))}
-                      </select>
-                      <ChevronDown className="w-3.5 h-3.5 text-[var(--gold,#e0d0ab)] absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    </div>
-                  </div>
-                )}
-              </button>
-            </div>
-
-            {/* Action Bar & Trust Badges */}
-            <div className="space-y-4 pt-1">
-              <div className="flex flex-wrap items-center gap-3">
-                {isGuest ? (
-                  <button
-                    type="button"
-                    onClick={() => onRequestLogin?.()}
-                    className="px-6 py-2.5 rounded-lg bg-[var(--gold,#e0d0ab)] hover:bg-[#ebdcc0] text-[#041228] font-sans font-bold text-sm hover:opacity-95 cursor-pointer shadow-[0_4px_16px_rgba(224,208,171,0.25)] transition-all flex items-center gap-2 group"
-                  >
-                    <span>Sign in to sit a paper</span>
-                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                    {on && <Check className="size-3.5 text-gold" />}
+                    {subject}
                   </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onOpenExam({
-                        kind: 'new',
-                        paperCode: selectedPaper,
-                        subject: selectedPaper === 'GS1_SECTION' ? selectedSubject : undefined,
-                      })
-                    }
-                    className="px-6 py-2.5 rounded-lg bg-[var(--gold,#e0d0ab)] hover:bg-[#ebdcc0] text-[#041228] font-sans font-bold text-sm hover:opacity-95 cursor-pointer shadow-[0_4px_16px_rgba(224,208,171,0.25)] transition-all flex items-center gap-2 group"
-                  >
-                    <span>Go to the exam hall</span>
-                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
-                  </button>
-                )}
-                {isGuest && (
-                  <span className="text-xs text-secondary">
-                    Your answer sheet is saved to your account, so a closed tab never costs you the paper.
-                  </span>
-                )}
-              </div>
-
-              {/* Trust Badges */}
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#8fa2bd] pt-3 border-t border-[rgba(19,108,153,0.25)]">
-                <span className="flex items-center gap-1.5 font-sans">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                  <span>Real UPSC GS-I (2011–2023)</span>
-                </span>
-                <span className="flex items-center gap-1.5 font-sans">
-                  <Zap className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                  <span>Zero-Trust Server Grading</span>
-                </span>
-                <span className="flex items-center gap-1.5 font-sans">
-                  <Clock className="w-3.5 h-3.5 text-[#0194a8] shrink-0" />
-                  <span>Continuous Cloud Autosave</span>
-                </span>
-              </div>
+                );
+              })}
             </div>
-          </section>
-
-          {/* 3. Your Papers */}
-          {attempts !== null && (
-            <section className="w-full text-left rounded-xl border border-[rgba(19,108,153,0.25)] bg-[#041228]/50 p-4 space-y-3" aria-labelledby="yours-title">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-[var(--gold,#e0d0ab)]" />
-                  <h3 id="yours-title" className="m-0 text-sm font-semibold text-primary">
-                    Your Paper History
-                  </h3>
-                </div>
-                {attempts.length > 0 && (
-                  <span className="text-xs font-mono text-muted">
-                    {attempts.length} {attempts.length === 1 ? 'attempt' : 'attempts'} recorded
-                  </span>
-                )}
-              </div>
-
-              {attempts.length === 0 ? (
-                <p className="text-xs text-secondary m-0 py-2">
-                  No papers yet. Your first full paper sets your baseline and ranking.
-                </p>
-              ) : (
-                <ul className="list-none m-0 p-0 border border-border/50 rounded-lg divide-y divide-border/30 overflow-hidden bg-[#031126]/60">
-                  {attempts.slice(0, 5).map((a) => {
-                    const dateStr = new Date(a.submittedAt).toLocaleDateString('en-IN', {
-                      day: 'numeric',
-                      month: 'short',
-                    });
-                    const title = PAPER_SHORT_TITLES[a.paperCode] ?? a.paperCode;
-                    const subj =
-                      a.subject && a.subject !== 'Mixed'
-                        ? ` · ${SUBJECT_LABELS[a.subject] ?? a.subject}`
-                        : '';
-                    const maxMarks = a.questionCount * 2;
-
-                    return (
-                      <li
-                        key={a.attemptId}
-                        className="flex items-center gap-3 px-3.5 py-2.5 text-[13.5px] text-secondary hover:bg-surface-elevated/30 transition-colors"
-                      >
-                        <span className="truncate">
-                          {dateStr} · {title}
-                          {subj}
-                        </span>
-                        <b className="ml-auto font-mono text-primary font-medium shrink-0">
-                          {formatMarks(a.netHundredths)} / {maxMarks}
-                        </b>
-                        <button
-                          type="button"
-                          onClick={() => onOpenExam({ kind: 'result', attemptId: a.attemptId })}
-                          className="text-xs text-[var(--gold,#e0d0ab)] hover:underline cursor-pointer ml-1 shrink-0"
-                        >
-                          View scorecard &rarr;
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </section>
-          )}
-
-          {/* 4. Quick Practice & Targeted Drills */}
-          <section className="grid gap-3.5 w-full text-left" aria-labelledby="quick-title">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1 border-b border-[rgba(19,108,153,0.2)]">
-              <div>
-                <div className="flex items-center gap-2">
-                  <Zap className="w-4 h-4 text-[var(--gold,#e0d0ab)]" />
-                  <h3 id="quick-title" className="m-0 text-sm font-semibold text-primary">
-                    Quick Practice & Targeted Drills
-                  </h3>
-                </div>
-                <p className="m-0 text-xs text-muted mt-0.5">
-                  High-speed analytical MCQ practice with instant solutions after every question.
-                </p>
-              </div>
-
-              {/* Unified Track Toggle */}
-              <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-                <span className="text-[11px] font-mono text-[#8fa2bd] uppercase tracking-wider hidden sm:inline">
-                  Track:
-                </span>
-                <div
-                  className="inline-flex p-0.5 bg-[#031228] border border-[rgba(19,108,153,0.35)] rounded-lg overflow-hidden"
-                  role="group"
-                  aria-label="Exam track"
-                >
-                  <button
-                    type="button"
-                    aria-pressed={examTrack === 'upsc'}
-                    onClick={() => setExamTrack('upsc')}
-                    className={`px-3 py-1 text-xs font-sans rounded-md transition-all cursor-pointer font-semibold ${
-                      examTrack === 'upsc'
-                        ? 'bg-[var(--gold,#e0d0ab)] text-[#041228] shadow-sm'
-                        : 'text-[#8fa2bd] hover:text-primary hover:bg-surface-elevated/40'
-                    }`}
-                  >
-                    UPSC CSE
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={examTrack === 'ssc'}
-                    onClick={() => setExamTrack('ssc')}
-                    className={`px-3 py-1 text-xs font-sans rounded-md transition-all cursor-pointer font-semibold ${
-                      examTrack === 'ssc'
-                        ? 'bg-[var(--gold,#e0d0ab)] text-[#041228] shadow-sm'
-                        : 'text-[#8fa2bd] hover:text-primary hover:bg-surface-elevated/40'
-                    }`}
-                  >
-                    SSC CGL
-                  </button>
-                </div>
-              </div>
+          ) : loadingSubjects || !tried ? (
+            <div className="flex flex-wrap gap-2" aria-label="Loading subjects">
+              {[84, 112, 96, 140, 104, 120].map((width) => <span key={width} style={{ width }}><Skeleton className="h-9" /></span>)}
             </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {/* Timed Drill Card */}
-              <button
-                type="button"
-                onClick={onBeginAssessment}
-                className="group relative rounded-xl border border-[rgba(19,108,153,0.35)] hover:border-[rgba(224,208,171,0.5)] bg-gradient-to-b from-[#061a38] to-[#031126] p-4 sm:p-5 text-left transition-all duration-200 hover:shadow-[0_8px_24px_rgba(0,0,0,0.35)] cursor-pointer flex flex-col justify-between gap-3"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="p-2 rounded-lg bg-[rgba(224,208,171,0.1)] text-[var(--gold,#e0d0ab)]">
-                      <Timer className="w-4 h-4" />
-                    </span>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                      Ranked
-                    </span>
-                  </div>
-                  <h4 className="text-base font-sans font-bold text-primary group-hover:text-[var(--gold,#e0d0ab)] transition-colors">
-                    Timed Speed Drill
-                  </h4>
-                  <p className="text-xs text-secondary mt-1 leading-relaxed">
-                    25 mixed MCQs with Prelims time pressure. Answers and detailed analytics revealed immediately after each question.
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-between pt-2.5 border-t border-[rgba(19,108,153,0.2)] text-[11px] font-mono text-[#8fa2bd]">
-                  <span>
-                    {pacingMode === 'blitz' ? '20s blitz' : pacingMode === 'untimed' ? 'Untimed' : '60s per MCQ'} · +2.00 / −0.66
-                  </span>
-                  <span className="text-[var(--gold,#e0d0ab)] flex items-center gap-1 group-hover:translate-x-1 transition-transform font-sans font-semibold text-xs">
-                    Start drill &rarr;
-                  </span>
-                </div>
-              </button>
-
-              {/* Training Ground Card */}
-              <button
-                type="button"
-                onClick={onTrainingGround}
-                className="group relative rounded-xl border border-[rgba(19,108,153,0.35)] hover:border-[rgba(224,208,171,0.5)] bg-gradient-to-b from-[#061a38] to-[#031126] p-4 sm:p-5 text-left transition-all duration-200 hover:shadow-[0_8px_24px_rgba(0,0,0,0.35)] cursor-pointer flex flex-col justify-between gap-3"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="p-2 rounded-lg bg-[rgba(1,148,168,0.1)] text-[#0194a8]">
-                      <Target className="w-4 h-4" />
-                    </span>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider font-bold bg-[#0194a8]/15 text-[#0194a8] border border-[#0194a8]/30">
-                      Self-Paced
-                    </span>
-                  </div>
-                  <h4 className="text-base font-sans font-bold text-primary group-hover:text-[var(--gold,#e0d0ab)] transition-colors">
-                    Training Ground
-                  </h4>
-                  <p className="text-xs text-secondary mt-1 leading-relaxed">
-                    Customize your session by subject and question volume. Learn at your own pace without ticking clocks.
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-between pt-2.5 border-t border-[rgba(19,108,153,0.2)] text-[11px] font-mono text-[#8fa2bd]">
-                  <span>Custom subjects · 25, 35 or 50 Qs</span>
-                  <span className="text-[var(--gold,#e0d0ab)] flex items-center gap-1 group-hover:translate-x-1 transition-transform font-sans font-semibold text-xs">
-                    Configure &rarr;
-                  </span>
-                </div>
-              </button>
-            </div>
-          </section>
-        </div>
-      )}
-
-      {/* Pre-Flight Checklist Modal */}
-      <Modal
-        isOpen={showPreflightModal}
-        onClose={() => setShowPreflightModal(false)}
-        title="Before You Begin"
-        subtitle="Timed ranked test"
-      >
-        <div className="space-y-5 font-sans">
-          <div className="p-4 bg-surface-elevated/70 border border-border rounded-sm space-y-2">
-            <h4 className="font-serif text-xs font-bold text-[#e0d0ab]">
-              Focus Rule
-            </h4>
-            <p className="text-sm font-serif italic text-primary leading-relaxed">
-              "{motivation}"
+          ) : (
+            <p className="text-sm text-ink-2">
+              The subject list didn't load.{' '}
+              <button type="button" onClick={loadSubjects} className="text-cyan hover:underline cursor-pointer">Try again</button>
             </p>
-          </div>
+          )}
+        </Setting>
+        <Setting label="Questions" hint={target ? `Your daily target is ${target}` : undefined}>
+          <Segmented label="How many questions" items={lengths.map((n) => ({ id: String(n), label: String(n) }))} value={String(trainingLength)} onChange={(n) => setTrainingLength(Number(n))} />
+        </Setting>
+        <Setting label="Clock">
+          <Segmented label="Time for each question" items={ALL_PACES} value={pacingMode} onChange={setPacingMode} className="max-w-full overflow-x-auto no-scrollbar" />
+        </Setting>
+        <Setting label="Exam">
+          <Segmented label="Exam" items={TRACKS} value={examTrack} onChange={setExamTrack} />
+        </Setting>
+      </div>
+      <StartBar note={selectedSubjects.size === 0 ? 'Pick at least one subject to start.' : `${trainingLength} questions from ${selectedSubjects.size} ${selectedSubjects.size === 1 ? 'subject' : 'subjects'}.`}>
+        <Button variant="primary" size="lg" iconRight={ArrowRight} disabled={selectedSubjects.size === 0} onClick={onStartPractice}>Start practising</Button>
+      </StartBar>
+    </>
+  );
+}
 
-          <div className="grid grid-cols-2 gap-3 text-xs font-sans">
-            <div className="p-3 bg-surface-elevated/40 border border-border rounded-sm">
-              <span className="text-[10px] text-muted uppercase block mb-0.5 font-medium">Length</span>
-              <span className="font-bold text-primary"><span className="font-mono">25</span> Questions</span>
-            </div>
-            <div className="p-3 bg-surface-elevated/40 border border-border rounded-sm">
-              <span className="text-[10px] text-muted uppercase block mb-0.5 font-medium">Pacing</span>
-              <span className="font-bold text-primary">
-                <span className="font-mono">
-                  {pacingMode === 'blitz' ? '20s per question' : pacingMode === 'untimed' ? 'Untimed' : '60s per question'}
-                </span>
-              </span>
-            </div>
-          </div>
+/** A drill opened from another page: one subject, already chosen, ready to start. */
+function TargetedDrill({ config, pacingMode, setPacingMode, onStart }: { config: ArenaLaunchConfig; pacingMode: PacingMode; setPacingMode: (m: PacingMode) => void; onStart: () => void }) {
+  const count = config.questionCount || 10;
+  return (
+    <Panel className="p-5 md:p-8">
+      <dl className="grid grid-cols-3 gap-4 text-sm">
+        <div><dt className="text-ui text-ink-3">Questions</dt><dd className="mt-0.5 text-lg font-semibold tabular-nums text-ink">{count}</dd></div>
+        <div><dt className="text-ui text-ink-3">Right answer</dt><dd className="mt-0.5 text-lg font-semibold tabular-nums text-ink">+2</dd></div>
+        <div><dt className="text-ui text-ink-3">Wrong answer</dt><dd className="mt-0.5 text-lg font-semibold tabular-nums text-ink">−0.66</dd></div>
+      </dl>
+      <div className="mt-4 border-t border-line">
+        <Setting label="Clock">
+          <Segmented label="Time for each question" items={ALL_PACES} value={pacingMode} onChange={setPacingMode} className="max-w-full overflow-x-auto no-scrollbar" />
+        </Setting>
+      </div>
+      <StartBar note={config.isRanked ? 'Counts towards the leaderboard.' : 'Practice only. Your rank is not affected.'}>
+        <Button variant="primary" size="lg" iconRight={ArrowRight} onClick={onStart}>Start the drill</Button>
+      </StartBar>
+    </Panel>
+  );
+}
 
-          <div className="flex gap-3 pt-2">
-            <button
-              onClick={() => setShowPreflightModal(false)}
-              className="flex-1 py-2.5 bg-surface-elevated hover:bg-surface-elevated border border-border text-secondary font-sans text-xs font-medium uppercase rounded-sm transition-all cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={onReady}
-              className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 bg-[#e0d0ab] hover:bg-primary text-surface font-sans text-xs font-bold uppercase rounded-sm transition-all shadow-md shadow-[#e0d0ab]/10 cursor-pointer"
-            >
-              <span>Enter Arena</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+export const ArenaLobby: React.FC<ArenaLobbyProps> = (props) => {
+  const {
+    arenaConfig, targetPillar, errorMsg, cachedSessionAvailable, pacingMode, setPacingMode, isGuest, loadSubjects,
+    onOpenExam, onClearTargetPillar, onResumeSavedSession, onDiscardSavedSession, onStartTargetedDrill,
+  } = props;
+  const targeted = arenaConfig && arenaConfig.mode !== 'full_mock' ? arenaConfig : null;
+  const { catalog, running, attempts } = useExamRecords(isGuest);
+  const [mode, setMode] = useState<ArenaMode>(targetPillar ? 'drill' : 'exam');
+  const tabs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const chooseMode = (next: ArenaMode) => {
+    setMode(next);
+    if (next === 'practice') {
+      loadSubjects();
+      setPacingMode('untimed');
+    } else if (pacingMode === 'untimed') {
+      setPacingMode('standard');
+    }
+  };
+
+  const minutesLeft = useMemo(() => {
+    if (!running?.active) return '';
+    const offset = serverOffsetMs(running.active.serverNow, Date.now());
+    return formatTimeLeft(secondsLeft(running.active.deadlineAt, Date.now(), offset));
+  }, [running]);
+
+  const notices = (errorMsg || cachedSessionAvailable || running?.active || running?.finalized) && (
+    <div className="mb-6 space-y-3">
+      {errorMsg && <Notice tone="bad" icon={CircleAlert} role="alert">{errorMsg}</Notice>}
+      {running?.active && (
+        <Resume actions={<Button size="sm" variant="primary" onClick={() => onOpenExam({ kind: 'resume' })}>Return to the paper</Button>}>
+          Your paper is still running, with <strong className="font-semibold tabular-nums">{minutesLeft}</strong> left.
+        </Resume>
+      )}
+      {!running?.active && running?.finalized && (
+        <Resume actions={<Button size="sm" variant="primary" onClick={() => onOpenExam({ kind: 'result', attemptId: running.finalized!.result.attemptId })}>See your result</Button>}>
+          Your last paper was collected when time ran out.
+        </Resume>
+      )}
+      {cachedSessionAvailable && (
+        <Resume
+          actions={
+            <>
+              <Button size="sm" variant="quiet" onClick={onDiscardSavedSession}>Discard</Button>
+              <Button size="sm" variant="primary" onClick={onResumeSavedSession}>Resume</Button>
+            </>
+          }
+        >
+          You left a {cachedSessionAvailable.isRanked ? 'timed drill' : 'practice set'} at question {cachedSessionAvailable.currentQuestionIndex + 1} of {cachedSessionAvailable.questions.length}.
+        </Resume>
+      )}
+    </div>
+  );
+
+  if (targeted) {
+    return (
+      <div className="mx-auto w-full max-w-3xl">
+        <PageHeader
+          title={targeted.title}
+          description={targeted.subtitle}
+          actions={onClearTargetPillar && <Button variant="quiet" onClick={onClearTargetPillar}>Choose a different test</Button>}
+        />
+        {notices}
+        <TargetedDrill config={targeted} pacingMode={pacingMode} setPacingMode={setPacingMode} onStart={onStartTargetedDrill} />
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <PageHeader title="Test Arena" description="Sit a full paper under exam conditions, race the clock, or work on one subject at your own pace." />
+      {notices}
+      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <Panel className="overflow-hidden">
+          <div
+            role="tablist"
+            aria-label="Kind of test"
+            className="grid grid-cols-3 border-b border-line bg-well"
+            onKeyDown={(event) => {
+              const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+              if (!step) return;
+              event.preventDefault();
+              const next = (MODES.findIndex((m) => m.id === mode) + step + MODES.length) % MODES.length;
+              chooseMode(MODES[next].id);
+              tabs.current[next]?.focus();
+            }}
+          >
+            {MODES.map(({ id, label, note, icon: Icon }, index) => {
+              const selected = id === mode;
+              return (
+                <button
+                  key={id}
+                  ref={(node) => { tabs.current[index] = node; }}
+                  type="button"
+                  role="tab"
+                  id={`arena-tab-${id}`}
+                  aria-selected={selected}
+                  aria-controls="arena-setup"
+                  tabIndex={selected ? 0 : -1}
+                  onClick={() => chooseMode(id)}
+                  className={`flex flex-col items-center gap-2 border-b-2 px-2 py-4 text-center transition-colors duration-150 cursor-pointer focus-visible:-outline-offset-2 md:flex-row md:items-start md:gap-3 md:px-5 md:text-left ${
+                    selected ? 'border-gold bg-panel' : 'border-transparent hover:bg-panel/60'
+                  } ${index > 0 ? 'border-l border-l-line' : ''}`}
+                >
+                  <Icon className={`size-5 shrink-0 ${selected ? 'text-gold' : 'text-ink-3'}`} strokeWidth={1.75} />
+                  <span className="min-w-0">
+                    <span className={`block text-sm font-semibold md:text-base md:leading-5 ${selected ? 'text-ink' : 'text-ink-2'}`}>{label}</span>
+                    <span className="mt-1 hidden text-ui text-ink-3 md:block">{note}</span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
-        </div>
-      </Modal>
+          <div id="arena-setup" role="tabpanel" aria-labelledby={`arena-tab-${mode}`} key={mode} className="page-enter p-5 md:p-8">
+            {mode === 'exam' && <ExamSetup catalog={catalog} {...props} />}
+            {mode === 'drill' && <DrillSetup {...props} />}
+            {mode === 'practice' && <PracticeSetup {...props} />}
+          </div>
+        </Panel>
+        <PaperHistory attempts={attempts} onOpen={(attemptId) => onOpenExam({ kind: 'result', attemptId })} />
+      </div>
     </div>
   );
 };

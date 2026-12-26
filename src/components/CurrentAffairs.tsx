@@ -1148,7 +1148,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
   };
 
   return (
-    <div className="w-full min-h-screen text-primary font-sans pb-24 md:pl-6">
+    <div className="w-full min-h-screen text-ink font-sans pb-24 md:pl-6">
       
       <DailyBriefHeader
         count={items.length}
@@ -1165,10 +1165,10 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
       />
       {/* ── Error Banner ── */}
       {errorMsg && (
-        <div className="mb-6 p-4 bg-rose-950/20 border border-rose-800/40 text-rose-300 text-xs rounded-sm flex items-start gap-3 font-sans">
-          <AlertCircle className="w-4 h-4 text-rose-400 mt-0.5 shrink-0" />
+        <div className="mb-6 p-4 bg-bad/10 border border-bad/25 text-bad text-xs rounded-md flex items-start gap-3 font-sans">
+          <AlertCircle className="w-4 h-4 text-bad mt-0.5 shrink-0" />
           <div>
-            <h5 className="font-bold">Sync Advisory</h5>
+            <h5 className="font-semibold">Sync Advisory</h5>
             <p className="opacity-90">{errorMsg}</p>
           </div>
         </div>
@@ -1238,40 +1238,40 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
       {loading ? (
         <div className="space-y-6">
           {/* Hero skeleton */}
-          <div className="p-8 bg-surface-elevated/20 border border-border rounded-sm animate-pulse space-y-4">
-            <div className="h-4 w-32 bg-surface-elevated rounded" />
-            <div className="h-8 w-3/4 bg-surface-elevated rounded" />
+          <div className="p-8 bg-raised/30 border border-line rounded-md animate-pulse space-y-4">
+            <div className="h-4 w-32 bg-raised rounded-md" />
+            <div className="h-8 w-3/4 bg-raised rounded-md" />
             <div className="space-y-2 pt-2">
-              <div className="h-3.5 w-full bg-surface-elevated/60 rounded" />
-              <div className="h-3.5 w-5/6 bg-surface-elevated/60 rounded" />
+              <div className="h-3.5 w-full bg-raised rounded-md" />
+              <div className="h-3.5 w-5/6 bg-raised rounded-md" />
             </div>
           </div>
           {/* List skeleton */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {[1, 2, 3, 4].map((n) => (
-              <div key={n} className="p-5 bg-surface-elevated/10 border border-border/60 rounded-sm animate-pulse space-y-3">
-                <div className="h-3.5 w-24 bg-surface-elevated rounded" />
-                <div className="h-5 w-4/5 bg-surface-elevated rounded" />
-                <div className="h-3 w-full bg-surface-elevated/50 rounded" />
+              <div key={n} className="p-5 bg-raised/30 border border-line rounded-md animate-pulse space-y-3">
+                <div className="h-3.5 w-24 bg-raised rounded-md" />
+                <div className="h-5 w-4/5 bg-raised rounded-md" />
+                <div className="h-3 w-full bg-raised/60 rounded-md" />
               </div>
             ))}
           </div>
         </div>
       ) : displayedItems.length === 0 ? (
         /* ── Empty State ── */
-        <div className="flex flex-col items-center justify-center p-16 border border-dashed border-border rounded-sm bg-surface-elevated/10 text-center font-sans">
-          <Inbox className="w-10 h-10 text-muted mb-3" />
-          <h3 className="font-serif text-sm font-bold tracking-tight text-primary mb-1">
+        <div className="flex flex-col items-center justify-center p-16 border border-dashed border-line rounded-md bg-raised/30 text-center font-sans">
+          <Inbox className="w-10 h-10 text-ink-3 mb-3" />
+          <h3 className="font-sans text-sm font-semibold tracking-tight text-ink mb-1">
             {activeCategoryTab === 'SAVED' ? 'No saved briefs yet' : 'No briefs match these filters'}
           </h3>
-          <p className="text-secondary text-sm max-w-md mx-auto mb-4">
+          <p className="text-ink-2 text-sm max-w-md mx-auto mb-4">
             {activeCategoryTab === 'SAVED'
               ? 'Save a brief while reading to keep it in your reading list.'
               : 'Try another search, choose a different topic in Filters, or reset your date range.'}
           </p>
           <button
             onClick={resetAllFilters}
-            className="px-4 py-2 bg-surface-elevated border border-border text-[#e0d0ab] text-xs font-sans rounded-sm hover:border-[#e0d0ab] transition-all cursor-pointer"
+            className="px-4 py-2 bg-raised border border-line text-gold text-xs font-sans rounded-md hover:border-gold transition-all cursor-pointer"
           >
             {activeCategoryTab === 'SAVED' ? 'Browse latest briefs' : 'Reset all filters'}
           </button>
@@ -1284,22 +1284,22 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="p-5 bg-gradient-to-r from-[rgba(30,15,65,0.8)] via-[rgba(7,30,70,0.7)] to-[rgba(4,25,54,0.85)] border border-[rgba(168,85,247,0.4)] rounded-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-sans backdrop-blur-xl shadow-[0_12px_40px_rgba(0,0,0,0.5)]"
+              className="p-5 bg-gradient-to-r from-well/80 via-well/80 to-panel/80 border border-iris/40 rounded-md flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-sans shadow-pop"
             >
               <div className="flex items-start sm:items-center gap-3.5">
-                <div className="p-2.5 rounded-xs bg-[rgba(168,85,247,0.15)] border border-[rgba(168,85,247,0.35)] text-[#c084fc] shrink-0 shadow-sm">
+                <div className="p-2.5 rounded-md bg-iris/15 border border-iris/40 text-iris shrink-0">
                   <Scale className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-xs bg-[#e0d0ab] text-[#072e63] uppercase tracking-wider shadow-sm">
+                    <span className="text-xs tabular-nums font-semibold px-2 py-0.5 rounded-md bg-gold text-on-gold">
                       PRS LEGISLATIVE RESEARCH VAULT
                     </span>
-                    <span className="text-xs font-mono text-[#e0d0ab]">
+                    <span className="text-xs tabular-nums text-gold">
                       {displayedItems.length} Parliamentary & Statutory Dossiers
                     </span>
                   </div>
-                  <p className="text-xs text-[#9fb0c8] mt-1 leading-relaxed">
+                  <p className="text-xs text-ink-2 mt-1 leading-relaxed">
                     Dedicated statutory and policy intelligence archive. Contains deep analytical breakdowns of Parliamentary Bills, Acts, Standing Committee reports, and constitutional doctrines, isolated from the daily breaking news feed.
                   </p>
                 </div>
@@ -1309,7 +1309,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
                   setActiveCategoryTab('ALL');
                   setSelectedSource('ALL');
                 }}
-                className="px-3.5 py-1.5 rounded-xs bg-[rgba(4,25,54,0.8)] hover:bg-[rgba(11,61,120,0.6)] border border-[rgba(19,108,153,0.4)] hover:border-[#e0d0ab] text-[#e0d0ab] text-xs font-mono uppercase tracking-wider whitespace-nowrap cursor-pointer transition-colors shrink-0"
+                className="px-3.5 py-1.5 rounded-md bg-panel hover:bg-raised border border-line hover:border-gold text-gold text-xs tabular-nums whitespace-nowrap cursor-pointer transition-colors shrink-0"
               >
                 Daily Signals [×]
               </button>
@@ -1337,7 +1337,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
             <div className="flex justify-center pt-8 font-sans">
               <button
                 onClick={() => setPage((prev) => prev + 1)}
-                className="px-8 py-3 bg-surface-elevated border border-border hover:border-[#e0d0ab] text-primary hover:text-[#e0d0ab] text-xs font-sans font-bold uppercase tracking-wider rounded-sm transition-all shadow-md cursor-pointer"
+                className="px-8 py-3 bg-raised border border-line hover:border-gold text-ink hover:text-gold text-xs font-sans font-semibold rounded-md transition-all shadow-pop cursor-pointer"
               >
                 [ Retrieve Older Dispatches ]
               </button>
@@ -1394,7 +1394,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setShowPibModal(false)}
-            className="fixed inset-0 z-[600] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 font-sans"
+            className="fixed inset-0 z-[600] flex items-center justify-center bg-canvas/80 p-4 font-sans"
           >
             <motion.div
               initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.96 }}
@@ -1402,39 +1402,39 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
               exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.96 }}
               transition={{ type: 'spring', stiffness: 320, damping: 30 }}
               onClick={(e) => e.stopPropagation()}
-              className={`relative w-full max-w-4xl max-h-[90vh] flex flex-col bg-surface text-on-surface rounded-sm shadow-2xl overflow-hidden ${
+              className={`relative w-full max-w-4xl max-h-[90vh] flex flex-col bg-panel text-ink rounded-md shadow-pop overflow-hidden ${
                 isLightMode ? 'light-theme' : ''
               }`}
             >
               {/* Masthead Bar */}
-              <div className="flex-shrink-0 flex flex-col border-b border-primary-container/20 bg-surface-dim relative">
+              <div className="flex-shrink-0 flex flex-col border-b border-line-strong bg-panel relative">
                 <div className="flex items-center justify-between px-6 py-3.5 font-sans">
                   <div className="flex items-center gap-2.5">
                     <PibLogo size={26} animated={true} />
                     <div className="flex flex-col">
-                      <span className="font-serif text-sm font-bold tracking-tight uppercase text-on-surface leading-none">
+                      <span className="font-sans text-sm font-semibold tracking-tight text-ink leading-none">
                         PIB Intelligence Digest
                       </span>
-                      <span className="text-[9px] font-mono text-[#e0d0ab] uppercase tracking-wider mt-0.5">
+                      <span className="text-xs tabular-nums text-gold mt-0.5">
                         Press Information Bureau &bull; Government of India
                       </span>
                     </div>
                   </div>
                   <div className="flex items-center gap-4 font-sans">
                     {pibDigests.length > 0 && (
-                      <span className="text-[10px] uppercase text-primary-container/70 hidden sm:inline-flex items-center gap-2">
-                        <span className="font-mono">{activeDigestIndex + 1} / {pibDigests.length}</span>
-                        <span className="w-1 h-1 rounded-full bg-primary-container/40" />
+                      <span className="text-xs text-gold hidden sm:inline-flex items-center gap-2">
+                        <span className="tabular-nums">{activeDigestIndex + 1} / {pibDigests.length}</span>
+                        <span className="w-1 h-1 rounded-full bg-gold/40" />
                         <span className="inline-flex items-center gap-1 font-sans">
                           <Clock className="w-3 h-3" />
-                          <span className="font-mono">{activeDigestReadMinutes}</span> min read
+                          <span className="tabular-nums">{activeDigestReadMinutes}</span> min read
                         </span>
                       </span>
                     )}
                     <motion.button
                       whileTap={prefersReducedMotion ? undefined : { scale: 0.85, rotate: 25 }}
                       onClick={() => setIsLightMode(!isLightMode)}
-                      className="text-primary-container/60 hover:text-on-surface transition-colors cursor-pointer"
+                      className="text-gold hover:text-ink transition-colors cursor-pointer"
                       title="Toggle Light / Dark reading mode"
                     >
                       <AnimatePresence mode="wait" initial={false}>
@@ -1453,16 +1453,16 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
                     <motion.button
                       whileTap={prefersReducedMotion ? undefined : { scale: 0.85 }}
                       onClick={() => setShowPibModal(false)}
-                      className="font-sans text-xs font-bold text-primary-container/60 hover:text-on-surface transition-colors cursor-pointer"
+                      className="font-sans text-xs font-semibold text-gold hover:text-ink transition-colors cursor-pointer"
                     >
                       ✕
                     </motion.button>
                   </div>
                 </div>
                 {/* Reading Progress */}
-                <div className="absolute bottom-0 left-0 w-full h-[2px] bg-primary-container/10">
+                <div className="absolute bottom-0 left-0 w-full h-[2px] bg-gold/10">
                   <div
-                    className="h-full bg-primary transition-all duration-150 ease-out"
+                    className="h-full bg-gold transition-all duration-150 ease-out"
                     style={{ width: `${scrollProgress}%` }}
                   />
                 </div>
@@ -1478,8 +1478,8 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
               >
                 {pibDigests.length === 0 ? (
                   <div className="flex flex-col items-center justify-center p-16 text-center">
-                    <Inbox className="w-8 h-8 text-primary-container/30 mb-4" />
-                    <p className="text-primary-container/50 font-sans text-sm tracking-widest uppercase">
+                    <Inbox className="w-8 h-8 text-gold/40 mb-4" />
+                    <p className="text-gold font-sans text-sm">
                       No PIB digests ingested yet.
                     </p>
                   </div>
@@ -1501,13 +1501,13 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
                       onDragEnd={handleEditionDragEnd}
                       className="cursor-grab active:cursor-grabbing font-sans"
                     >
-                      <div className="px-8 pt-10 pb-6 text-center border-b border-primary-container/10">
-                        <p className="font-sans text-[10px] font-medium tracking-[0.15em] uppercase text-primary-container mb-3">
+                      <div className="px-8 pt-10 pb-6 text-center border-b border-line">
+                        <p className="font-sans text-xs font-medium text-gold mb-3">
                           Press Information Bureau &bull; Government of India
                           {pibDigests[activeDigestIndex]?.date && (
                             <>
                               {' | '}
-                              <span className="font-mono">
+                              <span className="tabular-nums">
                                 {new Date(pibDigests[activeDigestIndex].date).toLocaleDateString('en-GB', {
                                   day: '2-digit',
                                   month: 'short',
@@ -1517,31 +1517,31 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
                             </>
                           )}
                         </p>
-                        <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight text-on-surface mb-6 max-w-3xl mx-auto">
+                        <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-medium leading-tight text-ink mb-6 max-w-3xl mx-auto">
                           {pibDigests[activeDigestIndex]?.title || 'Daily PIB Digest'}
                         </h2>
-                        <div className="h-[2px] w-full max-w-md mx-auto bg-primary-container/40 mb-1" />
+                        <div className="h-[2px] w-full max-w-md mx-auto bg-gold/40 mb-1" />
                       </div>
 
                       <div className="px-8 py-10 w-full">
-                        <div className="multi-column text-on-surface-variant first-p-drop-cap">
+                        <div className="multi-column text-ink-2 first-p-drop-cap">
                           <ReactMarkdown
                             remarkPlugins={[remarkGfm]}
                             rehypePlugins={[rehypeSanitize]}
                             components={{
-                              p: ({ node, ...props }) => <p className="font-serif text-[15px] leading-[1.7] mb-5 text-justify" {...props} />,
-                              h1: ({ node, ...props }) => <h1 className="font-serif text-[22px] font-bold text-primary border-b border-primary-container/30 pb-2 mb-4 mt-6 break-inside-avoid" {...props} />,
-                              h2: ({ node, ...props }) => <h2 className="font-serif text-[18px] font-bold text-primary border-b border-primary-container/20 pb-2 mb-4 mt-5 break-inside-avoid" {...props} />,
-                              h3: ({ node, ...props }) => <h3 className="font-serif text-[16px] font-bold text-on-surface mb-2 mt-4 break-inside-avoid" {...props} />,
-                              ul: ({ node, ...props }) => <ul className="font-serif list-square pl-5 mb-5 mt-2 text-[14px] leading-[1.7]" {...props} />,
-                              ol: ({ node, ...props }) => <ol className="font-serif list-decimal pl-5 mb-5 mt-2 text-[14px] leading-[1.7]" {...props} />,
+                              p: ({ node, ...props }) => <p className="font-serif text-base leading-[1.7] mb-5 text-justify" {...props} />,
+                              h1: ({ node, ...props }) => <h1 className="font-serif text-2xl font-medium text-ink border-b border-line-strong pb-2 mb-4 mt-6 break-inside-avoid" {...props} />,
+                              h2: ({ node, ...props }) => <h2 className="font-sans text-lg font-semibold text-ink border-b border-line-strong pb-2 mb-4 mt-5 break-inside-avoid" {...props} />,
+                              h3: ({ node, ...props }) => <h3 className="font-sans text-base font-semibold text-ink mb-2 mt-4 break-inside-avoid" {...props} />,
+                              ul: ({ node, ...props }) => <ul className="font-serif list-square pl-5 mb-5 mt-2 text-sm leading-[1.7]" {...props} />,
+                              ol: ({ node, ...props }) => <ol className="font-serif list-decimal pl-5 mb-5 mt-2 text-sm leading-[1.7]" {...props} />,
                               li: ({ node, ...props }) => <li className="mb-2 pl-1" {...props} />,
-                              strong: ({ node, ...props }) => <strong className="text-primary font-semibold" {...props} />,
-                              blockquote: ({ node, ...props }) => <blockquote className="font-serif border-l-[3px] border-primary-container/50 pl-4 py-1 italic my-5 text-on-surface-variant break-inside-avoid" {...props} />,
-                              table: ({ node, ...props }) => <div className="overflow-x-auto w-full mb-6 border border-primary-container/30 break-inside-avoid shadow-sm"><table className="w-full font-mono text-[11px] border-collapse bg-surface-dim/30" {...props} /></div>,
-                              thead: ({ node, ...props }) => <thead className="bg-surface-container-highest font-sans" {...props} />,
-                              th: ({ node, ...props }) => <th className="font-sans text-primary-container font-bold uppercase tracking-wider border border-primary-container/30 p-2.5 text-left text-[11px]" {...props} />,
-                              td: ({ node, ...props }) => <td className="font-mono border border-primary-container/20 p-2.5" {...props} />,
+                              strong: ({ node, ...props }) => <strong className="text-ink font-semibold" {...props} />,
+                              blockquote: ({ node, ...props }) => <blockquote className="font-serif border-l-[3px] border-gold/60 pl-4 py-1 italic my-5 text-ink-2 break-inside-avoid" {...props} />,
+                              table: ({ node, ...props }) => <div className="overflow-x-auto w-full mb-6 border border-line-strong break-inside-avoid"><table className="w-full tabular-nums text-xs border-collapse bg-panel/60" {...props} /></div>,
+                              thead: ({ node, ...props }) => <thead className="bg-raised font-sans" {...props} />,
+                              th: ({ node, ...props }) => <th className="font-sans text-gold font-semibold border border-line-strong p-2.5 text-left text-xs" {...props} />,
+                              td: ({ node, ...props }) => <td className="tabular-nums border border-line-strong p-2.5" {...props} />,
                             }}
                           >
                             {pibDigests[activeDigestIndex]?.content || 'No content available.'}
@@ -1557,7 +1557,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
                   Capped to a reasonable count so a deep archive doesn't produce an unbounded row. */}
               {pibDigests.length > 1 && pibDigests.length <= 12 && (
                 <LayoutGroup id="pib-edition-dots">
-                  <div className="flex-shrink-0 flex items-center justify-center gap-1.5 px-4 py-2.5 border-t border-primary-container/10 bg-surface-dim font-sans">
+                  <div className="flex-shrink-0 flex items-center justify-center gap-1.5 px-4 py-2.5 border-t border-line bg-panel font-sans">
                     {pibDigests.map((d, i) => (
                       <button
                         key={d.id}
@@ -1568,11 +1568,11 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
                         {i === activeDigestIndex ? (
                           <motion.span
                             layoutId="pib-edition-active-dot"
-                            className="absolute inset-x-0 h-1.5 rounded-full bg-primary"
+                            className="absolute inset-x-0 h-1.5 rounded-full bg-gold"
                             transition={prefersReducedMotion ? { duration: 0 } : { type: 'spring', bounce: 0.3, duration: 0.4 }}
                           />
                         ) : (
-                          <span className="w-1.5 h-1.5 rounded-full bg-primary-container/30 hover:bg-primary-container/50 transition-colors" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-gold/40 hover:bg-gold/60 transition-colors" />
                         )}
                       </button>
                     ))}
@@ -1581,24 +1581,24 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
               )}
 
               {/* Navigation Dock */}
-              <div className="flex-shrink-0 flex items-center justify-between px-8 py-3.5 border-t border-primary-container/20 bg-surface-dim font-sans">
+              <div className="flex-shrink-0 flex items-center justify-between px-8 py-3.5 border-t border-line-strong bg-panel font-sans">
                 <motion.button
                   whileTap={prefersReducedMotion || activeDigestIndex === 0 ? undefined : { scale: 0.94, x: -2 }}
                   onClick={() => goToEdition(activeDigestIndex - 1)}
                   disabled={activeDigestIndex === 0}
-                  className="font-sans text-[10px] font-bold tracking-wider uppercase text-primary-container hover:text-on-surface transition-colors disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer inline-flex items-center gap-1"
+                  className="font-sans text-xs font-semibold text-gold hover:text-ink transition-colors disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer inline-flex items-center gap-1"
                 >
                   <ChevronLeft className="w-3 h-3" />
                   PREVIOUS EDITION
                 </motion.button>
-                <div className="font-sans text-[10px] text-primary-container/60 tracking-wider">
-                  EDITION <span className="font-mono">{activeDigestIndex + 1}</span> OF <span className="font-mono">{pibDigests.length}</span>
+                <div className="font-sans text-xs text-gold">
+                  EDITION <span className="tabular-nums">{activeDigestIndex + 1}</span> OF <span className="tabular-nums">{pibDigests.length}</span>
                 </div>
                 <motion.button
                   whileTap={prefersReducedMotion || activeDigestIndex === pibDigests.length - 1 ? undefined : { scale: 0.94, x: 2 }}
                   onClick={() => goToEdition(activeDigestIndex + 1)}
                   disabled={activeDigestIndex === pibDigests.length - 1}
-                  className="font-sans text-[10px] font-bold tracking-wider uppercase text-primary-container hover:text-on-surface transition-colors disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer inline-flex items-center gap-1"
+                  className="font-sans text-xs font-semibold text-gold hover:text-ink transition-colors disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer inline-flex items-center gap-1"
                 >
                   NEXT EDITION
                   <ChevronRight className="w-3 h-3" />
@@ -1617,9 +1617,9 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
             role="status"
-            className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[700] w-max max-w-[calc(100vw-2rem)] px-6 py-3 bg-surface-elevated border border-border/80 rounded-sm shadow-2xl"
+            className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[700] w-max max-w-[calc(100vw-2rem)] px-6 py-3 bg-raised border border-line rounded-md shadow-pop"
           >
-            <p className="text-xs text-primary font-sans leading-relaxed">{toastMsg}</p>
+            <p className="text-xs text-ink font-sans leading-relaxed">{toastMsg}</p>
           </motion.div>
         )}
       </AnimatePresence>
@@ -1631,10 +1631,10 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
-            className="fixed bottom-20 left-1/2 -translate-x-1/2 z-[700] px-6 py-3 bg-surface-elevated border border-emerald-800/80 rounded-sm shadow-2xl"
+            className="fixed bottom-20 left-1/2 -translate-x-1/2 z-[700] px-6 py-3 bg-raised border border-good/25 rounded-md shadow-pop"
           >
-            <p className="text-xs text-emerald-300 font-sans whitespace-nowrap flex items-center gap-2">
-              <RefreshCw className="w-3.5 h-3.5 animate-spin text-emerald-400" />
+            <p className="text-xs text-good font-sans whitespace-nowrap flex items-center gap-2">
+              <RefreshCw className="w-3.5 h-3.5 animate-spin text-good" />
               <span>Scraper dispatched. New intelligence signals will populate momentarily.</span>
             </p>
           </motion.div>
