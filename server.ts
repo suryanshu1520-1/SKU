@@ -16,6 +16,7 @@ import userLimitsHandler from "./server-lib/user-limits.js";
 import explanationHandler from "./server-lib/explanation.js";
 import questionsHandler from "./server-lib/questions.js";
 import submitQuizHandler from "./server-lib/submit-quiz.js";
+import quizCheckpointHandler from "./server-lib/quiz-checkpoint.js";
 import bookmarkHandler from "./server-lib/bookmark.js";
 import { handleGetRebase, handlePostRebaseAck } from "./server-lib/rebase.js";
 import { analyticsRouter } from "./server-lib/analytics/routes.js";
@@ -190,6 +191,7 @@ async function startServer() {
   app.get("/api/me/syllabus-progress", handleUserSyllabusProgress);
   app.get("/api/questions", questionsHandler);
   app.post("/api/submit-quiz", submitQuizHandler);
+  app.all("/api/quiz-checkpoint", quizCheckpointHandler);
   app.all("/api/bookmark", bookmarkHandler);
   app.get("/api/policy-radar", policyRadarHandler);
   app.get("/api/policy-radar/v2", radarV2Handler);

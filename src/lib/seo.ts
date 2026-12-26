@@ -49,6 +49,10 @@ export const ROUTE_META_DEFAULTS: Record<string, RouteMetaConfig> = {
     description: 'Timed civil services mock test arena calibrated strictly to UPSC negative marking (+2.00 / -0.66) with diagnostic autopsies. Daily policy briefs from official PIB and Gazette releases. Zero hallucinations. Wire-verified evidence.',
     canonicalPath: '/',
   },
+  notFound: {
+    title: 'Page Not Found | Tark',
+    description: 'The requested page could not be found on Tark.',
+  },
   tracker: {
     title: 'Daily UPSC Current Affairs & Policy Intelligence | Tark',
     description: 'Autonomous policy & governance intelligence distilled directly from official PIB releases, Cabinet decisions, and The Hindu for UPSC CSE and State PSC prep.',

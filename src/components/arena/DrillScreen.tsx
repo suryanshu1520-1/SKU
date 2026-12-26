@@ -2,8 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeSanitize from 'rehype-sanitize';
-import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, Flag, LayoutGrid, Loader2 } from 'lucide-react';
-import { Badge, Button, Dialog, IconButton, Skeleton } from '../ui';
+import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, CircleAlert, Flag, LayoutGrid, Loader2, RefreshCw, WifiOff } from 'lucide-react';
+import { Badge, Button, Dialog, IconButton, Notice, Skeleton } from '../ui';
 import { ConceptInsightRenderer } from '../shared/ConceptInsightRenderer';
 import { AnswerOption } from './AnswerOption';
 import { QuestionNavigator } from './QuestionNavigator';
@@ -14,7 +14,7 @@ function clockText(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
-function DrillClock({ pacingMode, locked, timedOut, timeLeft, timeSpent, total }: { pacingMode: PacingMode; locked: boolean; timedOut: boolean; timeLeft: number; timeSpent: number; total: number }) {
+function DrillClock({ pacingMode, locked, timedOut, paused, timeLeft, timeSpent, total }: { pacingMode: PacingMode; locked: boolean; timedOut: boolean; paused?: boolean; timeLeft: number; timeSpent: number; total: number }) {
   if (pacingMode === 'untimed' || locked) {
     return (
       <span className="text-sm text-ink-3">
@@ -26,16 +26,19 @@ function DrillClock({ pacingMode, locked, timedOut, timeLeft, timeSpent, total }
   const low = timeLeft <= total * 0.2;
   return (
     <span className="flex items-center gap-3">
+      {paused && (
+        <Badge tone="warn">Paused</Badge>
+      )}
       <span className="hidden h-1 w-24 overflow-hidden rounded-full bg-raised sm:block">
         <span
-          className={`block h-full origin-left rounded-full transition-transform duration-1000 ease-linear motion-reduce:transition-none ${urgent ? 'bg-bad' : low ? 'bg-warn' : 'bg-gold'}`}
+          className={`block h-full origin-left rounded-full transition-transform duration-1000 ease-linear motion-reduce:transition-none ${paused ? 'bg-warn' : urgent ? 'bg-bad' : low ? 'bg-warn' : 'bg-gold'}`}
           style={{ transform: `scaleX(${Math.max(0, Math.min(1, timeLeft / total))})` }}
         />
       </span>
-      <span className={`text-lg font-semibold leading-none tabular-nums ${urgent ? 'text-bad' : low ? 'text-warn' : 'text-ink'}`} role="timer">
+      <span className={`text-lg font-semibold leading-none tabular-nums ${paused ? 'text-warn' : urgent ? 'text-bad' : low ? 'text-warn' : 'text-ink'}`} role="timer">
         {clockText(timeLeft)}
       </span>
-      <span className="sr-only" aria-live="polite">{urgent && timeLeft === 5 ? '5 seconds left' : ''}</span>
+      <span className="sr-only" aria-live="polite">{paused ? 'Timer paused while offline' : urgent && timeLeft === 5 ? '5 seconds left' : ''}</span>
     </span>
   );
 }
@@ -76,6 +79,7 @@ export function DrillScreen({ session, title }: { session: ReturnType<typeof use
 
   const explanation = session.explanationCache[id] || question.ai_insights;
   const loadingExplanation = !!session.loadingExplanationMap[id] && !explanation;
+  const explanationError = session.explanationErrorMap[id];
   const saved = session.savedInsightIds.has(String(id));
   const saving = !!session.bookmarkToggling[String(id)];
   const operator = question.primary_operator ? EXAMINER_OPERATORS[question.primary_operator] : null;
@@ -124,6 +128,7 @@ export function DrillScreen({ session, title }: { session: ReturnType<typeof use
               pacingMode={session.pacingMode}
               locked={locked}
               timedOut={timedOut}
+              paused={session.isOffline}
               timeLeft={session.timeLeftMap[id] ?? session.defaultTimeForQuestion}
               timeSpent={session.timeSpentMap[id] || 0}
               total={session.defaultTimeForQuestion}
@@ -136,6 +141,32 @@ export function DrillScreen({ session, title }: { session: ReturnType<typeof use
           <div className="h-full origin-left bg-gold transition-transform duration-200 ease-out-quint" style={{ transform: `scaleX(${done / total})` }} />
         </div>
       </div>
+
+      {(session.isOffline || session.submissionError) && (
+        <div className="mt-4 space-y-2.5">
+          {session.isOffline && (
+            <Notice tone="warn" icon={WifiOff} role="status">
+              Connection lost — timer auto-paused. Your answers are saved locally and will resume syncing once you are back online.
+            </Notice>
+          )}
+          {session.submissionError && (
+            <Notice tone="bad" icon={CircleAlert} role="alert">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <span>{session.submissionError}</span>
+                <Button
+                  size="sm"
+                  variant="primary"
+                  icon={RefreshCw}
+                  loading={session.isSubmitting}
+                  onClick={() => session.retrySubmission()}
+                >
+                  Retry submission
+                </Button>
+              </div>
+            </Notice>
+          )}
+        </div>
+      )}
 
       <div className="grid items-start gap-12 pt-6 md:pt-8 lg:grid-cols-[minmax(0,1fr)_15.5rem]">
         <div className="min-w-0 max-w-3xl">
@@ -210,6 +241,25 @@ export function DrillScreen({ session, title }: { session: ReturnType<typeof use
                   <Skeleton className="h-4 w-full" />
                   <Skeleton className="h-4 w-11/12" />
                   <Skeleton className="h-4 w-3/4" />
+                </div>
+              ) : explanationError && !explanation ? (
+                <div className="space-y-4">
+                  <Notice tone="bad" icon={CircleAlert} role="alert">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <span>{explanationError}</span>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        icon={RefreshCw}
+                        onClick={() => session.retryExplanation(id)}
+                      >
+                        Retry
+                      </Button>
+                    </div>
+                  </Notice>
+                  {question.conceptual_explanation && (
+                    <ConceptInsightRenderer content={undefined} fallbackText={question.conceptual_explanation} showBadges />
+                  )}
                 </div>
               ) : (
                 <ConceptInsightRenderer content={explanation} fallbackText={question.conceptual_explanation} showBadges />

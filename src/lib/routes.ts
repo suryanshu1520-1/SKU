@@ -8,6 +8,7 @@ export interface ResolvedRoute {
   tab: NavTab;
   legal: LegalRoute | null;
   manifesto: boolean;
+  notFound: boolean;
   /** An exam hall scorecard opened from a link. */
   scorecardId: string | null;
   /** Null when the page sets its own title, such as a single brief. */
@@ -43,32 +44,40 @@ function briefMeta(path: string): RouteMetaConfig {
   return paper ? ROUTE_META_DEFAULTS[`gs${paper}`] : ROUTE_META_DEFAULTS.tracker;
 }
 
+function matchesPrefix(path: string, prefix: string): boolean {
+  return path === prefix || path.startsWith(`${prefix}/`);
+}
+
 /** Turns an address into the screen it shows. First load and the Back button both use this. */
 export function resolveRoute(pathname: string, search = ''): ResolvedRoute {
-  const path = pathname.toLowerCase();
+  const trimmed = (pathname || '/').toLowerCase().replace(/\/+$/, '');
+  const path = trimmed || '/';
   const params = new URLSearchParams(search);
   const route: ResolvedRoute = {
     view: 'landing',
     tab: 'arena',
     legal: null,
     manifesto: false,
+    notFound: false,
     scorecardId: params.get('scorecard') || params.get('attemptId'),
     meta: ROUTE_META_DEFAULTS.home,
   };
 
   if (route.scorecardId) return { ...route, view: 'app', meta: ROUTE_META_DEFAULTS.arena };
 
-  if (BRIEF_PATHS.some((prefix) => path.startsWith(prefix))) {
+  if (path === '/') return route;
+
+  if (BRIEF_PATHS.some((prefix) => matchesPrefix(path, prefix))) {
     return { ...route, view: 'app', tab: 'tracker', meta: isSingleBrief(path, params) ? null : briefMeta(path) };
   }
   for (const [tab, prefixes] of TAB_PATHS) {
-    if (prefixes.some((prefix) => path.startsWith(prefix))) {
+    if (prefixes.some((prefix) => matchesPrefix(path, prefix))) {
       return { ...route, view: 'app', tab, meta: ROUTE_META_DEFAULTS[tab] };
     }
   }
-  if (path.startsWith('/manifesto')) return { ...route, manifesto: true, meta: ROUTE_META_DEFAULTS.manifesto };
+  if (matchesPrefix(path, '/manifesto')) return { ...route, manifesto: true, meta: ROUTE_META_DEFAULTS.manifesto };
   for (const legal of ['privacy', 'terms', 'refund'] as const) {
-    if (path.startsWith(`/${legal}`)) return { ...route, legal, meta: ROUTE_META_DEFAULTS[legal] };
+    if (matchesPrefix(path, `/${legal}`)) return { ...route, legal, meta: ROUTE_META_DEFAULTS[legal] };
   }
-  return route;
+  return { ...route, notFound: true, meta: ROUTE_META_DEFAULTS.notFound };
 }
