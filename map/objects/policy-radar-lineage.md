@@ -1,6 +1,6 @@
 # Policy Radar Lineage Engine
 
-**Universe**: `live` (v2 API & UI verified; daily cron workers automated)  
+**Universe**: `parked` (December 2026: the radar page, the feed chips and the v1 graph worker were retired; the daily workflow runs by hand only; the v2 API and tests remain)  
 **Status**: `verified 2026-10-21`  
 **Parent Contract**: [`TASK_085`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/02_CONTRACTS/pending/TASK_085_POLICY_RADAR_LINEAGE_ENGINE.md)  
 **Related Documents**: [`docs/radar/primary-law-sources.md`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/docs/radar/primary-law-sources.md), [`docs/radar/primary-law-sources.samples.json`](file:///c:/Users/bentn/OneDrive/Desktop/SKU/docs/radar/primary-law-sources.samples.json)

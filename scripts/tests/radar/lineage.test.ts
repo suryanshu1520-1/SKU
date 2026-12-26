@@ -164,7 +164,7 @@ test("TASK_085J: Legacy Behavior Guarded by RADAR_V2", () => {
   );
   const src = fs.readFileSync(orchestratorPath, "utf-8");
 
-  // Verify processDispatchIntoPolicyGraph is inside RADAR_V2 check
+  // The keyword-matched v1 chains are retired: ingestion must not add steps to them.
   assert.ok(
     src.includes('process.env.RADAR_V2 === "1"'),
     "Must check RADAR_V2 flag"
@@ -173,9 +173,10 @@ test("TASK_085J: Legacy Behavior Guarded by RADAR_V2", () => {
     src.includes("rebuildLineage"),
     "Must call rebuildLineage when RADAR_V2=1"
   );
-  assert.ok(
-    src.includes("runPolicyGraphWorker"),
-    "Must keep runPolicyGraphWorker for legacy fallback"
+  assert.doesNotMatch(
+    src,
+    /runPolicyGraphWorker|processDispatchIntoPolicyGraph/,
+    "Must not run the retired v1 graph worker"
   );
 
   // Check workflow file has RADAR_V2 variables
