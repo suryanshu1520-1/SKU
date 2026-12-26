@@ -5,6 +5,14 @@ name: Radar Daily
 #     - cron: '0 3 * * *'   # after the 02:30 UTC ingest run
 on:
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 jobs:
   radar:
     runs-on: ubuntu-latest
@@ -16,8 +24,8 @@ jobs:
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       RADAR_V2_SINCE: ${{ vars.RADAR_V2_SINCE }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with: { node-version: '22', cache: 'npm' }
       - run: npm ci
       # --- radar steps (order: gaps, node signals, boss MCQs, eval) ---
