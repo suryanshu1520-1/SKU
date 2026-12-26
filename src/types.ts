@@ -128,8 +128,21 @@ export interface CandidateProfile {
   preferences: CandidatePreferences;
 }
 
+export type PracticeSource = 'all' | 'pyq_only' | 'practice_only';
+export type PracticeDifficulty = 'all' | 'easy' | 'medium' | 'hard';
+
+export interface PracticeLaunchOptions {
+  subject: string;
+  yearFrom?: number;
+  yearTo?: number;
+  cognitiveType?: string;
+  source?: PracticeSource;
+  difficulty?: PracticeDifficulty;
+  questionCount?: number;
+}
+
 export interface ArenaLaunchConfig {
-  mode: 'full_mock' | 'daily_brief' | 'topic_drill' | 'subject_drill';
+  mode: 'full_mock' | 'daily_brief' | 'topic_drill' | 'subject_drill' | 'practice';
   title: string;
   subtitle?: string;
   targetId?: string;
@@ -139,6 +152,11 @@ export interface ArenaLaunchConfig {
   autoStart?: boolean;
   contextTag?: string;
   originTab?: 'arena' | 'tracker' | 'syllabus' | 'observatory' | 'library' | 'profile';
+  source?: PracticeSource;
+  yearFrom?: number;
+  yearTo?: number;
+  difficulty?: PracticeDifficulty;
+  cognitiveType?: string;
 }
 
 // ---------------------------------------------------------------------------

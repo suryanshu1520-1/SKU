@@ -14,6 +14,7 @@ import { primeBell } from './lib/bell';
 export interface AdmitCardProps {
   paperCode: PaperCode;
   subject?: SectionSubject;
+  year?: number;
   catalog: CatalogResponse | null;
   candidateName: string | null;
   roll: string;
@@ -32,11 +33,13 @@ const FALLBACK_SPECS: Record<PaperCode, { questions: number; duration: number }>
   GS1_FULL: { questions: 100, duration: 7200 },
   GS1_HALF: { questions: 50, duration: 3600 },
   GS1_SECTION: { questions: 25, duration: 1800 },
+  GS1_YEAR_PAPER: { questions: 100, duration: 7200 },
 };
 
 export const AdmitCard: React.FC<AdmitCardProps> = ({
   paperCode,
   subject,
+  year,
   catalog,
   candidateName,
   roll,
@@ -56,12 +59,16 @@ export const AdmitCard: React.FC<AdmitCardProps> = ({
   const [fullscreen, setFullscreen] = useState(false);
 
   const spec = catalog?.papers.find((p) => p.code === paperCode);
-  const n = spec?.questionCount ?? FALLBACK_SPECS[paperCode].questions;
-  const duration = spec?.durationSeconds ?? FALLBACK_SPECS[paperCode].duration;
+  const yearInfo = paperCode === 'GS1_YEAR_PAPER' && year ? catalog?.yearPapers?.find((y) => y.year === year) : undefined;
+  const n = yearInfo?.questionCount ?? spec?.questionCount ?? FALLBACK_SPECS[paperCode].questions;
+  const duration = yearInfo?.durationSeconds ?? spec?.durationSeconds ?? FALLBACK_SPECS[paperCode].duration;
   const durLabel = durationLabel(duration);
   const endLabel = hallEnd(duration);
 
-  const paperTitle = `General Studies Paper I · ${PAPER_SHORT_TITLES[paperCode]}`;
+  const paperTitle =
+    paperCode === 'GS1_YEAR_PAPER' && year
+      ? `General Studies Paper I · ${year} Prelims`
+      : `General Studies Paper I · ${PAPER_SHORT_TITLES[paperCode]}`;
 
   // Series encoding valid?
   const seriesCorrect = encodedSeries === series;
@@ -331,12 +338,18 @@ export const AdmitCard: React.FC<AdmitCardProps> = ({
         {/* 10. Footer */}
         <div className="mt-5 pt-3.5 border-t border-[var(--eh-paper-edge)] font-sans text-[12.5px] leading-relaxed text-[var(--eh-ink-soft)] space-y-1.5">
           {compositionLine && <p>This paper: {compositionLine}</p>}
-          <p>
-            About this paper: questions come from UPSC Prelims GS Paper I, 2011–2023, as recorded
-            in Tark&apos;s PYQ bank. We left out 2020, 2024 and 2025 because those records mixed in
-            questions UPSC never set. Our bank is thin on Polity, so this paper has fewer Polity
-            questions than a real one.
-          </p>
+          {paperCode === 'GS1_YEAR_PAPER' && year ? (
+            <p>
+              About this paper: all {n} verified UPSC Prelims GS Paper I questions recovered for {year}.
+              {n < 100 ? ` Duration is scaled proportionally (${durLabel}) for ${n} questions.` : ''}
+            </p>
+          ) : (
+            <p>
+              About this paper: questions come from UPSC Prelims GS Paper I, 2011–2023, as recorded
+              in Tark&apos;s PYQ bank. Our bank is thin on Polity, so this paper has fewer Polity
+              questions than a real one.
+            </p>
+          )}
         </div>
       </div>
     </div>

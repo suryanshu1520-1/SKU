@@ -32,6 +32,7 @@ export function seededShuffle<T>(arr: readonly T[], rand: () => number): T[] {
 export interface AssembleRequest {
   paperCode: PaperCode;
   subject?: SectionSubject;
+  year?: number;
   seenIds: ReadonlySet<string>;
   seed: number;
 }
@@ -59,6 +60,19 @@ export function assemblePaper(pool: readonly PoolItem[], req: AssembleRequest): 
   };
 
   let picked: PoolItem[] = [];
+
+  // Specific UPSC Prelims year paper
+  if (req.paperCode === 'GS1_YEAR_PAPER') {
+    if (!Number.isInteger(req.year)) {
+      throw new PaperUnavailableError('A valid year is required for a year paper');
+    }
+    const candidates = pool.filter((item) => item.year === req.year);
+    if (candidates.length === 0) {
+      throw new PaperUnavailableError(`No verified questions available for ${req.year}`);
+    }
+    picked = candidates.length > N ? unseenFirst(candidates).slice(0, N) : candidates.slice();
+    return seededShuffle(picked, rand);
+  }
 
   // Single-subject sectional
   if (req.paperCode === 'GS1_SECTION' && req.subject && req.subject !== 'Mixed') {

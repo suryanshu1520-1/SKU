@@ -3,7 +3,7 @@ import { fetchWithAuth } from '../../lib/api';
 import { supabase } from '../../lib/supabase';
 import staticQuestionsData from '../../data/static-subject-questions.json';
 import { formatInsightToText } from '../shared';
-import type { Question, CandidatePreferences, ArenaLaunchConfig } from '../../types';
+import type { Question, CandidatePreferences, ArenaLaunchConfig, PracticeSource, PracticeDifficulty } from '../../types';
 
 export const SESSION_STORAGE_KEY = 'tark_arena_session';
 export const ACTIVE_SESSION_KEY = 'tark_active_session';
@@ -185,8 +185,47 @@ export function useArenaSession({
   const [isRanked, setIsRanked] = useState(true);
   const [allSubjects, setAllSubjects] = useState<string[]>([]);
   const [selectedSubjects, setSelectedSubjects] = useState<Set<string>>(new Set());
-  const [trainingLength, setTrainingLength] = useState<number>(() => candidatePreferences?.dailyMcqTarget || 25);
+  const [trainingLength, setTrainingLength] = useState<number>(() =>
+    arenaConfig?.mode === 'practice' && arenaConfig.questionCount
+      ? arenaConfig.questionCount
+      : candidatePreferences?.dailyMcqTarget || 25
+  );
   const [loadingSubjects, setLoadingSubjects] = useState(false);
+  const [practiceSource, setPracticeSource] = useState<PracticeSource>(() =>
+    arenaConfig?.source ?? 'all'
+  );
+  const [yearFrom, setYearFrom] = useState<number | null>(() =>
+    arenaConfig?.yearFrom ?? null
+  );
+  const [yearTo, setYearTo] = useState<number | null>(() =>
+    arenaConfig?.yearTo ?? null
+  );
+  const [difficulty, setDifficulty] = useState<PracticeDifficulty>(() =>
+    arenaConfig?.difficulty ?? 'all'
+  );
+  const [cognitiveType, setCognitiveType] = useState<string | null>(() =>
+    arenaConfig?.cognitiveType ?? null
+  );
+
+  // Sync Practice filter state when launched with a pre-configured practice config (e.g. from Observatory)
+  useEffect(() => {
+    if (arenaConfig?.mode !== 'practice') return;
+    if (arenaConfig.source) setPracticeSource(arenaConfig.source);
+    setYearFrom(arenaConfig.yearFrom ?? null);
+    setYearTo(arenaConfig.yearTo ?? null);
+    setDifficulty(arenaConfig.difficulty ?? 'all');
+    setCognitiveType(arenaConfig.cognitiveType ?? null);
+    if (arenaConfig.questionCount) setTrainingLength(arenaConfig.questionCount);
+    if (arenaConfig.targetId && allSubjects.length > 0) {
+      const target = arenaConfig.targetId.toLowerCase();
+      const matched = allSubjects.filter(
+        (s) => s.toLowerCase().includes(target) || target.includes(s.toLowerCase())
+      );
+      if (matched.length > 0) {
+        setSelectedSubjects(new Set(matched));
+      }
+    }
+  }, [arenaConfig, allSubjects]);
 
   // Fetch user limits on mount if in intro
   useEffect(() => {
@@ -403,15 +442,22 @@ export function useArenaSession({
     setIsLoading(true);
 
     try {
+      const payload: Record<string, unknown> = {
+        subjects: Array.from(selectedSubjects),
+        count: trainingLength,
+        userId,
+        examTrack,
+      };
+      if (practiceSource !== 'all') payload.source = practiceSource;
+      if (yearFrom !== null) payload.yearFrom = yearFrom;
+      if (yearTo !== null) payload.yearTo = yearTo;
+      if (difficulty !== 'all') payload.difficulty = difficulty;
+      if (cognitiveType && cognitiveType !== 'All') payload.cognitiveType = cognitiveType;
+
       const response = await fetchWithAuth('/api/training-questions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          subjects: Array.from(selectedSubjects),
-          count: trainingLength,
-          userId,
-          examTrack,
-        }),
+        body: JSON.stringify(payload),
       });
 
       if (!response.ok) throw new Error(`Server returned ${response.status}`);
@@ -419,18 +465,28 @@ export function useArenaSession({
       const data = await response.json();
       const questionsList = data.questions || [];
 
-      if (data.isBackfilled) {
+      if (questionsList.length === 0) {
+        setErrorMsg(
+          data.shortPoolMessage ||
+            (practiceSource === 'pyq_only' || yearFrom !== null || yearTo !== null || difficulty !== 'all' || cognitiveType
+              ? 'No unseen questions match these filters. Try widening the year range, difficulty, or subjects.'
+              : 'No questions found for the selected subjects.')
+        );
+        setIsLoading(false);
+        setArenaPhase('intro');
+        return;
+      }
+
+      if (data.shortPool) {
+        setToastMsg(
+          data.shortPoolMessage ||
+            `Only ${questionsList.length} matching ${questionsList.length === 1 ? 'PYQ was' : 'PYQs were'} found for your filters.`
+        );
+      } else if (data.isBackfilled) {
         if (!localStorage.getItem('tark_backfill_seen')) {
           localStorage.setItem('tark_backfill_seen', 'true');
           setToastMsg('Your subjects ran short, so we added a few from nearby topics.');
         }
-      }
-
-      if (questionsList.length === 0) {
-        setErrorMsg('No questions found for the selected subjects.');
-        setIsLoading(false);
-        setArenaPhase('intro');
-        return;
       }
 
       setQuestions(questionsList);
@@ -1107,6 +1163,16 @@ export function useArenaSession({
     setSelectedSubjects,
     trainingLength,
     setTrainingLength,
+    practiceSource,
+    setPracticeSource,
+    yearFrom,
+    setYearFrom,
+    yearTo,
+    setYearTo,
+    difficulty,
+    setDifficulty,
+    cognitiveType,
+    setCognitiveType,
     loadingSubjects,
     currentQuestion,
     currentQuestionId,

@@ -73,7 +73,7 @@ export interface ExamSession {
   prefs: ExamPrefs;
   updatePrefs: (patch: Partial<ExamPrefs>) => void;
   roll: string;
-  paperChoice: { paperCode: PaperCode; subject?: SectionSubject };
+  paperChoice: { paperCode: PaperCode; subject?: SectionSubject; year?: number };
   series: Series;
   startPaper: (rules: RulesPreset) => Promise<void>;
   attempt: StartResponse | null;
@@ -115,6 +115,7 @@ export function useExamSession({
   const [paperChoice, setPaperChoice] = useState<{
     paperCode: PaperCode;
     subject?: SectionSubject;
+    year?: number;
   }>({ paperCode: 'GS1_FULL' });
 
   const [attempt, setAttempt] = useState<StartResponse | null>(null);
@@ -348,7 +349,7 @@ export function useExamSession({
       if (!mountedRef.current || gen !== loadGenRef.current) return;
       setPaperChoice(
         launch.kind === 'new'
-          ? { paperCode: launch.paperCode, subject: launch.subject }
+          ? { paperCode: launch.paperCode, subject: launch.subject, year: launch.year }
           : { paperCode: 'GS1_FULL' }
       );
       setPhase('admit');
@@ -357,7 +358,7 @@ export function useExamSession({
 
     // Direct new paper launch - resilient: active check must NEVER trap user on load-error
     if (launch.kind === 'new') {
-      setPaperChoice({ paperCode: launch.paperCode, subject: launch.subject });
+      setPaperChoice({ paperCode: launch.paperCode, subject: launch.subject, year: launch.year });
       try {
         const activeResp = await examApi.active();
         if (!mountedRef.current || gen !== loadGenRef.current) return;
@@ -438,6 +439,7 @@ export function useExamSession({
         const res = await examApi.start({
           paperCode: paperChoice.paperCode,
           subject: paperChoice.subject,
+          year: paperChoice.year,
           rules,
           series,
         });

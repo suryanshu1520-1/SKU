@@ -5,10 +5,11 @@ import TimeAndMains from './observatory/TimeAndMains';
 import TopicList from './observatory/TopicList';
 import TrapGuide from './observatory/TrapGuide';
 import { Button, PageHeader, Tabs, type TabItem } from './ui';
+import type { PracticeLaunchOptions } from '../types';
 
 interface ObservatoryProps {
   onNavigateArena?: () => void;
-  onLaunchPractice?: (subjectCategory: string) => void;
+  onLaunchPractice?: (subjectOrOptions: string | PracticeLaunchOptions) => void;
 }
 
 // The ids are in shared links, so they stay as they were first published.

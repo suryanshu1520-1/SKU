@@ -4,6 +4,7 @@ import { AnswerOption } from '../arena/AnswerOption';
 import { EmptyState } from '../shared';
 import { Button, Field, IconButton, Notice, Panel, SearchFilters, Skeleton, fieldClass } from '../ui';
 import { SAMPLE_QUESTIONS } from '../../data/observatory';
+import type { PracticeLaunchOptions } from '../../types';
 
 interface PastQuestion {
   id: string;
@@ -59,7 +60,22 @@ function matches(question: PastQuestion, search: string, subject: string, range:
     && (!search || text.includes(search.toLowerCase()));
 }
 
-export default function PastQuestions({ onPractice }: { onPractice?: (subject: string) => void }) {
+function parseYearRange(range: string): { yearFrom?: number; yearTo?: number } {
+  if (!range || range === 'All') return {};
+  if (range.includes('-')) {
+    const [fromStr, toStr] = range.split('-');
+    const yearFrom = Number.parseInt(fromStr, 10);
+    const yearTo = Number.parseInt(toStr, 10);
+    return {
+      yearFrom: Number.isInteger(yearFrom) ? yearFrom : undefined,
+      yearTo: Number.isInteger(yearTo) ? yearTo : undefined,
+    };
+  }
+  const single = Number.parseInt(range, 10);
+  return Number.isInteger(single) ? { yearFrom: single, yearTo: single } : {};
+}
+
+export default function PastQuestions({ onPractice }: { onPractice?: (options: string | PracticeLaunchOptions) => void }) {
   const [search, setSearch] = useState('');
   const [subject, setSubject] = useState('All');
   const [range, setRange] = useState('2011-2025');
@@ -268,7 +284,25 @@ export default function PastQuestions({ onPractice }: { onPractice?: (subject: s
                     <div role="status" className="mt-4 border-t border-line pt-4">
                       <p className={`text-sm font-semibold ${answer === key ? 'text-good' : 'text-bad'}`}>{answer === key ? 'Right.' : `Not this one. The answer is ${key}.`}</p>
                       {question.trapAnalysis && <p className="mt-1 max-w-[70ch] whitespace-pre-line text-base leading-relaxed text-ink-2">{question.trapAnalysis}</p>}
-                      {onPractice && <Button size="sm" className="mt-3" onClick={() => onPractice(question.subject)}>Practise 10 like this</Button>}
+                      {onPractice && (
+                        <Button
+                          size="sm"
+                          className="mt-3"
+                          onClick={() => {
+                            const { yearFrom, yearTo } = parseYearRange(range);
+                            onPractice({
+                              subject: subject !== 'All' ? subject : question.subject,
+                              yearFrom,
+                              yearTo,
+                              cognitiveType: format !== 'All' ? format : undefined,
+                              source: 'pyq_only',
+                              questionCount: 10,
+                            });
+                          }}
+                        >
+                          Practise 10 like this
+                        </Button>
+                      )}
                     </div>
                   )}
                 </Panel>

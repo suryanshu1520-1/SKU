@@ -24,7 +24,7 @@ export interface TestRecord {
   subjects: Record<string, SubjectScore>;
 }
 
-const PAPER_TITLE: Record<string, string> = { GS1_FULL: 'Full paper', GS1_HALF: 'Half paper', GS1_SECTION: 'Section paper' };
+const PAPER_TITLE: Record<string, string> = { GS1_FULL: 'Full paper', GS1_HALF: 'Half paper', GS1_SECTION: 'Section paper', GS1_YEAR_PAPER: 'Year paper' };
 /** Labels that mark a mixed bag, not a subject anyone could practise. */
 const NOT_A_SUBJECT = new Set(['CORE', 'General Studies', 'General', 'Mixed']);
 
@@ -51,10 +51,11 @@ export function fromSession(session: QuizSession, kind: 'drill' | 'practice'): T
 }
 
 export function fromAttempt(attempt: AttemptSummary): TestRecord {
+  const detail = attempt.paperCode === 'GS1_YEAR_PAPER' && attempt.year ? `${attempt.year} Prelims` : attempt.subject;
   return {
     id: attempt.attemptId,
     kind: 'exam',
-    title: [PAPER_TITLE[attempt.paperCode] ?? 'Paper', attempt.subject].filter(Boolean).join(', '),
+    title: [PAPER_TITLE[attempt.paperCode] ?? 'Paper', detail].filter(Boolean).join(', '),
     at: attempt.submittedAt,
     correct: attempt.correct,
     wrong: attempt.wrong,

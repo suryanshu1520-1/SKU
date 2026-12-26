@@ -545,23 +545,47 @@ export default function App() {
                 null
               )
             }
-            onLaunchPractice={(subject) =>
+            onLaunchPractice={(subjectOrOptions) => {
+              if (typeof subjectOrOptions === 'string') {
+                startDrill(
+                  {
+                    mode: 'topic_drill',
+                    title: `${subjectOrOptions} drill`,
+                    subtitle: '10 questions from past papers',
+                    targetId: subjectOrOptions,
+                    questionCount: 10,
+                    isRanked: false,
+                    timePerQuestionSeconds: 60,
+                    autoStart: true,
+                    contextTag: `${subjectOrOptions} Practice`,
+                    originTab: 'observatory',
+                  },
+                  { id: subjectOrOptions, title: subjectOrOptions }
+                );
+                return;
+              }
+              const { subject, yearFrom, yearTo, cognitiveType, source = 'pyq_only', difficulty, questionCount = 10 } = subjectOrOptions;
               startDrill(
                 {
-                  mode: 'topic_drill',
-                  title: `${subject} drill`,
-                  subtitle: '10 questions from past papers',
+                  mode: 'practice',
+                  title: `${subject} PYQ practice`,
+                  subtitle: `${questionCount} official past questions`,
                   targetId: subject,
-                  questionCount: 10,
+                  questionCount,
                   isRanked: false,
-                  timePerQuestionSeconds: 60,
-                  autoStart: true,
-                  contextTag: `${subject} Practice`,
+                  timePerQuestionSeconds: 0,
+                  autoStart: false,
+                  contextTag: `${subject} PYQ Practice`,
                   originTab: 'observatory',
+                  source,
+                  yearFrom,
+                  yearTo,
+                  difficulty,
+                  cognitiveType,
                 },
                 { id: subject, title: subject }
-              )
-            }
+              );
+            }}
           />
         );
       case 'library':

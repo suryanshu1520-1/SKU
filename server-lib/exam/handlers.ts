@@ -24,8 +24,9 @@ import {
   PAPER_CODES,
   PAPER_SPECS,
   toPaperItem,
+  yearPaperDurationSeconds,
 } from './papers.js';
-import { getPool, getPoolItem, poolCountsBySubject } from './pool.js';
+import { getPool, getPoolItem, getYearPaperCatalog, getYearPaperPool, poolCountsBySubject } from './pool.js';
 import { sanitizeSheet } from './sanitize.js';
 import type {
   ActiveResponse,
@@ -108,18 +109,34 @@ function compositionFor(row: AttemptRow): Record<string, number> {
   return comp;
 }
 
+function resolveYearForAttempt(row: Pick<AttemptRow, 'paper_code' | 'question_ids' | 'result'>): number | null {
+  if (row.paper_code !== 'GS1_YEAR_PAPER') return null;
+  if (typeof row.result?.year === 'number') return row.result.year;
+  for (const id of row.question_ids) {
+    const item = getPoolItem(id);
+    if (item && Number.isInteger(item.year)) return item.year;
+  }
+  return null;
+}
+
 function buildStartResponse(row: AttemptRow): StartResponse {
   const spec = PAPER_SPECS[row.paper_code];
+  const year = resolveYearForAttempt(row);
+  const title =
+    row.paper_code === 'GS1_YEAR_PAPER' && year
+      ? `General Studies Paper I · ${year} Prelims`
+      : spec.title;
   return {
     attemptId: row.id,
     paper: {
       code: spec.code,
-      title: spec.title,
-      questionCount: spec.questionCount,
+      title,
+      questionCount: row.question_ids.length,
       durationSeconds: row.duration_seconds,
       series: row.series,
       rules: row.rules,
       subject: row.subject,
+      year,
       composition: compositionFor(row),
       items: paperItemsFor(row),
     },
@@ -184,6 +201,15 @@ export function calculateMockCp(result: ExamResult): { cpEarned: number; cutoffC
     if (accuracy >= 0.85) {
       bonusCp += 10;
     }
+  } else if (result.paperCode === 'GS1_YEAR_PAPER') {
+    const scale = Math.max(0.4, Math.min(1, result.questionCount / 100));
+    baseCp = Math.round(netMarks * scale);
+    if (result.questionCount >= 90 && result.netHundredths >= 8800) {
+      bonusCp += 25;
+      cutoffCleared = true;
+    } else if (accuracy >= 0.8) {
+      bonusCp += 15;
+    }
   }
 
   return { cpEarned: baseCp + bonusCp, cutoffCleared };
@@ -238,6 +264,10 @@ async function finalize(
     submitMode,
   });
 
+  if (row.paper_code === 'GS1_YEAR_PAPER') {
+    result.year = resolveYearForAttempt(row);
+  }
+
   const { cpEarned, cutoffCleared } = calculateMockCp(result);
   result.cpEarned = cpEarned;
   result.cutoffCleared = cutoffCleared;
@@ -290,6 +320,9 @@ export async function examCatalogHandler(_req: Request, res: Response): Promise<
     const pool = getPool();
     const counts = poolCountsBySubject();
     const offered = offeredSectionSubjects(counts);
+    const yearPapers = getYearPaperCatalog();
+    const minYear = yearPapers.length > 0 ? yearPapers[yearPapers.length - 1].year : 2011;
+    const maxYear = yearPapers.length > 0 ? yearPapers[0].year : 2023;
 
     const catalog: CatalogResponse = {
       papers: PAPER_CODES.map((code) => PAPER_SPECS[code]),
@@ -297,9 +330,10 @@ export async function examCatalogHandler(_req: Request, res: Response): Promise<
         subject: s,
         available: s === 'Mixed' ? pool.length : counts[s],
       })),
+      yearPapers,
       blueprints: BLUEPRINTS,
       poolSize: pool.length,
-      yearsCovered: '2011–2023 (2020 excluded)',
+      yearsCovered: `${minYear}–${maxYear}`,
     };
 
     res.setHeader('Cache-Control', 'public, max-age=300');
@@ -316,7 +350,7 @@ export async function examStartHandler(req: Request, res: Response): Promise<voi
     if (!userId) return;
 
     const body = (req.body ?? {}) as Partial<StartRequest>;
-    const { paperCode, rules, series, subject } = body;
+    const { paperCode, rules, series, subject, year } = body;
 
     if (!paperCode || !PAPER_CODES.includes(paperCode)) {
       sendError(res, 400, 'INVALID_REQUEST', 'Invalid or missing paperCode.');
@@ -333,15 +367,36 @@ export async function examStartHandler(req: Request, res: Response): Promise<voi
 
     const counts = poolCountsBySubject();
     const offered = offeredSectionSubjects(counts);
+    const yearPapers = getYearPaperCatalog();
 
     if (paperCode === 'GS1_SECTION') {
       if (subject !== undefined && subject !== 'Mixed' && !offered.includes(subject)) {
         sendError(res, 400, 'INVALID_REQUEST', `Subject '${subject}' is not available for sectional paper.`);
         return;
       }
-    } else if (subject !== undefined && subject !== null) {
-      sendError(res, 400, 'INVALID_REQUEST', 'Subject selection is only allowed for sectional papers.');
-      return;
+      if (year !== undefined && year !== null) {
+        sendError(res, 400, 'INVALID_REQUEST', 'Year selection is only allowed for year papers.');
+        return;
+      }
+    } else if (paperCode === 'GS1_YEAR_PAPER') {
+      if (subject !== undefined && subject !== null) {
+        sendError(res, 400, 'INVALID_REQUEST', 'Subject selection is only allowed for sectional papers.');
+        return;
+      }
+      const parsedYear = typeof year === 'number' ? year : Number.parseInt(String(year ?? ''), 10);
+      if (!Number.isInteger(parsedYear) || !yearPapers.some((y) => y.year === parsedYear)) {
+        sendError(res, 400, 'INVALID_REQUEST', `Year '${year ?? ''}' is not available in the year-paper catalog.`);
+        return;
+      }
+    } else {
+      if (subject !== undefined && subject !== null) {
+        sendError(res, 400, 'INVALID_REQUEST', 'Subject selection is only allowed for sectional papers.');
+        return;
+      }
+      if (year !== undefined && year !== null) {
+        sendError(res, 400, 'INVALID_REQUEST', 'Year selection is only allowed for year papers.');
+        return;
+      }
     }
 
     const existing = await findInProgressAttempt(userId);
@@ -359,12 +414,18 @@ export async function examStartHandler(req: Request, res: Response): Promise<voi
 
     const seenIds = await getSeenQuestionIds(userId);
     const seed = crypto.randomBytes(4).readUInt32BE(0);
+    const selectedYear =
+      paperCode === 'GS1_YEAR_PAPER'
+        ? (typeof year === 'number' ? year : Number.parseInt(String(year), 10))
+        : undefined;
 
     let items: PoolItem[];
     try {
-      items = assemblePaper(getPool(), {
+      const activePool = paperCode === 'GS1_YEAR_PAPER' ? getYearPaperPool() : getPool();
+      items = assemblePaper(activePool, {
         paperCode,
         subject,
+        year: selectedYear,
         seenIds,
         seed,
       });
@@ -376,7 +437,15 @@ export async function examStartHandler(req: Request, res: Response): Promise<voi
       throw assembleErr;
     }
 
-    const duration = resolveDuration(PAPER_SPECS[paperCode]);
+    const effectiveSpec: PaperSpec =
+      paperCode === 'GS1_YEAR_PAPER'
+        ? {
+            ...PAPER_SPECS[paperCode],
+            questionCount: items.length,
+            durationSeconds: yearPaperDurationSeconds(items.length),
+          }
+        : PAPER_SPECS[paperCode];
+    const duration = resolveDuration(effectiveSpec);
     const startedAt = new Date();
     const deadlineAt = new Date(startedAt.getTime() + duration * 1000);
 
@@ -585,6 +654,7 @@ export async function examAttemptsHandler(req: Request, res: Response): Promise<
         attemptId: r.id,
         paperCode: r.paper_code,
         subject: r.subject,
+        year: resolveYearForAttempt(r),
         submittedAt: r.submitted_at ?? r.result.submittedAt,
         submitMode: r.submit_mode ?? r.result.submitMode,
         questionCount: r.result.questionCount,

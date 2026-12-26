@@ -5,6 +5,7 @@ export interface StoredScorecardSummary {
   attemptId: string;
   paperCode: PaperCode;
   subject?: SectionSubject | null;
+  year?: number | null;
   paperTitle: string;
   submittedAt: string;
   durationSeconds: number;
@@ -46,13 +47,17 @@ export function saveScorecardToLocal(response: SubmitResponse): void {
     }
 
     const accuracy = r.questionCount > 0 ? Math.round((r.correct / r.questionCount) * 100) : 0;
-    const shortTitle = PAPER_SHORT_TITLES[r.paperCode] ?? r.paperCode;
+    const shortTitle =
+      r.paperCode === 'GS1_YEAR_PAPER' && r.year
+        ? `${r.year} Prelims`
+        : PAPER_SHORT_TITLES[r.paperCode] ?? r.paperCode;
     const paperTitle = `GS-1 ${shortTitle}`;
 
     const newEntry: StoredScorecardPayload = {
       attemptId: r.attemptId,
       paperCode: r.paperCode,
       subject: (r as any).subject ?? null,
+      year: r.year ?? null,
       paperTitle,
       submittedAt: r.submittedAt,
       durationSeconds: r.durationSeconds,

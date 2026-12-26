@@ -430,8 +430,12 @@ export default function ExamHall(props: ExamHallProps): React.ReactElement {
     [sheetTallies.invalidQids, qidToNumber]
   );
 
-  const paperCode = session.paperChoice.paperCode;
-  const paperShortTitle = PAPER_SHORT_TITLES[paperCode] ?? 'Full paper';
+  const paperCode = session.attempt?.paper.code ?? session.paperChoice.paperCode;
+  const activeYear = session.attempt?.paper.year ?? session.paperChoice.year;
+  const paperShortTitle =
+    paperCode === 'GS1_YEAR_PAPER' && activeYear
+      ? `${activeYear} Prelims`
+      : PAPER_SHORT_TITLES[paperCode] ?? 'Full paper';
   const duration = session.attempt?.paper.durationSeconds ?? 7200;
   const hallEndLabel = hallEnd(duration);
 
@@ -527,6 +531,7 @@ export default function ExamHall(props: ExamHallProps): React.ReactElement {
         <AdmitCard
           paperCode={session.paperChoice.paperCode}
           subject={session.paperChoice.subject}
+          year={session.paperChoice.year}
           catalog={session.catalog}
           candidateName={props.candidateName ?? null}
           roll={session.roll}

@@ -11,7 +11,7 @@ export type ExamSubject = 'Economy' | 'Environment' | 'Geography' | 'History' | 
 export const EXAM_SUBJECTS: readonly ExamSubject[] = ['Economy', 'Environment', 'Geography', 'History', 'Polity', 'General Studies'];
 
 export type ItemFormat = 'single' | 'statements' | 'pairs' | 'howmany' | 'assertion';
-export type PaperCode = 'GS1_FULL' | 'GS1_HALF' | 'GS1_SECTION';
+export type PaperCode = 'GS1_FULL' | 'GS1_HALF' | 'GS1_SECTION' | 'GS1_YEAR_PAPER';
 export type SectionSubject = 'Mixed' | ExamSubject;
 export type RulesPreset = 'exam_day' | 'practice';
 export type Series = 'A' | 'B' | 'C' | 'D';
@@ -145,6 +145,7 @@ export interface PacePoint {
 export interface ExamResult {
   attemptId: string;
   paperCode: PaperCode;
+  year?: number | null;
   rules: RulesPreset;
   questionCount: number;
   durationSeconds: number;
@@ -175,6 +176,7 @@ export interface ExamResult {
 export interface StartRequest {
   paperCode: PaperCode;
   subject?: SectionSubject;
+  year?: number;
   rules: RulesPreset;
   series: Series;
 }
@@ -185,6 +187,7 @@ export interface StartResponse {
     series: Series;
     rules: RulesPreset;
     subject: SectionSubject | null;
+    year?: number | null;
     composition: Record<string, number>;
     items: PaperItem[];
   };
@@ -215,6 +218,7 @@ export interface AttemptSummary {
   attemptId: string;
   paperCode: PaperCode;
   subject: SectionSubject | null;
+  year?: number | null;
   submittedAt: string;
   submitMode: SubmitMode;
   questionCount: number;
@@ -227,10 +231,17 @@ export interface AttemptSummary {
   cutoffCleared?: boolean;
 }
 
+export interface YearPaperSummary {
+  year: number;
+  questionCount: number;
+  durationSeconds: number;
+}
+
 export interface CatalogResponse {
   papers: PaperSpec[];
   sectionSubjects: { subject: SectionSubject; available: number }[];
-  blueprints: Record<PaperCode, Record<string, number>>;
+  yearPapers: YearPaperSummary[];
+  blueprints: Partial<Record<PaperCode, Record<string, number>>>;
   poolSize: number;
   yearsCovered: string;
 }
