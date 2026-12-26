@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowUpRight, Bookmark, ChevronDown, ExternalLink, Link2, ShieldCheck, X } from 'lucide-react';
+import { ArrowUpRight, Bookmark, ChevronDown, ExternalLink, Link2, Printer, ShieldCheck, X } from 'lucide-react';
 import { type CurrentAffairsItem, type ParsedSyllabusTag } from './CurrentAffairs';
 import { PolicyStory } from './policy-story/PolicyStory';
 import { policyFileFor } from '../lib/policy-files';
@@ -12,6 +12,15 @@ import { ContestedCard, SourceAnchor } from './TrustUI';
 import { TheHinduLogo, PibLogo } from './SourceLogos';
 import { getCanonicalArticleUrl } from '../lib/seo';
 import { getArticleNodalSwapRisk, getStoredVulnerabilityIndex } from '../lib/vulnerabilityIndex';
+import {
+  PRINTING_BODY_CLASS,
+  PrintSheet,
+  formatFilenameDate,
+  formatPrintDate,
+  formatPrintFilename,
+  usePrintSheet,
+} from './print';
+import { BriefPrintContent } from './print/BriefPrintContent';
 import './PolicyBrief.css';
 
 interface PolicyBriefProps {
@@ -60,6 +69,7 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
   const closeCallback = useRef(onClose);
   closeCallback.current = onClose;
   const [activeSection, setActiveSection] = useState<SectionId>('revision');
+  const { isPrinting, triggerPrint } = usePrintSheet();
   const canonicalUrl = getCanonicalArticleUrl(item);
   const examInsights = resolveArticleExamInsights(item);
   const historicalTwin = item.historical_twin;
@@ -83,7 +93,30 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    document.body.classList.add('tark-brief-open');
     closeRef.current?.focus({ preventScroll: true });
+
+    let autoOpenedDetails: HTMLDetailsElement[] = [];
+    const handleBeforePrint = () => {
+      if (document.body.classList.contains(PRINTING_BODY_CLASS)) return;
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      autoOpenedDetails = [];
+      dialog.querySelectorAll<HTMLDetailsElement>('details.brief-disclosure').forEach((el) => {
+        if (!el.open) {
+          el.open = true;
+          autoOpenedDetails.push(el);
+        }
+      });
+    };
+    const handleAfterPrint = () => {
+      for (const el of autoOpenedDetails) {
+        el.open = false;
+      }
+      autoOpenedDetails = [];
+    };
+    window.addEventListener('beforeprint', handleBeforePrint);
+    window.addEventListener('afterprint', handleAfterPrint);
 
     const handleKey = (event: KeyboardEvent) => {
       const dialog = dialogRef.current;
@@ -110,6 +143,9 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
     document.addEventListener('keydown', handleKey);
     return () => {
       document.body.style.overflow = previousOverflow;
+      document.body.classList.remove('tark-brief-open');
+      window.removeEventListener('beforeprint', handleBeforePrint);
+      window.removeEventListener('afterprint', handleAfterPrint);
       document.removeEventListener('keydown', handleKey);
       if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
     };
@@ -147,32 +183,52 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
     setActiveSection(id);
   };
 
-  return createPortal(
-    <motion.div
-      className="brief-backdrop"
-      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-      onClick={event => { if (event.target === event.currentTarget) onClose(); }}
-    >
-      <motion.div
-        ref={dialogRef}
-        role="dialog" aria-modal="true" aria-labelledby="brief-title"
-        className="policy-brief"
-        initial={reducedMotion ? { opacity: 0 } : { x: '100%' }}
-        animate={{ x: 0, opacity: 1 }}
-        exit={reducedMotion ? { opacity: 0 } : { x: '100%' }}
-        transition={{ type: 'spring', stiffness: 320, damping: 36 }}
-      >
-        <div className="brief-toolbar">
-          <span className="brief-toolbar-title">Brief</span>
-          <div className="brief-toolbar-actions">
-            <button type="button" className="brief-action" onClick={onShare}>
-              <Link2 size={16} aria-hidden="true" /><span>Copy link</span>
-            </button>
-            <button ref={closeRef} type="button" className="brief-icon-action" onClick={onClose} aria-label="Close brief">
-              <X size={20} aria-hidden="true" />
-            </button>
-          </div>
-        </div>
+  const handleExportPdf = () => {
+    const dateSlug = formatFilenameDate(validDate);
+    const filename = formatPrintFilename(['Tark Brief', item.headline, dateSlug]);
+    triggerPrint(filename);
+  };
+
+  const printSubtitle = [item.source, articleIssuerLabel(item), formatPrintDate(validDate)]
+    .filter(Boolean)
+    .join(' · ');
+  const printMeta = [
+    summary?.prelims_relevance ? `Prelims: ${summary.prelims_relevance}` : null,
+    summary?.mains_relevance ? `Mains: ${summary.mains_relevance}` : null,
+    classification.primary ? `${classification.primary.paper} · ${classification.primary.topic}` : null,
+  ];
+
+  return (
+    <>
+      {createPortal(
+        <motion.div
+          className="brief-backdrop"
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+          onClick={event => { if (event.target === event.currentTarget) onClose(); }}
+        >
+          <motion.div
+            ref={dialogRef}
+            role="dialog" aria-modal="true" aria-labelledby="brief-title"
+            className="policy-brief"
+            initial={reducedMotion ? { opacity: 0 } : { x: '100%' }}
+            animate={{ x: 0, opacity: 1 }}
+            exit={reducedMotion ? { opacity: 0 } : { x: '100%' }}
+            transition={{ type: 'spring', stiffness: 320, damping: 36 }}
+          >
+            <div className="brief-toolbar">
+              <span className="brief-toolbar-title">Brief</span>
+              <div className="brief-toolbar-actions">
+                <button type="button" className="brief-action" onClick={handleExportPdf} title="Print or save as PDF">
+                  <Printer size={16} aria-hidden="true" /><span>Export PDF</span>
+                </button>
+                <button type="button" className="brief-action" onClick={onShare}>
+                  <Link2 size={16} aria-hidden="true" /><span>Copy link</span>
+                </button>
+                <button ref={closeRef} type="button" className="brief-icon-action" onClick={onClose} aria-label="Close brief">
+                  <X size={20} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
 
         <div ref={readerRef} className="brief-reader" onScroll={updateActiveSection}>
           <header className="brief-header">
@@ -367,8 +423,20 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
             </button>}
           </div>
         </footer>
-      </motion.div>
-    </motion.div>,
-    document.body,
+          </motion.div>
+        </motion.div>,
+        document.body,
+      )}
+      <PrintSheet
+        active={isPrinting}
+        kind="Policy Brief"
+        title={item.headline}
+        subtitle={printSubtitle}
+        meta={printMeta}
+        footerNote={canonicalUrl}
+      >
+        <BriefPrintContent item={item} syllabusTags={syllabusTags} />
+      </PrintSheet>
+    </>
   );
 }
