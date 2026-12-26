@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase';
 import { fetchWithAuth } from '../lib/api';
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertCircle, Bookmark, Newspaper } from 'lucide-react';
-import { RadarCardExtras } from './radar/RadarCardExtras';
+import { PolicyStoryLink } from './policy-story/PolicyStory';
 import DailyEdition from './DailyEdition';
 import PolicyBrief from './PolicyBrief';
 import NewsSignalCard from './NewsSignalCard';
@@ -910,7 +910,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
               ) : null}
               {optional?.matches && <div><dt>Optional subject</dt><dd>{optional.optionalName}, Paper 2</dd></div>}
             </dl>
-            <RadarCardExtras dispatchId={item.id} nodeId={item.node_id} variant="signal" />
+            <PolicyStoryLink item={item} />
             {twin && (
               <section className="news-signal__historical">
                 <h4>Asked like this in Prelims {twin.year}</h4>

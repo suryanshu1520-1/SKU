@@ -36,7 +36,6 @@ import { upsertCurrentAffairs, upsertPibDigest } from "../db.js";
 import { determineCoverageScope } from "../../news/coverage-classifier.js";
 import { callUpdateSourceReputation } from "../../internal/reputation.js";
 import { llmAvailable } from "../../llm.js";
-import { processDispatchIntoPolicyGraph, runPolicyGraphWorker } from "../policy-graph-worker.js";
 import { rebuildLineage } from "../policy-lineage-worker.js";
 import { assignNode } from "../../policy/node-assign.js";
 import {
@@ -784,20 +783,6 @@ export async function runIngest(options: IngestOptions = {}): Promise<IngestResu
             } catch (statusErr) {
               console.warn(`[ingest] Failed to update graph_status:`, statusErr);
             }
-          } else {
-            // Non-blocking Policy Ripple Radar extraction (legacy V1)
-            try {
-              await processDispatchIntoPolicyGraph({
-                id: upsert.id,
-                headline: lead.headline,
-                ministry,
-                summary,
-                url: lead.url,
-                published_at: new Date().toISOString(),
-              });
-            } catch (graphErr) {
-              console.warn(`[ingest] Policy graph extraction hiccup:`, graphErr);
-            }
           }
         }
 
@@ -857,12 +842,6 @@ export async function runIngest(options: IngestOptions = {}): Promise<IngestResu
         await rebuildLineage({ sinceHours: 72 });
       } catch (lineageErr) {
         console.warn("[ingest] Policy lineage rebuild hiccup:", lineageErr);
-      }
-    } else {
-      try {
-        await runPolicyGraphWorker({ maxDispatches: 10 });
-      } catch (graphCycleErr) {
-        console.warn("[ingest] Policy graph worker cycle hiccup:", graphCycleErr);
       }
     }
   }
