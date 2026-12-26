@@ -27,7 +27,7 @@ Sterile, minimalist, analytical testing arena and daily UPSC/current affairs int
 
 1. **Auth**: All protected client requests must use `fetchWithAuth()` with valid Bearer token.
 2. **Evaluation**: Quiz scoring and answers are validated strictly server-side (`server-lib/submit-quiz.ts`).
-3. **Concurrency**: Seat purchases use 15-minute reservation locks (`reserve_premium_seat_if_available` RPC).
+3. **Payments**: Tark is free for everyone. Contributions are voluntary, any amount within `src/lib/support.ts` limits (checked on the server), and never change an account.
 4. **Ingestion**: Scrapers in `server-lib/cron/` enforce `CRON_SECRET` and execute background AI distillation via `waitUntil()`.
 
 ## Strategic Master Orchestrator Operating Manual

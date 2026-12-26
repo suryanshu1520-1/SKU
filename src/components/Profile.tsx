@@ -24,7 +24,7 @@ interface ProfileProps {
   onOpenScorecard: (attemptId: string) => void;
   onOpenArticle: (articleId: string) => void;
   onOpenPassage: (thinkerId: string, position: number) => void;
-  onSeeMembership: () => void;
+  onSupport: () => void;
 }
 
 const TABS = [
@@ -72,7 +72,6 @@ export default function Profile(props: ProfileProps) {
   }, [message]);
 
   const exportResults = () => {
-    if (!account?.isMember) return setMessage('Exporting your results comes with a Founders Seat.');
     if (Array.isArray(tests)) downloadCsv(tests);
     setMessage('Your results have been downloaded.');
   };
@@ -115,7 +114,7 @@ export default function Profile(props: ProfileProps) {
             onChangePlan={props.onChangePlan}
             onSetPublic={setPublic}
             onSeeCard={() => setShowCard(true)}
-            onSeeMembership={props.onSeeMembership}
+            onSupport={props.onSupport}
             onSignOut={props.onLogout}
           />
         )}

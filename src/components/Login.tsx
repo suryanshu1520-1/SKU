@@ -262,7 +262,7 @@ export default function Login({ onAuthenticated, onNavigateManifesto, onNavigate
       )}
 
       <p className="mt-8 flex flex-wrap justify-center gap-x-5 gap-y-2 border-t border-line pt-5 text-ui text-ink-3">
-        {onNavigateManifesto && <button type="button" onClick={onNavigateManifesto} className="hover:text-ink cursor-pointer">Founders Seat</button>}
+        {onNavigateManifesto && <button type="button" onClick={onNavigateManifesto} className="hover:text-ink cursor-pointer">Support Tark</button>}
         {(['terms', 'privacy', 'refund'] as const).map((type) => (
           <a
             key={type}

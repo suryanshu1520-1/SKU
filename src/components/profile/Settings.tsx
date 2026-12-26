@@ -19,7 +19,7 @@ interface SettingsProps {
   onChangePlan: () => void;
   onSetPublic: (isPublic: boolean) => Promise<void>;
   onSeeCard: () => void;
-  onSeeMembership: () => void;
+  onSupport: () => void;
   onSignOut: () => void;
 }
 
@@ -45,7 +45,7 @@ function PlanRow({ label, value, note }: { label: string; value: string; note?: 
   );
 }
 
-export function Settings({ name, email, preferences, account, onRename, onChangePlan, onSetPublic, onSeeCard, onSeeMembership, onSignOut }: SettingsProps) {
+export function Settings({ name, email, preferences, account, onRename, onChangePlan, onSetPublic, onSeeCard, onSupport, onSignOut }: SettingsProps) {
   const [draft, setDraft] = useState(name);
   const [saving, setSaving] = useState<'name' | 'card' | null>(null);
   const [problem, setProblem] = useState<'name' | 'card' | null>(null);
@@ -127,10 +127,9 @@ export function Settings({ name, email, preferences, account, onRename, onChange
         <Button className="mt-4 w-full sm:w-auto" onClick={onSeeCard}>See your card</Button>
       </Group>
 
-      <Group title="Membership">
-        {account?.isMember
-          ? <p className="flex flex-wrap items-center gap-2.5 text-sm text-ink-2"><Badge tone="gold">Founders Seat</Badge> You can export your results from the Results tab.</p>
-          : <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-ink-2">You are on the free account.</p><Button onClick={onSeeMembership}>About the Founders Seat</Button></div>}
+      <Group title="Support Tark">
+        {account?.isMember && <p className="mb-3 flex flex-wrap items-center gap-2.5 text-sm text-ink-2"><Badge tone="gold">Founders Seat</Badge> Thank you for backing Tark early.</p>}
+        <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-ink-2">Everything on Tark is free for everyone.</p><Button onClick={onSupport}>Support Tark</Button></div>
       </Group>
 
       <Group title="Sign out" description="You will need your email to come back in on this device.">

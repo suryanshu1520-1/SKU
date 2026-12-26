@@ -163,8 +163,8 @@ export default function Autopsy({ stats, percentile, onNavigateManifesto, onRetu
 
       {onNavigateManifesto && (
         <p className="mt-12 border-t border-line pt-5 text-sm text-ink-3">
-          A Founders Seat gives you the leaderboard and unlimited tests for life.{' '}
-          <button type="button" onClick={onNavigateManifesto} className="text-cyan hover:underline cursor-pointer">See what's included</button>
+          Tark is free for everyone, with as many tests as you like.{' '}
+          <button type="button" onClick={onNavigateManifesto} className="text-cyan hover:underline cursor-pointer">Support Tark</button>
         </p>
       )}
     </div>

@@ -1,114 +1,54 @@
-import { createClient } from "@supabase/supabase-js";
 import Razorpay from "razorpay";
+import { razorpayCredentials } from "./razorpay-env.js";
+import { SUPPORT_MAX, SUPPORT_MIN, SUPPORT_PURPOSE, formatRupees, parseSupportAmount } from "../src/lib/support.js";
 
-function cleanEnvValue(val: any): string {
-  if (typeof val !== 'string') return '';
-  let cleaned = val.trim();
-  while (cleaned.startsWith('"') || cleaned.startsWith("'")) {
-    cleaned = cleaned.substring(1);
-  }
-  while (cleaned.endsWith('"') || cleaned.endsWith("'")) {
-    cleaned = cleaned.substring(0, cleaned.length - 1);
-  }
-  return cleaned.trim();
-}
+/** What Razorpay is asked for. Its amounts are in paise. */
+export const supportOrder = (rupees: number) => ({
+  amount: rupees * 100,
+  currency: "INR",
+  receipt: `support_${Date.now()}`,
+  notes: { purpose: SUPPORT_PURPOSE },
+});
 
-function getSupabaseServer(): any {
-  const rawSupabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
-  const rawSupabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!rawSupabaseUrl || !rawSupabaseKey) return null;
-  return createClient(cleanEnvValue(rawSupabaseUrl), cleanEnvValue(rawSupabaseKey));
-}
-
+/**
+ * Opens a Razorpay order for a contribution of any amount within the limits.
+ * No account is needed, nothing is unlocked and nothing is written to the database.
+ */
 export default async function handler(req: any, res: any) {
-  // Handle preflight requests
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
   }
-
-  const supabaseServer = getSupabaseServer();
-  if (!supabaseServer) {
-    return res.status(503).json({ error: "SERVICE_UNAVAILABLE", message: "Order creation database unavailable." });
-  }
-
-  // Ensure it's a POST request
   if (req.method !== 'POST') {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const { userId } = req.body || {};
-  if (!userId) {
-    return res.status(400).json({ error: "userId is required." });
+  const requested = req.body?.amount;
+  if (requested === undefined) {
+    // A page opened before Tark became free still asks for a ₹399 seat. Seats are no longer sold.
+    return res.status(400).json({ error: "Tark is now free for everyone. Reload the page to see the new version." });
+  }
+  const amount = parseSupportAmount(requested);
+  if (amount === null) {
+    return res.status(400).json({ error: `Choose a whole amount from ${formatRupees(SUPPORT_MIN)} to ${formatRupees(SUPPORT_MAX)}.` });
+  }
+
+  const credentials = razorpayCredentials();
+  if (!credentials) {
+    console.error("[support] Missing Razorpay credentials");
+    return res.status(503).json({ error: "Payments are not available right now. Nothing was charged." });
   }
 
   try {
-    // ─── STEP 1: Check if user is already premium ────────────────────────
-    const { data: userProfile, error: profileError } = await supabaseServer
-      .from('user_profiles')
-      .select('membership_tier')
-      .eq('user_id', userId)
-      .maybeSingle();
-
-    if (profileError) {
-      console.error("[razorpay] Profile fetch error:", profileError);
-    }
-
-    if (userProfile?.membership_tier === 'premium') {
-      return res.status(200).json({
-        alreadyPremium: true,
-        message: "You are already a Founders Club member.",
-      });
-    }
-
-    // ─── STEP 2: Initialize Razorpay SDK ─────────────────────────────────
-    const razorpayKeyId = cleanEnvValue(process.env.RAZORPAY_KEY_ID || '');
-    const razorpayKeySecret = cleanEnvValue(process.env.RAZORPAY_KEY_SECRET || '');
-
-    if (!razorpayKeyId || !razorpayKeySecret) {
-      console.error("[razorpay] Missing Razorpay credentials");
-      return res.status(500).json({ error: "Payment gateway configuration error." });
-    }
-
-    const razorpay = new Razorpay({
-      key_id: razorpayKeyId,
-      key_secret: razorpayKeySecret,
-    });
-
-    // ─── STEP 3: Create Razorpay order (₹399 = 39900 paise) ──────────────
-    const order = await razorpay.orders.create({
-      amount: 39900,
-      currency: "INR",
-      receipt: userId,
-      notes: {
-        userId: userId,
-      },
-    });
-
-    console.log(`[razorpay] Order created: ${order.id} for user ${userId}`);
-
-    // ─── STEP 4: Atomically check premium capacity & reserve seat ─────────
-    const { data: reserved, error: reserveError } = await supabaseServer.rpc(
-      'reserve_premium_seat_if_available',
-      { p_user_id: userId, p_order_id: order.id }
-    );
-
-    if (reserveError || !reserved) {
-      console.error("[razorpay] Premium capacity reservation failed or full:", reserveError);
-      return res.status(403).json({
-        error: "Founders Club is full. The 500-seat capacity has been reached or is currently locked by pending checkouts. Please try again later.",
-      });
-    }
-
+    const razorpay = new Razorpay({ key_id: credentials.keyId, key_secret: credentials.keySecret });
+    const order = await razorpay.orders.create(supportOrder(amount));
     return res.status(200).json({
       order_id: order.id,
       amount: order.amount,
       currency: order.currency,
-      key_id: razorpayKeyId,
+      key_id: credentials.keyId,
     });
   } catch (err: any) {
-    console.error("[razorpay] Order creation error:", err);
-    return res.status(500).json({
-      error: err.message || "An unexpected error occurred while creating the payment order.",
-    });
+    console.error("[support] Order creation failed:", err?.error?.description || err?.message || err);
+    return res.status(502).json({ error: "The payment could not be started. Nothing was charged. Try again in a moment." });
   }
 }

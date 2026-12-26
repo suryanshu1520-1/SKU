@@ -136,12 +136,12 @@ export const ROUTE_META_DEFAULTS: Record<string, RouteMetaConfig> = {
   },
   terms: {
     title: 'Terms of Service & Platform License Agreement | Tark',
-    description: 'Terms of service, platform license agreement, Section 52(1)(q) copyright provenance, and single-aspirant seat covenants for Tark.',
+    description: 'Terms of service, platform license agreement, Section 52(1)(q) copyright provenance, and voluntary support terms for Tark.',
     canonicalPath: '/terms',
   },
   refund: {
-    title: 'Refund, Cancellation & Lifetime Seat Allocation Policy | Tark',
-    description: '7-day no-friction refund window, 24-48h Razorpay initiation, and 500-seat cohort ledger allocation terms for Tark.',
+    title: 'Refunds & Cancellation | Tark',
+    description: 'Tark is free to use. Voluntary contributions are refunded in full if you ask within 7 days.',
     canonicalPath: '/refund',
   },
 };

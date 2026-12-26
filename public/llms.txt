@@ -31,5 +31,5 @@ Tark delivers deterministic examination simulations calibrated with strict negat
 
 - [Privacy Policy & Data Governance Charter](https://www.tark.live/privacy): Statutory compliance under Digital Personal Data Protection (DPDP) Act 2023, zero-tracker architecture, and strict zero-data monetization pledge.
 - [Terms of Service & Platform License Agreement](https://www.tark.live/terms): Institutional platform access terms, Section 52(1)(q) copyright compliance, and candidate covenant.
-- [Refund, Cancellation & Seat Allocation Policy](https://www.tark.live/refund): 7-day unconditional refund window, 500 lifetime seat allocation rules, and consumer protections.
+- [Refunds & Cancellation](https://www.tark.live/refund): Tark is free to use. Voluntary contributions are refunded in full if asked for within 7 days.
 

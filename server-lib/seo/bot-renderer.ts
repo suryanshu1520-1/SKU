@@ -2065,7 +2065,7 @@ export async function renderHubSeoHtml(section: HubSectionType): Promise<string>
 
 /**
  * Legal & Compliance Suite Pre-Renderer (/privacy, /terms, /refund)
- * Strictly synchronized with TARK-LEGAL-*-2026-V2.4 canonical charters.
+ * Strictly synchronized with TARK-LEGAL-*-2026-V2.5 canonical charters.
  */
 export function renderLegalSeoHtml(type: 'privacy' | 'terms' | 'refund'): string {
   const baseHtml = getBaseHtml();
@@ -2090,11 +2090,11 @@ export function renderLegalSeoHtml(type: 'privacy' | 'terms' | 'refund'): string
         </div>
         <header class="border-b border-slate-800 pb-6 mb-8">
           <span class="inline-block px-3 py-1 bg-emerald-950/60 border border-emerald-500/40 rounded text-xs text-emerald-400 font-medium mb-3">
-            STATUTORY CHARTER // TARK-LEGAL-PP-2026-V2.4
+            STATUTORY CHARTER // TARK-LEGAL-PP-2026-V2.5
           </span>
           <h1 class="text-3xl sm:text-4xl font-serif font-bold text-white tracking-tight">Privacy Policy & Data Governance Charter</h1>
           <p class="text-xs text-slate-400 mt-2">
-            Effective: October 14, 2026 · Jurisdiction: Republic of India · DPDP Act, 2023 & IT Act Section 43A Compliant
+            Effective: December 27, 2026 · Jurisdiction: Republic of India · DPDP Act, 2023 & IT Act Section 43A Compliant
           </p>
         </header>
 
@@ -2116,7 +2116,7 @@ export function renderLegalSeoHtml(type: 'privacy' | 'terms' | 'refund'): string
           <div>
             <h2 class="text-xl font-serif font-bold text-[#e0d0ab] mb-2">2. Lawful Purpose & Data Retention Matrix</h2>
             <p class="text-xs text-slate-400 mb-3">
-              In adherence to the statutory principle of Data Minimization, we collect strictly what is necessary to grade tests on the server, preserve your longitudinal record, and verify lifetime seat ownership:
+              In adherence to the statutory principle of Data Minimization, we collect strictly what is necessary to grade tests on the server, preserve your longitudinal record, and confirm payments:
             </p>
             <div class="overflow-x-auto border border-slate-800 rounded">
               <table class="w-full text-left font-sans text-xs border-collapse min-w-[620px]">
@@ -2138,7 +2138,7 @@ export function renderLegalSeoHtml(type: 'privacy' | 'terms' | 'refund'): string
                   <tr>
                     <td class="py-2.5 px-3 font-semibold text-white">B. Identity & Auth</td>
                     <td class="py-2.5 px-3">Email address, chosen handle (Leaderboard), OAuth session JWTs.</td>
-                    <td class="py-2.5 px-3">Explicit Consent (Sec. 6, DPDP Act) for account synchronization and seat binding.</td>
+                    <td class="py-2.5 px-3">Explicit Consent (Sec. 6, DPDP Act) for account synchronization.</td>
                     <td class="py-2.5 px-3 text-xs">Active account + 30 days</td>
                   </tr>
                   <tr>
@@ -2149,7 +2149,7 @@ export function renderLegalSeoHtml(type: 'privacy' | 'terms' | 'refund'): string
                   </tr>
                   <tr>
                     <td class="py-2.5 px-3 font-semibold text-white">D. Financial Metadata</td>
-                    <td class="py-2.5 px-3">Razorpay order_id, payment_id, verification signature, lifetime seat index (1–500).</td>
+                    <td class="py-2.5 px-3">Razorpay order_id, payment_id, amount and verification signature, if you choose to pay.</td>
                     <td class="py-2.5 px-3">Statutory tax & audit compliance (Income Tax Act, 1961 and GST rules).</td>
                     <td class="py-2.5 px-3 text-xs">8 years (Statutory)</td>
                   </tr>
@@ -2204,7 +2204,7 @@ export function renderLegalSeoHtml(type: 'privacy' | 'terms' | 'refund'): string
     `;
   } else if (type === 'terms') {
     title = 'Terms of Service & Platform License Agreement | Tark';
-    description = 'Terms of service, platform license agreement, Section 52(1)(q) copyright provenance, and single-aspirant seat covenants for Tark.';
+    description = 'Terms of service, platform license agreement, Section 52(1)(q) copyright provenance, and voluntary support terms for Tark.';
     canonicalUrl = 'https://www.tark.live/terms';
 
     semanticHtml = `
@@ -2217,11 +2217,11 @@ export function renderLegalSeoHtml(type: 'privacy' | 'terms' | 'refund'): string
         </div>
         <header class="border-b border-slate-800 pb-6 mb-8">
           <span class="inline-block px-3 py-1 bg-amber-950/60 border border-amber-500/40 rounded text-xs text-amber-300 font-medium mb-3">
-            STATUTORY CHARTER // TARK-LEGAL-TOS-2026-V2.4
+            STATUTORY CHARTER // TARK-LEGAL-TOS-2026-V2.5
           </span>
           <h1 class="text-3xl sm:text-4xl font-serif font-bold text-white tracking-tight">Terms of Service & Platform License Agreement</h1>
           <p class="text-xs text-slate-400 mt-2">
-            Effective: October 14, 2026 · Jurisdiction: Republic of India · Indian Contract Act, 1872 & IT Act, 2000
+            Effective: December 27, 2026 · Jurisdiction: Republic of India · Indian Contract Act, 1872 & IT Act, 2000
           </p>
         </header>
 
@@ -2229,7 +2229,7 @@ export function renderLegalSeoHtml(type: 'privacy' | 'terms' | 'refund'): string
           <div>
             <h2 class="text-xl font-serif font-bold text-[#e0d0ab] mb-2">1. Binding Agreement & Service Nature</h2>
             <p>
-              By accessing, running a diagnostic on, or purchasing a lifetime seat on Tark (<a href="https://www.tark.live" class="text-[#e0d0ab] hover:underline">https://www.tark.live</a>), you enter into a legally binding contract under the <strong>Indian Contract Act, 1872</strong>. Tark provides timed examination simulations (+2.00 / −0.66), OMR discipline tracking, the 50:50 Risk Ledger, 130-node syllabus practice sets, and primary-source daily intelligence.
+              By accessing or running a diagnostic on Tark (<a href="https://www.tark.live" class="text-[#e0d0ab] hover:underline">https://www.tark.live</a>), you enter into a legally binding contract under the <strong>Indian Contract Act, 1872</strong>. Tark provides timed examination simulations (+2.00 / −0.66), OMR discipline tracking, the 50:50 Risk Ledger, 130-node syllabus practice sets, and primary-source daily intelligence.
             </p>
             <div class="mt-3 p-3.5 bg-slate-900 border border-slate-800 rounded text-xs">
               <strong class="text-white block mb-1">Government Non-Affiliation Disclaimer:</strong>
@@ -2238,10 +2238,10 @@ export function renderLegalSeoHtml(type: 'privacy' | 'terms' | 'refund'): string
           </div>
 
           <div>
-            <h2 class="text-xl font-serif font-bold text-[#e0d0ab] mb-2">2. 500-Seat Founding Cohort & Single-Aspirant Seat Restriction</h2>
-            <p>
-              Founding Cohort lifetime access is strictly limited to 500 seats. Each seat is licensed exclusively to <strong>one (1) natural person</strong>. Account pooling, credential sharing, or distributing session tokens across Telegram groups is a material breach resulting in immediate license revocation.
-            </p>
+            <h2 class="text-xl font-serif font-bold text-[#e0d0ab] mb-2">2. Free Access, Voluntary Support & Fair Use</h2>
+            <p>Every part of Tark is free to use. There is no paid tier. Each account is for <strong>one (1) natural person</strong>. Sharing credentials or session tokens is a material breach and may lead to the account being closed.</p>
+            <p class="mt-3">You may choose to support Tark with a one-time contribution of any amount from ₹10 to ₹50,000. A contribution is voluntary. It does not buy access, a seat, a service or a share in Tark, and it unlocks nothing extra. It is not a charitable donation, and no tax deduction can be claimed for it.</p>
+            <p class="mt-3">If you bought a ₹399 Founding Seat before 27 December 2026, the licence and refund terms you bought it under still apply in full.</p>
           </div>
 
           <div>
@@ -2263,7 +2263,7 @@ export function renderLegalSeoHtml(type: 'privacy' | 'terms' | 'refund'): string
           <div>
             <h2 class="text-xl font-serif font-bold text-[#e0d0ab] mb-2">5. Limitation of Liability & Governing Law</h2>
             <p>
-              Tark’s aggregate cumulative liability for any claim arising out of these Terms shall not exceed the amount paid by you (<strong>₹399</strong>). This Agreement is governed by the laws of the Republic of India, with jurisdiction in competent Indian courts, preserving statutory consumer protections under the Consumer Protection Act, 2019.
+              Tark’s aggregate cumulative liability for any claim arising out of these Terms shall not exceed the total amount paid by you to Tark. This Agreement is governed by the laws of the Republic of India, with jurisdiction in competent Indian courts, preserving statutory consumer protections under the Consumer Protection Act, 2019.
             </p>
           </div>
         </section>
@@ -2276,8 +2276,8 @@ export function renderLegalSeoHtml(type: 'privacy' | 'terms' | 'refund'): string
       </main>
     `;
   } else if (type === 'refund') {
-    title = 'Refund, Cancellation & Lifetime Seat Allocation Policy | Tark';
-    description = '7-day no-friction refund window, 24-48h Razorpay initiation, and 500-seat cohort ledger allocation terms for Tark.';
+    title = 'Refunds & Cancellation | Tark';
+    description = 'Tark is free to use. Voluntary contributions are refunded in full if you ask within 7 days.';
     canonicalUrl = 'https://www.tark.live/refund';
 
     semanticHtml = `
@@ -2290,50 +2290,42 @@ export function renderLegalSeoHtml(type: 'privacy' | 'terms' | 'refund'): string
         </div>
         <header class="border-b border-slate-800 pb-6 mb-8">
           <span class="inline-block px-3 py-1 bg-cyan-950/60 border border-cyan-500/40 rounded text-xs text-cyan-400 font-medium mb-3">
-            STATUTORY CHARTER // TARK-LEGAL-REF-2026-V2.4
+            STATUTORY CHARTER // TARK-LEGAL-REF-2026-V2.5
           </span>
-          <h1 class="text-3xl sm:text-4xl font-serif font-bold text-white tracking-tight">Refund, Cancellation & Lifetime Seat Allocation Policy</h1>
+          <h1 class="text-3xl sm:text-4xl font-serif font-bold text-white tracking-tight">Refunds & Cancellation</h1>
           <p class="text-xs text-slate-400 mt-2">
-            Effective: October 14, 2026 · Jurisdiction: Republic of India · Consumer Protection (E-Commerce) Rules, 2020 & RBI Directives
+            Effective: December 27, 2026 · Jurisdiction: Republic of India · Consumer Protection (E-Commerce) Rules, 2020 & RBI Directives
           </p>
         </header>
 
         <section class="space-y-6 text-sm text-slate-300">
           <div>
-            <h2 class="text-xl font-serif font-bold text-[#e0d0ab] mb-2">1. Philosophy: Try Before You Pay</h2>
-            <p>
-              Tark provides full access to the live timed +2.00 / −0.66 diagnostic on the landing page before any payment is requested. If you purchase one of the <strong>500 Lifetime Seats (₹399 one-time)</strong> and find it does not align with your study workflow, our refund policy is simple, transparent, and fair.
-            </p>
+            <h2 class="text-xl font-serif font-bold text-[#e0d0ab] mb-2">1. What You Are Paying For</h2>
+            <p>Every part of Tark is free to use. There is no paid tier. You may choose to support Tark with a one-time contribution of any amount from ₹10 to ₹50,000. A contribution is voluntary. It does not buy access, a seat, a service or a share in Tark, and it unlocks nothing extra. It is not a charitable donation, and no tax deduction can be claimed for it.</p>
           </div>
 
           <div class="p-4 rounded bg-slate-900 border border-emerald-500/30">
-            <h2 class="text-lg font-serif font-bold text-emerald-400 mb-1">2. The 7-Day No-Friction Refund Window</h2>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              You are entitled to a <strong>100% full refund of your ₹399 payment</strong> within seven (7) calendar days (168 hours) of purchase. No justification or retention hoops required: email <strong class="text-white">support@tark.live</strong> with your registered email and Razorpay payment ID.
-            </p>
+            <h2 class="text-lg font-serif font-bold text-emerald-400 mb-1">2. A Full Refund Within 7 Days</h2>
+            <p class="text-xs text-slate-300 leading-relaxed">If you change your mind, or paid the wrong amount, email <strong class="text-white">support@tark.live</strong> within seven (7) calendar days of paying, with your Razorpay payment ID. You will get the <strong>full amount</strong> back, and you do not need to give a reason.</p>
           </div>
 
           <div>
-            <h2 class="text-xl font-serif font-bold text-[#e0d0ab] mb-2">3. Duplicate Payments & Technical Settlement Failures</h2>
-            <p>
-              If your bank account or UPI is debited multiple times due to a gateway timeout, Tark will immediately provision your seat or issue an <strong>unconditional 100% refund</strong> of the duplicate charge, regardless of the 7-day window.
-            </p>
+            <h2 class="text-xl font-serif font-bold text-[#e0d0ab] mb-2">3. Duplicate Payments</h2>
+            <p>If you were charged more than once for the same contribution, the extra charge is refunded in full, however long ago it was.</p>
           </div>
 
           <div>
-            <h2 class="text-xl font-serif font-bold text-[#e0d0ab] mb-2">4. Effect of Refund on 500-Seat Cohort Ledger</h2>
-            <p>
-              Because the Founding Cohort is strictly capped at 500 seats: upon refund initiation, your Lifetime Seat license is revoked, and the seat is immediately released back to the open inventory pool on <code class="text-amber-300">tark.live</code> (+1 open seat).
-            </p>
+            <h2 class="text-xl font-serif font-bold text-[#e0d0ab] mb-2">4. Founding Seats Already Bought</h2>
+            <p>The ₹399 Founding Seats are no longer sold. A seat bought before 27 December 2026 keeps its 7-day full refund and its lifetime licence, exactly as sold.</p>
           </div>
 
           <div>
-            <h2 class="text-xl font-serif font-bold text-[#e0d0ab] mb-2">5. Disbursement Timelines & Zero Auto-Renewal Guarantee</h2>
+            <h2 class="text-xl font-serif font-bold text-[#e0d0ab] mb-2">5. Disbursement Timelines & No Recurring Charges</h2>
             <ul class="list-disc pl-5 space-y-1.5 text-xs">
-              <li><strong>Razorpay Refund API Initiation:</strong> 24 to 48 hours from receipt of request.</li>
+              <li><strong>Refund started through Razorpay:</strong> 24 to 48 hours from receipt of request.</li>
               <li><strong>Bank / UPI Account Credit:</strong> 5 to 7 business days, depending on issuing bank TAT.</li>
-              <li><strong>Zero Deductions:</strong> Tark absorbs all gateway processing fees; you receive the full ₹399 back.</li>
-              <li><strong>Zero Auto-Renewal:</strong> The ₹399 Lifetime Seat is a strict one-time transaction. No recurring subscriptions or UPI autopay mandates are ever created.</li>
+              <li><strong>Zero Deductions:</strong> Tark absorbs all gateway processing fees; you receive the exact amount you paid.</li>
+              <li><strong>One-time only:</strong> Every contribution is a single payment. No subscriptions or UPI autopay mandates are ever created.</li>
             </ul>
           </div>
 

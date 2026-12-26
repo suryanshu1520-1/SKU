@@ -142,30 +142,6 @@ export default async function handler(req: any, res: any) {
   }
   const userId = user.id;
 
-  // ─── PRE-FLIGHT: Tier & Autopsy Limit Check ─────────────────
-  try {
-    const { data: profile, error: profileError } = await supabaseServer
-      .from('user_profiles')
-      .select('membership_tier, ai_autopsies_used')
-      .eq('user_id', userId)
-      .maybeSingle();
-
-    if (profileError) {
-      console.error("[ledger] Profile fetch error:", profileError);
-    }
-
-    if (profile && profile.membership_tier !== 'premium' && profile.ai_autopsies_used >= 15) {
-      return res.status(403).json({
-        error: "limit_reached",
-        message: "Free tier autopsy limit exhausted. 15 of 15 AI autopsies used.",
-        autopsiesUsed: profile.ai_autopsies_used,
-      });
-    }
-  } catch (profileErr) {
-    console.error("[ledger] Profile query exception:", profileErr);
-    // Fail open — allow the request to proceed if we can't verify
-  }
-
   // Local cache check removed for serverless compatibility.
 
   try {

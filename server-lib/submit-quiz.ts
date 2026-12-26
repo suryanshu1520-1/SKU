@@ -94,30 +94,6 @@ export default async function handler(req: any, res: any) {
 
     const isRanked = payload.isRanked !== undefined ? payload.isRanked : true;
 
-    // Server-side Quota / Access Check
-    if (isRanked) {
-      const { data: profile } = await supabase
-        .from('user_profiles')
-        .select('membership_tier, vanguard_sessions_used')
-        .eq('user_id', user.id)
-        .maybeSingle();
-
-      if (!profile) {
-        return res.status(403).json({
-          error: "QUOTA_EXCEEDED",
-          message: "Daily test quota reached. Upgrade to Founders Club for unlimited evaluations."
-        });
-      }
-
-      const isFounderOrPremium = profile.membership_tier === 'founder' || profile.membership_tier === 'premium';
-      if (!isFounderOrPremium && (profile.vanguard_sessions_used || 0) >= 50) {
-        return res.status(403).json({
-          error: "QUOTA_EXCEEDED",
-          message: "Daily test quota reached. Upgrade to Founders Club for unlimited evaluations."
-        });
-      }
-    }
-
     // 1. Compute session-level stats from the payload
     const totalQuestions = payload.questions.length;
     let correctCount = 0;
@@ -361,7 +337,7 @@ export default async function handler(req: any, res: any) {
       return res.status(500).json({ error: "Database error", details: attemptsError.message });
     }
 
-    // 4.5 If Vanguard (ranked), increment the user's freemium quota consumption
+    // 4.5 If Vanguard (ranked), count it against the user's profile
     if (isRanked) {
       const { error: rpcError } = await supabase.rpc('increment_vanguard_count', {
         user_id_param: payload.userId,
