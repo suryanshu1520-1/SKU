@@ -349,7 +349,7 @@ export async function hydrateQuestions(
         questionMap.set(rawPyqId, hydrated);
       }
     } catch (pyqErr) {
-      console.warn(`[review-hydration] PYQ lookup failed for ${rawPyqId}:`, pyqErr);
+      console.warn("[review-hydration] PYQ lookup failed:", rawPyqId, pyqErr);
     }
   }
 
