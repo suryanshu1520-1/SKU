@@ -39,6 +39,13 @@
 .story-reason strong { font-weight: 600; color: var(--text-primary); }
 .story .story-answer { margin-top: 8px; font-weight: 600; }
 
+.story-index { margin: 0; padding: 0; list-style: none; }
+.story-index li { border-bottom: 1px solid var(--border-subtle); }
+.story-index li:last-child { border-bottom: 0; }
+.story-index button { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 14px 0; border: 0; background: transparent; color: var(--text-secondary); font-family: var(--font-sans); font-size: 13px; line-height: 1.6; text-align: left; cursor: pointer; }
+.story-index strong { display: block; margin-bottom: 2px; font-size: 15px; font-weight: 600; line-height: 1.5; color: var(--text-primary); }
+.story-index button:hover strong { color: var(--accent); }
+
 @media (max-width: 600px) {
   .story p, .story-facts dd, .story-steps li > div > span, .story-list li, .story-question li { font-size: 16px; }
   .story-facts > div { grid-template-columns: 94px minmax(0, 1fr); gap: 16px; }
