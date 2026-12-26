@@ -747,7 +747,14 @@ export default function App() {
 
       {showChallenge && (
         <Suspense fallback={null}>
-          <DailyChallenge onExit={() => setShowChallenge(false)} />
+          <DailyChallenge
+            userId={userId || undefined}
+            onSignIn={() => {
+              setShowChallenge(false);
+              openLogin();
+            }}
+            onExit={() => setShowChallenge(false)}
+          />
         </Suspense>
       )}
 

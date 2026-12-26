@@ -359,11 +359,11 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
             {saving ? 'Saving…' : saved ? 'Saved' : 'Save'}
           </button>
           <div className="brief-practice-actions">
-            {onPractice && <button type="button" className={`brief-practice${onLaunchConveyor ? ' brief-practice--secondary' : ''}`} onClick={onPractice}>
+            {onPractice && <button type="button" className="brief-practice" onClick={onPractice}>
               Practise this topic
             </button>}
-            {onLaunchConveyor && <button type="button" className="brief-practice" title="Correct answer: +2 marks. Incorrect answer: −0.66 marks." onClick={onLaunchConveyor}>
-              Eight-minute trap drill
+            {onLaunchConveyor && <button type="button" className={`brief-practice${onPractice ? ' brief-practice--secondary' : ''}`} title="8 live daily questions · +2 marks right, −0.66 wrong · 60s each" onClick={onLaunchConveyor}>
+              Today’s 8-minute drill
             </button>}
           </div>
         </footer>
