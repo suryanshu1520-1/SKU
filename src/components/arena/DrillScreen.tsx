@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeSanitize from 'rehype-sanitize';
-import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, Flag, LayoutGrid, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, CircleAlert, Flag, LayoutGrid, Loader2, RotateCcw } from 'lucide-react';
 import { Badge, Button, Dialog, IconButton, Skeleton } from '../ui';
 import { ConceptInsightRenderer } from '../shared/ConceptInsightRenderer';
 import { AnswerOption } from './AnswerOption';
@@ -75,7 +75,8 @@ export function DrillScreen({ session, title }: { session: ReturnType<typeof use
   const marked = !!session.markedForReviewMap[id];
 
   const explanation = session.explanationCache[id] || question.ai_insights;
-  const loadingExplanation = !!session.loadingExplanationMap[id] && !explanation;
+  const explanationError = session.explanationErrorMap[id];
+  const loadingExplanation = !!session.loadingExplanationMap[id] && !explanation && !explanationError;
   const saved = session.savedInsightIds.has(String(id));
   const saving = !!session.bookmarkToggling[String(id)];
   const operator = question.primary_operator ? EXAMINER_OPERATORS[question.primary_operator] : null;
@@ -204,7 +205,25 @@ export function DrillScreen({ session, title }: { session: ReturnType<typeof use
                   {question.statutory_anchor && <Badge>{question.statutory_anchor}</Badge>}
                 </div>
               )}
-              {loadingExplanation && !question.conceptual_explanation ? (
+              {explanationError ? (
+                <div className="space-y-4">
+                  {question.conceptual_explanation && (
+                    <ConceptInsightRenderer content={undefined} fallbackText={question.conceptual_explanation} showBadges />
+                  )}
+                  <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-bad/30 bg-bad/5 px-4 py-3 text-sm">
+                    <div className="flex items-start gap-2.5 text-ink-2">
+                      <CircleAlert className="mt-0.5 size-4 shrink-0 text-bad" />
+                      <div>
+                        <p className="font-medium text-ink">Couldn&apos;t load the AI explanation</p>
+                        <p className="mt-0.5 text-xs text-ink-3">{explanationError}</p>
+                      </div>
+                    </div>
+                    <Button size="sm" variant="secondary" icon={RotateCcw} onClick={() => session.retryExplanation(id)}>
+                      Retry
+                    </Button>
+                  </div>
+                </div>
+              ) : loadingExplanation && !question.conceptual_explanation ? (
                 <div className="space-y-2.5" role="status">
                   <span className="sr-only">Loading the explanation</span>
                   <Skeleton className="h-4 w-full" />

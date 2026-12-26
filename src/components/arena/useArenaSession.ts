@@ -1,114 +1,45 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { fetchWithAuth } from '../../lib/api';
 import { supabase } from '../../lib/supabase';
 import staticQuestionsData from '../../data/static-subject-questions.json';
 import { formatInsightToText } from '../shared';
 import type { Question, CandidatePreferences, ArenaLaunchConfig } from '../../types';
+import {
+  ACTIVE_SESSION_KEY,
+  RESULTS_STORAGE_KEY,
+  SESSION_STORAGE_KEY,
+  clearSessionCache,
+  computeLocalArenaStats,
+  isAbortError,
+  loadActiveSessionMeta,
+  loadCachedResults,
+  loadSessionFromCache,
+  requestQuestionExplanation,
+  saveActiveSessionMeta,
+  saveSessionToCache,
+  shouldFetchExplanation,
+  submitArenaQuiz,
+  type ActiveSessionMeta,
+  type CachedResults,
+  type CachedSession,
+  type PacingMode,
+} from './arenaRecovery';
 
-export const SESSION_STORAGE_KEY = 'tark_arena_session';
-export const ACTIVE_SESSION_KEY = 'tark_active_session';
-export const RESULTS_STORAGE_KEY = 'tark_arena_results';
-
-export interface CachedSession {
-  questions: Question[];
-  currentQuestionIndex: number;
-  userAnswers: Record<string, string>;
-  timeouts: Record<string, boolean>;
-  timeLeftMap: Record<string, number>;
-  timeSpentMap: Record<string, number>;
-  quizSubmitted: boolean;
-  explanationCache: Record<string, string>;
-  revealedAnswers?: Record<string, string>;
-  loadingExplanationMap: Record<string, boolean>;
-  savedInsightIds: string[];
-  userId: string;
-  isRanked: boolean;
-  pendingAnswersMap: Record<string, string>;
-  lockedMap: Record<string, boolean>;
-  markedForReviewMap?: Record<string, boolean>;
-  eliminatedOptionsMap?: Record<string, string[]>;
-  pacingMode?: PacingMode;
-}
-
-export type PacingMode = 'standard' | 'blitz' | 'untimed';
-
-export interface ActiveSessionMeta {
-  currentQuestionIndex: number;
-  isRanked: boolean;
-  mode: 'vanguard' | 'training';
-}
-
-export interface CachedResults {
-  status: 'reviewing';
-  resultsData: {
-    correct: number;
-    incorrect: number;
-    unattempted: number;
-    totalTimeSeconds: number;
-    subjectStats: Record<string, { correct: number; total: number; missedQuestions?: string[] }>;
-    isRanked?: boolean;
-    contextTag?: string;
-  };
-  percentile: number;
-}
-
-export function saveSessionToCache(data: Partial<CachedSession>) {
-  try {
-    const existing = loadSessionFromCache() || {};
-    const merged = { ...existing, ...data };
-    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(merged));
-  } catch (e) {
-    console.warn("Failed to save arena session cache:", e);
-  }
-}
-
-export function loadSessionFromCache(): CachedSession | null {
-  try {
-    const raw = localStorage.getItem(SESSION_STORAGE_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw) as CachedSession;
-  } catch (e) {
-    console.warn("Failed to load arena session cache:", e);
-    return null;
-  }
-}
-
-export function clearSessionCache() {
-  try {
-    localStorage.removeItem(SESSION_STORAGE_KEY);
-    localStorage.removeItem(ACTIVE_SESSION_KEY);
-  } catch (e) {
-    console.warn("Failed to clear arena session cache:", e);
-  }
-}
-
-export function saveActiveSessionMeta(meta: ActiveSessionMeta) {
-  try {
-    localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(meta));
-  } catch (e) {
-    console.warn("Failed to save active session meta:", e);
-  }
-}
-
-export function loadActiveSessionMeta(): ActiveSessionMeta | null {
-  try {
-    const raw = localStorage.getItem(ACTIVE_SESSION_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw) as ActiveSessionMeta;
-  } catch {
-    return null;
-  }
-}
-
-export function loadCachedResults(): CachedResults | null {
-  try {
-    const raw = localStorage.getItem(RESULTS_STORAGE_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw) as CachedResults;
-  } catch {
-    return null;
-  }
-}
+export {
+  ACTIVE_SESSION_KEY,
+  RESULTS_STORAGE_KEY,
+  SESSION_STORAGE_KEY,
+  clearSessionCache,
+  loadActiveSessionMeta,
+  loadCachedResults,
+  loadSessionFromCache,
+  saveActiveSessionMeta,
+  saveSessionToCache,
+  type ActiveSessionMeta,
+  type CachedResults,
+  type CachedSession,
+  type PacingMode,
+};
 
 interface UseArenaSessionProps {
   onComplete: (
@@ -120,6 +51,7 @@ interface UseArenaSessionProps {
       subjectStats: Record<string, { correct: number; total: number; missedQuestions?: string[] }>;
       isRanked?: boolean;
       contextTag?: string;
+      isUnsaved?: boolean;
     },
     percentile: number
   ) => void;
@@ -175,6 +107,20 @@ export function useArenaSession({
   const [explanationCache, setExplanationCache] = useState<Record<string, any>>({});
   const [revealedAnswers, setRevealedAnswers] = useState<Record<string, string>>({});
   const [loadingExplanationMap, setLoadingExplanationMap] = useState<Record<string, boolean>>({});
+  const [explanationErrorMap, setExplanationErrorMap] = useState<Record<string, string>>({});
+
+  // Submission recovery states
+  const submitInFlightRef = useRef(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  const retryExplanation = useCallback((questionId: string) => {
+    setExplanationErrorMap((prev) => {
+      if (!(questionId in prev)) return prev;
+      const next = { ...prev };
+      delete next[questionId];
+      return next;
+    });
+  }, []);
 
   // Bookmark states
   const [savedInsightIds, setSavedInsightIds] = useState<Set<string>>(new Set());
@@ -246,7 +192,10 @@ export function useArenaSession({
     setQuizSubmitted(cachedSessionAvailable.quizSubmitted);
     setExplanationCache(cachedSessionAvailable.explanationCache || {});
     if (cachedSessionAvailable.revealedAnswers) setRevealedAnswers(cachedSessionAvailable.revealedAnswers);
-    setLoadingExplanationMap(cachedSessionAvailable.loadingExplanationMap || {});
+    setLoadingExplanationMap({});
+    setExplanationErrorMap({});
+    setSubmitError(null);
+    submitInFlightRef.current = false;
     setSavedInsightIds(new Set(cachedSessionAvailable.savedInsightIds || []));
     setIsRanked(cachedSessionAvailable.isRanked);
     if (cachedSessionAvailable.pendingAnswersMap) setPendingAnswersMap(cachedSessionAvailable.pendingAnswersMap);
@@ -275,6 +224,9 @@ export function useArenaSession({
     clearSessionCache();
     setCachedSessionAvailable(null);
     setErrorMsg('');
+    setSubmitError(null);
+    submitInFlightRef.current = false;
+    setExplanationErrorMap({});
     setIsRanked(true);
     setIsLoading(true);
     setArenaPhase('quiz');
@@ -283,6 +235,9 @@ export function useArenaSession({
   const handleStartTargetedDrill = async () => {
     clearSessionCache();
     setCachedSessionAvailable(null);
+    setSubmitError(null);
+    submitInFlightRef.current = false;
+    setExplanationErrorMap({});
     const drillIsRanked = arenaConfig?.isRanked ?? false;
     setIsRanked(drillIsRanked);
     setArenaPhase('quiz');
@@ -398,6 +353,9 @@ export function useArenaSession({
     clearSessionCache();
     setCachedSessionAvailable(null);
     setErrorMsg('');
+    setSubmitError(null);
+    submitInFlightRef.current = false;
+    setExplanationErrorMap({});
     setIsRanked(false);
     setArenaPhase('quiz');
     setIsLoading(true);
@@ -643,50 +601,67 @@ export function useArenaSession({
   // AI Conceptual Insights loop
   useEffect(() => {
     if (arenaPhase !== 'quiz') return;
-    if (!currentQuestionId || quizSubmitted) return;
+    if (!currentQuestionId || quizSubmitted || submitError) return;
 
     const questionIsLocked = !!lockedMap[currentQuestionId] || !!timeouts[currentQuestionId];
 
-    if (questionIsLocked) {
-      if (currentQuestion?.ai_insights) {
-        const insights = currentQuestion.ai_insights;
-        // Hand back the same object when nothing changed, or this effect sets itself off again forever.
-        setExplanationCache((prev) => (prev[currentQuestionId] === insights ? prev : { ...prev, [currentQuestionId]: insights }));
-        return;
-      }
-
-      if (explanationCache[currentQuestionId] || loadingExplanationMap[currentQuestionId]) return;
-
-      setLoadingExplanationMap((prev) => ({ ...prev, [currentQuestionId]: true }));
-
-      fetchWithAuth('/api/explanation', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          question: currentQuestion.question_text,
-          questionId: currentQuestionId,
-          userId,
-        }),
-      })
-        .then((res) => res.json())
-        .then((data) => {
-          if (!data) return;
-          if (data.correct_option) {
-            setRevealedAnswers((prev) => ({ ...prev, [currentQuestionId]: data.correct_option }));
-          }
-          if (data.explanation) {
-            setExplanationCache((prev) => ({ ...prev, [currentQuestionId]: data.explanation }));
-            setQuestions((prevQ) =>
-              prevQ.map((q) => (q.id === currentQuestionId ? { ...q, ai_insights: data.explanation, is_generated: true } : q))
-            );
-          }
-        })
-        .catch((err) => console.error('Insight fetch failure:', err))
-        .finally(() => {
-          setLoadingExplanationMap((prev) => ({ ...prev, [currentQuestionId]: false }));
-        });
+    if (questionIsLocked && currentQuestion?.ai_insights) {
+      const insights = currentQuestion.ai_insights;
+      // Hand back the same object when nothing changed, or this effect sets itself off again forever.
+      setExplanationCache((prev) => (prev[currentQuestionId] === insights ? prev : { ...prev, [currentQuestionId]: insights }));
+      return;
     }
-  }, [arenaPhase, currentQuestionId, lockedMap, timeouts, quizSubmitted, currentQuestion, explanationCache, loadingExplanationMap, userId]);
+
+    if (
+      !shouldFetchExplanation({
+        questionIsLocked,
+        hasAiInsights: Boolean(currentQuestion?.ai_insights),
+        hasCachedExplanation: Boolean(explanationCache[currentQuestionId]),
+        hasError: Boolean(explanationErrorMap[currentQuestionId]),
+      })
+    ) {
+      return;
+    }
+
+    const controller = new AbortController();
+    setLoadingExplanationMap((prev) => ({ ...prev, [currentQuestionId]: true }));
+
+    requestQuestionExplanation(
+      fetchWithAuth,
+      {
+        question: currentQuestion.question_text,
+        questionId: currentQuestionId,
+        userId,
+      },
+      controller.signal
+    )
+      .then((result) => {
+        if (controller.signal.aborted) return;
+        if (result.correctOption) {
+          setRevealedAnswers((prev) => ({ ...prev, [currentQuestionId]: result.correctOption! }));
+        }
+        setExplanationCache((prev) => ({ ...prev, [currentQuestionId]: result.explanation }));
+        setQuestions((prevQ) =>
+          prevQ.map((q) => (q.id === currentQuestionId ? { ...q, ai_insights: result.explanation, is_generated: true } : q))
+        );
+      })
+      .catch((err) => {
+        if (isAbortError(err, controller.signal)) return;
+        console.error('Insight fetch failure:', err);
+        const message =
+          err instanceof Error && err.message
+            ? err.message
+            : 'We could not load the explanation right now.';
+        setExplanationErrorMap((prev) => ({ ...prev, [currentQuestionId]: message }));
+      })
+      .finally(() => {
+        setLoadingExplanationMap((prev) => ({ ...prev, [currentQuestionId]: false }));
+      });
+
+    return () => {
+      controller.abort();
+    };
+  }, [arenaPhase, currentQuestionId, lockedMap, timeouts, quizSubmitted, submitError, currentQuestion, explanationCache, explanationErrorMap, userId]);
 
   const handleSelect = (key: string) => {
     if (!currentQuestionId) return;
@@ -796,6 +771,9 @@ export function useArenaSession({
     setQuizSubmitted(false);
     setExplanationCache({});
     setLoadingExplanationMap({});
+    setExplanationErrorMap({});
+    setSubmitError(null);
+    submitInFlightRef.current = false;
     setSavedInsightIds(new Set());
     setPendingAnswersMap({});
     setLockedMap({});
@@ -853,138 +831,137 @@ export function useArenaSession({
   };
 
   const finishArena = async () => {
-    setIsLoading(true);
-    setQuizSubmitted(true);
+    if (submitInFlightRef.current) return;
 
-    let correctCount = 0;
-    let incorrectCount = 0;
-    let unattemptedCount = 0;
-    let totalTime = 0;
-    const finalSubjectStats: Record<string, { correct: number; total: number; missedQuestions: string[] }> = {};
-
-    // An answer picked on the last question counts even if it was never checked.
-    const pendingHere = currentQuestionId ? pendingAnswersMap[currentQuestionId] : undefined;
-    const answers = currentQuestionId && pendingHere && !userAnswers[currentQuestionId] && !timeouts[currentQuestionId]
-      ? { ...userAnswers, [currentQuestionId]: pendingHere }
-      : userAnswers;
-
-    questions.forEach((q) => {
-      const selected = answers[q.id];
-      const revealedKey = revealedAnswers[q.id]?.trim();
-      const isCorrect = selected && revealedKey ? selected === revealedKey : false;
-      const subj = q.subject_category || 'CORE';
-
-      if (!finalSubjectStats[subj]) {
-        finalSubjectStats[subj] = { correct: 0, total: 0, missedQuestions: [] };
-      }
-      finalSubjectStats[subj].total += 1;
-
-      if (!selected) {
-        unattemptedCount += 1;
-        if (q.question_text) finalSubjectStats[subj].missedQuestions.push(q.question_text);
-      } else if (isCorrect) {
-        correctCount += 1;
-        finalSubjectStats[subj].correct += 1;
-      } else {
-        incorrectCount += 1;
-        if (q.question_text) finalSubjectStats[subj].missedQuestions.push(q.question_text);
-      }
-
-      totalTime += timeSpentMap[q.id] || 0;
+    const {
+      totalTime,
+      finalSubjectStats,
+      answers,
+      fiftyFiftyCalls,
+    } = computeLocalArenaStats({
+      questions,
+      currentQuestionId,
+      pendingAnswersMap,
+      userAnswers,
+      timeouts,
+      revealedAnswers,
+      timeSpentMap,
+      eliminatedOptionsMap,
     });
 
-    const fiftyFiftyCalls: Record<string, boolean> = {};
-    Object.entries(eliminatedOptionsMap).forEach(([qId, list]) => {
-      if (list.length === 2) {
-        fiftyFiftyCalls[qId] = true;
-      }
+    await submitArenaQuiz({
+      submitInFlightRef,
+      fetcher: fetchWithAuth,
+      payload: {
+        userId,
+        answers,
+        timeouts,
+        timeSpentMap,
+        questions: questions.map((q) => ({
+          id: q.id,
+          subject_category: q.subject_category,
+        })),
+        subjectStats: finalSubjectStats,
+        totalTimeSeconds: totalTime,
+        isRanked,
+        eliminatedOptions: eliminatedOptionsMap,
+        fiftyFiftyCalls,
+      },
+      onStart: () => {
+        setSubmitError(null);
+        setIsLoading(true);
+        setQuizSubmitted(true);
+      },
+      onSuccess: (result) => {
+        clearSessionCache();
+
+        const resolvedContextTag =
+          arenaConfig?.contextTag || arenaConfig?.title || (targetPillar ? `${targetPillar.title} Review` : undefined);
+
+        const resultsToCache: CachedResults = {
+          status: 'reviewing',
+          resultsData: {
+            correct: result.stats.correct,
+            incorrect: result.stats.incorrect,
+            unattempted: result.stats.unattempted,
+            totalTimeSeconds: result.stats.totalTimeSeconds,
+            subjectStats: result.stats.subjectStats,
+            isRanked,
+            contextTag: resolvedContextTag,
+          },
+          percentile: result.percentile,
+        };
+
+        try {
+          localStorage.setItem(RESULTS_STORAGE_KEY, JSON.stringify(resultsToCache));
+        } catch {}
+
+        onComplete(
+          {
+            correct: result.stats.correct,
+            incorrect: result.stats.incorrect,
+            unattempted: result.stats.unattempted,
+            totalTimeSeconds: result.stats.totalTimeSeconds,
+            subjectStats: result.stats.subjectStats,
+            isRanked,
+            contextTag: resolvedContextTag,
+          },
+          result.percentile
+        );
+      },
+      onFailure: (message, err) => {
+        console.error(err);
+        setIsLoading(false);
+        setQuizSubmitted(false);
+        setSubmitError(message);
+      },
+    });
+  };
+
+  const retrySubmit = () => {
+    void finishArena();
+  };
+
+  const viewOfflineResults = () => {
+    const {
+      correctCount,
+      incorrectCount,
+      unattemptedCount,
+      totalTime,
+      finalSubjectStats,
+    } = computeLocalArenaStats({
+      questions,
+      currentQuestionId,
+      pendingAnswersMap,
+      userAnswers,
+      timeouts,
+      revealedAnswers,
+      timeSpentMap,
+      eliminatedOptionsMap,
     });
 
-    try {
-      const response = await fetchWithAuth('/api/submit-quiz', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userId,
-          answers,
-          timeouts,
-          timeSpentMap,
-          questions: questions.map((q) => ({
-            id: q.id,
-            subject_category: q.subject_category,
-          })),
-          subjectStats: finalSubjectStats,
-          totalTimeSeconds: totalTime,
-          isRanked,
-          eliminatedOptions: eliminatedOptionsMap,
-          fiftyFiftyCalls,
-        }),
-      });
+    const fallbackContextTag =
+      arenaConfig?.contextTag || arenaConfig?.title || (targetPillar ? `${targetPillar.title} Review` : undefined);
 
-      if (!response.ok) {
-        const errData = await response.json().catch(() => ({ error: 'Server non-JSON response' }));
-        throw new Error(errData.error || `Server responded with ${response.status}`);
-      }
-
-      const result = await response.json();
-      clearSessionCache();
-
-      const resolvedContextTag = arenaConfig?.contextTag || arenaConfig?.title || (targetPillar ? `${targetPillar.title} Review` : undefined);
-
-      const resultsToCache: CachedResults = {
-        status: 'reviewing',
-        resultsData: {
-          correct: result.stats.correct,
-          incorrect: result.stats.incorrect,
-          unattempted: result.stats.unattempted,
-          totalTimeSeconds: result.stats.totalTimeSeconds,
-          subjectStats: result.stats.subjectStats,
-          isRanked,
-          contextTag: resolvedContextTag,
-        },
-        percentile: result.percentile,
-      };
-
-      try {
-        localStorage.setItem(RESULTS_STORAGE_KEY, JSON.stringify(resultsToCache));
-      } catch {}
-
-      onComplete(
-        {
-          correct: result.stats.correct,
-          incorrect: result.stats.incorrect,
-          unattempted: result.stats.unattempted,
-          totalTimeSeconds: result.stats.totalTimeSeconds,
-          subjectStats: result.stats.subjectStats,
-          isRanked,
-          contextTag: resolvedContextTag,
-        },
-        result.percentile
-      );
-    } catch (err: any) {
-      console.error(err);
-      clearSessionCache();
-
-      const fallbackContextTag = arenaConfig?.contextTag || arenaConfig?.title || (targetPillar ? `${targetPillar.title} Review` : undefined);
-
-      onComplete(
-        {
-          correct: correctCount,
-          incorrect: incorrectCount,
-          unattempted: unattemptedCount,
-          totalTimeSeconds: totalTime,
-          subjectStats: finalSubjectStats,
-          isRanked,
-          contextTag: fallbackContextTag,
-        },
-        0
-      );
-    }
+    setSubmitError(null);
+    onComplete(
+      {
+        correct: correctCount,
+        incorrect: incorrectCount,
+        unattempted: unattemptedCount,
+        totalTimeSeconds: totalTime,
+        subjectStats: finalSubjectStats,
+        isRanked,
+        contextTag: fallbackContextTag,
+        isUnsaved: true,
+      },
+      0
+    );
   };
 
   // Keyboard Shortcuts during Arena Quiz
   useEffect(() => {
-    if (arenaPhase !== 'quiz') return;
+    if (arenaPhase !== 'quiz' || submitError) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -1069,7 +1046,7 @@ export function useArenaSession({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [arenaPhase, currentQuestionId, pendingAnswersMap, lockedMap, currentQuestionIndex, questions.length]);
+  }, [arenaPhase, submitError, currentQuestionId, pendingAnswersMap, lockedMap, currentQuestionIndex, questions.length]);
 
   return {
     arenaPhase,
@@ -1098,6 +1075,11 @@ export function useArenaSession({
     explanationCache,
     revealedAnswers,
     loadingExplanationMap,
+    explanationErrorMap,
+    retryExplanation,
+    submitError,
+    retrySubmit,
+    viewOfflineResults,
     savedInsightIds,
     bookmarkToggling,
     toastMsg,

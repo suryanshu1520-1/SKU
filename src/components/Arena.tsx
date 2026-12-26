@@ -26,6 +26,7 @@ export interface ArenaProps {
       subjectStats: Record<string, { correct: number; total: number; missedQuestions?: string[] }>;
       isRanked?: boolean;
       contextTag?: string;
+      isUnsaved?: boolean;
     },
     percentile: number
   ) => void;
@@ -165,6 +166,26 @@ export default function Arena({
         >
           Back to the arena
         </Button>
+      </div>
+    );
+  }
+
+  if (session.submitError) {
+    return (
+      <div className="mx-auto grid min-h-[50vh] max-w-md place-content-center justify-items-center text-center" role="alert">
+        <CircleAlert className="size-6 text-bad" />
+        <h1 className="mt-3 text-lg font-semibold text-ink">Couldn&apos;t submit your test</h1>
+        <p className="mt-1 text-sm leading-relaxed text-ink-2">
+          Your answers are still saved on this device. {session.submitError}
+        </p>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+          <Button variant="primary" onClick={session.retrySubmit}>
+            Retry submission
+          </Button>
+          <Button variant="secondary" onClick={session.viewOfflineResults}>
+            View local preview
+          </Button>
+        </div>
       </div>
     );
   }
