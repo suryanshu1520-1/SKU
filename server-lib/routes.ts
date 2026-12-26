@@ -1,4 +1,5 @@
 import express, { type Express, type RequestHandler } from "express";
+import rateLimit from "express-rate-limit";
 import bookmarkHandler from "./bookmark.js";
 import explanationHandler from "./explanation.js";
 import insightsHandler from "./insights.js";
@@ -51,6 +52,16 @@ export function mountApiRoutes(app: Express, options: MountApiRoutesOptions = {}
       ? options.registerMiddleware
       : [options.registerMiddleware]
     : [];
+
+  // Default per-IP rate limiter for API routes (safe behind reverse proxies / serverless)
+  const apiLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 300,
+    standardHeaders: true,
+    legacyHeaders: false,
+    validate: { xForwardedForHeader: false },
+  });
+  app.use("/api", apiLimiter);
 
   // Mount shared API route handlers
   app.get("/api/cron/scrape", scrapeHandler);
