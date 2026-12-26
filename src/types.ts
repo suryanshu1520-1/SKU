@@ -70,8 +70,32 @@ export interface SubmitQuizPayload {
   totalTimeSeconds: number;
 }
 
-export interface SubmitQuizResponse {
+export type ReviewVerdict = 'correct' | 'wrong' | 'blank';
+export type SessionReviewKind = 'drill' | 'practice';
+
+export interface ReviewItem {
+  questionId: string;
+  questionText: string | null;
+  options: Record<string, string>;
+  subject: string;
+  selectedOption: string | null;
+  correctOption: string | null;
+  verdict: ReviewVerdict;
+  timeSpentSeconds: number;
+  explanation: string | null;
+  unavailable?: boolean;
+}
+
+export interface ArenaReviewMeta {
+  sessionId?: string;
+  sessionKind?: SessionReviewKind;
+  reviewItems?: ReviewItem[];
+}
+
+export interface SessionReviewResponse {
   sessionId: string;
+  kind: SessionReviewKind;
+  createdAt: string;
   percentile: number;
   stats: {
     correct: number;
@@ -80,6 +104,21 @@ export interface SubmitQuizResponse {
     totalTimeSeconds: number;
     subjectStats: Record<string, { correct: number; total: number; missedQuestions?: string[] }>;
   };
+  reviewItems: ReviewItem[];
+}
+
+export interface SubmitQuizResponse {
+  sessionId: string;
+  kind?: SessionReviewKind;
+  percentile: number;
+  stats: {
+    correct: number;
+    incorrect: number;
+    unattempted: number;
+    totalTimeSeconds: number;
+    subjectStats: Record<string, { correct: number; total: number; missedQuestions?: string[] }>;
+  };
+  reviewItems?: ReviewItem[];
 }
 
 export type TargetYear = '2025' | '2026' | '2027' | '2028' | 'state-psc';

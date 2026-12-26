@@ -3,7 +3,7 @@ import { fetchWithAuth } from '../../lib/api';
 import { supabase } from '../../lib/supabase';
 import staticQuestionsData from '../../data/static-subject-questions.json';
 import { formatInsightToText } from '../shared';
-import type { Question, CandidatePreferences, ArenaLaunchConfig } from '../../types';
+import type { Question, CandidatePreferences, ArenaLaunchConfig, ArenaReviewMeta, ReviewItem, SessionReviewKind } from '../../types';
 
 export const SESSION_STORAGE_KEY = 'tark_arena_session';
 export const ACTIVE_SESSION_KEY = 'tark_active_session';
@@ -40,6 +40,9 @@ export interface ActiveSessionMeta {
 
 export interface CachedResults {
   status: 'reviewing';
+  sessionId?: string;
+  sessionKind?: SessionReviewKind;
+  reviewItems?: ReviewItem[];
   resultsData: {
     correct: number;
     incorrect: number;
@@ -121,7 +124,8 @@ interface UseArenaSessionProps {
       isRanked?: boolean;
       contextTag?: string;
     },
-    percentile: number
+    percentile: number,
+    reviewMeta?: ArenaReviewMeta
   ) => void;
   userId: string;
   targetPillar?: { id: string; title: string } | null;
@@ -930,9 +934,15 @@ export function useArenaSession({
       clearSessionCache();
 
       const resolvedContextTag = arenaConfig?.contextTag || arenaConfig?.title || (targetPillar ? `${targetPillar.title} Review` : undefined);
+      const sessionKind: SessionReviewKind = result.kind === 'practice' || !isRanked ? 'practice' : 'drill';
+      const reviewItems: ReviewItem[] | undefined = Array.isArray(result.reviewItems) ? result.reviewItems : undefined;
+      const sessionId: string | undefined = typeof result.sessionId === 'string' && result.sessionId ? result.sessionId : undefined;
 
       const resultsToCache: CachedResults = {
         status: 'reviewing',
+        sessionId,
+        sessionKind,
+        reviewItems,
         resultsData: {
           correct: result.stats.correct,
           incorrect: result.stats.incorrect,
@@ -947,7 +957,16 @@ export function useArenaSession({
 
       try {
         localStorage.setItem(RESULTS_STORAGE_KEY, JSON.stringify(resultsToCache));
-      } catch {}
+      } catch {
+        // Fallback when localStorage quota is exceeded: keep sessionId & kind so Autopsy reloads from server
+        try {
+          const compactCache: CachedResults = {
+            ...resultsToCache,
+            reviewItems: undefined,
+          };
+          localStorage.setItem(RESULTS_STORAGE_KEY, JSON.stringify(compactCache));
+        } catch {}
+      }
 
       onComplete(
         {
@@ -959,7 +978,12 @@ export function useArenaSession({
           isRanked,
           contextTag: resolvedContextTag,
         },
-        result.percentile
+        result.percentile,
+        {
+          sessionId,
+          sessionKind,
+          reviewItems,
+        }
       );
     } catch (err: any) {
       console.error(err);

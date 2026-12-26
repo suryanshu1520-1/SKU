@@ -1,5 +1,10 @@
 import { createClient } from "@supabase/supabase-js";
-import { getPYQById } from "./analytics/pyq_explorer.js";
+import {
+  buildReviewItem,
+  hydrateQuestions,
+  type ReviewItem,
+  type ReviewVerdict,
+} from "./review-hydration.js";
 
 function cleanEnvValue(val: any): string {
   if (typeof val !== 'string') return '';
@@ -13,7 +18,7 @@ function cleanEnvValue(val: any): string {
   return cleaned.trim();
 }
 
-function getSupabase(): any {
+function defaultGetSupabase(): any {
   const rawSupabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
   const rawServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!rawSupabaseUrl || !rawServiceKey) return null;
@@ -55,7 +60,14 @@ interface SubmitPayload {
   eliminatedOptions?: Record<string, string[]>;
 }
 
-export default async function handler(req: any, res: any) {
+export interface SubmitQuizHandlerDeps {
+  getSupabase?: () => any;
+}
+
+export function createSubmitQuizHandler(deps: SubmitQuizHandlerDeps = {}) {
+  const getSupabase = deps.getSupabase ?? defaultGetSupabase;
+
+  return async function handler(req: any, res: any) {
   // Handle preflight
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
@@ -111,136 +123,65 @@ export default async function handler(req: any, res: any) {
       time_spent_seconds: number;
       subject_category: string | null;
     }> = [];
+    const reviewItems: ReviewItem[] = [];
 
-    // 0. Fetch correct answers from DB to prevent client spoofing
-    const staticQuestionIds = payload.questions
-      .map(q => String(q.id))
-      .filter(id => !id.startsWith('ca_') && !id.startsWith('static_') && !id.startsWith('pyq_'));
-
-    const caQuestionIds = payload.questions
-      .map(q => String(q.id))
-      .filter(id => id.startsWith('ca_'))
-      .map(id => id.replace(/^ca_/, ''));
-
-    const pyqQuestionIds = payload.questions
-      .map(q => String(q.id))
-      .filter(id => id.startsWith('pyq_'))
-      .map(id => id.replace(/^pyq_/, ''));
-
-    let dbQuestions: any[] = [];
-    if (staticQuestionIds.length > 0) {
-      const { data: sData, error: dbError } = await supabase
-        .from('static_questions')
-        .select('id, correct_option, subject_category, primary_operator')
-        .in('id', staticQuestionIds);
-
-      if (dbError) {
-        console.error("DB Error fetching static questions:", dbError);
-        return res.status(500).json({ error: "Failed to verify questions against database." });
-      }
-      dbQuestions = sData || [];
-    }
-
-    let caQuestions: any[] = [];
-    if (caQuestionIds.length > 0) {
-      const { data: cData, error: caError } = await supabase
-        .from('current_affairs_mcqs')
-        .select('id, correct_index, subject')
-        .in('id', caQuestionIds);
-
-      if (caError) {
-        console.error("DB Error fetching current affairs mcqs:", caError);
-        return res.status(500).json({ error: "Failed to verify current affairs questions against database." });
-      }
-      caQuestions = cData || [];
-    }
-
-    const questionMap = new Map<string, { correct_option: string; subject_category: string; primary_operator?: string }>();
-
-    for (const q of dbQuestions) {
-      questionMap.set(String(q.id), {
-        correct_option: q.correct_option?.trim() || '',
-        subject_category: q.subject_category || 'CORE',
-        primary_operator: q.primary_operator || undefined,
-      });
-    }
-
-    const optionKeys = ['A', 'B', 'C', 'D'];
-    for (const q of caQuestions) {
-      const correctOpt = optionKeys[q.correct_index] || 'A';
-      questionMap.set(`ca_${q.id}`, {
-        correct_option: correctOpt,
-        subject_category: q.subject || 'Current Affairs'
-      });
-      questionMap.set(String(q.id), {
-        correct_option: correctOpt,
-        subject_category: q.subject || 'Current Affairs'
-      });
-    }
-
-    for (const rawPyqId of pyqQuestionIds) {
-      const pyq = getPYQById(rawPyqId);
-      if (pyq) {
-        questionMap.set(`pyq_${rawPyqId}`, {
-          correct_option: pyq.correctKey?.trim().toUpperCase() || 'C',
-          subject_category: pyq.subject || 'General Studies'
-        });
-        questionMap.set(rawPyqId, {
-          correct_option: pyq.correctKey?.trim().toUpperCase() || 'C',
-          subject_category: pyq.subject || 'General Studies'
-        });
-      }
-    }
-
-    // Static fallback questions
-    const STATIC_FALLBACK_ANSWERS: Record<string, string> = {
-      static_1: 'B', static_2: 'B', static_3: 'C', static_4: 'A', static_5: 'B',
-      static_6: 'B', static_7: 'B', static_8: 'B', static_9: 'B'
-    };
-    for (const [sId, cOpt] of Object.entries(STATIC_FALLBACK_ANSWERS)) {
-      questionMap.set(sId, {
-        correct_option: cOpt,
-        subject_category: 'General Studies'
-      });
+    // 0. Hydrate question metadata & correct answers from all 4 sources to prevent client spoofing
+    let questionMap;
+    try {
+      questionMap = await hydrateQuestions(
+        supabase,
+        payload.questions.map((q) => q.id),
+        { strictDb: true }
+      );
+    } catch (hydrateErr: any) {
+      console.error("DB Error hydrating questions:", hydrateErr);
+      return res.status(500).json({ error: "Failed to verify questions against database." });
     }
 
     for (const q of payload.questions) {
       const qId = String(q.id);
       const dbQ = questionMap.get(qId);
-      
-      const selected = payload.answers[q.id] || payload.answers[String(q.id)] || null;
-      const isTimeout = !!payload.timeouts[q.id] || !!payload.timeouts[String(q.id)];
-      const timeSpent = Math.min(60, Math.max(0, payload.timeSpentMap[q.id] || payload.timeSpentMap[String(q.id)] || 0));
-      
+
+      const rawSelected = payload.answers[q.id] || payload.answers[String(q.id)] || null;
+      const selected = rawSelected ? String(rawSelected).trim().toUpperCase() : null;
+      const isTimeout = !!payload.timeouts?.[q.id] || !!payload.timeouts?.[String(q.id)];
+      const timeSpent = Math.min(60, Math.max(0, payload.timeSpentMap?.[q.id] || payload.timeSpentMap?.[String(q.id)] || 0));
+
       // Use DB subject_category or fallback
-      const subject = dbQ?.subject_category || q.subject_category || 'CORE';
+      const subject = dbQ?.subject || q.subject_category || 'CORE';
 
       if (!computedSubjectStats[subject]) {
         computedSubjectStats[subject] = { correct: 0, total: 0 };
       }
       computedSubjectStats[subject].total += 1;
       computedTotalTime += timeSpent;
-      
+
       // Securely grab correct_option from DB
-      const correctOpt = dbQ?.correct_option?.trim() || '';
+      const correctOpt = dbQ?.correctOption?.trim().toUpperCase() || '';
 
       let isCorrect: boolean | null = null;
+      let verdict: ReviewVerdict = 'blank';
 
       if (!selected && !isTimeout) {
         unattemptedCount += 1;
         isCorrect = null;
-      } else if (selected === correctOpt) {
+        verdict = 'blank';
+      } else if (selected === correctOpt && correctOpt !== '') {
         correctCount += 1;
         computedSubjectStats[subject].correct += 1;
         isCorrect = true;
+        verdict = 'correct';
       } else if (selected && selected !== correctOpt) {
         incorrectCount += 1;
         isCorrect = false;
+        verdict = 'wrong';
       } else if (isTimeout && !selected) {
         unattemptedCount += 1;
         isCorrect = null;
+        verdict = 'blank';
       } else {
         unattemptedCount += 1;
+        verdict = 'blank';
       }
 
       questionAttemptRows.push({
@@ -252,6 +193,17 @@ export default async function handler(req: any, res: any) {
         time_spent_seconds: timeSpent,
         subject_category: subject,
       });
+
+      reviewItems.push(
+        buildReviewItem({
+          questionId: qId,
+          hydrated: dbQ,
+          selectedOption: selected,
+          verdict,
+          timeSpentSeconds: timeSpent,
+          fallbackSubject: subject,
+        })
+      );
     }
 
     // Ensure totals add up
@@ -354,20 +306,20 @@ export default async function handler(req: any, res: any) {
         const qId = String(q.id);
         const dbQ = questionMap.get(qId);
         const selected = payload.answers[q.id] || payload.answers[String(q.id)] || null;
-        if (!selected || !dbQ?.primary_operator) continue;
+        if (!selected || !dbQ?.primaryOperator) continue;
 
-        const correctOpt = dbQ.correct_option?.trim() || '';
+        const correctOpt = dbQ.correctOption?.trim() || '';
         const isCorrect = selected.toUpperCase() === correctOpt.toUpperCase();
         const marksDelta = isCorrect ? 2.0 : -0.66;
         const eliminated = payload.eliminatedOptions?.[qId] || payload.eliminatedOptions?.[String(q.id)] || [];
         const is5050 = !!payload.fiftyFiftyCalls?.[qId] || eliminated.length === 2;
-        const timeSpent = Math.min(60, Math.max(0, payload.timeSpentMap[q.id] || payload.timeSpentMap[String(q.id)] || 0));
+        const timeSpent = Math.min(60, Math.max(0, payload.timeSpentMap?.[q.id] || payload.timeSpentMap?.[String(q.id)] || 0));
 
         psycheRows.push({
           user_id: payload.userId,
           question_id: qId,
           node_id: 'NODE-GS2-001',
-          operator_tested: dbQ.primary_operator,
+          operator_tested: dbQ.primaryOperator,
           selected_option: selected.toLowerCase(),
           official_key: correctOpt.toLowerCase() || 'a',
           is_correct: isCorrect,
@@ -393,6 +345,7 @@ export default async function handler(req: any, res: any) {
     // 5. Return success
     return res.status(200).json({
       sessionId,
+      kind: isRanked ? 'drill' : 'practice',
       percentile: computedPercentile,
       stats: {
         correct: correctCount,
@@ -401,9 +354,13 @@ export default async function handler(req: any, res: any) {
         totalTimeSeconds: computedTotalTime,
         subjectStats: computedSubjectStats,
       },
+      reviewItems,
     });
   } catch (err: any) {
     console.error("CRITICAL SUBMISSION DB ERROR:", err);
     return res.status(500).json({ error: err.message || "An unexpected error occurred." });
   }
+  };
 }
+
+export default createSubmitQuizHandler();

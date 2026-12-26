@@ -10,7 +10,7 @@ import { NAV_ITEMS, NAV_LETTER_KEYS, runBriefTool, type NavItem, type NavTab } f
 import { resolveRoute, type LegalRoute } from './lib/routes';
 import { updateDocumentMeta, ROUTE_META_DEFAULTS } from './lib/seo';
 import { loadStoredPreferences, readLocalPreferences, DEFAULT_PREFERENCES } from './lib/candidatePreferences';
-import type { ArenaLaunchConfig, CandidatePreferences } from './types';
+import type { ArenaLaunchConfig, ArenaReviewMeta, CandidatePreferences, ReviewItem, SessionReviewKind } from './types';
 import type { ExamLaunch } from './components/exam/types';
 
 // Each page is its own download. The dock asks for a page as the pointer reaches it, and the
@@ -80,10 +80,35 @@ function store(key: string, value: string | null) {
   }
 }
 
-function readResults(): { stats: ArenaStats; percentile: number } | null {
+interface StoredArenaResults {
+  stats: ArenaStats;
+  percentile: number;
+  sessionId?: string;
+  sessionKind?: SessionReviewKind;
+  reviewItems?: ReviewItem[];
+  restoredFromStorage?: boolean;
+}
+
+function readResults(): StoredArenaResults | null {
   try {
     const parsed = JSON.parse(stored(RESULTS_KEY));
-    return parsed?.resultsData ? { stats: parsed.resultsData, percentile: parsed.percentile ?? 0 } : null;
+    if (!parsed?.resultsData) return null;
+    const sessionKind: SessionReviewKind | undefined =
+      parsed.sessionKind === 'drill' || parsed.sessionKind === 'practice'
+        ? parsed.sessionKind
+        : typeof parsed.resultsData.isRanked === 'boolean'
+          ? parsed.resultsData.isRanked
+            ? 'drill'
+            : 'practice'
+          : undefined;
+    return {
+      stats: parsed.resultsData,
+      percentile: parsed.percentile ?? 0,
+      sessionId: typeof parsed.sessionId === 'string' && parsed.sessionId ? parsed.sessionId : undefined,
+      sessionKind,
+      reviewItems: Array.isArray(parsed.reviewItems) ? parsed.reviewItems : undefined,
+      restoredFromStorage: true,
+    };
   } catch {
     return null;
   }
@@ -137,13 +162,20 @@ export default function App() {
   );
   const [targetPillar, setTargetPillar] = useState<{ id: string; title: string } | null>(null);
   const [arenaConfig, setArenaConfig] = useState<ArenaLaunchConfig | null>(null);
-  const [results, setResults] = useState(first.results ?? { stats: NO_STATS, percentile: 0 });
+  const [results, setResults] = useState<StoredArenaResults>(first.results ?? { stats: NO_STATS, percentile: 0 });
   const [hallOpen, setHallOpen] = useState(Boolean(first.route.scorecardId));
   const [activeTest, setActiveTest] = useState<'drill' | 'exam' | null>(null);
   const reportTest = useCallback((active: boolean, kind?: 'drill' | 'exam') => setActiveTest(active ? kind ?? 'drill' : null), []);
   // The arena watches these two in effects, so they must stay the same between renders.
-  const showResults = useCallback((stats: typeof results.stats, percentile: number) => {
-    setResults({ stats, percentile });
+  const showResults = useCallback((stats: ArenaStats, percentile: number, reviewMeta?: ArenaReviewMeta) => {
+    setResults({
+      stats,
+      percentile,
+      sessionId: reviewMeta?.sessionId,
+      sessionKind: reviewMeta?.sessionKind ?? (stats.isRanked === false ? 'practice' : 'drill'),
+      reviewItems: reviewMeta?.reviewItems,
+      restoredFromStorage: false,
+    });
     startTransition(() => setScreen('results'));
   }, []);
   const [pendingLeave, setPendingLeave] = useState<(() => void) | null>(null);
@@ -597,6 +629,10 @@ export default function App() {
           <Autopsy
             stats={results.stats}
             percentile={results.percentile}
+            sessionId={results.sessionId}
+            sessionKind={results.sessionKind}
+            initialReviewItems={results.reviewItems}
+            shouldRefreshReview={results.restoredFromStorage}
             onNavigateManifesto={() => setShowManifesto(true)}
             onReturnToDashboard={() => {
               store(RESULTS_KEY, null);
