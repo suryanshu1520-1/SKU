@@ -1,0 +1,15 @@
+{
+  "generated_at": "2026-12-26T00:00:00.000Z",
+  "pipeline": "scripts/reclassify-syllabus-fallback.ts",
+  "verification_status": "needs_human_key_check",
+  "zero_hallucination_gate": true,
+  "summary": {
+    "totalEvaluated": 0,
+    "reclassifiedCount": 0,
+    "retainedInConstitutionCount": 0,
+    "movedOutOfConstitutionCount": 0,
+    "stagedForHumanCheckCount": 0,
+    "targetDistribution": {}
+  },
+  "items": []
+}

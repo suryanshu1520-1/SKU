@@ -57,6 +57,31 @@ function guidance(value: unknown): string {
     .replace(/\s{2,}/g, ' ').replace(/\s+([.,;])/g, '$1').trim();
 }
 
+export interface IntegrityCoverageView {
+  totalRows: number;
+  nodeIdCoveragePct: number;
+  primaryOperatorCoveragePct: number;
+  statutoryAnchorCoveragePct: number;
+  statementDissectionCoveragePct: number;
+  qualifiersCoveragePct: number;
+  summary: string;
+}
+
+const OPERATOR_LABELS: Record<string, string> = {
+  PSY_01_INST_SWAP: 'Institutional / Agency Swap',
+  PSY_02_QUAL_POLARITY: 'Extreme Qualifier Polarity',
+  PSY_03_LEGAL_TIER: 'Constitutional vs Statutory Tier',
+  PSY_04_CAUSAL_INV: 'Causal / Mechanism Inversion',
+  PSY_05_SCOPE_MUTATE: 'Scope / Category Mutation',
+  PSY_06_PAIR_DECOY: 'Pair-Matching Decoy',
+  PSY_07_TRUE_NON_CAUSAL: 'True Statement, Non-Causal Link',
+};
+
+export function formatOperatorLabel(operator: string | null | undefined): string {
+  if (!operator) return 'Unverified (insufficient tagged sample)';
+  return OPERATOR_LABELS[operator] ?? operator;
+}
+
 export interface DistributionRow { subject: string; count: number; paper: PracticePaper | null; focus: string }
 export interface FormatGuide { title: string; span: string; pivot: string; takeaway: string }
 export interface QualifierRow { token: string; sampleSize: number; truePct: number | null; falsePct: number | null; group: 'absolute' | 'qualified' }
@@ -66,6 +91,7 @@ export interface CsatGuide { title: string; focus: string; approach: string }
 export interface PerspectiveGuide { title: string; papers: string[]; thesis: string; antithesis: string; synthesis: string }
 export interface DirectiveGuide { title: string; intent: string; steps: string[]; pitfall: string }
 export interface PsycheOverview {
+  integrityAudit: IntegrityCoverageView | null;
   subjects: DistributionRow[];
   formats: FormatGuide[];
   qualifiers: QualifierRow[];
@@ -101,7 +127,23 @@ export function parseOverview(payload: unknown): PsycheOverview {
     if (!token || sampleSize === null || !Number.isInteger(sampleSize) || sampleSize < 1) return [];
     return [{ token, sampleSize, group, truePct: percentage(row.trueStatementPct), falsePct: percentage(row.falseStatementPct) }];
   });
+  const meta = record(data.meta);
+  const rawAudit = record(meta.integrityAudit);
+  const auditTotal = numberValue(rawAudit.totalRows);
+  const integrityAudit: IntegrityCoverageView | null =
+    auditTotal !== null
+      ? {
+          totalRows: auditTotal,
+          nodeIdCoveragePct: percentage(rawAudit.nodeIdCoveragePct) ?? 0,
+          primaryOperatorCoveragePct: percentage(rawAudit.primaryOperatorCoveragePct) ?? 0,
+          statutoryAnchorCoveragePct: percentage(rawAudit.statutoryAnchorCoveragePct) ?? 0,
+          statementDissectionCoveragePct: percentage(rawAudit.statementDissectionCoveragePct) ?? 0,
+          qualifiersCoveragePct: percentage(rawAudit.qualifiersCoveragePct) ?? 0,
+          summary: textValue(rawAudit.summary),
+        }
+      : null;
   return {
+    integrityAudit,
     subjects: list(bank.subjectDistribution).flatMap((item) => {
       const row = record(item);
       const subject = textValue(row.subject);
@@ -158,6 +200,21 @@ export interface ArchiveQuestion {
   marks: number | null;
   directive: string;
   notes: string[];
+  primaryOperator: string | null;
+  statutoryAnchor: string;
+}
+
+export interface NodeDetailView {
+  nodeId: string;
+  title: string;
+  paper: string;
+  totalPrelims: number | null;
+  totalMains: number | null;
+  lastTestedYear: number | null;
+  dominantOperator: string | null;
+  operatorDistribution: Record<string, number>;
+  taggedQuestionCount: number;
+  questions: ArchiveQuestion[];
 }
 
 export function parseArchive(payload: unknown): ArchiveQuestion[] {
@@ -181,13 +238,47 @@ export function parseArchive(payload: unknown): ArchiveQuestion[] {
     const rawKey = textValue(row.official_key).toUpperCase();
     const keyMatch = rawKey.match(/^(?:\(?([A-D])\)?[.]?)$/);
     const answerKey = keyMatch?.[1] || '';
+    const primaryOperator = textValue(row.primary_operator) || null;
+    const statutoryAnchor = textValue(row.statutory_anchor);
     return [{
       id: textValue(row.id) || `${stage}-${index}`,
       stage, year: yearValue(row.year), paper: textValue(row.paper), prompt, options,
       answerKey: options.some((option) => option.key === answerKey) ? answerKey : '',
       marks: numberValue(row.marks), directive: textValue(row.directive_verb),
       notes: [row.rubric_level_1, row.rubric_level_2, row.rubric_level_3].map(textValue).filter(Boolean),
+      primaryOperator,
+      statutoryAnchor,
     }];
   });
   return [...rows(data.prelimsQuestions, 'prelims'), ...rows(data.mainsQuestions, 'mains')];
+}
+
+export function parseNodeDetail(payload: unknown): NodeDetailView {
+  const questions = parseArchive(payload);
+  const envelope = record(payload);
+  const data = record(envelope.data);
+  const node = record(data.node);
+  const analytics = record(data.analytics);
+  const rawDist = record(analytics.operator_distribution);
+  const operatorDistribution: Record<string, number> = {};
+  for (const [k, v] of Object.entries(rawDist)) {
+    const num = numberValue(v);
+    if (num !== null && num > 0) operatorDistribution[k] = num;
+  }
+  const taggedQuestionCount = questions.filter((q) => q.stage === 'prelims' && Boolean(q.primaryOperator)).length;
+  const rawDom = textValue(analytics.dominant_operator) || null;
+  const dominantOperator = taggedQuestionCount > 0 || Object.keys(operatorDistribution).length > 0 ? rawDom : null;
+
+  return {
+    nodeId: textValue(node.id),
+    title: textValue(node.gloss) || textValue(node.id),
+    paper: textValue(node.paper),
+    totalPrelims: numberValue(analytics.total_prelims_count),
+    totalMains: numberValue(analytics.total_mains_count),
+    lastTestedYear: yearValue(analytics.last_tested_year),
+    dominantOperator,
+    operatorDistribution,
+    taggedQuestionCount,
+    questions,
+  };
 }

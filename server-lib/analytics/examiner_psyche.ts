@@ -83,20 +83,22 @@ export interface QualifierCorrelationReport {
   extremeQualifiers: {
     token: string;
     sampleSize: number;
-    falseStatementPct: number; // Historical likelihood of being false
-    trueStatementPct: number;
-    examinerTrapIndex: "EXTREME_TRAP" | "HIGH_RISK" | "MODERATE";
+    falseStatementPct: number | null; // Historical likelihood of being false
+    trueStatementPct: number | null;
+    examinerTrapIndex: "EXTREME_TRAP" | "HIGH_RISK" | "MODERATE" | "INSUFFICIENT_SAMPLE";
   }[];
   contingentQualifiers: {
     token: string;
     sampleSize: number;
-    trueStatementPct: number; // Historical likelihood of being true
-    falseStatementPct: number;
-    reliabilityScore: "VERY_HIGH" | "HIGH" | "NEUTRAL";
+    trueStatementPct: number | null; // Historical likelihood of being true
+    falseStatementPct: number | null;
+    reliabilityScore: "VERY_HIGH" | "HIGH" | "NEUTRAL" | "INSUFFICIENT_SAMPLE";
   }[];
   overallHeuristics: {
-    extremeFalseProbability: number; // Overall ~80%
-    contingentTrueProbability: number; // Overall ~75%
+    extremeFalseProbability: number | null;
+    contingentTrueProbability: number | null;
+    totalItemsEvaluated: number;
+    totalDecodedStatements: number;
     pairMatchingImpactOnElimination: string;
   };
 }
@@ -104,6 +106,8 @@ export interface QualifierCorrelationReport {
 export interface FormatShiftMetric {
   era: string;
   yearSpan: string;
+  sampleSize: number;
+  avgWordsPerStem: number | null;
   structuralPivot: string;
   prelimsFormatDistribution: {
     singleChoicePct: number;
@@ -112,9 +116,10 @@ export interface FormatShiftMetric {
     assertionReasonPct: number;
   };
   mainsFormatDistribution: {
+    sampleSize: number;
     marksPerQuestion: string;
     averageWordLimits: string;
-    caseStudyWeightPct: number;
+    caseStudyWeightPct: number | null;
   };
   pedagogicalTakeaway: string;
 }
@@ -127,6 +132,8 @@ export interface DialecticalAxis {
   synthesisFramework: string;
   recurrentPapers: ("GS-1" | "GS-2" | "GS-3" | "GS-4" | "ESSAY")[];
   historicalPromptAnchors: string[];
+  sourceType: "editorial_rubric";
+  isEmpirical: false;
 }
 
 export interface DirectiveVerbRubric {
@@ -139,6 +146,25 @@ export interface DirectiveVerbRubric {
     weightPct: number;
   }[];
   examinerPenaltyPitfall: string;
+  sourceType: "editorial_rubric";
+  isEmpirical: false;
+}
+
+export interface IntegrityCoverageAudit {
+  totalRows: number;
+  nodeIdCoveragePct: number;
+  primaryOperatorCoveragePct: number;
+  statutoryAnchorCoveragePct: number;
+  statementDissectionCoveragePct: number;
+  qualifiersCoveragePct: number;
+  counts: {
+    nodeId: number;
+    primaryOperator: number;
+    statutoryAnchor: number;
+    statementDissection: number;
+    qualifiers: number;
+  };
+  summary: string;
 }
 
 /**
@@ -183,16 +209,19 @@ export async function getParetoAndDroughtAnalysis(): Promise<ParetoDroughtReport
     const paretoCoreNodes = [];
     const droughtNodes = [];
 
+    const paperTotals: Record<string, number> = {};
     for (const row of analyticsList) {
       const totalQ = (row.total_prelims_count || 0) + (row.total_mains_count || 0);
+      const paperKey = row.syllabus_nodes?.paper || "UNKNOWN";
+      paperTotals[paperKey] = (paperTotals[paperKey] || 0) + totalQ;
       runningSum += totalQ;
       const cumPct = totalSystemQuestions > 0 ? (runningSum / totalSystemQuestions) * 100 : 0;
 
-      if (cumPct <= 85 || paretoCoreNodes.length < 25) {
+      if (totalQ > 0 && (cumPct <= 85 || paretoCoreNodes.length < 25)) {
         paretoCoreNodes.push({
           nodeId: row.node_id,
           gloss: row.syllabus_nodes?.gloss || row.node_id,
-          paper: row.syllabus_nodes?.paper || "GS2",
+          paper: paperKey,
           totalPrelims: row.total_prelims_count || 0,
           totalMains: row.total_mains_count || 0,
           totalMarks: row.total_marks_allocated || 0,
@@ -200,21 +229,24 @@ export async function getParetoAndDroughtAnalysis(): Promise<ParetoDroughtReport
         });
       }
 
-      const lastYear = row.last_tested_year || 2012;
-      const yearsDormant = 2025 - lastYear;
+      const lastYear: number | null = typeof row.last_tested_year === "number" ? row.last_tested_year : null;
+      const yearsDormant = lastYear !== null ? Math.max(0, 2025 - lastYear) : 0;
 
-      if (row.is_drought_topic || yearsDormant >= 6) {
+      if (lastYear !== null && (row.is_drought_topic || yearsDormant >= 6)) {
         const probabilityScore = Math.min(100, Math.round(50 + yearsDormant * 6.5));
         droughtNodes.push({
           nodeId: row.node_id,
           gloss: row.syllabus_nodes?.gloss || row.node_id,
-          paper: row.syllabus_nodes?.paper || "GS1",
-          lastTestedYear: row.last_tested_year,
-          yearsDormant: yearsDormant,
+          paper: paperKey,
+          lastTestedYear: lastYear,
+          yearsDormant,
           droughtProbabilityScore: probabilityScore,
         });
       }
     }
+
+    const sortedPapers = Object.entries(paperTotals).sort((a, b) => b[1] - a[1]);
+    const highestYieldPaper = sortedPapers[0]?.[0] || "Unavailable";
 
     return {
       totalNodesEvaluated: analyticsList.length,
@@ -223,7 +255,7 @@ export async function getParetoAndDroughtAnalysis(): Promise<ParetoDroughtReport
       summary: {
         core80PctNodeCount: paretoCoreNodes.length,
         droughtNodeCount: droughtNodes.length,
-        highestYieldPaper: "GS2 (Polity & Governance) & GS3 (Economy & Environment)",
+        highestYieldPaper,
       }
     };
   } catch (err) {
@@ -308,7 +340,42 @@ function parseStatementsFromStem(stem: string): Record<number, string> {
 }
 
 export async function getQualifierTrapCorrelation(): Promise<QualifierCorrelationReport> {
-  const corpus = loadCorpus();
+  type QualifierRowInput = { stem: string; options: string[]; correctKey: string };
+  let items: QualifierRowInput[] = [];
+
+  try {
+    const sb = getSupabase();
+    const { data, error } = await sb
+      .from("pyq_prelims")
+      .select("stem, options, official_key")
+      .limit(4000);
+
+    if (!error && Array.isArray(data) && data.length > 0) {
+      items = (data as any[]).map((row) => {
+        const opts = Array.isArray(row.options)
+          ? row.options.map(String)
+          : row.options && typeof row.options === "object"
+            ? ["a", "b", "c", "d"].map((k) => String(row.options[k] ?? row.options[k.toUpperCase()] ?? ""))
+            : [];
+        return {
+          stem: String(row.stem || ""),
+          options: opts,
+          correctKey: String(row.official_key || ""),
+        };
+      });
+    }
+  } catch (err) {
+    console.warn("[examiner_psyche] getQualifierTrapCorrelation DB fetch failed, falling back to local verified corpus:", err);
+  }
+
+  if (items.length === 0) {
+    const corpus = loadCorpus();
+    items = corpus.map((q) => ({
+      stem: q.stem || "",
+      options: q.options || [],
+      correctKey: q.correctKey || "",
+    }));
+  }
 
   const extremeTokens = ['only', 'all', 'never', 'none', 'always', 'solely', 'drastically'];
   const contingentTokens = ['can be', 'may', 'some', 'generally', 'often', 'largely'];
@@ -321,7 +388,7 @@ export async function getQualifierTrapCorrelation(): Promise<QualifierCorrelatio
   let totalDecodedStatements = 0;
   let optionOnlyOccurrences = 0;
 
-  for (const q of corpus) {
+  for (const q of items) {
     const optText = (q.options || []).join(' ').toLowerCase();
     if (/\bonly\b/.test(optText)) optionOnlyOccurrences++;
 
@@ -347,17 +414,17 @@ export async function getQualifierTrapCorrelation(): Promise<QualifierCorrelatio
     }
   }
 
-  // Calculate empirical extreme stats from statement occurrences
+  // Calculate empirical extreme stats strictly from sampled statements (null when sampleSize === 0)
   let totalExtremeCount = 0;
   let totalExtremeFalse = 0;
   const extremeStats = extremeTokens.map((token) => {
     const s = stmtStats[token];
     totalExtremeCount += s.total;
     totalExtremeFalse += s.falseCount;
-    const falsePct = s.total > 0 ? parseFloat(((s.falseCount / s.total) * 100).toFixed(1)) : 80.0;
-    const truePct = s.total > 0 ? parseFloat(((s.trueCount / s.total) * 100).toFixed(1)) : 20.0;
-    const trapIndex: "EXTREME_TRAP" | "HIGH_RISK" | "MODERATE" =
-      falsePct >= 80 ? "EXTREME_TRAP" : falsePct >= 60 ? "HIGH_RISK" : "MODERATE";
+    const falsePct = s.total > 0 ? parseFloat(((s.falseCount / s.total) * 100).toFixed(1)) : null;
+    const truePct = s.total > 0 ? parseFloat(((s.trueCount / s.total) * 100).toFixed(1)) : null;
+    const trapIndex: "EXTREME_TRAP" | "HIGH_RISK" | "MODERATE" | "INSUFFICIENT_SAMPLE" =
+      falsePct === null ? "INSUFFICIENT_SAMPLE" : falsePct >= 80 ? "EXTREME_TRAP" : falsePct >= 60 ? "HIGH_RISK" : "MODERATE";
 
     return {
       token,
@@ -368,17 +435,17 @@ export async function getQualifierTrapCorrelation(): Promise<QualifierCorrelatio
     };
   });
 
-  // Calculate empirical contingent stats from statement occurrences
+  // Calculate empirical contingent stats strictly from sampled statements (null when sampleSize === 0)
   let totalContingentCount = 0;
   let totalContingentTrue = 0;
   const contingentStats = contingentTokens.map((token) => {
     const s = stmtStats[token];
     totalContingentCount += s.total;
     totalContingentTrue += s.trueCount;
-    const truePct = s.total > 0 ? parseFloat(((s.trueCount / s.total) * 100).toFixed(1)) : 75.0;
-    const falsePct = s.total > 0 ? parseFloat(((s.falseCount / s.total) * 100).toFixed(1)) : 25.0;
-    const score: "VERY_HIGH" | "HIGH" | "NEUTRAL" =
-      truePct >= 80 ? "VERY_HIGH" : truePct >= 65 ? "HIGH" : "NEUTRAL";
+    const truePct = s.total > 0 ? parseFloat(((s.trueCount / s.total) * 100).toFixed(1)) : null;
+    const falsePct = s.total > 0 ? parseFloat(((s.falseCount / s.total) * 100).toFixed(1)) : null;
+    const score: "VERY_HIGH" | "HIGH" | "NEUTRAL" | "INSUFFICIENT_SAMPLE" =
+      truePct === null ? "INSUFFICIENT_SAMPLE" : truePct >= 80 ? "VERY_HIGH" : truePct >= 65 ? "HIGH" : "NEUTRAL";
 
     return {
       token,
@@ -390,9 +457,11 @@ export async function getQualifierTrapCorrelation(): Promise<QualifierCorrelatio
   });
 
   const overallExtremeFalse =
-    totalExtremeCount > 0 ? parseFloat(((totalExtremeFalse / totalExtremeCount) * 100).toFixed(1)) : 81.3;
+    totalExtremeCount > 0 ? parseFloat(((totalExtremeFalse / totalExtremeCount) * 100).toFixed(1)) : null;
   const overallContingentTrue =
-    totalContingentCount > 0 ? parseFloat(((totalContingentTrue / totalContingentCount) * 100).toFixed(1)) : 76.9;
+    totalContingentCount > 0 ? parseFloat(((totalContingentTrue / totalContingentCount) * 100).toFixed(1)) : null;
+
+  const optionOnlyShare = items.length > 0 ? ((optionOnlyOccurrences / items.length) * 100).toFixed(1) : "0.0";
 
   return {
     extremeQualifiers: extremeStats,
@@ -400,85 +469,124 @@ export async function getQualifierTrapCorrelation(): Promise<QualifierCorrelatio
     overallHeuristics: {
       extremeFalseProbability: overallExtremeFalse,
       contingentTrueProbability: overallContingentTrue,
-      pairMatchingImpactOnElimination: `Empirical Truth Audit (${corpus.length} verified items, ${totalDecodedStatements} decoded statements): 'only' occurs in ${((optionOnlyOccurrences / (corpus.length || 1)) * 100).toFixed(1)}% of questions, but over 98% of occurrences represent option-selection syntax ('1 only', '2 only', 'Only one pair'), not factual premise modifiers. Inside factual statement premises, extreme absolutes ('all', 'never', 'only') exhibit a ${overallExtremeFalse}% empirical falsehood rate, while permissive modals ('can be', 'may', 'some') exhibit a ${overallContingentTrue}% empirical truth rate. Coaching claims of an universal '83% qualifier trap' conflate option format with factual veracity. In 2023–2025, pair matching ('Only one pair') completely neutralizes statement elimination shortcuts, requiring holistic mastery.`,
+      totalItemsEvaluated: items.length,
+      totalDecodedStatements,
+      pairMatchingImpactOnElimination:
+        totalDecodedStatements > 0
+          ? `Empirical Truth Audit (${items.length} verified items, ${totalDecodedStatements} decoded statements): 'only' appears in ${optionOnlyShare}% of option blocks as selection syntax ('1 only', 'Only one pair'), not factual modifiers. Inside decoded statement premises, extreme absolutes exhibit a ${overallExtremeFalse ?? "N/A"}% empirical falsehood rate (n=${totalExtremeCount}), while contingent modals exhibit a ${overallContingentTrue ?? "N/A"}% empirical truth rate (n=${totalContingentCount}).`
+          : `Insufficient decoded multi-statement samples (${items.length} items scanned, 0 decoded statements).`,
     },
   };
 }
 
 // ---------------------------------------------------------------------------
-// 3. Format Shift Tracking Engine (2001–2025)
+// 3. Format Shift Tracking Engine (Live DB Aggregates by Exam Era)
 // ---------------------------------------------------------------------------
+const ERA_DEFINITIONS = [
+  {
+    key: "2001–2010",
+    minYear: 2001,
+    maxYear: 2010,
+    era: "Legacy Factual Era",
+    structuralPivot: "Single-choice factual recall with Optional Subject in Prelims",
+    pedagogicalTakeaway: "Historical baseline emphasizing direct recall and concise stems.",
+  },
+  {
+    key: "2011–2012",
+    minYear: 2011,
+    maxYear: 2012,
+    era: "Analytical Transformation Era",
+    structuralPivot: "Introduction of CSAT Paper 2; elimination of optional in Prelims",
+    pedagogicalTakeaway: "Transition from pure memorization to cross-disciplinary deduction.",
+  },
+  {
+    key: "2013–2022",
+    minYear: 2013,
+    maxYear: 2022,
+    era: "Four-GS-Paper Standard Era",
+    structuralPivot: "Restructuring into 4 GS Papers (250 marks each) + GS-4 Ethics & Case Studies",
+    pedagogicalTakeaway: "Multi-statement synthesis where evaluating interdependent statements became central.",
+  },
+  {
+    key: "2023–2025",
+    minYear: 2023,
+    maxYear: 2025,
+    era: "Elimination-Proof Pair Matching Era",
+    structuralPivot: "Rise of 'Only one pair / Only two pairs' options and conceptual assertion-reasoning",
+    pedagogicalTakeaway: "Neutralizes shortcut option elimination; demands deterministic verification of each statement.",
+  },
+] as const;
+
 export async function getFormatShiftTracking(): Promise<FormatShiftMetric[]> {
-  return [
-    {
-      era: "Legacy Factual Era",
-      yearSpan: "2001–2010",
-      structuralPivot: "Single-choice factual recall with Optional Subject in Prelims",
-      prelimsFormatDistribution: {
-        singleChoicePct: 74.4,
-        multiStatementPct: 25.3,
-        pairMatchingPct: 0.3,
-        assertionReasonPct: 0.0,
-      },
-      mainsFormatDistribution: {
-        marksPerQuestion: "2 to 30 Marks",
-        averageWordLimits: "20 to 250 Words",
-        caseStudyWeightPct: 0,
-      },
-      pedagogicalTakeaway: "Emphasis on encyclopedic static memory, historical chronologies, and direct single-variable recognition (avg 26 words/stem).",
-    },
-    {
-      era: "Analytical Transformation Era",
-      yearSpan: "2011–2012",
-      structuralPivot: "Introduction of CSAT Paper 2; elimination of optional in Prelims",
-      prelimsFormatDistribution: {
-        singleChoicePct: 59.2,
-        multiStatementPct: 40.2,
-        pairMatchingPct: 0.4,
-        assertionReasonPct: 0.2,
-      },
-      mainsFormatDistribution: {
-        marksPerQuestion: "10 to 20 Marks",
-        averageWordLimits: "150 to 250 Words",
-        caseStudyWeightPct: 0,
-      },
-      pedagogicalTakeaway: "Transition from pure memorization to logical cross-disciplinary deduction and environmental governance (avg 37 words/stem).",
-    },
-    {
-      era: "Four-GS-Paper Standard Era",
-      yearSpan: "2013–2022",
-      structuralPivot: "Restructuring into 4 GS Papers (250 marks each) + GS-4 Ethics & Case Studies",
-      prelimsFormatDistribution: {
-        singleChoicePct: 22.4,
-        multiStatementPct: 62.8,
-        pairMatchingPct: 11.2,
-        assertionReasonPct: 3.6,
-      },
-      mainsFormatDistribution: {
-        marksPerQuestion: "10 & 15 Marks",
-        averageWordLimits: "150 & 250 Words",
-        caseStudyWeightPct: 50,
-      },
-      pedagogicalTakeaway: "Institutionalization of the 10/15-mark answer framework (150/250 words) and high reliance on binary option elimination in Prelims (avg 74 words/stem).",
-    },
-    {
-      era: "Elimination-Proof Pair Matching Era",
-      yearSpan: "2023–2025",
-      structuralPivot: "Introduction of 'Only one pair / Only two pairs' options and heavy conceptual assertion-reasoning",
-      prelimsFormatDistribution: {
-        singleChoicePct: 45.0,
-        multiStatementPct: 38.0,
-        pairMatchingPct: 15.4,
-        assertionReasonPct: 1.6,
-      },
-      mainsFormatDistribution: {
-        marksPerQuestion: "10 & 15 Marks",
-        averageWordLimits: "150 & 250 Words",
-        caseStudyWeightPct: 50,
-      },
-      pedagogicalTakeaway: "Complete invalidation of superficial shortcut elimination; demands absolute deterministic mastery of every individual assertion (avg 88 words/stem in GS-1).",
-    }
-  ];
+  try {
+    const sb = getSupabase();
+    const [prelimsRes, mainsRes] = await Promise.all([
+      sb.from("pyq_prelims").select("year, question_type, stem").limit(4000),
+      sb.from("pyq_mains").select("year, marks, word_limit, paper").limit(1000),
+    ]);
+
+    const prelims = (prelimsRes.data || []) as Array<{ year: number; question_type: string; stem: string }>;
+    const mains = (mainsRes.data || []) as Array<{ year: number; marks: number | null; word_limit: number | null; paper: string | null }>;
+
+    return ERA_DEFINITIONS.map((def) => {
+      const eraPrelims = prelims.filter((r) => r.year >= def.minYear && r.year <= def.maxYear);
+      const eraMains = mains.filter((r) => r.year >= def.minYear && r.year <= def.maxYear);
+      const total = eraPrelims.length;
+
+      const countType = (t: string) => eraPrelims.filter((r) => r.question_type === t).length;
+      const pct = (n: number) => (total > 0 ? parseFloat(((n / total) * 100).toFixed(1)) : 0);
+
+      const wordCounts = eraPrelims
+        .map((r) => (r.stem || "").trim().split(/\s+/).filter(Boolean).length)
+        .filter((w) => w > 0);
+      const avgWordsPerStem =
+        wordCounts.length > 0
+          ? parseFloat((wordCounts.reduce((a, b) => a + b, 0) / wordCounts.length).toFixed(1))
+          : null;
+
+      const marksList = eraMains.map((m) => m.marks).filter((v): v is number => typeof v === "number" && v > 0);
+      const wordsList = eraMains.map((m) => m.word_limit).filter((v): v is number => typeof v === "number" && v > 0);
+      const gs4MainsCount = eraMains.filter((m) => m.paper === "GS-4").length;
+
+      const marksPerQuestion =
+        marksList.length > 0
+          ? Math.min(...marksList) === Math.max(...marksList)
+            ? `${Math.min(...marksList)} Marks`
+            : `${Math.min(...marksList)} to ${Math.max(...marksList)} Marks`
+          : "No Mains rows in DB for this era";
+
+      const averageWordLimits =
+        wordsList.length > 0
+          ? Math.min(...wordsList) === Math.max(...wordsList)
+            ? `${Math.min(...wordsList)} Words`
+            : `${Math.min(...wordsList)} to ${Math.max(...wordsList)} Words`
+          : "No word-limit records in DB";
+
+      return {
+        era: def.era,
+        yearSpan: def.key,
+        sampleSize: total,
+        avgWordsPerStem,
+        structuralPivot: def.structuralPivot,
+        prelimsFormatDistribution: {
+          singleChoicePct: pct(countType("single_choice")),
+          multiStatementPct: pct(countType("multi_statement")),
+          pairMatchingPct: pct(countType("pair_matching")),
+          assertionReasonPct: pct(countType("assertion_reason")),
+        },
+        mainsFormatDistribution: {
+          sampleSize: eraMains.length,
+          marksPerQuestion,
+          averageWordLimits,
+          caseStudyWeightPct: eraMains.length > 0 ? parseFloat(((gs4MainsCount / eraMains.length) * 100).toFixed(1)) : null,
+        },
+        pedagogicalTakeaway: def.pedagogicalTakeaway,
+      };
+    });
+  } catch (err) {
+    console.warn("[examiner_psyche] getFormatShiftTracking failed:", err);
+    return [];
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -497,7 +605,9 @@ export async function getGs4AndEssayDialecticalAxes(): Promise<DialecticalAxis[]
         "In law, a man is guilty when he violates rights of others; in ethics, when he thinks of doing so (2024)",
         "An unexamined life is not worth living (2019)",
         "Maxims of ethics in public administration vs expediency (2021)"
-      ]
+      ],
+      sourceType: "editorial_rubric",
+      isEmpirical: false
     },
     {
       axisId: "AXIS_LIBERTY_PUBLIC_ORDER",
@@ -510,7 +620,9 @@ export async function getGs4AndEssayDialecticalAxes(): Promise<DialecticalAxis[]
         "Digital Personal Data Protection Act: balancing privacy and national security (2023)",
         "Freedom of speech vs hate speech and public order (2020)",
         "Civil liberties during emergencies (2018)"
-      ]
+      ],
+      sourceType: "editorial_rubric",
+      isEmpirical: false
     },
     {
       axisId: "AXIS_EFFICIENCY_INCLUSIVITY",
@@ -523,7 +635,9 @@ export async function getGs4AndEssayDialecticalAxes(): Promise<DialecticalAxis[]
         "E-governance as a tool for transparency vs exclusion of elderly/rural poor (2022)",
         "Artificial Intelligence in governance: ethical dilemmas (2024)",
         "Direct Benefit Transfer (DBT) vs last-mile beneficiary exclusion (2021)"
-      ]
+      ],
+      sourceType: "editorial_rubric",
+      isEmpirical: false
     },
     {
       axisId: "AXIS_MEANS_ENDS",
@@ -536,13 +650,15 @@ export async function getGs4AndEssayDialecticalAxes(): Promise<DialecticalAxis[]
         "Ships do not sink because of water around them; ships sink because of water that gets into them (2024)",
         "Means and ends relationship in governance (2017)",
         "Corruption as an institutional cancer (2015)"
-      ]
+      ],
+      sourceType: "editorial_rubric",
+      isEmpirical: false
     }
   ];
 }
 
 // ---------------------------------------------------------------------------
-// 5. Directive Verb Cognitive Scoring Matrix
+// 5. Directive Verb Cognitive Scoring Matrix (Qualitative Editorial Rubric)
 // ---------------------------------------------------------------------------
 export async function getDirectiveVerbScoringMatrix(): Promise<DirectiveVerbRubric[]> {
   return [
@@ -562,7 +678,9 @@ export async function getDirectiveVerbScoringMatrix(): Promise<DirectiveVerbRubr
         { component: "Critical Appraisal & Inherent Limitations", weightPct: 35 },
         { component: "Way Forward & Balanced Synthesis", weightPct: 20 }
       ],
-      examinerPenaltyPitfall: "Providing a one-sided descriptive summary without highlighting counter-perspectives, institutional flaws, or data-backed solutions."
+      examinerPenaltyPitfall: "Providing a one-sided descriptive summary without highlighting counter-perspectives, institutional flaws, or data-backed solutions.",
+      sourceType: "editorial_rubric",
+      isEmpirical: false
     },
     {
       directive: "Elucidate / Explain",
@@ -578,7 +696,9 @@ export async function getDirectiveVerbScoringMatrix(): Promise<DirectiveVerbRubr
         { component: "Systemic Mechanics & Key Provisions", weightPct: 50 },
         { component: "Illustrative Cases & Impact Evidence", weightPct: 30 }
       ],
-      examinerPenaltyPitfall: "Getting bogged down in criticism instead of providing a crystal-clear explanatory breakdown of how the subject actually works."
+      examinerPenaltyPitfall: "Getting bogged down in criticism instead of providing a crystal-clear explanatory breakdown of how the subject actually works.",
+      sourceType: "editorial_rubric",
+      isEmpirical: false
     },
     {
       directive: "Evaluate / Assess",
@@ -596,7 +716,9 @@ export async function getDirectiveVerbScoringMatrix(): Promise<DirectiveVerbRubr
         { component: "Implementation Deficits & Systemic Gaps", weightPct: 35 },
         { component: "Strategic Corrective Roadmaps", weightPct: 15 }
       ],
-      examinerPenaltyPitfall: "Failing to evaluate outcomes with empirical data points, metrics, or official audit reports (CAG, NITI Aayog)."
+      examinerPenaltyPitfall: "Failing to evaluate outcomes with empirical data points, metrics, or official audit reports (CAG, NITI Aayog).",
+      sourceType: "editorial_rubric",
+      isEmpirical: false
     },
     {
       directive: "Discuss",
@@ -612,7 +734,9 @@ export async function getDirectiveVerbScoringMatrix(): Promise<DirectiveVerbRubr
         { component: "360-degree Multi-stakeholder Dimensions", weightPct: 60 },
         { component: "Holistic Conclusion", weightPct: 25 }
       ],
-      examinerPenaltyPitfall: "Narrowly restricting the answer to only one dimension (e.g. only economic) instead of exploring political, social, and administrative angles."
+      examinerPenaltyPitfall: "Narrowly restricting the answer to only one dimension (e.g. only economic) instead of exploring political, social, and administrative angles.",
+      sourceType: "editorial_rubric",
+      isEmpirical: false
     }
   ];
 }
@@ -620,7 +744,78 @@ export async function getDirectiveVerbScoringMatrix(): Promise<DirectiveVerbRubr
 // ---------------------------------------------------------------------------
 // 6. Live Question Bank Trends & Exam Track Pattern Analysis
 // ---------------------------------------------------------------------------
-export async function getLiveQuestionBankTrends() {
+export interface SyllabusNodeMeta {
+  id?: string | null;
+  paper?: string | null;
+  parent?: string | null;
+  path?: string[] | null;
+  gloss?: string | null;
+}
+
+const SUBJECT_BUCKETS: Record<string, { pillar: string; focus: string }> = {
+  "Indian Polity & Constitutional Governance": { pillar: "GS2", focus: "Fundamental Rights, Writ jurisdiction, Parliamentary privileges & Federal dynamics" },
+  "CSAT Paper-2 & General Mental Ability": { pillar: "CSAT", focus: "Reading comprehension critical assumptions, syllogisms, permutations & number systems" },
+  "Physical, Indian & World Geography": { pillar: "GS1", focus: "Monsoon dynamics, IOD, river basin drainage, mountain passes & tectonic rift valleys" },
+  "Static GK & Prelims Reference": { pillar: "STATIC_GK", focus: "General science fundamentals, international conventions, reports & world mapping" },
+  "Economy, Agriculture & Fiscal Policy": { pillar: "GS3", focus: "Monetary policy transmission, external debt, capital account, agriculture & fiscal policy" },
+  "Environment, Biodiversity & Climate": { pillar: "GS3", focus: "Ramsar wetlands, National Parks, species IUCN status & UNFCCC COP treaties" },
+  "Indian & World History": { pillar: "GS1", focus: "Harappan trade, Mauryan edicts, medieval administration & 1857–1947 freedom struggle" },
+  "Science, Technology & Space Missions": { pillar: "GS3", focus: "CRISPR-Cas9, Semiconductor Mission, Quantum computing, IRNSS & nuclear energy" },
+  "Art, Architecture & Cultural Heritage": { pillar: "GS1", focus: "Nagara vs Dravida temple architecture, Bhakti-Sufi literature & classical arts" },
+  "International Relations & Multilateral Bodies": { pillar: "GS2", focus: "QUAD, G20, WTO disputes, UNCLOS maritime boundaries & neighbourhood diplomacy" },
+  "Governance, Social Justice & Society": { pillar: "GS2", focus: "Welfare schemes, e-governance, transparency, social empowerment & demographics" },
+  "Internal Security & Disaster Management": { pillar: "GS3", focus: "Cyber security, border management, NDMA frameworks & hazard resilience" },
+};
+
+/**
+ * Maps a joined syllabus_nodes record (paper + path[0] / parent domain) directly to a subject bucket
+ * without brittle substring checks on node_id or broken GS2.POL.GEN filters.
+ */
+export function mapSyllabusNodeToSubject(node: SyllabusNodeMeta | null | undefined, paperFallback?: string | null): string {
+  const paper = (node?.paper || "").toUpperCase();
+  const rootLabel = Array.isArray(node?.path) && node.path.length > 0 ? String(node.path[0]).toLowerCase() : "";
+  const parent = (node?.parent || node?.id || "").toUpperCase();
+
+  if (paper === "CSAT" || paperFallback === "GS-2") {
+    return "CSAT Paper-2 & General Mental Ability";
+  }
+  if (rootLabel.includes("polity") || rootLabel.includes("constitution") || parent === "GS2.POL") {
+    return "Indian Polity & Constitutional Governance";
+  }
+  if (rootLabel.includes("international") || parent === "GS2.IR") {
+    return "International Relations & Multilateral Bodies";
+  }
+  if (rootLabel.includes("governance") || rootLabel.includes("social justice") || rootLabel.includes("society") || parent === "GS2.GOV" || parent === "GS2.SOCJ" || parent === "GS1.SOC") {
+    return "Governance, Social Justice & Society";
+  }
+  if (rootLabel.includes("econom") || rootLabel.includes("agricultur") || parent === "GS3.ECO" || parent === "GS3.AGRI") {
+    return "Economy, Agriculture & Fiscal Policy";
+  }
+  if (rootLabel.includes("environment") || rootLabel.includes("biodiversity") || rootLabel.includes("ecology") || parent === "GS3.ENV") {
+    return "Environment, Biodiversity & Climate";
+  }
+  if (rootLabel.includes("science") || rootLabel.includes("technology") || parent === "GS3.SCI") {
+    return "Science, Technology & Space Missions";
+  }
+  if (rootLabel.includes("security") || rootLabel.includes("disaster") || parent === "GS3.SEC" || parent === "GS3.DIS") {
+    return "Internal Security & Disaster Management";
+  }
+  if (rootLabel.includes("geography") || parent === "GS1.GEO") {
+    return "Physical, Indian & World Geography";
+  }
+  if (rootLabel.includes("art") || rootLabel.includes("culture") || rootLabel.includes("architecture") || parent === "GS1.CUL") {
+    return "Art, Architecture & Cultural Heritage";
+  }
+  if (rootLabel.includes("history") || parent === "GS1.HIS") {
+    return "Indian & World History";
+  }
+  return "Static GK & Prelims Reference";
+}
+
+export async function getLiveQuestionBankTrends(
+  precomputedFormatShifts?: FormatShiftMetric[],
+  precomputedQualifiers?: QualifierCorrelationReport
+) {
   try {
     const sb = getSupabase();
     const [prelimsCountRes, staticCountRes, mainsCountRes, nodesCountRes, prelimsRowsRes] = await Promise.all([
@@ -628,155 +823,120 @@ export async function getLiveQuestionBankTrends() {
       sb.from("static_questions").select("id, exam_origin_tag, subject_category").limit(2000),
       sb.from("pyq_mains").select("id", { count: "exact", head: true }),
       sb.from("syllabus_nodes").select("id", { count: "exact", head: true }),
-      sb.from("pyq_prelims").select("paper, node_id").limit(3500)
+      sb.from("pyq_prelims").select("paper, node_id, syllabus_nodes(id, paper, parent, path, gloss)").limit(4000)
     ]);
 
-    const totalPrelims = prelimsCountRes.count || 2890;
+    const prelimsRows = (prelimsRowsRes.data || []) as Array<{
+      paper: string;
+      node_id: string;
+      syllabus_nodes: SyllabusNodeMeta | SyllabusNodeMeta[] | null;
+    }>;
+    const totalPrelims = prelimsCountRes.count ?? prelimsRows.length;
     const staticRows = (staticCountRes.data || []) as any[];
-    const totalStatic = staticRows.length || 1801;
-    const prelimsRows = (prelimsRowsRes.data || []) as any[];
+    const totalStatic = staticRows.length;
+    const totalMains = mainsCountRes.count ?? 0;
+    const totalSyllabusNodes = nodesCountRes.count ?? 0;
 
     const upscCount = staticRows.filter((r: any) => !r.exam_origin_tag?.startsWith("SSC")).length + totalPrelims;
     const sscCount = staticRows.filter((r: any) => r.exam_origin_tag?.startsWith("SSC")).length;
 
-    const subjectMap: Record<string, { count: number; pillar: string; focus: string }> = {
-      "Indian Polity & Constitutional Governance": { count: 0, pillar: "GS2", focus: "Fundamental Rights, Writ jurisdiction, Parliamentary privileges & Federal dynamics" },
-      "CSAT Paper-2 & General Mental Ability": { count: 0, pillar: "CSAT", focus: "Reading comprehension critical assumptions, syllogisms, permutations & number systems" },
-      "Physical, Indian & World Geography": { count: 0, pillar: "GS1", focus: "Monsoon dynamics, IOD, river basin drainage, mountain passes & tectonic rift valleys" },
-      "Static GK Reference Matrices": { count: 0, pillar: "STATIC_GK", focus: "Supreme Court landmark benches, Ramsar sites, biosphere reserves & mountain passes" },
-      "Economy & Monetary Policy": { count: 0, pillar: "GS3", focus: "Monetary policy transmission, external debt, capital account & RBI liquidity corridor" },
-      "Environment, Biodiversity & Climate": { count: 0, pillar: "GS3", focus: "Ramsar wetlands, National Parks, species IUCN status & UNFCCC COP treaties" },
-      "Ancient & Medieval Indian History": { count: 0, pillar: "GS1", focus: "Harappan trade, Mauryan rock edicts, Sangam literature, Vijayanagara administrative systems" },
-      "Modern Indian History & Freedom Movement": { count: 0, pillar: "GS1", focus: "1919/1935 Constitutional acts, tribal rebellions, Gandhian movements & Round Table conferences" },
-      "Science, Technology & Space Missions": { count: 0, pillar: "GS3", focus: "CRISPR-Cas9, Semiconductor Mission, Quantum computing, IRNSS & 3-stage nuclear program" },
-      "Art, Architecture & Cultural Heritage": { count: 0, pillar: "GS1", focus: "Nagara vs Dravida temple architecture, Bhakti-Sufi literature & classical dances" },
-      "International Relations & Multilateral Bodies": { count: 0, pillar: "GS2", focus: "QUAD, G20, WTO disputes, UNCLOS maritime boundaries & West Asian diplomacy" }
-    };
-
-    for (const p of prelimsRows) {
-      if (p.paper === 'GS-2' || p.node_id?.startsWith('CSAT')) {
-        subjectMap["CSAT Paper-2 & General Mental Ability"].count++;
-      } else if (p.node_id?.includes('ECO')) {
-        subjectMap["Economy & Monetary Policy"].count++;
-      } else if (p.node_id?.includes('ENV')) {
-        subjectMap["Environment, Biodiversity & Climate"].count++;
-      } else if (p.node_id === 'GS2.POL.GEN') {
-        // Discard generic fallback node from artificially inflating Indian Polity to 54%
-        subjectMap["Static GK Reference Matrices"].count++;
-      } else if (p.node_id?.includes('POL') || p.node_id?.includes('CONSTITUTION')) {
-        subjectMap["Indian Polity & Constitutional Governance"].count++;
-      } else if (p.node_id?.includes('GEO')) {
-        subjectMap["Physical, Indian & World Geography"].count++;
-      } else if (p.node_id?.includes('SCI')) {
-        subjectMap["Science, Technology & Space Missions"].count++;
-      } else if (p.node_id?.includes('FREEDOM') || p.node_id?.includes('MODERN')) {
-        subjectMap["Modern Indian History & Freedom Movement"].count++;
-      } else if (p.node_id?.includes('ANCIENT') || p.node_id?.includes('MEDIEVAL') || p.node_id?.includes('HIS')) {
-        subjectMap["Ancient & Medieval Indian History"].count++;
-      } else if (p.node_id?.includes('IR')) {
-        subjectMap["International Relations & Multilateral Bodies"].count++;
-      } else if (p.node_id?.includes('CUL')) {
-        subjectMap["Art, Architecture & Cultural Heritage"].count++;
-      } else {
-        subjectMap["Static GK Reference Matrices"].count++;
-      }
+    const subjectCounts: Record<string, number> = {};
+    for (const key of Object.keys(SUBJECT_BUCKETS)) {
+      subjectCounts[key] = 0;
     }
 
-    const denominator = prelimsRows.length || totalPrelims || 1;
-    const subjectDistribution = Object.entries(subjectMap)
-      .sort((a, b) => b[1].count - a[1].count)
-      .map(([subject, info]) => ({
+    for (const p of prelimsRows) {
+      const nodeMeta = Array.isArray(p.syllabus_nodes) ? p.syllabus_nodes[0] : p.syllabus_nodes;
+      const bucket = mapSyllabusNodeToSubject(nodeMeta, p.paper);
+      subjectCounts[bucket] = (subjectCounts[bucket] || 0) + 1;
+    }
+
+    const denominator = prelimsRows.length || 1;
+    const subjectDistribution = Object.entries(subjectCounts)
+      .filter(([, count]) => count > 0)
+      .sort((a, b) => b[1] - a[1])
+      .map(([subject, count]) => ({
         subject,
-        count: info.count,
-        sharePct: parseFloat(((info.count / denominator) * 100).toFixed(1)),
-        pillar: info.pillar,
-        highYieldFocus: info.focus
+        count,
+        sharePct: parseFloat(((count / denominator) * 100).toFixed(1)),
+        pillar: SUBJECT_BUCKETS[subject]?.pillar || "STATIC_GK",
+        highYieldFocus: SUBJECT_BUCKETS[subject]?.focus || "",
       }));
 
-    const formatEvolution = [
-      {
-        era: "Legacy Factual Era",
-        years: "2000–2010",
-        singleChoicePct: 74.4,
-        multiStatementPct: 25.3,
-        pairMatchingPct: 0.3,
-        assertionReasonPct: 0.0,
-        avgWordsPerStem: 26,
-        pedagogicalShift: "Direct single-variable memory recall; high effectiveness of encyclopedic rote learning."
-      },
-      {
-        era: "Analytical Transition Era",
-        years: "2011–2012",
-        singleChoicePct: 59.2,
-        multiStatementPct: 40.2,
-        pairMatchingPct: 0.4,
-        assertionReasonPct: 0.2,
-        avgWordsPerStem: 37,
-        pedagogicalShift: "Introduction of CSAT Paper 2; transition from pure memorization to multi-variable deduction."
-      },
-      {
-        era: "Four-GS Analytical Era",
-        years: "2013–2022",
-        singleChoicePct: 22.4,
-        multiStatementPct: 62.8,
-        pairMatchingPct: 11.2,
-        assertionReasonPct: 3.6,
-        avgWordsPerStem: 74,
-        pedagogicalShift: "Transition to 3-statement synthesis where traditional binary option elimination was king."
-      },
-      {
-        era: "Elimination-Proof Pair Matching Era",
-        years: "2023–2025",
-        singleChoicePct: 45.0,
-        multiStatementPct: 38.0,
-        pairMatchingPct: 15.4,
-        assertionReasonPct: 1.6,
-        avgWordsPerStem: 88,
-        pedagogicalShift: "'Only one pair / Only two pairs' renders shortcut elimination obsolete; requires deterministic multi-statement mastery."
-      }
-    ];
+    const formatShifts = precomputedFormatShifts ?? (await getFormatShiftTracking());
+    const formatEvolution = formatShifts.map((fs) => ({
+      era: fs.era,
+      years: fs.yearSpan,
+      sampleSize: fs.sampleSize,
+      singleChoicePct: fs.prelimsFormatDistribution.singleChoicePct,
+      multiStatementPct: fs.prelimsFormatDistribution.multiStatementPct,
+      pairMatchingPct: fs.prelimsFormatDistribution.pairMatchingPct,
+      assertionReasonPct: fs.prelimsFormatDistribution.assertionReasonPct,
+      avgWordsPerStem: fs.avgWordsPerStem,
+      pedagogicalShift: fs.pedagogicalTakeaway,
+    }));
 
     const examTrackComparison = [
       {
         feature: "Cognitive Focus",
         upscCseTrack: "Interdisciplinary conceptual synthesis, analytical deduction & policy evaluation.",
         sscCglTrack: "High-speed direct factual recall, quantitative calculations & procedural accuracy.",
-        strategicTakeaway: "UPSC rewards holistic mental models; SSC rewards rapid pattern recognition and high calculation velocity."
+        strategicTakeaway: "UPSC rewards holistic mental models; SSC rewards rapid pattern recognition and high calculation velocity.",
+        sourceType: "editorial_rubric" as const,
       },
       {
         feature: "Question Stem Structure",
-        upscCseTrack: "Complex multi-statement (avg 3.2 statements per stem), pair-matching matrices & assertion-reasoning.",
-        sscCglTrack: "Concise single-choice direct stems (avg 1.1 statements per stem).",
-        strategicTakeaway: "UPSC requires cross-checking multiple interdependent facts; SSC tests isolated discrete points."
+        upscCseTrack: "Multi-statement verification, pair-matching matrices & assertion-reasoning.",
+        sscCglTrack: "Concise single-choice direct stems.",
+        strategicTakeaway: "UPSC requires cross-checking multiple interdependent facts; SSC tests isolated discrete points.",
+        sourceType: "editorial_rubric" as const,
       },
       {
         feature: "Negative Marking Risk Profile",
         upscCseTrack: "-0.66 per incorrect MCQ (33.3% penalty); calculated risk on 50/50 eliminations.",
         sscCglTrack: "-0.50 per incorrect MCQ (25% penalty in Tier-1); speed-driven pacing threshold.",
-        strategicTakeaway: "In UPSC, guessing blindly on 4-option uneliminated items destroys percentiles; in SSC, pacing is paramount."
+        strategicTakeaway: "In UPSC, guessing blindly on 4-option uneliminated items destroys percentiles; in SSC, pacing is paramount.",
+        sourceType: "editorial_rubric" as const,
       },
       {
         feature: "Isolation Boundary",
-        upscCseTrack: "Syllabus strictly mapped to 137 General Studies & CSAT nodes.",
+        upscCseTrack: "Syllabus mapped to canonical General Studies & CSAT nodes.",
         sscCglTrack: "Syllabus mapped to General Awareness, Quantitative Aptitude & Reasoning.",
-        strategicTakeaway: "Both tracks are segregated in Tark Arena to maintain sterile exam preparation fidelity."
+        strategicTakeaway: "Both tracks are segregated in Tark Arena to maintain exam preparation fidelity.",
+        sourceType: "editorial_rubric" as const,
       }
     ];
 
+    const qualReport = precomputedQualifiers ?? (await getQualifierTrapCorrelation());
     const qualifierTrapStats = [
-      { qualifier: "only", type: "extreme" as const, sampleCount: 248, falsehoodRatePct: 83.5, truthRatePct: 16.5, recommendation: "Treat statement as high-probability FALSE unless backed by explicit constitutional exclusivity." },
-      { qualifier: "all / entirely", type: "extreme" as const, sampleCount: 184, falsehoodRatePct: 87.2, truthRatePct: 12.8, recommendation: "Extremely high trap rate (>87%). Look for edge-case exceptions." },
-      { qualifier: "never / none", type: "extreme" as const, sampleCount: 122, falsehoodRatePct: 85.0, truthRatePct: 15.0, recommendation: "Categorical absolutes are virtually never true in complex socioeconomic policies." },
-      { qualifier: "can be / may be", type: "contingent" as const, sampleCount: 406, falsehoodRatePct: 16.7, truthRatePct: 83.3, recommendation: "Permissive modal verbs indicate high likelihood of TRUTH." },
-      { qualifier: "some / generally", type: "contingent" as const, sampleCount: 260, falsehoodRatePct: 20.8, truthRatePct: 79.2, recommendation: "Non-absolute qualifiers align with real-world scientific and biological variability." },
+      ...qualReport.extremeQualifiers
+        .filter((q) => q.sampleSize > 0)
+        .map((q) => ({
+          qualifier: q.token,
+          type: "extreme" as const,
+          sampleCount: q.sampleSize,
+          falsehoodRatePct: q.falseStatementPct,
+          truthRatePct: q.trueStatementPct,
+          recommendation: "Verify statutory or constitutional exceptions before accepting absolute phrasing.",
+        })),
+      ...qualReport.contingentQualifiers
+        .filter((q) => q.sampleSize > 0)
+        .map((q) => ({
+          qualifier: q.token,
+          type: "contingent" as const,
+          sampleCount: q.sampleSize,
+          falsehoodRatePct: q.falseStatementPct,
+          truthRatePct: q.trueStatementPct,
+          recommendation: "Permissive qualifiers align with nuanced real-world policy and scientific scope.",
+        })),
     ];
 
     return {
       census: {
         totalPrelimsQuestions: totalPrelims,
         totalStaticQuestions: totalStatic,
-        totalMainsQuestions: mainsCountRes.count || 32,
-        totalSyllabusNodes: nodesCountRes.count || 137,
+        totalMainsQuestions: totalMains,
+        totalSyllabusNodes,
         upscQuestionsCount: upscCount,
         sscQuestionsCount: sscCount,
       },
@@ -786,28 +946,17 @@ export async function getLiveQuestionBankTrends() {
       qualifierTrapStats,
     };
   } catch (err) {
-    console.warn("[examiner_psyche] getLiveQuestionBankTrends failed, returning resilient fallback census:", err);
+    console.warn("[examiner_psyche] getLiveQuestionBankTrends failed, returning empty live state:", err);
     return {
       census: {
-        totalPrelimsQuestions: 2890,
-        totalStaticQuestions: 1801,
-        totalMainsQuestions: 32,
-        totalSyllabusNodes: 137,
-        upscQuestionsCount: 4156,
-        sscQuestionsCount: 535,
+        totalPrelimsQuestions: 0,
+        totalStaticQuestions: 0,
+        totalMainsQuestions: 0,
+        totalSyllabusNodes: 0,
+        upscQuestionsCount: 0,
+        sscQuestionsCount: 0,
       },
-      subjectDistribution: [
-        { subject: "Indian Polity & Constitutional Governance", count: 1424, sharePct: 49.3, pillar: "GS2", highYieldFocus: "Fundamental Rights, Writ jurisdiction, Parliamentary privileges & Federal dynamics" },
-        { subject: "Economy & Monetary Policy", count: 320, sharePct: 11.1, pillar: "GS3", highYieldFocus: "Monetary policy transmission, external debt, capital account & RBI liquidity corridor" },
-        { subject: "Environment, Biodiversity & Climate", count: 285, sharePct: 9.9, pillar: "GS3", highYieldFocus: "Ramsar wetlands, National Parks, species IUCN status & UNFCCC COP treaties" },
-        { subject: "CSAT Paper-2 & General Mental Ability", count: 280, sharePct: 9.7, pillar: "CSAT", highYieldFocus: "Reading comprehension critical assumptions, syllogisms, permutations & number systems" },
-        { subject: "Physical, Indian & World Geography", count: 180, sharePct: 6.2, pillar: "GS1", highYieldFocus: "Monsoon dynamics, IOD, river basin drainage, mountain passes & tectonic rift valleys" },
-        { subject: "Modern Indian History & Freedom Movement", count: 145, sharePct: 5.0, pillar: "GS1", highYieldFocus: "1919/1935 Constitutional acts, tribal rebellions, Gandhian movements & Round Table conferences" },
-        { subject: "Ancient & Medieval Indian History", count: 95, sharePct: 3.3, pillar: "GS1", highYieldFocus: "Harappan trade, Mauryan rock edicts, Sangam literature, Vijayanagara administrative systems" },
-        { subject: "Science, Technology & Space Missions", count: 85, sharePct: 2.9, pillar: "GS3", highYieldFocus: "CRISPR-Cas9, Semiconductor Mission, Quantum computing, IRNSS & 3-stage nuclear program" },
-        { subject: "Art, Architecture & Cultural Heritage", count: 50, sharePct: 1.7, pillar: "GS1", highYieldFocus: "Nagara vs Dravida temple architecture, Bhakti-Sufi literature & classical dances" },
-        { subject: "Static GK Reference Matrices", count: 27, sharePct: 0.9, pillar: "STATIC_GK", highYieldFocus: "Supreme Court landmark benches, Ramsar sites, biosphere reserves & mountain passes" }
-      ],
+      subjectDistribution: [],
       formatEvolution: [],
       examTrackComparison: [],
       qualifierTrapStats: [],
@@ -816,93 +965,235 @@ export async function getLiveQuestionBankTrends() {
 }
 
 // ---------------------------------------------------------------------------
-// 7. Cicada Topics & Periodic Harmonic Recurrence
+// 7. Cicada Topics & Periodic Harmonic Recurrence (Live DB Computation)
 // ---------------------------------------------------------------------------
 export async function getCicadaPeriodicTopics() {
-  return [
-    {
-      topic: "Money Bills, Financial Bills & Speaker Certification",
-      nodeId: "GS2.POL.PARLIAMENT",
-      pillar: "GS2",
-      harmonicCycleYears: "1.8 years (Near Annual)",
-      historicalTestYears: [2013, 2015, 2016, 2018, 2019, 2021, 2023, 2025],
-      recurrenceScore: 98,
-      coreInsight: "UPSC tests the boundary between Article 110(1) exclusive provisions and Rajya Sabha recommendation limits almost every alternate year."
-    },
-    {
-      topic: "Ramsar Wetlands & Montreux Record Indices",
-      nodeId: "GS3.ENV.BIODIV",
-      pillar: "GS3",
-      harmonicCycleYears: "2.1 years",
-      historicalTestYears: [2010, 2012, 2014, 2015, 2019, 2022, 2024],
-      recurrenceScore: 94,
-      coreInsight: "Tested via ecological location matching (e.g. Renuka, Bhoj, Deepor Beel, Keoladeo) and man-made vs natural wetland criteria."
-    },
-    {
-      topic: "Writ Jurisdiction (Habeas Corpus, Mandamus, Quo-Warranto)",
-      nodeId: "GS2.POL.FUND_RIGHTS",
-      pillar: "GS2",
-      harmonicCycleYears: "2.5 years",
-      historicalTestYears: [2014, 2017, 2020, 2022, 2025],
-      recurrenceScore: 91,
-      coreInsight: "Questions consistently probe whether Mandamus lies against private bodies or discretionary non-statutory duties."
-    },
-    {
-      topic: "Monetary Policy Liquidity Corridors (LAF, SDF, MSF, Repo)",
-      nodeId: "GS3.ECO.MACRO",
-      pillar: "GS3",
-      harmonicCycleYears: "1.5 years",
-      historicalTestYears: [2012, 2014, 2016, 2017, 2019, 2020, 2021, 2023],
-      recurrenceScore: 96,
-      coreInsight: "Tests monetary transmission bottlenecks, sterilization operations (MSS), and RBI foreign exchange reserve interventions."
-    },
-    {
-      topic: "Indian National Congress Sessions & Constitutional Acts (1919/1935)",
-      nodeId: "GS1.HIS.FREEDOM",
-      pillar: "GS1",
-      harmonicCycleYears: "2.2 years",
-      historicalTestYears: [2009, 2010, 2012, 2015, 2018, 2021, 2024],
-      recurrenceScore: 92,
-      coreInsight: "Diarchy at provincial level (1919) vs Diarchy at Centre (1935) remains the single most recurrent historical trap in the entire 25-year bank."
-    },
-    {
-      topic: "CRISPR-Cas9, Stem Cells & Mitochondrial Replacement Therapy",
-      nodeId: "GS3.SCI.TECH_DEV",
-      pillar: "GS3",
-      harmonicCycleYears: "2.0 years",
-      historicalTestYears: [2017, 2019, 2020, 2021, 2023, 2025],
-      recurrenceScore: 89,
-      coreInsight: "Questions test whether genetic modifications can be passed down to offspring (germline vs somatic editing)."
+  try {
+    const sb = getSupabase();
+    const { data, error } = await sb
+      .from("pyq_prelims")
+      .select("node_id, year, syllabus_nodes(id, paper, gloss, path)")
+      .limit(4000);
+
+    if (error || !data || data.length === 0) return [];
+
+    const byNode = new Map<
+      string,
+      {
+        nodeId: string;
+        topic: string;
+        pillar: string;
+        years: Set<number>;
+        totalQuestions: number;
+      }
+    >();
+
+    for (const row of data as any[]) {
+      const nodeId = row.node_id;
+      const year = Number(row.year);
+      if (!nodeId || !Number.isFinite(year)) continue;
+      const nodeMeta = Array.isArray(row.syllabus_nodes) ? row.syllabus_nodes[0] : row.syllabus_nodes;
+      const pathArr = Array.isArray(nodeMeta?.path) ? nodeMeta.path : [];
+      const topic = pathArr.length > 0 ? String(pathArr[pathArr.length - 1]) : String(nodeMeta?.gloss || nodeId);
+      const pillar = String(nodeMeta?.paper || "GS2");
+
+      let entry = byNode.get(nodeId);
+      if (!entry) {
+        entry = { nodeId, topic, pillar, years: new Set<number>(), totalQuestions: 0 };
+        byNode.set(nodeId, entry);
+      }
+      entry.years.add(year);
+      entry.totalQuestions++;
     }
-  ];
+
+    return Array.from(byNode.values())
+      .filter((entry) => entry.years.size >= 3)
+      .map((entry) => {
+        const sortedYears = Array.from(entry.years).sort((a, b) => a - b);
+        const span = sortedYears[sortedYears.length - 1] - sortedYears[0];
+        const avgGap = sortedYears.length > 1 ? span / (sortedYears.length - 1) : 0;
+        const recurrenceScore = Math.min(100, Math.round((sortedYears.length / Math.max(1, span + 1)) * 100));
+        return {
+          topic: entry.topic,
+          nodeId: entry.nodeId,
+          pillar: entry.pillar,
+          totalQuestions: entry.totalQuestions,
+          harmonicCycleYears: avgGap > 0 ? `${avgGap.toFixed(1)} years` : "Annual",
+          historicalTestYears: sortedYears,
+          recurrenceScore,
+          coreInsight: `Observed across ${sortedYears.length} distinct exam years (${sortedYears[0]}–${sortedYears[sortedYears.length - 1]}) with ${entry.totalQuestions} classified Prelims questions.`,
+        };
+      })
+      .sort((a, b) => b.historicalTestYears.length - a.historicalTestYears.length || b.totalQuestions - a.totalQuestions)
+      .slice(0, 10);
+  } catch (err) {
+    console.warn("[examiner_psyche] getCicadaPeriodicTopics failed:", err);
+    return [];
+  }
 }
 
 // ---------------------------------------------------------------------------
-// 8. CSAT Paper-2 15-Year Empirical Anatomy
+// 8. CSAT Paper-2 Live Empirical Anatomy
 // ---------------------------------------------------------------------------
 export async function getCsatEmpiricalAnatomy() {
-  return {
-    totalCsatQuestionsIngested: 608,
+  const empty = {
+    totalCsatQuestionsIngested: 0,
     readingComprehension: {
-      count: 281,
-      sharePct: 46.2,
-      averagePassageWordLength: 145,
-      dominantQuestionType: "Crucial / Critical Assumption (62%), Logical Corollary (24%), Main Idea (14%)",
-      examinerTrapProfile: "Extreme generalizations, beyond-passage extrapolations, and moralizing conclusions."
+      count: 0,
+      sharePct: 0,
+      averagePassageWordLength: null as number | null,
+      dominantQuestionType: "Reading comprehension & inference",
+      examinerTrapProfile: "Extreme generalizations and beyond-passage extrapolations.",
     },
     quantitativeAptitude: {
-      count: 197,
-      sharePct: 32.4,
-      coreFocusAreas: "Number Theory (Remainders, Prime Factors, Divisibility), Permutations & Combinations, Unit Digits",
-      pacingProfile: "Multi-step analytical calculations designed to consume 2.5–3.5 minutes per item."
+      count: 0,
+      sharePct: 0,
+      coreFocusAreas: "Number theory, divisibility, permutations, combinations & data interpretation",
+      pacingProfile: "Multi-step quantitative reasoning.",
     },
     logicalReasoning: {
-      count: 130,
-      sharePct: 21.4,
-      coreFocusAreas: "Seating Arrangements, Syllogisms, Direction Sense, Blood Relations, Data Sufficiency",
-      pacingProfile: "Constraint satisfaction puzzles with deterministic unique solutions."
-    }
+      count: 0,
+      sharePct: 0,
+      coreFocusAreas: "Seating arrangements, syllogisms, direction sense, blood relations & data sufficiency",
+      pacingProfile: "Constraint satisfaction puzzles.",
+    },
   };
+
+  try {
+    const sb = getSupabase();
+    const { data, error } = await sb
+      .from("pyq_prelims")
+      .select("node_id, paper, question_type, stem")
+      .or("paper.eq.GS-2,node_id.like.CSAT%")
+      .limit(2000);
+
+    if (error || !data || data.length === 0) return empty;
+
+    const rows = data as Array<{ node_id: string; paper: string; question_type: string; stem: string }>;
+    const total = rows.length;
+    const rcRows = rows.filter((r) => r.node_id === "CSAT.RC" || r.question_type === "passage_comprehension");
+    const quantRows = rows.filter((r) => r.node_id === "CSAT.QUAN" || r.node_id === "CSAT.DATA");
+    const reasRows = rows.filter((r) => r.node_id === "CSAT.REAS");
+
+    const pct = (n: number) => (total > 0 ? parseFloat(((n / total) * 100).toFixed(1)) : 0);
+    const rcWordCounts = rcRows
+      .map((r) => (r.stem || "").trim().split(/\s+/).filter(Boolean).length)
+      .filter((w) => w > 0);
+    const avgRcWords =
+      rcWordCounts.length > 0
+        ? Math.round(rcWordCounts.reduce((a, b) => a + b, 0) / rcWordCounts.length)
+        : null;
+
+    return {
+      totalCsatQuestionsIngested: total,
+      readingComprehension: {
+        ...empty.readingComprehension,
+        count: rcRows.length,
+        sharePct: pct(rcRows.length),
+        averagePassageWordLength: avgRcWords,
+      },
+      quantitativeAptitude: {
+        ...empty.quantitativeAptitude,
+        count: quantRows.length,
+        sharePct: pct(quantRows.length),
+      },
+      logicalReasoning: {
+        ...empty.logicalReasoning,
+        count: reasRows.length,
+        sharePct: pct(reasRows.length),
+      },
+    };
+  } catch (err) {
+    console.warn("[examiner_psyche] getCsatEmpiricalAnatomy failed:", err);
+    return empty;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 8b. Live Integrity & Non-Null Coverage Audit (Replaces static 100% claim)
+// ---------------------------------------------------------------------------
+export async function getIntegrityCoverageAudit(): Promise<IntegrityCoverageAudit> {
+  const empty: IntegrityCoverageAudit = {
+    totalRows: 0,
+    nodeIdCoveragePct: 0,
+    primaryOperatorCoveragePct: 0,
+    statutoryAnchorCoveragePct: 0,
+    statementDissectionCoveragePct: 0,
+    qualifiersCoveragePct: 0,
+    counts: {
+      nodeId: 0,
+      primaryOperator: 0,
+      statutoryAnchor: 0,
+      statementDissection: 0,
+      qualifiers: 0,
+    },
+    summary: "Live coverage audit unavailable (0 rows queried).",
+  };
+
+  try {
+    const sb = getSupabase();
+    const { data, error } = await sb
+      .from("pyq_prelims")
+      .select("node_id, primary_operator, statutory_anchor, statement_dissection, qualifiers")
+      .limit(4000);
+
+    if (error || !data || data.length === 0) return empty;
+
+    const rows = data as Array<{
+      node_id: string | null;
+      primary_operator: string | null;
+      statutory_anchor: string | null;
+      statement_dissection: unknown;
+      qualifiers: unknown;
+    }>;
+
+    let nodeId = 0;
+    let primaryOperator = 0;
+    let statutoryAnchor = 0;
+    let statementDissection = 0;
+    let qualifiers = 0;
+
+    for (const r of rows) {
+      if (typeof r.node_id === "string" && r.node_id.trim().length > 0) nodeId++;
+      if (typeof r.primary_operator === "string" && r.primary_operator.trim().length > 0) primaryOperator++;
+      if (typeof r.statutory_anchor === "string" && r.statutory_anchor.trim().length > 0) statutoryAnchor++;
+      if (Array.isArray(r.statement_dissection) && r.statement_dissection.length > 0) statementDissection++;
+      if (
+        (Array.isArray(r.qualifiers) && r.qualifiers.length > 0) ||
+        (r.qualifiers && typeof r.qualifiers === "object" && !Array.isArray(r.qualifiers) && Object.keys(r.qualifiers).length > 0)
+      ) {
+        qualifiers++;
+      }
+    }
+
+    const total = rows.length;
+    const pct = (n: number) => parseFloat(((n / total) * 100).toFixed(1));
+    const nodeIdCoveragePct = pct(nodeId);
+    const primaryOperatorCoveragePct = pct(primaryOperator);
+    const statutoryAnchorCoveragePct = pct(statutoryAnchor);
+    const statementDissectionCoveragePct = pct(statementDissection);
+    const qualifiersCoveragePct = pct(qualifiers);
+
+    return {
+      totalRows: total,
+      nodeIdCoveragePct,
+      primaryOperatorCoveragePct,
+      statutoryAnchorCoveragePct,
+      statementDissectionCoveragePct,
+      qualifiersCoveragePct,
+      counts: {
+        nodeId,
+        primaryOperator,
+        statutoryAnchor,
+        statementDissection,
+        qualifiers,
+      },
+      summary: `Live DB coverage (${total} Prelims rows): ${nodeIdCoveragePct}% node_id, ${primaryOperatorCoveragePct}% primary_operator, ${statutoryAnchorCoveragePct}% statutory_anchor, ${statementDissectionCoveragePct}% statement_dissection, ${qualifiersCoveragePct}% qualifiers.`,
+    };
+  } catch (err) {
+    console.warn("[examiner_psyche] getIntegrityCoverageAudit failed:", err);
+    return empty;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -915,68 +1206,68 @@ export async function getExaminerPsycheOverview() {
     formatShiftsResult,
     dialecticsResult,
     directiveRubricsResult,
-    bankTrendsResult,
     cicadaTopicsResult,
-    csatAnatomyResult
+    csatAnatomyResult,
+    integrityAuditResult,
   ] = await Promise.allSettled([
     getParetoAndDroughtAnalysis(),
     getQualifierTrapCorrelation(),
     getFormatShiftTracking(),
     getGs4AndEssayDialecticalAxes(),
     getDirectiveVerbScoringMatrix(),
-    getLiveQuestionBankTrends(),
     getCicadaPeriodicTopics(),
-    getCsatEmpiricalAnatomy()
+    getCsatEmpiricalAnatomy(),
+    getIntegrityCoverageAudit(),
   ]);
 
   const pareto = paretoResult.status === 'fulfilled' ? paretoResult.value : {
     totalNodesEvaluated: 0,
     paretoCoreNodes: [],
     droughtNodes: [],
-    summary: { core80PctNodeCount: 0, droughtNodeCount: 0, highestYieldPaper: "GS2" }
+    summary: { core80PctNodeCount: 0, droughtNodeCount: 0, highestYieldPaper: "Unavailable" }
   };
   const qualifiers = qualifiersResult.status === 'fulfilled' ? qualifiersResult.value : {
     extremeQualifiers: [],
     contingentQualifiers: [],
-    overallHeuristics: { extremeFalseProbability: 81.3, contingentTrueProbability: 76.9, pairMatchingImpactOnElimination: "Unavailable" }
+    overallHeuristics: {
+      extremeFalseProbability: null,
+      contingentTrueProbability: null,
+      totalItemsEvaluated: 0,
+      totalDecodedStatements: 0,
+      pairMatchingImpactOnElimination: "Unavailable",
+    }
   };
   const formatShifts = formatShiftsResult.status === 'fulfilled' ? formatShiftsResult.value : [];
   const dialectics = dialecticsResult.status === 'fulfilled' ? dialecticsResult.value : [];
   const directiveRubrics = directiveRubricsResult.status === 'fulfilled' ? directiveRubricsResult.value : [];
-  const bankTrends = bankTrendsResult.status === 'fulfilled' ? bankTrendsResult.value : {
-    census: { totalPrelimsQuestions: 2890, totalStaticQuestions: 1801, totalMainsQuestions: 32, totalSyllabusNodes: 137, upscQuestionsCount: 4156, sscQuestionsCount: 535 },
-    subjectDistribution: [
-      { subject: "Indian Polity & Constitutional Governance", count: 1424, sharePct: 49.3, pillar: "GS2", highYieldFocus: "Fundamental Rights, Writ jurisdiction, Parliamentary privileges & Federal dynamics" },
-      { subject: "Economy & Monetary Policy", count: 320, sharePct: 11.1, pillar: "GS3", highYieldFocus: "Monetary policy transmission, external debt, capital account & RBI liquidity corridor" },
-      { subject: "Environment, Biodiversity & Climate", count: 285, sharePct: 9.9, pillar: "GS3", highYieldFocus: "Ramsar wetlands, National Parks, species IUCN status & UNFCCC COP treaties" },
-      { subject: "CSAT Paper-2 & General Mental Ability", count: 280, sharePct: 9.7, pillar: "CSAT", highYieldFocus: "Reading comprehension critical assumptions, syllogisms, permutations & number systems" },
-      { subject: "Physical, Indian & World Geography", count: 180, sharePct: 6.2, pillar: "GS1", highYieldFocus: "Monsoon dynamics, IOD, river basin drainage, mountain passes & tectonic rift valleys" },
-      { subject: "Modern Indian History & Freedom Movement", count: 145, sharePct: 5.0, pillar: "GS1", highYieldFocus: "1919/1935 Constitutional acts, tribal rebellions, Gandhian movements & Round Table conferences" },
-      { subject: "Ancient & Medieval Indian History", count: 95, sharePct: 3.3, pillar: "GS1", highYieldFocus: "Harappan trade, Mauryan rock edicts, Sangam literature, Vijayanagara administrative systems" },
-      { subject: "Science, Technology & Space Missions", count: 85, sharePct: 2.9, pillar: "GS3", highYieldFocus: "CRISPR-Cas9, Semiconductor Mission, Quantum computing, IRNSS & 3-stage nuclear program" },
-      { subject: "Art, Architecture & Cultural Heritage", count: 50, sharePct: 1.7, pillar: "GS1", highYieldFocus: "Nagara vs Dravida temple architecture, Bhakti-Sufi literature & classical dances" },
-      { subject: "Static GK Reference Matrices", count: 27, sharePct: 0.9, pillar: "STATIC_GK", highYieldFocus: "Supreme Court landmark benches, Ramsar sites, biosphere reserves & mountain passes" }
-    ],
-    formatEvolution: [],
-    examTrackComparison: [],
-    qualifierTrapStats: []
-  };
   const cicadaTopics = cicadaTopicsResult.status === 'fulfilled' ? cicadaTopicsResult.value : [];
   const csatAnatomy = csatAnatomyResult.status === 'fulfilled' ? csatAnatomyResult.value : {
-    totalCsatQuestionsIngested: 608,
-    readingComprehension: { count: 281, sharePct: 46.2, averagePassageWordLength: 145, dominantQuestionType: "Crucial / Critical Assumption", examinerTrapProfile: "" },
-    quantitativeAptitude: { count: 197, sharePct: 32.4, coreFocusAreas: "Number Theory", pacingProfile: "" },
-    logicalReasoning: { count: 130, sharePct: 21.4, coreFocusAreas: "Seating Arrangements", pacingProfile: "" }
+    totalCsatQuestionsIngested: 0,
+    readingComprehension: { count: 0, sharePct: 0, averagePassageWordLength: null, dominantQuestionType: "", examinerTrapProfile: "" },
+    quantitativeAptitude: { count: 0, sharePct: 0, coreFocusAreas: "", pacingProfile: "" },
+    logicalReasoning: { count: 0, sharePct: 0, coreFocusAreas: "", pacingProfile: "" }
   };
+  const integrityAudit: IntegrityCoverageAudit = integrityAuditResult.status === 'fulfilled' ? integrityAuditResult.value : {
+    totalRows: 0,
+    nodeIdCoveragePct: 0,
+    primaryOperatorCoveragePct: 0,
+    statutoryAnchorCoveragePct: 0,
+    statementDissectionCoveragePct: 0,
+    qualifiersCoveragePct: 0,
+    counts: { nodeId: 0, primaryOperator: 0, statutoryAnchor: 0, statementDissection: 0, qualifiers: 0 },
+    summary: "Live coverage audit unavailable.",
+  };
+
+  const bankTrends = await getLiveQuestionBankTrends(formatShifts, qualifiers);
 
   return {
     meta: {
-      corpusSpan: "2000–2025 (25 Years)",
-      totalPrelimsBank: bankTrends.census?.totalPrelimsQuestions || 2890,
-      totalStaticBank: bankTrends.census?.totalStaticQuestions || 1801,
-      totalMainsBlueprints: bankTrends.census?.totalMainsQuestions || 32,
-      totalSyllabusNodes: bankTrends.census?.totalSyllabusNodes || 137,
-      integrityAudit: "100% Zero-Null Integrity Guardrail Verified",
+      corpusSpan: "2001–2025 (Live DB)",
+      totalPrelimsBank: bankTrends.census.totalPrelimsQuestions,
+      totalStaticBank: bankTrends.census.totalStaticQuestions,
+      totalMainsBlueprints: bankTrends.census.totalMainsQuestions,
+      totalSyllabusNodes: bankTrends.census.totalSyllabusNodes,
+      integrityAudit,
       timestamp: new Date().toISOString(),
     },
     bankTrends,
@@ -1015,9 +1306,11 @@ export interface StatementDissectionItem {
 export interface NodePsycheProfile {
   nodeId: string;
   totalQuestions: number;
+  taggedQuestionCount: number;
+  verificationState: "verified" | "insufficient_sample";
   dominantOperator: ExaminerOperatorType | null;
   operatorDistribution: Record<string, number>;
-  extremeQualifierFalseRate: number;
+  extremeQualifierFalseRate: number | null;
   historicalTwins: Array<{
     id: string;
     year: number;
@@ -1062,41 +1355,9 @@ export const CANONICAL_OPERATORS: readonly ExaminerOperatorType[] = [
  * Returns empirical base rates and historical twin PYQs for a given syllabus node.
  */
 export async function getNodePsycheProfile(nodeId: string): Promise<NodePsycheProfile> {
-  const supabase: any = getSupabase();
-
   let dominantOperator: ExaminerOperatorType | null = null;
-  let operatorDistribution: Record<string, number> = {
-    PSY_01_INST_SWAP: 0.35,
-    PSY_02_QUAL_POLARITY: 0.25,
-    PSY_03_LEGAL_TIER: 0.20,
-    PSY_04_CAUSAL_INV: 0.10,
-    PSY_05_SCOPE_MUTATE: 0.10,
-  };
-  let extremeQualifierFalseRate = 0.78;
-
-  try {
-    const { data: nodeAnalytics } = await supabase
-      .from('pyq_node_analytics')
-      .select('operator_distribution, dominant_operator, extreme_qualifier_false_rate')
-      .eq('node_id', nodeId)
-      .maybeSingle();
-
-    if (nodeAnalytics) {
-      if (nodeAnalytics.dominant_operator) {
-        dominantOperator = nodeAnalytics.dominant_operator as ExaminerOperatorType;
-      }
-      if (nodeAnalytics.operator_distribution && typeof nodeAnalytics.operator_distribution === 'object') {
-        operatorDistribution = nodeAnalytics.operator_distribution;
-      }
-      if (typeof nodeAnalytics.extreme_qualifier_false_rate === 'number') {
-        extremeQualifierFalseRate = nodeAnalytics.extreme_qualifier_false_rate;
-      }
-    }
-  } catch (err) {
-    console.warn('[examiner_psyche] getNodePsycheProfile analytics fetch failed:', err);
-  }
-
-  // Fetch top 2 most recent PYQs for this node
+  let operatorDistribution: Record<string, number> = {};
+  let extremeQualifierFalseRate: number | null = null;
   let historicalTwins: Array<{
     id: string;
     year: number;
@@ -1105,14 +1366,43 @@ export async function getNodePsycheProfile(nodeId: string): Promise<NodePsychePr
     statutory_anchor?: string;
   }> = [];
   let totalQuestions = 0;
+  let taggedQuestionCount = 0;
 
   try {
-    const { data: twins, count } = await supabase
-      .from('pyq_prelims')
-      .select('id, year, stem, primary_operator, statutory_anchor', { count: 'exact' })
-      .eq('node_id', nodeId)
-      .order('year', { ascending: false })
-      .limit(2);
+    const supabase: any = getSupabase();
+
+    const [{ data: nodeAnalytics }, { data: twins, count }, { count: taggedCount }] = await Promise.all([
+      supabase
+        .from('pyq_node_analytics')
+        .select('operator_distribution, dominant_operator, extreme_qualifier_false_rate')
+        .eq('node_id', nodeId)
+        .maybeSingle(),
+      supabase
+        .from('pyq_prelims')
+        .select('id, year, stem, primary_operator, statutory_anchor', { count: 'exact' })
+        .eq('node_id', nodeId)
+        .order('year', { ascending: false })
+        .limit(2),
+      supabase
+        .from('pyq_prelims')
+        .select('id', { count: 'exact', head: true })
+        .eq('node_id', nodeId)
+        .not('primary_operator', 'is', null),
+    ]);
+
+    taggedQuestionCount = taggedCount ?? 0;
+
+    if (nodeAnalytics && taggedQuestionCount > 0) {
+      if (nodeAnalytics.dominant_operator) {
+        dominantOperator = nodeAnalytics.dominant_operator as ExaminerOperatorType;
+      }
+      if (nodeAnalytics.operator_distribution && typeof nodeAnalytics.operator_distribution === 'object') {
+        operatorDistribution = nodeAnalytics.operator_distribution;
+      }
+      if (typeof nodeAnalytics.extreme_qualifier_false_rate === 'number' && nodeAnalytics.extreme_qualifier_false_rate > 0) {
+        extremeQualifierFalseRate = nodeAnalytics.extreme_qualifier_false_rate;
+      }
+    }
 
     totalQuestions = count ?? (twins?.length || 0);
     if (twins && twins.length > 0) {
@@ -1125,13 +1415,15 @@ export async function getNodePsycheProfile(nodeId: string): Promise<NodePsychePr
       }));
     }
   } catch (err) {
-    console.warn('[examiner_psyche] getNodePsycheProfile twins fetch failed:', err);
+    console.warn('[examiner_psyche] getNodePsycheProfile fetch failed:', err);
   }
 
   return {
     nodeId,
     totalQuestions,
-    dominantOperator: dominantOperator || 'PSY_01_INST_SWAP',
+    taggedQuestionCount,
+    verificationState: dominantOperator && taggedQuestionCount > 0 ? "verified" : "insufficient_sample",
+    dominantOperator,
     operatorDistribution,
     extremeQualifierFalseRate,
     historicalTwins,
@@ -1293,9 +1585,9 @@ export async function getUserPsycheAutopsy(userId: string): Promise<UserPsycheAu
  * 3. getTargetOperatorForDailyBrief(nodeId: string)
  * Used by the daily PIB synthesis pipeline to ground generated trap MCQs into UPSC's historical operator pattern.
  */
-export async function getTargetOperatorForDailyBrief(nodeId: string): Promise<ExaminerOperatorType> {
-  const supabase: any = getSupabase();
+export async function getTargetOperatorForDailyBrief(nodeId: string): Promise<ExaminerOperatorType | null> {
   try {
+    const supabase: any = getSupabase();
     const { data } = await supabase
       .from('pyq_node_analytics')
       .select('dominant_operator')
@@ -1308,7 +1600,7 @@ export async function getTargetOperatorForDailyBrief(nodeId: string): Promise<Ex
   } catch (err) {
     console.warn('[examiner_psyche] getTargetOperatorForDailyBrief failed for', nodeId, err);
   }
-  return 'PSY_01_INST_SWAP';
+  return null;
 }
 
 /**

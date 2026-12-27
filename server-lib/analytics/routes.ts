@@ -132,7 +132,7 @@ analyticsRouter.get("/examiner-psyche/node/:nodeId", async (req: Request, res: R
       sb.from("syllabus_nodes").select("*").eq("id", nodeId).maybeSingle(),
       sb.from("pyq_node_analytics").select("*").eq("node_id", nodeId).maybeSingle(),
       sb.from("pyq_prelims")
-        .select("id, year, paper, question_num, stem, statements, options, official_key, question_type, qualifiers")
+        .select("id, year, paper, question_num, stem, statements, options, official_key, question_type, qualifiers, primary_operator, statutory_anchor")
         .eq("node_id", nodeId)
         .order("year", { ascending: false })
         .limit(40),
@@ -231,7 +231,14 @@ analyticsRouter.get("/examiner-psyche/me/autopsy", async (req: Request, res: Res
 analyticsRouter.get("/examiner-psyche/target-operator/:nodeId", async (req: Request, res: Response) => {
   try {
     const operator = await getTargetOperatorForDailyBrief(req.params.nodeId);
-    res.json({ success: true, data: { nodeId: req.params.nodeId, targetOperator: operator } });
+    res.json({
+      success: true,
+      data: {
+        nodeId: req.params.nodeId,
+        targetOperator: operator,
+        verificationState: operator ? "verified" : "unverified",
+      },
+    });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
