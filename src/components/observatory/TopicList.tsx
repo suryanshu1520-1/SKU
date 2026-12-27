@@ -119,7 +119,7 @@ function LiveTopicItem({
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="text-base font-semibold leading-snug text-ink">{topic.title}</h3>
-          <Badge tone="neutral" className="font-mono text-[11px]">{topic.id}</Badge>
+          <Badge tone="neutral" className="text-[11px]">{topic.id}</Badge>
         </div>
         {metaParts.length > 0 && (
           <p className="mt-0.5 text-ui tabular-nums text-ink-3">{metaParts.join(' · ')}</p>
