@@ -321,8 +321,8 @@ export default function App() {
 
   const startDrill = (config: ArenaLaunchConfig, pillar: { id: string; title: string } | null) => openTab('arena', { pillar, config });
   /** Every practice button around the Daily Brief comes through here. */
-  const launchPractice = (request: string | BriefPracticeRequest) => {
-    const { config, pillar } = buildCurrentAffairsPracticeLaunch(request);
+  const launchPractice = (request: string | BriefPracticeRequest, topicLabel?: string) => {
+    const { config, pillar } = buildCurrentAffairsPracticeLaunch(request, topicLabel);
     startDrill(config, pillar);
   };
 

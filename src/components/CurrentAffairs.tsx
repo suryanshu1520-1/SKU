@@ -138,7 +138,7 @@ export function getDispatchOperator(item: CurrentAffairsItem): ExaminerOperatorT
 interface CurrentAffairsProps {
   userId: string;
   candidatePreferences?: CandidatePreferences;
-  onLaunchPractice?: (request: string | BriefPracticeRequest) => void;
+  onLaunchPractice?: (request: string | BriefPracticeRequest, topicLabel?: string) => void;
   onLaunchConveyor?: (brief?: DailyChallengeBrief) => void;
   onRequestLogin?: () => void;
 }

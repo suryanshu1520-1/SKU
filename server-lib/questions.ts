@@ -35,7 +35,301 @@ function getSupabaseAnon() {
   return _supabaseAnon;
 }
 
-export default async function handler(req: any, res: any) {
+export interface QuestionsTargetResolution {
+  isCurrentAffairs: boolean;
+  mappedPyqSubject: string;
+  staticSubjects?: string[];
+  orFilter?: string;
+  ilikeSubject?: string;
+  pyqQuery?: string;
+}
+
+const DOTTED_NODE_RE = /^GS[1-4](?:\.[A-Z0-9_]+)+$/;
+
+/**
+ * Resolves a pillar/nodeId (including dotted syllabus nodeIds such as `GS3.ECO.BANKING`,
+ * `GS3.ENV.ENERGY_TRANS`, `GS2.POL`, `GS2.IR`, `GS1.CUL`, `GS4.ETH`) and optional subject
+ * into `static_questions` filter criteria and PYQ supplement parameters.
+ */
+export function resolveQuestionsTarget(pillar?: string, subject?: string): QuestionsTargetResolution {
+  const pillarUpper = (pillar || '').trim().toUpperCase();
+  const rawTarget = ((subject || '') || (pillar || '')).trim();
+  const rawLower = rawTarget.toLowerCase();
+
+  // Current Affairs or Mains-only Ethics (GS4.*) without Prelims MCQ coverage
+  if (
+    pillarUpper === 'CURRENT_AFFAIRS' ||
+    pillarUpper === 'GS4' ||
+    pillarUpper.startsWith('GS4.') ||
+    rawLower.includes('current_affairs') ||
+    rawLower.includes('current affairs') ||
+    rawTarget.toUpperCase() === 'GS4' ||
+    rawTarget.toUpperCase().startsWith('GS4.')
+  ) {
+    return { isCurrentAffairs: true, mappedPyqSubject: 'All' };
+  }
+
+  // Check dotted syllabus nodeId on pillar first, or on subject if pillar is absent
+  const nodeCandidate = DOTTED_NODE_RE.test(pillarUpper)
+    ? pillarUpper
+    : (!pillarUpper && DOTTED_NODE_RE.test(rawTarget.toUpperCase()) ? rawTarget.toUpperCase() : '');
+
+  if (nodeCandidate) {
+    const [paper, domain = ''] = nodeCandidate.split('.');
+    if (paper === 'GS1') {
+      if (domain === 'CUL') {
+        return {
+          isCurrentAffairs: false,
+          mappedPyqSubject: 'Art and Culture',
+          staticSubjects: ['Art and Culture', 'Ancient and Medieval Indian History'],
+        };
+      }
+      if (domain === 'HIS') {
+        return {
+          isCurrentAffairs: false,
+          mappedPyqSubject: 'History',
+          staticSubjects: ['Modern Indian History', 'Ancient and Medieval Indian History', 'History', 'Art and Culture'],
+        };
+      }
+      if (domain === 'GEO') {
+        return {
+          isCurrentAffairs: false,
+          mappedPyqSubject: 'Geography',
+          staticSubjects: ['Geography', 'Geography & Agriculture'],
+        };
+      }
+      return {
+        isCurrentAffairs: false,
+        mappedPyqSubject: 'History',
+        staticSubjects: [
+          'Ancient and Medieval Indian History',
+          'Modern Indian History',
+          'Art and Culture',
+          'Geography',
+          'History',
+          'Geography & Agriculture',
+        ],
+      };
+    }
+
+    if (paper === 'GS2') {
+      if (domain === 'IR') {
+        return {
+          isCurrentAffairs: false,
+          mappedPyqSubject: 'International Relations',
+          staticSubjects: ['World Affairs (International Relations)'],
+        };
+      }
+      if (domain === 'POL' || domain === 'GOV' || domain === 'SOCJ') {
+        return {
+          isCurrentAffairs: false,
+          mappedPyqSubject: 'Polity',
+          staticSubjects: ['Indian Polity', 'Indian Polity & Governance', 'Polity'],
+        };
+      }
+      return {
+        isCurrentAffairs: false,
+        mappedPyqSubject: 'Polity',
+        staticSubjects: [
+          'Indian Polity',
+          'Indian Polity & Governance',
+          'World Affairs (International Relations)',
+          'Polity',
+        ],
+      };
+    }
+
+    if (paper === 'GS3') {
+      if (domain === 'ECO') {
+        return {
+          isCurrentAffairs: false,
+          mappedPyqSubject: 'Economy',
+          staticSubjects: ['Indian Economy', 'Economics'],
+        };
+      }
+      if (domain === 'ENV' || domain === 'DIS') {
+        return {
+          isCurrentAffairs: false,
+          mappedPyqSubject: 'Environment',
+          staticSubjects: ['Environment', 'Environment & Ecology'],
+        };
+      }
+      if (domain === 'SCI' || domain === 'SEC') {
+        return {
+          isCurrentAffairs: false,
+          mappedPyqSubject: 'Science',
+          staticSubjects: ['Science and Technology', 'Science & Technology'],
+        };
+      }
+      if (domain === 'AGRI') {
+        return {
+          isCurrentAffairs: false,
+          mappedPyqSubject: 'Geography',
+          staticSubjects: ['Geography & Agriculture', 'Indian Economy', 'Environment & Ecology'],
+        };
+      }
+      return {
+        isCurrentAffairs: false,
+        mappedPyqSubject: 'Economy',
+        staticSubjects: [
+          'Indian Economy',
+          'Environment',
+          'Science and Technology',
+          'Science & Technology',
+          'Environment & Ecology',
+          'Economics',
+        ],
+      };
+    }
+  }
+
+  // Top-level syllabus pillar targeting
+  if (pillarUpper === 'GS1' || pillarUpper.includes('HISTORICAL') || pillarUpper.includes('GS-1')) {
+    return {
+      isCurrentAffairs: false,
+      mappedPyqSubject: 'History',
+      staticSubjects: [
+        'Ancient and Medieval Indian History',
+        'Modern Indian History',
+        'Art and Culture',
+        'Geography',
+        'History',
+        'Geography & Agriculture',
+      ],
+      pyqQuery: rawTarget || undefined,
+    };
+  }
+  if (pillarUpper === 'GS2' || pillarUpper.includes('POLITY') || pillarUpper.includes('GS-2')) {
+    return {
+      isCurrentAffairs: false,
+      mappedPyqSubject: 'Polity',
+      staticSubjects: [
+        'Indian Polity',
+        'Indian Polity & Governance',
+        'World Affairs (International Relations)',
+        'Polity',
+      ],
+      pyqQuery: rawTarget || undefined,
+    };
+  }
+  if (pillarUpper === 'GS3' || pillarUpper.includes('MACROECONOMIC') || pillarUpper.includes('GS-3')) {
+    return {
+      isCurrentAffairs: false,
+      mappedPyqSubject: 'Economy',
+      staticSubjects: [
+        'Indian Economy',
+        'Environment',
+        'Science and Technology',
+        'Science & Technology',
+        'Environment & Ecology',
+        'Economics',
+      ],
+      pyqQuery: rawTarget || undefined,
+    };
+  }
+  if (pillarUpper === 'STATIC_GK' || pillarUpper.includes('STATIC')) {
+    return {
+      isCurrentAffairs: false,
+      mappedPyqSubject: 'All',
+      orFilter: 'subject_category.eq.Static GK,exam_origin_tag.ilike.Static GK%',
+      pyqQuery: rawTarget || undefined,
+    };
+  }
+  if (pillarUpper === 'CSAT' || pillarUpper.includes('CSAT')) {
+    return {
+      isCurrentAffairs: false,
+      mappedPyqSubject: 'CSAT',
+      orFilter: 'subject_category.ilike.%CSAT%,exam_origin_tag.ilike.%CSAT%',
+      pyqQuery: rawTarget || undefined,
+    };
+  }
+
+  if (rawTarget) {
+    if (rawLower.includes('rights') || rawLower.includes('writs') || rawLower.includes('preamble') || rawLower.includes('panchayat') || rawLower.includes('amendment') || rawLower.includes('speaker') || rawLower.includes('judiciary') || rawLower.includes('polity') || rawLower.includes('governance')) {
+      return {
+        isCurrentAffairs: false,
+        mappedPyqSubject: 'Polity',
+        staticSubjects: ['Indian Polity', 'Indian Polity & Governance', 'Polity'],
+        pyqQuery: rawTarget,
+      };
+    }
+    if (rawLower.includes('rbi') || rawLower.includes('liquidity') || rawLower.includes('repo') || rawLower.includes('monetary') || rawLower.includes('inflation') || rawLower.includes('gdp') || rawLower.includes('fiscal') || rawLower.includes('economy') || rawLower.includes('economic')) {
+      return {
+        isCurrentAffairs: false,
+        mappedPyqSubject: 'Economy',
+        staticSubjects: ['Indian Economy', 'Economics'],
+        pyqQuery: rawTarget,
+      };
+    }
+    if (rawLower.includes('ramsar') || rawLower.includes('wetland') || rawLower.includes('wildlife') || rawLower.includes('biodiversity') || rawLower.includes('environment') || rawLower.includes('ecology')) {
+      return {
+        isCurrentAffairs: false,
+        mappedPyqSubject: 'Environment',
+        staticSubjects: ['Environment', 'Environment & Ecology'],
+        pyqQuery: rawTarget,
+      };
+    }
+    if (rawLower.includes('history') || rawLower.includes('ancient') || rawLower.includes('medieval') || rawLower.includes('buddhism') || rawLower.includes('jainism') || rawLower.includes('temple')) {
+      return {
+        isCurrentAffairs: false,
+        mappedPyqSubject: 'History',
+        staticSubjects: ['Modern Indian History', 'Ancient and Medieval Indian History', 'History', 'Art and Culture'],
+        pyqQuery: rawTarget,
+      };
+    }
+    if (rawLower.includes('geography') || rawLower.includes('river') || rawLower.includes('monsoon') || rawLower.includes('soil')) {
+      return {
+        isCurrentAffairs: false,
+        mappedPyqSubject: 'Geography',
+        staticSubjects: ['Geography', 'Geography & Agriculture'],
+        pyqQuery: rawTarget,
+      };
+    }
+    if (rawLower.includes('science') || rawLower.includes('tech') || rawLower.includes('space') || rawLower.includes('biotech')) {
+      return {
+        isCurrentAffairs: false,
+        mappedPyqSubject: 'Science',
+        staticSubjects: ['Science and Technology', 'Science & Technology'],
+        pyqQuery: rawTarget,
+      };
+    }
+    if (rawLower.includes('art') || rawLower.includes('culture')) {
+      return {
+        isCurrentAffairs: false,
+        mappedPyqSubject: 'Art and Culture',
+        staticSubjects: ['Art and Culture', 'Ancient and Medieval Indian History'],
+        pyqQuery: rawTarget,
+      };
+    }
+    if (rawLower.includes('international') || rawLower === 'ir') {
+      return {
+        isCurrentAffairs: false,
+        mappedPyqSubject: 'International Relations',
+        staticSubjects: ['World Affairs (International Relations)'],
+        pyqQuery: rawTarget,
+      };
+    }
+    return {
+      isCurrentAffairs: false,
+      mappedPyqSubject: 'All',
+      ilikeSubject: rawTarget,
+      pyqQuery: rawTarget,
+    };
+  }
+
+  return { isCurrentAffairs: false, mappedPyqSubject: 'All' };
+}
+
+export interface QuestionsHandlerDeps {
+  getSupabase?: () => any;
+  queryPyqs?: typeof queryMasterPYQs;
+}
+
+export function createQuestionsHandler(deps: QuestionsHandlerDeps = {}) {
+  const resolveSupabase = deps.getSupabase || getSupabaseAnon;
+  const resolvePyqs = deps.queryPyqs || queryMasterPYQs;
+
+  return async function handler(req: any, res: any) {
   // Handle preflight requests
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
@@ -49,8 +343,9 @@ export default async function handler(req: any, res: any) {
   try {
     const mode = ((req.query.mode as string) || '').trim().toLowerCase();
     const examTrack = (req.query.examTrack as string || 'upsc').toLowerCase();
-    const pillarUpper = (req.query.pillar as string || '').toUpperCase();
-    const rawTarget = ((req.query.subject as string) || (req.query.pillar as string) || '').trim();
+    const pillar = (req.query.pillar as string) || '';
+    const subject = (req.query.subject as string) || '';
+    const pillarUpper = pillar.trim().toUpperCase();
     const isDailyMode = mode === 'daily' || pillarUpper === 'DAILY_CHALLENGE';
     const defaultCount = isDailyMode ? DAILY_CHALLENGE_COUNT : 25;
     const count = Math.min(100, Math.max(1, parseInt((req.query.count as string) || (req.query.limit as string)) || defaultCount));
@@ -66,7 +361,7 @@ export default async function handler(req: any, res: any) {
       const articleMap = new Map<string, RawCurrentAffairsArticle>();
 
       try {
-        const supabase = getSupabaseAnon();
+        const supabase = resolveSupabase();
         if (fromBrief) briefRow = await resolveBriefMcq(supabase, brief);
         const { data: todayCa, error: caError } = await supabase
           .from('current_affairs_mcqs')
@@ -116,9 +411,11 @@ export default async function handler(req: any, res: any) {
       return res.json(payload);
     }
 
+    const resolution = resolveQuestionsTarget(pillar, subject);
+
     // ─── Current Affairs MCQ Integration ─────────────────────
-    if (pillarUpper === 'CURRENT_AFFAIRS' || rawTarget.toLowerCase().includes('current_affairs') || rawTarget.toLowerCase().includes('current affairs')) {
-      const { data: caData, error: caError } = await getSupabaseAnon()
+    if (resolution.isCurrentAffairs) {
+      const { data: caData, error: caError } = await resolveSupabase()
         .from('current_affairs_mcqs')
         .select('id, headline, question, options, explanation, subject, edition_date, created_at')
         .order('created_at', { ascending: false })
@@ -156,7 +453,7 @@ export default async function handler(req: any, res: any) {
       return res.json({ questions: formattedQuestions.slice(0, count) });
     }
 
-    let query = getSupabaseAnon().from('static_questions').select('id, exam_origin_tag, subject_category, difficulty_level, question_text, options_matrix, ai_insights, conceptual_explanation, is_generated, created_at');
+    let query = resolveSupabase().from('static_questions').select('id, exam_origin_tag, subject_category, difficulty_level, question_text, options_matrix, ai_insights, conceptual_explanation, is_generated, created_at');
 
     // Exam track segregation: UPSC and SSC CGL must never mix unless explicitly requested
     if (examTrack === 'ssc' || pillarUpper === 'SSC_CGL') {
@@ -165,71 +462,14 @@ export default async function handler(req: any, res: any) {
       query = query.not('exam_origin_tag', 'ilike', 'SSC%');
     }
 
-    let mappedPyqSubject = 'All';
+    const mappedPyqSubject = resolution.mappedPyqSubject;
 
-    // Syllabus Pillar-specific targeting or subject targeting
-    if (pillarUpper === 'GS1' || pillarUpper.includes('HISTORICAL') || pillarUpper.includes('GS-1')) {
-      mappedPyqSubject = 'History';
-      query = query.in('subject_category', [
-        'Ancient and Medieval Indian History',
-        'Modern Indian History',
-        'Art and Culture',
-        'Geography',
-        'History',
-        'Geography & Agriculture'
-      ]);
-    } else if (pillarUpper === 'GS2' || pillarUpper.includes('POLITY') || pillarUpper.includes('GS-2')) {
-      mappedPyqSubject = 'Polity';
-      query = query.in('subject_category', [
-        'Indian Polity',
-        'Indian Polity & Governance',
-        'World Affairs (International Relations)',
-        'Polity'
-      ]);
-    } else if (pillarUpper === 'GS3' || pillarUpper.includes('MACROECONOMIC') || pillarUpper.includes('GS-3')) {
-      mappedPyqSubject = 'Economy';
-      query = query.in('subject_category', [
-        'Indian Economy',
-        'Environment',
-        'Science and Technology',
-        'Science & Technology',
-        'Environment & Ecology',
-        'Economics'
-      ]);
-    } else if (pillarUpper === 'STATIC_GK' || pillarUpper.includes('STATIC')) {
-      query = query.or('subject_category.eq.Static GK,exam_origin_tag.ilike.Static GK%');
-    } else if (pillarUpper === 'CSAT' || pillarUpper.includes('CSAT')) {
-      mappedPyqSubject = 'CSAT';
-      query = query.or('subject_category.ilike.%CSAT%,exam_origin_tag.ilike.%CSAT%');
-    } else if (rawTarget) {
-      const lower = rawTarget.toLowerCase();
-      if (lower.includes('rights') || lower.includes('writs') || lower.includes('preamble') || lower.includes('panchayat') || lower.includes('amendment') || lower.includes('speaker') || lower.includes('judiciary') || lower.includes('polity') || lower.includes('governance')) {
-        mappedPyqSubject = 'Polity';
-        query = query.in('subject_category', ['Indian Polity', 'Indian Polity & Governance', 'Polity']);
-      } else if (lower.includes('rbi') || lower.includes('liquidity') || lower.includes('repo') || lower.includes('monetary') || lower.includes('inflation') || lower.includes('gdp') || lower.includes('fiscal') || lower.includes('economy') || lower.includes('economic')) {
-        mappedPyqSubject = 'Economy';
-        query = query.in('subject_category', ['Indian Economy', 'Economics']);
-      } else if (lower.includes('ramsar') || lower.includes('wetland') || lower.includes('wildlife') || lower.includes('biodiversity') || lower.includes('environment') || lower.includes('ecology')) {
-        mappedPyqSubject = 'Environment';
-        query = query.in('subject_category', ['Environment', 'Environment & Ecology']);
-      } else if (lower.includes('history') || lower.includes('ancient') || lower.includes('medieval') || lower.includes('buddhism') || lower.includes('jainism') || lower.includes('temple')) {
-        mappedPyqSubject = 'History';
-        query = query.in('subject_category', ['Modern Indian History', 'Ancient and Medieval Indian History', 'History', 'Art and Culture']);
-      } else if (lower.includes('geography') || lower.includes('river') || lower.includes('monsoon') || lower.includes('soil')) {
-        mappedPyqSubject = 'Geography';
-        query = query.in('subject_category', ['Geography', 'Geography & Agriculture']);
-      } else if (lower.includes('science') || lower.includes('tech') || lower.includes('space') || lower.includes('biotech')) {
-        mappedPyqSubject = 'Science';
-        query = query.in('subject_category', ['Science and Technology', 'Science & Technology']);
-      } else if (lower.includes('art') || lower.includes('culture')) {
-        mappedPyqSubject = 'Art and Culture';
-        query = query.in('subject_category', ['Art and Culture', 'Ancient and Medieval Indian History']);
-      } else if (lower.includes('international') || lower === 'ir') {
-        mappedPyqSubject = 'International Relations';
-        query = query.in('subject_category', ['World Affairs (International Relations)']);
-      } else {
-        query = query.ilike('subject_category', `%${rawTarget}%`);
-      }
+    if (resolution.staticSubjects && resolution.staticSubjects.length > 0) {
+      query = query.in('subject_category', resolution.staticSubjects);
+    } else if (resolution.orFilter) {
+      query = query.or(resolution.orFilter);
+    } else if (resolution.ilikeSubject) {
+      query = query.ilike('subject_category', `%${resolution.ilikeSubject}%`);
     }
 
     let { data, error } = await query.limit(100);
@@ -239,9 +479,9 @@ export default async function handler(req: any, res: any) {
     // supplement with verified questions from the 25-year PYQ corpus (master_7841_pyqs.json)
     if (finalQuestions.length < count) {
       try {
-        const pyqRes = queryMasterPYQs({
+        const pyqRes = resolvePyqs({
           forTests: true,
-          q: rawTarget || undefined,
+          q: resolution.pyqQuery,
           subject: mappedPyqSubject !== 'All' ? mappedPyqSubject : undefined,
           limit: Math.max(count * 2, 20),
         });
@@ -281,7 +521,7 @@ export default async function handler(req: any, res: any) {
 
     // Fallback if specific pillar / subject query yielded too few
     if (!finalQuestions || finalQuestions.length === 0) {
-      let fallbackQuery = getSupabaseAnon().from('static_questions').select('id, exam_origin_tag, subject_category, difficulty_level, question_text, options_matrix, ai_insights, conceptual_explanation, is_generated, created_at');
+      let fallbackQuery = resolveSupabase().from('static_questions').select('id, exam_origin_tag, subject_category, difficulty_level, question_text, options_matrix, ai_insights, conceptual_explanation, is_generated, created_at');
       if (examTrack === 'ssc') {
         fallbackQuery = fallbackQuery.ilike('exam_origin_tag', 'SSC%');
       } else {
@@ -303,4 +543,7 @@ export default async function handler(req: any, res: any) {
     console.error("Questions fetch exception:", err);
     return res.status(500).json({ error: err.message || "An unexpected error occurred while loading questions." });
   }
+  };
 }
+
+export default createQuestionsHandler();

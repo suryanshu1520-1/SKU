@@ -25,9 +25,14 @@ export function buildCurrentAffairsPracticeLaunch(
   label?: string,
 ): PracticeLaunchTarget {
   const brief = typeof request === 'object' ? request : undefined;
-  const nodeId = (typeof request === 'string' ? request : request?.nodeId)?.trim() || 'CURRENT_AFFAIRS';
+  const rawNodeId = (typeof request === 'string' ? request : request?.nodeId)?.trim() || 'CURRENT_AFFAIRS';
+  const rawUpper = rawNodeId.toUpperCase();
+  const isUnsupportedPrelimsNode = rawUpper === 'GS4' || rawUpper.startsWith('GS4.');
+  const nodeId = isUnsupportedPrelimsNode ? 'CURRENT_AFFAIRS' : rawNodeId;
   const isDaily = nodeId.toUpperCase() === 'CURRENT_AFFAIRS';
-  const topicLabel = (brief?.topicLabel ?? label)?.trim() || (isDaily ? 'Daily Current Affairs' : nodeId);
+  const topicLabel = isDaily
+    ? 'Daily Current Affairs'
+    : (brief?.topicLabel ?? label)?.trim() || nodeId;
   const base = { questionCount: 10, isRanked: false, timePerQuestionSeconds: 60, autoStart: true, originTab: 'tracker' as const };
 
   const articleRef = brief && (brief.affair_url || brief.headline)
