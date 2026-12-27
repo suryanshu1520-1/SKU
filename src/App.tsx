@@ -59,6 +59,8 @@ interface ArenaStats {
   subjectStats: Record<string, { correct: number; total: number }>;
   isRanked?: boolean;
   contextTag?: string;
+  isUnsaved?: boolean;
+  uncheckedCount?: number;
 }
 
 const NO_STATS: ArenaStats = { correct: 0, incorrect: 0, unattempted: 0, totalTimeSeconds: 0, subjectStats: {}, isRanked: true };

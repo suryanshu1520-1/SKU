@@ -4,6 +4,7 @@ import { fetchWithAuth } from '../lib/api';
 import { AccuracyBar, ConceptInsightRenderer, OutcomeBar } from './shared';
 import { Button, PageHeader, Panel, SectionHeading, Skeleton } from './ui';
 import { SUPPORT_OPEN } from '../lib/support';
+import { resolveAutopsySummaryCopy } from './arena/arenaRecovery';
 
 interface AutopsyProps {
   stats: {
@@ -14,6 +15,8 @@ interface AutopsyProps {
     subjectStats?: Record<string, { correct: number; total: number }>;
     isRanked?: boolean;
     contextTag?: string;
+    isUnsaved?: boolean;
+    uncheckedCount?: number;
   };
   percentile: number;
   onNavigateManifesto?: () => void;
@@ -78,6 +81,11 @@ export default function Autopsy({ stats, percentile, onNavigateManifesto, onRetu
   const seconds = stats.totalTimeSeconds || 0;
   const net = correct * 2 - incorrect * 0.66;
   const ranked = stats.isRanked === true;
+  const { statusSentence, showRankPoints, showPercentile } = resolveAutopsySummaryCopy({
+    isRanked: stats.isRanked,
+    isUnsaved: stats.isUnsaved,
+    uncheckedCount: stats.uncheckedCount,
+  });
   const points = rankPoints(correct, incorrect, total);
   const subjects = Object.entries(stats.subjectStats || {})
     .map(([name, data]) => ({ name, ...data, accuracy: percent(data.correct, data.total) }))
@@ -89,7 +97,7 @@ export default function Autopsy({ stats, percentile, onNavigateManifesto, onRetu
     <div className="mx-auto w-full max-w-5xl">
       <PageHeader
         title={stats.contextTag || (ranked ? 'Timed drill results' : 'Practice results')}
-        description={`${total} questions${seconds > 0 ? ` in ${duration(seconds)}` : ''}. ${ranked ? 'This one counts towards the leaderboard.' : 'Practice does not affect your rank.'}`}
+        description={`${total} questions${seconds > 0 ? ` in ${duration(seconds)}` : ''}. ${statusSentence}`}
         actionsBelow
         actions={
           <>
@@ -112,8 +120,8 @@ export default function Autopsy({ stats, percentile, onNavigateManifesto, onRetu
           <Row label="Accuracy on answers given">{percent(correct, correct + incorrect)}%</Row>
           <Row label="Lost to wrong answers">{incorrect > 0 ? `−${(incorrect * 0.66).toFixed(2)}` : '0'}</Row>
           <Row label="Time per question">{total > 0 ? duration(seconds / total) : '0 s'}</Row>
-          {ranked && percentile > 0 && <Row label="Better than">{Math.round(percentile)}% of tests</Row>}
-          {ranked && (
+          {showPercentile && percentile > 0 && <Row label="Better than">{Math.round(percentile)}% of tests</Row>}
+          {showRankPoints && (
             <div className="py-2.5">
               <div className="flex items-baseline justify-between gap-4 text-sm">
                 <dt className="text-ink-2">Rank points</dt>
