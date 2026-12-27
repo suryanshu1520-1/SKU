@@ -144,6 +144,10 @@ export const ROUTE_META_DEFAULTS: Record<string, RouteMetaConfig> = {
     description: 'Tark is free to use. Voluntary contributions are refunded in full if you ask within 7 days.',
     canonicalPath: '/refund',
   },
+  notFound: {
+    title: 'Page Not Found | Tark',
+    description: 'The requested page could not be found on Tark.',
+  },
 };
 
 export function updateDocumentMeta(config: RouteMetaConfig): void {
