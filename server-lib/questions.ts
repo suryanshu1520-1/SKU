@@ -1,5 +1,108 @@
 import { createClient } from "@supabase/supabase-js";
-import { queryMasterPYQs } from "./analytics/pyq_explorer.js";
+import {
+  fetchCanonicalQBankRecords,
+  hasCompleteValidOptions,
+  type CanonicalPYQRecord,
+} from "./qbank/adapter.js";
+
+function matchesSubjectFilter(topic: string | null, mappedSubject: string, rawQuery: string): boolean {
+  const itemSub = (topic || '').toLowerCase();
+  const sub = mappedSubject.toLowerCase();
+  if (sub && sub !== 'all') {
+    if (sub === 'polity') {
+      return itemSub.includes('polity') || itemSub.includes('governance') || itemSub.includes('constitution') || itemSub.includes('law');
+    }
+    if (sub === 'economy') {
+      return itemSub.includes('economy') || itemSub.includes('economics') || itemSub.includes('finance') || itemSub.includes('fiscal') || itemSub.includes('monetary');
+    }
+    if (sub === 'environment') {
+      return itemSub.includes('environment') || itemSub.includes('ecology') || itemSub.includes('wildlife') || itemSub.includes('biodiversity');
+    }
+    if (sub === 'geography') {
+      return itemSub.includes('geography') || itemSub.includes('agriculture') || itemSub.includes('climate');
+    }
+    if (sub === 'history') {
+      return itemSub.includes('history') || itemSub.includes('culture') || itemSub.includes('ancient') || itemSub.includes('medieval') || itemSub.includes('art');
+    }
+    if (sub === 'science') {
+      return itemSub.includes('science') || itemSub.includes('tech') || itemSub.includes('space') || itemSub.includes('biotech');
+    }
+    if (sub === 'csat') {
+      return itemSub.includes('csat') || itemSub.includes('reasoning') || itemSub.includes('reading') || itemSub.includes('quant') || itemSub.includes('comprehension');
+    }
+    if (!itemSub.includes(sub)) return false;
+  }
+  if (rawQuery) {
+    return itemSub.includes(rawQuery.toLowerCase());
+  }
+  return true;
+}
+
+/**
+ * Pure selector that filters canonical QBank records strictly to scored,
+ * official-final items with complete non-placeholder options (zero withdrawn rows).
+ */
+export function selectScoredCanonicalQuestions(
+  records: CanonicalPYQRecord[],
+  opts: { subject?: string; query?: string; limit?: number } = {}
+) {
+  const mappedSubject = opts.subject || 'All';
+  const rawQuery = (opts.query || '').trim().toLowerCase();
+  const limit = opts.limit ?? 25;
+
+  const eligible = records.filter((rec) => {
+    if (rec.eligibility.scored !== true) return false;
+    if (rec.key_authority !== 'official-final') return false;
+    if (rec.key_status !== 'verified' || rec.correct_option === null) return false;
+    if (!hasCompleteValidOptions(rec.options)) return false;
+
+    if (mappedSubject !== 'All') {
+      if (mappedSubject === 'CSAT') {
+        if (rec.paper.toUpperCase() !== 'GS-2' && !matchesSubjectFilter(rec.topic, mappedSubject, '')) {
+          return false;
+        }
+      } else if (!matchesSubjectFilter(rec.topic, mappedSubject, '')) {
+        return false;
+      }
+    } else if (rawQuery) {
+      const inStem = rec.stem.toLowerCase().includes(rawQuery);
+      const inTopic = (rec.topic || '').toLowerCase().includes(rawQuery);
+      const inOpts = rec.options.some((o) => o.text.toLowerCase().includes(rawQuery));
+      if (!inStem && !inTopic && !inOpts) return false;
+    }
+
+    return true;
+  });
+
+  return eligible.slice(0, limit).map((rec) => {
+    const matrix: Record<string, string> = {};
+    for (const opt of rec.options) {
+      matrix[opt.key.toUpperCase()] = opt.text;
+    }
+    const fullStem = [
+      rec.passage ? `${rec.passage}\n\n` : '',
+      rec.stem,
+      rec.statements && rec.statements.length > 0 ? `\n${rec.statements.join('\n')}` : '',
+    ]
+      .join('')
+      .trim();
+
+    return {
+      id: `pyq_${rec.canonical_id}`,
+      canonical_id: rec.canonical_id,
+      exam_origin_tag: rec.year != null ? `UPSC CSE ${rec.year} Prelims` : 'UPSC CSE Prelims',
+      subject_category: rec.topic || 'General Studies',
+      difficulty_level: rec.difficulty || 'intermediate',
+      question_text: fullStem,
+      options_matrix: matrix,
+      ai_insights: rec.public_explanation || undefined,
+      conceptual_explanation: rec.public_explanation || undefined,
+      is_generated: false,
+      eligibility_tier: 'scored' as const,
+      key_authority: 'official-final' as const,
+    };
+  });
+}
 
 function cleanEnvValue(val: any): string {
   if (typeof val !== 'string') return '';
@@ -163,46 +266,26 @@ export default async function handler(req: any, res: any) {
     let { data, error } = await query.limit(100);
     let finalQuestions: any[] = data || [];
 
-    // If static questions don't meet the target count or if a specific topic was targeted,
-    // supplement with verified questions from the 25-year PYQ corpus (master_7841_pyqs.json)
-    if (finalQuestions.length < count) {
+    // If static questions don't meet the target count, supplement strictly with
+    // scored canonical QBank PYQs (`eligibility.scored = true` and `official-final` keys).
+    if (finalQuestions.length < count && examTrack !== 'ssc' && pillarUpper !== 'SSC_CGL') {
       try {
-        const pyqRes = queryMasterPYQs({
-          q: rawTarget || undefined,
-          subject: mappedPyqSubject !== 'All' ? mappedPyqSubject : undefined,
+        const canonicalRecords = await fetchCanonicalQBankRecords({
+          scoredOnly: true,
+          paper: mappedPyqSubject === 'CSAT' ? 'GS-2' : undefined,
+        });
+
+        const verifiedPyqs = selectScoredCanonicalQuestions(canonicalRecords, {
+          subject: mappedPyqSubject,
+          query: rawTarget || undefined,
           limit: Math.max(count * 2, 20),
         });
 
-        if (pyqRes && pyqRes.data && pyqRes.data.length > 0) {
-          const verifiedPyqs = pyqRes.data
-            .filter((p) => {
-              if (!Array.isArray(p.options) || p.options.length < 4) return false;
-              // Exclude broken placeholder options e.g. "(a) Option A"
-              return !p.options.some((opt) => /^\([a-d]\)\s*Option\s+[A-D]$/i.test(opt.trim()));
-            })
-            .map((p) => {
-              const matrix: Record<string, string> = {};
-              const keys = ['A', 'B', 'C', 'D'];
-              p.options.forEach((opt, idx) => {
-                if (keys[idx]) matrix[keys[idx]] = opt;
-              });
-              return {
-                id: `pyq_${p.id}`,
-                exam_origin_tag: `UPSC CSE ${p.year} Prelims`,
-                subject_category: p.subject || 'General Studies',
-                difficulty_level: 'intermediate',
-                question_text: p.stem,
-                options_matrix: matrix,
-                ai_insights: p.trapAnalysis,
-                conceptual_explanation: p.trapAnalysis,
-                is_generated: false,
-              };
-            });
-
+        if (verifiedPyqs.length > 0) {
           finalQuestions = [...finalQuestions, ...verifiedPyqs];
         }
       } catch (pyqErr) {
-        console.warn('PYQ supplement query error:', pyqErr);
+        console.warn('Canonical QBank supplement query error:', pyqErr);
       }
     }
 

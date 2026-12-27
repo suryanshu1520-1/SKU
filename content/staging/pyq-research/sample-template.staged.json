@@ -1,0 +1,8 @@
+{
+  "batch_id": "sample-staging-template-v1",
+  "verification_status": "needs_human_key_check",
+  "created_at": "2026-10-29T00:00:00Z",
+  "author": "tark-research-pipeline",
+  "source_notes": "Template batch illustrating mandatory needs_human_key_check staging format. Not published to production.",
+  "items": []
+}

@@ -1,5 +1,120 @@
 import { createClient } from "@supabase/supabase-js";
-import { getPYQById } from "./analytics/pyq_explorer.js";
+import {
+  fetchCanonicalQBankByIds,
+  normalizeCanonicalId,
+  type CanonicalKeyStatus,
+  type CanonicalPYQRecord,
+  type UpperOptionKey,
+} from "./qbank/adapter.js";
+
+export interface GradingEntry {
+  correct_option: string | null;
+  accepted_keys?: UpperOptionKey[] | null;
+  key_status: CanonicalKeyStatus;
+  scored: boolean;
+  subject_category: string;
+  primary_operator?: string;
+}
+
+/**
+ * Pure canonical PYQ grading key resolver.
+ * Rule 1: Never substitutes 'C' or any fallback letter when an official-final
+ * key is absent, empty, withdrawn, or unverified.
+ */
+export function resolveCanonicalPyqGradingEntry(
+  record: CanonicalPYQRecord | null
+): GradingEntry {
+  if (!record) {
+    return {
+      correct_option: null,
+      accepted_keys: null,
+      key_status: 'key_unavailable',
+      scored: false,
+      subject_category: 'General Studies',
+    };
+  }
+
+  if (record.key_authority === 'withdrawn' || record.key_status === 'withdrawn') {
+    return {
+      correct_option: null,
+      accepted_keys: null,
+      key_status: 'withdrawn',
+      scored: false,
+      subject_category: record.topic || 'General Studies',
+    };
+  }
+
+  if (
+    record.eligibility.scored === true &&
+    record.key_authority === 'official-final' &&
+    record.key_status === 'verified' &&
+    record.correct_option !== null
+  ) {
+    return {
+      correct_option: record.correct_option,
+      accepted_keys: record.accepted_keys,
+      key_status: 'verified',
+      scored: true,
+      subject_category: record.topic || 'General Studies',
+    };
+  }
+
+  return {
+    correct_option: null,
+    accepted_keys: null,
+    key_status: 'key_unavailable',
+    scored: false,
+    subject_category: record.topic || 'General Studies',
+  };
+}
+
+/**
+ * Grades a single selected option against a resolved GradingEntry.
+ * Unscored / key_unavailable / withdrawn items return `isCorrect: null`
+ * and `excludedFromScore: true` so they never corrupt scored accuracy.
+ */
+export function gradeSingleAttempt(
+  entry: GradingEntry | undefined,
+  selected: string | null,
+  isTimeout: boolean
+): {
+  isCorrect: boolean | null;
+  excludedFromScore: boolean;
+  key_status: CanonicalKeyStatus;
+  correct_option: string | null;
+} {
+  if (!entry || !entry.scored || !entry.correct_option) {
+    return {
+      isCorrect: null,
+      excludedFromScore: true,
+      key_status: entry?.key_status ?? 'key_unavailable',
+      correct_option: null,
+    };
+  }
+
+  if (!selected || (isTimeout && !selected)) {
+    return {
+      isCorrect: null,
+      excludedFromScore: false,
+      key_status: 'verified',
+      correct_option: entry.correct_option,
+    };
+  }
+
+  const normalizedSelected = selected.trim().toUpperCase();
+  const normalizedCorrect = entry.correct_option.trim().toUpperCase();
+  const accepted =
+    Array.isArray(entry.accepted_keys) && entry.accepted_keys.length >= 2
+      ? entry.accepted_keys.map((k) => k.toUpperCase())
+      : [normalizedCorrect];
+
+  return {
+    isCorrect: accepted.includes(normalizedSelected),
+    excludedFromScore: false,
+    key_status: 'verified',
+    correct_option: normalizedCorrect,
+  };
+}
 
 function cleanEnvValue(val: any): string {
   if (typeof val !== 'string') return '';
@@ -113,9 +228,11 @@ export default async function handler(req: any, res: any) {
     }> = [];
 
     // 0. Fetch correct answers from DB to prevent client spoofing
+    const isCanonicalPyqId = (id: string) => id.startsWith('pyq_') || id.startsWith('UPSC_CSE_');
+
     const staticQuestionIds = payload.questions
       .map(q => String(q.id))
-      .filter(id => !id.startsWith('ca_') && !id.startsWith('static_') && !id.startsWith('pyq_'));
+      .filter(id => !id.startsWith('ca_') && !id.startsWith('static_') && !isCanonicalPyqId(id));
 
     const caQuestionIds = payload.questions
       .map(q => String(q.id))
@@ -124,8 +241,7 @@ export default async function handler(req: any, res: any) {
 
     const pyqQuestionIds = payload.questions
       .map(q => String(q.id))
-      .filter(id => id.startsWith('pyq_'))
-      .map(id => id.replace(/^pyq_/, ''));
+      .filter(id => isCanonicalPyqId(id));
 
     let dbQuestions: any[] = [];
     if (staticQuestionIds.length > 0) {
@@ -155,11 +271,14 @@ export default async function handler(req: any, res: any) {
       caQuestions = cData || [];
     }
 
-    const questionMap = new Map<string, { correct_option: string; subject_category: string; primary_operator?: string }>();
+    const questionMap = new Map<string, GradingEntry>();
 
     for (const q of dbQuestions) {
+      const opt = q.correct_option?.trim().toUpperCase() || null;
       questionMap.set(String(q.id), {
-        correct_option: q.correct_option?.trim() || '',
+        correct_option: opt,
+        key_status: opt ? 'verified' : 'key_unavailable',
+        scored: Boolean(opt),
         subject_category: q.subject_category || 'CORE',
         primary_operator: q.primary_operator || undefined,
       });
@@ -167,28 +286,26 @@ export default async function handler(req: any, res: any) {
 
     const optionKeys = ['A', 'B', 'C', 'D'];
     for (const q of caQuestions) {
-      const correctOpt = optionKeys[q.correct_index] || 'A';
-      questionMap.set(`ca_${q.id}`, {
+      const correctOpt = optionKeys[q.correct_index] || null;
+      const entry: GradingEntry = {
         correct_option: correctOpt,
-        subject_category: q.subject || 'Current Affairs'
-      });
-      questionMap.set(String(q.id), {
-        correct_option: correctOpt,
-        subject_category: q.subject || 'Current Affairs'
-      });
+        key_status: correctOpt ? 'verified' : 'key_unavailable',
+        scored: Boolean(correctOpt),
+        subject_category: q.subject || 'Current Affairs',
+      };
+      questionMap.set(`ca_${q.id}`, entry);
+      questionMap.set(String(q.id), entry);
     }
 
-    for (const rawPyqId of pyqQuestionIds) {
-      const pyq = getPYQById(rawPyqId);
-      if (pyq) {
-        questionMap.set(`pyq_${rawPyqId}`, {
-          correct_option: pyq.correctKey?.trim().toUpperCase() || 'C',
-          subject_category: pyq.subject || 'General Studies'
-        });
-        questionMap.set(rawPyqId, {
-          correct_option: pyq.correctKey?.trim().toUpperCase() || 'C',
-          subject_category: pyq.subject || 'General Studies'
-        });
+    if (pyqQuestionIds.length > 0) {
+      const canonicalMap = await fetchCanonicalQBankByIds(pyqQuestionIds, { client: supabase });
+      for (const rawId of pyqQuestionIds) {
+        const canonicalId = normalizeCanonicalId(rawId);
+        const rec = canonicalMap.get(canonicalId) ?? null;
+        const entry = resolveCanonicalPyqGradingEntry(rec);
+        questionMap.set(rawId, entry);
+        questionMap.set(canonicalId, entry);
+        questionMap.set(`pyq_${canonicalId}`, entry);
       }
     }
 
@@ -200,47 +317,53 @@ export default async function handler(req: any, res: any) {
     for (const [sId, cOpt] of Object.entries(STATIC_FALLBACK_ANSWERS)) {
       questionMap.set(sId, {
         correct_option: cOpt,
-        subject_category: 'General Studies'
+        key_status: 'verified',
+        scored: true,
+        subject_category: 'General Studies',
       });
     }
+
+    let unscoredCount = 0;
+    const keyStatuses: Record<string, { correct_option: string | null; key_status: CanonicalKeyStatus }> = {};
 
     for (const q of payload.questions) {
       const qId = String(q.id);
       const dbQ = questionMap.get(qId);
-      
+
       const selected = payload.answers[q.id] || payload.answers[String(q.id)] || null;
       const isTimeout = !!payload.timeouts[q.id] || !!payload.timeouts[String(q.id)];
       const timeSpent = Math.min(60, Math.max(0, payload.timeSpentMap[q.id] || payload.timeSpentMap[String(q.id)] || 0));
-      
+
       // Use DB subject_category or fallback
       const subject = dbQ?.subject_category || q.subject_category || 'CORE';
-
-      if (!computedSubjectStats[subject]) {
-        computedSubjectStats[subject] = { correct: 0, total: 0 };
-      }
-      computedSubjectStats[subject].total += 1;
       computedTotalTime += timeSpent;
-      
-      // Securely grab correct_option from DB
-      const correctOpt = dbQ?.correct_option?.trim() || '';
 
-      let isCorrect: boolean | null = null;
+      const graded = gradeSingleAttempt(dbQ, selected, isTimeout);
+      keyStatuses[qId] = {
+        correct_option: graded.correct_option,
+        key_status: graded.key_status,
+      };
 
-      if (!selected && !isTimeout) {
-        unattemptedCount += 1;
-        isCorrect = null;
-      } else if (selected === correctOpt) {
-        correctCount += 1;
-        computedSubjectStats[subject].correct += 1;
-        isCorrect = true;
-      } else if (selected && selected !== correctOpt) {
-        incorrectCount += 1;
-        isCorrect = false;
-      } else if (isTimeout && !selected) {
-        unattemptedCount += 1;
+      let isCorrect: boolean | null = graded.isCorrect;
+
+      if (graded.excludedFromScore) {
+        // Reference-only / key_unavailable / withdrawn items are excluded from scored accuracy
+        unscoredCount += 1;
         isCorrect = null;
       } else {
-        unattemptedCount += 1;
+        if (!computedSubjectStats[subject]) {
+          computedSubjectStats[subject] = { correct: 0, total: 0 };
+        }
+        computedSubjectStats[subject].total += 1;
+
+        if (graded.isCorrect === true) {
+          correctCount += 1;
+          computedSubjectStats[subject].correct += 1;
+        } else if (graded.isCorrect === false) {
+          incorrectCount += 1;
+        } else {
+          unattemptedCount += 1;
+        }
       }
 
       questionAttemptRows.push({
@@ -254,10 +377,11 @@ export default async function handler(req: any, res: any) {
       });
     }
 
-    // Ensure totals add up
-    if (correctCount + incorrectCount + unattemptedCount !== totalQuestions) {
+    // Ensure totals add up (excluding reference_only/unscored items)
+    const scoredTotal = totalQuestions - unscoredCount;
+    if (correctCount + incorrectCount + unattemptedCount !== scoredTotal) {
       const accounted = correctCount + incorrectCount + unattemptedCount;
-      const diff = totalQuestions - accounted;
+      const diff = scoredTotal - accounted;
       if (diff > 0) {
         unattemptedCount += diff;
       }
@@ -354,9 +478,9 @@ export default async function handler(req: any, res: any) {
         const qId = String(q.id);
         const dbQ = questionMap.get(qId);
         const selected = payload.answers[q.id] || payload.answers[String(q.id)] || null;
-        if (!selected || !dbQ?.primary_operator) continue;
+        if (!selected || !dbQ?.primary_operator || !dbQ.scored || !dbQ.correct_option) continue;
 
-        const correctOpt = dbQ.correct_option?.trim() || '';
+        const correctOpt = dbQ.correct_option.trim();
         const isCorrect = selected.toUpperCase() === correctOpt.toUpperCase();
         const marksDelta = isCorrect ? 2.0 : -0.66;
         const eliminated = payload.eliminatedOptions?.[qId] || payload.eliminatedOptions?.[String(q.id)] || [];
@@ -369,7 +493,7 @@ export default async function handler(req: any, res: any) {
           node_id: 'NODE-GS2-001',
           operator_tested: dbQ.primary_operator,
           selected_option: selected.toLowerCase(),
-          official_key: correctOpt.toLowerCase() || 'a',
+          official_key: correctOpt.toLowerCase(),
           is_correct: isCorrect,
           marks_delta: marksDelta,
           is_50_50_call: is5050,
@@ -398,9 +522,11 @@ export default async function handler(req: any, res: any) {
         correct: correctCount,
         incorrect: incorrectCount,
         unattempted: unattemptedCount,
+        unscored: unscoredCount,
         totalTimeSeconds: computedTotalTime,
         subjectStats: computedSubjectStats,
       },
+      keyStatuses,
     });
   } catch (err: any) {
     console.error("CRITICAL SUBMISSION DB ERROR:", err);

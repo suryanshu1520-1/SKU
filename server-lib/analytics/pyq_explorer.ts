@@ -1,22 +1,38 @@
 /**
  * server-lib/analytics/pyq_explorer.ts
  *
- * In-memory sub-millisecond query engine across all 7,841 authentic UPSC CSE questions (2000–2025).
+ * Canonical QBank query engine backed by `public.qbank_questions`, `public.qbank_keys`,
+ * `public.qbank_discrepancies`, and `public.qbank_explanations` via `server-lib/qbank/adapter.ts`.
+ *
+ * Zero runtime reads from legacy PYQ tables or local JSON dumps.
+ * Enforces Rule 1: unknown keys stay `key_unavailable` (`correctKey: null`) and
+ * `reference_only` / `withdrawn` records are excluded from scored accuracy calculations.
  */
 
-import fs from 'fs';
-import path from 'path';
+import {
+  fetchCanonicalQBankById,
+  fetchCanonicalQBankRecords,
+  type CanonicalKeyStatus,
+  type CanonicalPYQRecord,
+  type QBankQueryOptions,
+} from '../qbank/adapter.js';
+import type { KeyAuthority } from '../qbank/types.js';
+import { isEmptyOption, isPlaceholderOption } from '../qbank/validators.js';
 
 export interface PYQItem {
   id: string;
-  year: number;
+  year: number | null;
   paper: string;
   stage: string;
   subject: string;
   era: string;
   stem: string;
   options: string[];
-  correctKey: string;
+  /** Uppercase 'A'|'B'|'C'|'D' ONLY when official-final & scored; otherwise null. */
+  correctKey: string | null;
+  key_status: CanonicalKeyStatus;
+  key_authority: KeyAuthority;
+  eligibility_tier: 'scored' | 'reference_only';
   cognitiveType: string;
   wordCount: number;
   trapAnalysis: string;
@@ -34,6 +50,7 @@ export interface PYQQueryParams {
   cognitiveType?: string;
   stage?: string;
   quality?: 'verified' | 'all';
+  scoredOnly?: boolean;
   page?: number;
   limit?: number;
 }
@@ -44,10 +61,16 @@ export interface PYQSliceStats {
   pctC: string;
   pctD: string;
   avgWords: number;
+  scoredCount: number;
+  referenceOnlyCount: number;
+  withdrawnCount: number;
 }
 
 export interface CorpusCensus {
   totalItems: number;
+  scoredItems: number;
+  referenceOnlyItems: number;
+  withdrawnItems: number;
   yearsCovered: string;
   prelimsQuestions: number;
   mainsQuestions: number;
@@ -73,73 +96,102 @@ export interface PYQQueryResult {
   data: PYQItem[];
 }
 
-let cachedCorpus: PYQItem[] | null = null;
+const EXTREME_RE = /\b(only|all|never|none|always|solely|drastically|exclusively|entirely)\b/gi;
+const CONTINGENT_RE = /\b(can be|may|some|generally|often|largely|usually|sometimes)\b/gi;
 
-function getCandidatePaths(): string[] {
-  const candidates = [
-    path.join(process.cwd(), 'server-lib', 'analytics', 'data', 'verified_pyqs_15yr.json'),
-    path.join(process.cwd(), 'server-lib', 'analytics', 'data', 'master_7841_pyqs.json'),
-    path.join(process.cwd(), 'dist', 'verified_pyqs_15yr.json'),
-    path.join(process.cwd(), 'dist', 'master_7841_pyqs.json'),
-  ];
-
-  if (typeof __dirname !== 'undefined') {
-    candidates.push(
-      path.join(__dirname, 'data', 'verified_pyqs_15yr.json'),
-      path.join(__dirname, 'data', 'master_7841_pyqs.json'),
-      path.join(__dirname, '..', 'analytics', 'data', 'verified_pyqs_15yr.json'),
-      path.join(__dirname, '..', 'analytics', 'data', 'master_7841_pyqs.json')
-    );
-  }
-
-  return candidates;
+function extractQualifiers(text: string): { extreme: string[]; contingent: string[] } {
+  const extreme = [...new Set((text.match(EXTREME_RE) || []).map((m) => m.toLowerCase()))];
+  const contingent = [...new Set((text.match(CONTINGENT_RE) || []).map((m) => m.toLowerCase()))];
+  return { extreme, contingent };
 }
 
-export function loadCorpus(): PYQItem[] {
-  if (cachedCorpus) return cachedCorpus;
-
-  try {
-    const possiblePaths = getCandidatePaths();
-
-    for (const p of possiblePaths) {
-      if (fs.existsSync(p)) {
-        const raw = fs.readFileSync(p, 'utf-8');
-        cachedCorpus = JSON.parse(raw);
-        return cachedCorpus!;
-      }
-    }
-
-    // Fallback if file not found in path
-    cachedCorpus = [];
-    return cachedCorpus;
-  } catch (err) {
-    console.error('Error loading master PYQ corpus:', err);
-    return [];
-  }
+function deriveEra(year: number | null): string {
+  if (year == null) return 'Unknown';
+  if (year >= 2020) return '2020-2025';
+  if (year >= 2015) return '2015-2019';
+  if (year >= 2011) return '2011-2014';
+  return '2000-2010';
 }
 
-export function getPYQById(id: string): PYQItem | undefined {
-  const corpus = loadCorpus();
-  const cleanId = id.replace(/^pyq_/, '').replace(/^db_/, '');
-  return corpus.find((item) => item.id === cleanId || item.id === id || item.id === `db_${cleanId}` || item.id === `pyq_${cleanId}`);
+function formatCognitiveType(format: string | null): string {
+  if (!format) return 'Direct';
+  const f = format.toLowerCase();
+  if (f.includes('pair') || f.includes('howmany')) return 'Pair-Matching';
+  if (f.includes('statement') || f.includes('assertion')) return 'Multi-Statement';
+  if (f.includes('assumption') || f.includes('passage') || f.includes('comprehension')) return 'Assumption';
+  return 'Direct';
 }
 
-export function queryMasterPYQs(params: PYQQueryParams): PYQQueryResult {
-  const corpus = loadCorpus();
+export function canonicalRecordToPYQItem(rec: CanonicalPYQRecord): PYQItem {
+  const formattedOptions = rec.options.map((o) => `(${o.key}) ${o.text}`);
+  const fullStem = [
+    rec.passage ? `${rec.passage}\n\n` : '',
+    rec.stem,
+    rec.statements && rec.statements.length > 0 ? `\n${rec.statements.join('\n')}` : '',
+  ]
+    .join('')
+    .trim();
+
+  const words = fullStem ? fullStem.split(/\s+/).filter(Boolean).length : 0;
+
+  return {
+    id: rec.canonical_id,
+    year: rec.year,
+    paper: rec.paper,
+    stage: rec.stage,
+    subject: rec.topic || 'General Studies',
+    era: deriveEra(rec.year),
+    stem: fullStem,
+    options: formattedOptions,
+    correctKey: rec.correct_option,
+    key_status: rec.key_status,
+    key_authority: rec.key_authority,
+    eligibility_tier: rec.eligibility_tier,
+    cognitiveType: formatCognitiveType(rec.format),
+    wordCount: words,
+    trapAnalysis: rec.public_explanation || '',
+    qualifiers: extractQualifiers(fullStem),
+  };
+}
+
+export async function loadCorpus(options: QBankQueryOptions = {}): Promise<PYQItem[]> {
+  const records = await fetchCanonicalQBankRecords(options);
+  return records.map(canonicalRecordToPYQItem);
+}
+
+export async function getPYQById(
+  id: string,
+  options: { client?: any; releaseId?: string } = {}
+): Promise<PYQItem | undefined> {
+  const rec = await fetchCanonicalQBankById(id, options);
+  return rec ? canonicalRecordToPYQItem(rec) : undefined;
+}
+
+export function filterPYQItems(corpus: PYQItem[], params: PYQQueryParams): PYQQueryResult {
   const searchQ = (params.q || '').trim().toLowerCase();
   const subjectFilter = (params.subject || 'All').trim().toLowerCase();
   const eraFilter = (params.era || '2011-2025').trim();
   const cognitiveFilter = (params.cognitiveType || 'All').trim().toLowerCase();
   const stageFilter = (params.stage || 'All').trim().toLowerCase();
   const qualityFilter = params.quality || 'verified';
+  const scoredOnly = Boolean(params.scoredOnly);
   const page = Math.max(1, Number(params.page) || 1);
   const limit = Math.min(50, Math.max(1, Number(params.limit) || 10));
 
   const filtered = corpus.filter((item) => {
-    // Quality filter: exclude placeholder dummy options by default
+    if (scoredOnly) {
+      if (item.eligibility_tier !== 'scored' || item.key_status !== 'verified' || !item.correctKey) {
+        return false;
+      }
+    }
+
+    // Quality filter: exclude incomplete/placeholder dummy options by default.
+    // Note: reference_only items with complete text are still returned with explicit
+    // key_status ('key_unavailable' | 'withdrawn') for explorer transparency, while
+    // excluded from scored accuracy calculations below.
     if (qualityFilter === 'verified') {
       if (!Array.isArray(item.options) || item.options.length < 4) return false;
-      if (item.options.some((opt) => /^\(?[a-d]\)?\s*Option\s+[A-D]$/i.test(opt.trim()))) return false;
+      if (item.options.some((opt) => isEmptyOption(opt) || isPlaceholderOption(opt))) return false;
     }
 
     // Subject filter with intelligent keyword & cross-subject categorization
@@ -158,29 +210,37 @@ export function queryMasterPYQs(params: PYQQueryParams): PYQQueryResult {
       } else if (subjectFilter === 'science') {
         if (!itemSub.includes('science') && !itemSub.includes('tech') && !itemSub.includes('space') && !itemSub.includes('biotech')) return false;
       } else if (subjectFilter === 'csat') {
-        if (!itemSub.includes('csat') && !itemSub.includes('reasoning') && !itemSub.includes('reading') && !itemSub.includes('quant') && !itemSub.includes('comprehension')) return false;
+        if (!itemSub.includes('csat') && !itemSub.includes('reasoning') && !itemSub.includes('reading') && !itemSub.includes('quant') && !itemSub.includes('comprehension') && item.paper.toUpperCase() !== 'GS-2') return false;
       } else {
         if (!itemSub.includes(subjectFilter)) return false;
       }
     }
 
-    // Era / Year range filter (Focus on Last 15 Years: 2011–2025)
-    if (eraFilter === '2011-2025' || eraFilter === 'recent15' || eraFilter === 'Last 15 Years') {
-      if (item.year < 2011 || item.year > 2025) return false;
-    } else if (eraFilter === '2020-2025' || eraFilter === 'recent5' || eraFilter === 'Latest 5 Years') {
-      if (item.year < 2020 || item.year > 2025) return false;
-    } else if (eraFilter === '2015-2019') {
-      if (item.year < 2015 || item.year > 2019) return false;
-    } else if (eraFilter === '2011-2014') {
-      if (item.year < 2011 || item.year > 2014) return false;
-    } else if (eraFilter === '2000-2010') {
-      if (item.year > 2010) return false;
+    // Explicit year parameter takes precedence
+    if (params.year !== undefined && params.year !== '') {
+      const parsedParamYear = Number(params.year);
+      if (!Number.isNaN(parsedParamYear)) {
+        if (item.year !== parsedParamYear) return false;
+      }
     } else if (eraFilter !== 'All' && eraFilter !== 'all') {
-      const parsedYear = parseInt(eraFilter, 10);
-      if (!isNaN(parsedYear)) {
-        if (item.year !== parsedYear) return false;
-      } else if (item.era !== eraFilter) {
-        return false;
+      if (item.year == null) return false;
+      if (eraFilter === '2011-2025' || eraFilter === 'recent15' || eraFilter === 'Last 15 Years') {
+        if (item.year < 2011 || item.year > 2025) return false;
+      } else if (eraFilter === '2020-2025' || eraFilter === 'recent5' || eraFilter === 'Latest 5 Years') {
+        if (item.year < 2020 || item.year > 2025) return false;
+      } else if (eraFilter === '2015-2019') {
+        if (item.year < 2015 || item.year > 2019) return false;
+      } else if (eraFilter === '2011-2014') {
+        if (item.year < 2011 || item.year > 2014) return false;
+      } else if (eraFilter === '2000-2010') {
+        if (item.year > 2010) return false;
+      } else {
+        const parsedYear = parseInt(eraFilter, 10);
+        if (!isNaN(parsedYear)) {
+          if (item.year !== parsedYear) return false;
+        } else if (item.era !== eraFilter) {
+          return false;
+        }
       }
     }
 
@@ -216,22 +276,43 @@ export function queryMasterPYQs(params: PYQQueryParams): PYQQueryResult {
   const total = filtered.length;
   const totalPages = Math.ceil(total / limit) || 1;
 
-  // Calculate live slice stats
+  // Calculate live slice stats strictly from scored (official-final) items;
+  // reference_only / key_unavailable / withdrawn items are excluded from key percentages.
   const keyCounts = { A: 0, B: 0, C: 0, D: 0 };
+  let scoredCount = 0;
+  let referenceOnlyCount = 0;
+  let withdrawnCount = 0;
   let totalWords = 0;
+
   for (const item of filtered) {
-    const k = item.correctKey.toUpperCase() as 'A' | 'B' | 'C' | 'D';
-    if (keyCounts[k] !== undefined) keyCounts[k]++;
     totalWords += item.wordCount;
+    if (item.key_status === 'withdrawn') {
+      withdrawnCount++;
+      referenceOnlyCount++;
+      continue;
+    }
+    if (item.eligibility_tier === 'scored' && item.key_status === 'verified' && item.correctKey) {
+      const k = item.correctKey.toUpperCase() as 'A' | 'B' | 'C' | 'D';
+      if (keyCounts[k] !== undefined) {
+        keyCounts[k]++;
+        scoredCount++;
+      }
+    } else {
+      referenceOnlyCount++;
+    }
   }
 
+  const safeScored = scoredCount || 1;
   const safeTotal = total || 1;
   const sliceStats: PYQSliceStats = {
-    pctA: ((keyCounts.A / safeTotal) * 100).toFixed(1),
-    pctB: ((keyCounts.B / safeTotal) * 100).toFixed(1),
-    pctC: ((keyCounts.C / safeTotal) * 100).toFixed(1),
-    pctD: ((keyCounts.D / safeTotal) * 100).toFixed(1),
+    pctA: scoredCount > 0 ? ((keyCounts.A / safeScored) * 100).toFixed(1) : '0.0',
+    pctB: scoredCount > 0 ? ((keyCounts.B / safeScored) * 100).toFixed(1) : '0.0',
+    pctC: scoredCount > 0 ? ((keyCounts.C / safeScored) * 100).toFixed(1) : '0.0',
+    pctD: scoredCount > 0 ? ((keyCounts.D / safeScored) * 100).toFixed(1) : '0.0',
     avgWords: Math.round(totalWords / safeTotal),
+    scoredCount,
+    referenceOnlyCount,
+    withdrawnCount,
   };
 
   // Slice for pagination
@@ -246,6 +327,14 @@ export function queryMasterPYQs(params: PYQQueryParams): PYQQueryResult {
     sliceStats,
     data: paginatedData,
   };
+}
+
+export async function queryMasterPYQs(
+  params: PYQQueryParams,
+  options: QBankQueryOptions = {}
+): Promise<PYQQueryResult> {
+  const corpus = await loadCorpus(options);
+  return filterPYQItems(corpus, params);
 }
 
 /**
@@ -271,29 +360,43 @@ function chiSquareSurvivalDf3(x: number): number {
   return Math.max(0, Math.min(1, Number(pVal.toFixed(6))));
 }
 
-let cachedCensus: CorpusCensus | null = null;
-
-export function getCorpusCensus(): CorpusCensus {
-  if (cachedCensus) return cachedCensus;
-
-  const corpus = loadCorpus();
+export function computeCorpusCensus(corpus: PYQItem[]): CorpusCensus {
   const counts: Record<string, number> = { A: 0, B: 0, C: 0, D: 0 };
-  let totalValid = 0;
+  let scoredItems = 0;
+  let referenceOnlyItems = 0;
+  let withdrawnItems = 0;
   let prelimsCount = 0;
   let mainsCount = 0;
+  let minYear: number | null = null;
+  let maxYear: number | null = null;
 
   for (const q of corpus) {
     if (q.stage && q.stage.toLowerCase().includes('main')) mainsCount++;
     else prelimsCount++;
 
-    const k = (q.correctKey || '').trim().toUpperCase();
-    if (counts[k] !== undefined) {
-      counts[k]++;
-      totalValid++;
+    if (q.year != null) {
+      if (minYear === null || q.year < minYear) minYear = q.year;
+      if (maxYear === null || q.year > maxYear) maxYear = q.year;
+    }
+
+    if (q.key_status === 'withdrawn') {
+      withdrawnItems++;
+      referenceOnlyItems++;
+      continue;
+    }
+
+    if (q.eligibility_tier === 'scored' && q.key_status === 'verified' && q.correctKey) {
+      const k = q.correctKey.trim().toUpperCase();
+      if (counts[k] !== undefined) {
+        counts[k]++;
+        scoredItems++;
+      }
+    } else {
+      referenceOnlyItems++;
     }
   }
 
-  const safeTotal = totalValid || 1;
+  const safeTotal = scoredItems || 1;
   const E = safeTotal / 4;
   let chiSquare = 0;
   let entropy = 0;
@@ -301,10 +404,12 @@ export function getCorpusCensus(): CorpusCensus {
   const distribution = [];
   for (const k of ['A', 'B', 'C', 'D']) {
     const O = counts[k];
-    chiSquare += Math.pow(O - E, 2) / E;
-    const p = O / safeTotal;
+    if (scoredItems > 0) {
+      chiSquare += Math.pow(O - E, 2) / E;
+    }
+    const p = scoredItems > 0 ? O / safeTotal : 0;
     if (p > 0) entropy -= p * Math.log2(p);
-    const pct = Number(((O / safeTotal) * 100).toFixed(2));
+    const pct = scoredItems > 0 ? Number(((O / safeTotal) * 100).toFixed(2)) : 0;
     const dev = pct - 25;
     const devStr = (dev >= 0 ? '+' : '') + dev.toFixed(2) + '%';
     const ev = (p * 2.0 - (1 - p) * 0.66) * 100;
@@ -312,7 +417,7 @@ export function getCorpusCensus(): CorpusCensus {
     distribution.push({ key: k, count: O, pct, deviation: devStr, evScore: evStr });
   }
 
-  // Markov first-order sequential transitions strictly within the SAME paper and exam year
+  // Markov first-order sequential transitions strictly across scored items in the SAME paper & year
   const transCounts: Record<string, Record<string, number> & { total: number }> = {
     a: { a: 0, b: 0, c: 0, d: 0, total: 0 },
     b: { a: 0, b: 0, c: 0, d: 0, total: 0 },
@@ -321,12 +426,22 @@ export function getCorpusCensus(): CorpusCensus {
   };
 
   for (let i = 0; i < corpus.length - 1; i++) {
-    // Only transition within the SAME paper and session to measure consecutive examiner decisions
-    if (corpus[i].year !== corpus[i + 1].year || corpus[i].paper !== corpus[i + 1].paper) {
+    const a = corpus[i];
+    const b = corpus[i + 1];
+    if (
+      a.year == null ||
+      b.year == null ||
+      a.year !== b.year ||
+      a.paper !== b.paper ||
+      a.eligibility_tier !== 'scored' ||
+      b.eligibility_tier !== 'scored' ||
+      !a.correctKey ||
+      !b.correctKey
+    ) {
       continue;
     }
-    const curr = (corpus[i].correctKey || '').trim().toLowerCase();
-    const next = (corpus[i + 1].correctKey || '').trim().toLowerCase();
+    const curr = a.correctKey.trim().toLowerCase();
+    const next = b.correctKey.trim().toLowerCase();
     if (transCounts[curr] && transCounts[curr][next] !== undefined) {
       transCounts[curr][next]++;
       transCounts[curr].total++;
@@ -338,21 +453,33 @@ export function getCorpusCensus(): CorpusCensus {
     markovTransitions[from] = {};
     const tot = transCounts[from].total || 1;
     for (const to of ['a', 'b', 'c', 'd']) {
-      markovTransitions[from][to] = ((transCounts[from][to] / tot) * 100).toFixed(2) + '%';
+      markovTransitions[from][to] =
+        transCounts[from].total > 0 ? ((transCounts[from][to] / tot) * 100).toFixed(2) + '%' : '0.00%';
     }
   }
 
-  cachedCensus = {
+  const yearsCovered =
+    minYear != null && maxYear != null
+      ? `${minYear}–${maxYear} (${maxYear - minYear + 1} Years)`
+      : 'Canonical QBank';
+
+  return {
     totalItems: corpus.length,
-    yearsCovered: "2000–2025 (26 Years)",
+    scoredItems,
+    referenceOnlyItems,
+    withdrawnItems,
+    yearsCovered,
     prelimsQuestions: prelimsCount,
     mainsQuestions: mainsCount,
     distribution,
     uniformityChiSquare: Number(chiSquare.toFixed(4)),
-    uniformityPValue: chiSquareSurvivalDf3(chiSquare),
+    uniformityPValue: scoredItems > 0 ? chiSquareSurvivalDf3(chiSquare) : 1.0,
     entropyBits: Number(entropy.toFixed(4)),
     markovTransitions,
   };
+}
 
-  return cachedCensus;
+export async function getCorpusCensus(options: QBankQueryOptions = {}): Promise<CorpusCensus> {
+  const corpus = await loadCorpus(options);
+  return computeCorpusCensus(corpus);
 }

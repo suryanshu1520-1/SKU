@@ -308,7 +308,7 @@ function parseStatementsFromStem(stem: string): Record<number, string> {
 }
 
 export async function getQualifierTrapCorrelation(): Promise<QualifierCorrelationReport> {
-  const corpus = loadCorpus();
+  const corpus = await loadCorpus();
 
   const extremeTokens = ['only', 'all', 'never', 'none', 'always', 'solely', 'drastically'];
   const contingentTokens = ['can be', 'may', 'some', 'generally', 'often', 'largely'];
@@ -325,6 +325,7 @@ export async function getQualifierTrapCorrelation(): Promise<QualifierCorrelatio
     const optText = (q.options || []).join(' ').toLowerCase();
     if (/\bonly\b/.test(optText)) optionOnlyOccurrences++;
 
+    if (q.eligibility_tier !== 'scored' || !q.correctKey) continue;
     const truthMap = decodeOptionTruth(q.options, q.correctKey);
     if (!truthMap) continue;
 

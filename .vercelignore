@@ -1,0 +1,4 @@
+# Exclude unverified PYQ research staging drafts from Vercel serverless bundles
+content/staging/
+content/staging/**
+_raw_source_archive/

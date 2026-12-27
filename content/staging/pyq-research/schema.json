@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.tark.live/schemas/pyq-research-staging.schema.json",
+  "title": "Tark PYQ Research Staging Batch",
+  "description": "Schema for unverified UPSC PYQ research batches staged prior to human key verification and canonical qbank_* promotion.",
+  "type": "object",
+  "required": [
+    "batch_id",
+    "verification_status",
+    "created_at",
+    "source_notes",
+    "items"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "batch_id": {
+      "type": "string",
+      "minLength": 3,
+      "pattern": "^[a-zA-Z0-9._-]+$"
+    },
+    "verification_status": {
+      "const": "needs_human_key_check",
+      "description": "All staged PYQ drafts must carry verification_status = 'needs_human_key_check' until promoted by human review."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "author": {
+      "type": "string"
+    },
+    "source_notes": {
+      "type": "string",
+      "minLength": 5
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "draft_id",
+          "verification_status",
+          "exam",
+          "stage",
+          "paper",
+          "stem",
+          "options",
+          "key_authority",
+          "claimed_key"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "draft_id": {
+            "type": "string",
+            "minLength": 3
+          },
+          "verification_status": {
+            "const": "needs_human_key_check"
+          },
+          "exam": {
+            "const": "UPSC_CSE"
+          },
+          "stage": {
+            "enum": ["Prelims", "Mains"]
+          },
+          "year": {
+            "type": ["integer", "null"],
+            "minimum": 1990,
+            "maximum": 2100
+          },
+          "paper": {
+            "enum": ["GS-1", "GS-2", "GS-M1", "GS-M2", "GS-M3", "GS-M4", "Essay"]
+          },
+          "booklet_series": {
+            "type": ["string", "null"],
+            "enum": ["A", "B", "C", "D", null]
+          },
+          "question_number": {
+            "type": ["integer", "null"],
+            "minimum": 1
+          },
+          "stem": {
+            "type": "string",
+            "minLength": 10
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["key", "text"],
+              "properties": {
+                "key": { "enum": ["a", "b", "c", "d"] },
+                "text": { "type": "string", "minLength": 1 }
+              }
+            }
+          },
+          "key_authority": {
+            "enum": ["unavailable", "secondary-claimed", "official-provisional", "disputed", "not-applicable"],
+            "description": "Staged items cannot assert 'official-final'; promotion requires human key verification."
+          },
+          "claimed_key": {
+            "type": ["string", "null"],
+            "enum": ["a", "b", "c", "d", null]
+          },
+          "source_url": {
+            "type": ["string", "null"]
+          },
+          "examiner_psyche_notes": {
+            "type": ["string", "null"]
+          }
+        }
+      }
+    }
+  }
+}
