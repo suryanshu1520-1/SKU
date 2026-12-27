@@ -4,8 +4,9 @@ import remarkGfm from 'remark-gfm';
 import rehypeSanitize from 'rehype-sanitize';
 import { ChevronLeft, ChevronRight, Landmark, Moon, Printer, Sun } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { useAsyncData } from '../lib/useAsyncData';
 import { EmptyState } from './shared';
-import { Button, Dialog, IconButton, Skeleton } from './ui';
+import { Button, Dialog, FetchState, IconButton, Skeleton } from './ui';
 import { PrintSheet, formatFilenameDate, formatPrintFilename, usePrintSheet } from './print';
 
 interface PibDigestItem {
@@ -33,21 +34,33 @@ const markdown = {
 
 /** The day's PIB releases as one long read. Arrow keys move between days. */
 export default function PibDigestDialog({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
-  const [digests, setDigests] = useState<PibDigestItem[] | null>(null);
   const [index, setIndex] = useState(0);
   const [light, setLight] = useState(false);
   const { isPrinting, triggerPrint } = usePrintSheet();
 
-  useEffect(() => {
-    if (!isOpen) return;
-    (async () => {
-      const { data } = await supabase.from('pib_digests').select('*').order('date', { ascending: false });
-      setDigests(data || []);
-      setIndex(0);
-    })();
-  }, [isOpen]);
+  const digestQuery = useAsyncData<PibDigestItem[]>(
+    async (signal) => {
+      const { data, error } = await supabase
+        .from('pib_digests')
+        .select('*')
+        .order('date', { ascending: false })
+        .abortSignal(signal);
+      if (error) {
+        console.error('[PibDigestDialog] Fetch error:', error);
+        throw error;
+      }
+      return (data as PibDigestItem[]) || [];
+    },
+    [],
+    { enabled: isOpen }
+  );
 
-  const total = digests?.length ?? 0;
+  useEffect(() => {
+    if (isOpen) setIndex(0);
+  }, [isOpen, digestQuery.data]);
+
+  const digests = digestQuery.status === 'success' ? digestQuery.data : [];
+  const total = digests.length;
   useEffect(() => {
     if (!isOpen || total < 2) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -95,17 +108,30 @@ export default function PibDigestDialog({ isOpen, onClose }: { isOpen: boolean; 
           </div>
         )}
       >
-        {digests === null ? (
-          <div className="space-y-3 py-2"><Skeleton className="h-5 w-2/3" /><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-11/12" /><Skeleton className="h-4 w-4/5" /></div>
-        ) : !digest ? (
-          <EmptyState icon={Landmark} title="No digest yet" description="The next one appears here once PIB has published the day's releases." />
-        ) : (
-          <div className="mx-auto max-w-[68ch] font-serif text-lg leading-relaxed text-ink-2">
-            <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]} components={markdown}>
-              {digest.content || 'This digest is empty.'}
-            </ReactMarkdown>
-          </div>
-        )}
+        <FetchState
+          status={digestQuery.status}
+          loading={
+            <div className="space-y-3 py-2" role="status">
+              <span className="sr-only">Loading PIB digest</span>
+              <Skeleton className="h-5 w-2/3" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-11/12" />
+              <Skeleton className="h-4 w-4/5" />
+            </div>
+          }
+          errorMessage="The PIB digest didn't load. Check your connection and try again."
+          onRetry={digestQuery.retry}
+          isEmpty={!digest}
+          empty={<EmptyState icon={Landmark} title="No digest yet" description="The next one appears here once PIB has published the day's releases." />}
+        >
+          {digest && (
+            <div className="mx-auto max-w-[68ch] font-serif text-lg leading-relaxed text-ink-2">
+              <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]} components={markdown}>
+                {digest.content || 'This digest is empty.'}
+              </ReactMarkdown>
+            </div>
+          )}
+        </FetchState>
       </Dialog>
 
       {digest && (

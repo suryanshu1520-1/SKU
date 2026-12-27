@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Calendar, Check, CircleAlert, FileText, Timer } from 'lucide-react';
-import { Badge, Button, Notice, PageHeader, Panel, Segmented, Skeleton, fieldClass } from '../ui';
+import { Badge, Button, ErrorBanner, FetchState, Notice, PageHeader, Panel, Segmented, Skeleton, fieldClass, type FetchStatus } from '../ui';
+import { useAsyncData } from '../../lib/useAsyncData';
 import type { ArenaLaunchConfig, CandidatePreferences, PracticeDifficulty, PracticeSource } from '../../types';
 import type { CachedSession, PacingMode, PyqSessionRequest } from './useArenaSession';
 import type {
@@ -155,34 +156,47 @@ function toSummary(card: ReturnType<typeof getLocalScorecards>[number]): Attempt
   };
 }
 
-/** The paper catalogue, any paper still running, and past results. */
+/** The paper catalogue, any paper still running, and past results — each tracked independently. */
 function useExamRecords(isGuest: boolean) {
-  const [catalog, setCatalog] = useState<CatalogResponse | null>(null);
-  const [running, setRunning] = useState<ActiveResponse | null>(null);
-  const [attempts, setAttempts] = useState<AttemptSummary[] | null>(null);
+  const localAttempts = useMemo(() => getLocalScorecards().map(toSummary), []);
 
-  useEffect(() => {
-    let mounted = true;
-    const local = getLocalScorecards().map(toSummary);
-    examApi.catalog().then((c) => mounted && setCatalog(c)).catch(() => {});
-    if (isGuest) {
-      setAttempts(local);
-    } else {
-      examApi.active().then((a) => mounted && setRunning(a)).catch(() => {});
-      examApi
-        .attempts()
-        .then((res) => {
-          const known = new Set(res.attempts.map((a) => a.attemptId));
-          if (mounted) setAttempts([...res.attempts, ...local.filter((l) => !known.has(l.attemptId))]);
-        })
-        .catch(() => mounted && setAttempts(local));
-    }
-    return () => {
-      mounted = false;
-    };
-  }, [isGuest]);
+  const catalog = useAsyncData<CatalogResponse>(
+    (signal) => examApi.catalog(signal),
+    []
+  );
 
-  return { catalog, running, attempts };
+  const active = useAsyncData<ActiveResponse>(
+    (signal) => examApi.active(signal),
+    [isGuest],
+    { enabled: !isGuest }
+  );
+
+  const remoteAttempts = useAsyncData<AttemptSummary[]>(
+    async (signal) => {
+      const res = await examApi.attempts(signal);
+      const known = new Set(res.attempts.map((a) => a.attemptId));
+      return [...res.attempts, ...localAttempts.filter((l) => !known.has(l.attemptId))];
+    },
+    [isGuest, localAttempts],
+    { enabled: !isGuest }
+  );
+
+  return {
+    catalog,
+    active,
+    attempts: {
+      status: isGuest ? ('success' as FetchStatus) : remoteAttempts.status,
+      items: isGuest
+        ? localAttempts
+        : remoteAttempts.status === 'success'
+          ? remoteAttempts.data
+          : remoteAttempts.status === 'error'
+            ? localAttempts
+            : [],
+      remoteFailed: !isGuest && remoteAttempts.status === 'error',
+      retry: remoteAttempts.retry,
+    },
+  };
 }
 
 function Resume({ children, actions }: { children: React.ReactNode; actions: React.ReactNode }) {
@@ -232,29 +246,57 @@ function StartBar({ note, children }: { note?: React.ReactNode; children: React.
   );
 }
 
-function PaperHistory({ attempts, onOpen }: { attempts: AttemptSummary[] | null; onOpen: (attemptId: string) => void }) {
+function PaperHistory({
+  status,
+  attempts,
+  remoteFailed,
+  onRetry,
+  onOpen,
+}: {
+  status: FetchStatus;
+  attempts: AttemptSummary[];
+  remoteFailed: boolean;
+  onRetry: () => void;
+  onOpen: (attemptId: string) => void;
+}) {
   const [showAll, setShowAll] = useState(false);
-  const shown = attempts ? (showAll ? attempts : attempts.slice(0, 6)) : [];
+  const shown = showAll ? attempts : attempts.slice(0, 6);
+  const hasLocalFallback = remoteFailed && attempts.length > 0;
   return (
     <section aria-labelledby="papers-title">
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 id="papers-title" className="text-lg font-semibold text-ink">Your papers</h2>
-        {attempts && attempts.length > 6 && (
+        {attempts.length > 6 && (
           <button type="button" onClick={() => setShowAll((v) => !v)} className="text-ui text-cyan hover:underline cursor-pointer">
             {showAll ? 'Show fewer' : `Show all ${attempts.length}`}
           </button>
         )}
       </div>
-      {attempts === null ? (
-        <div className="space-y-2">
-          <Skeleton className="h-14" />
-          <Skeleton className="h-14" />
-        </div>
-      ) : attempts.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-line-strong px-4 py-6 text-sm leading-relaxed text-ink-2">
-          Papers you finish in the exam hall are kept here with their scorecards. Your first full paper sets the score to beat.
-        </p>
-      ) : (
+      {hasLocalFallback && (
+        <ErrorBanner
+          className="mb-3"
+          message="Couldn't load papers from your account. Showing papers saved on this device."
+          onRetry={onRetry}
+        />
+      )}
+      <FetchState
+        status={hasLocalFallback ? 'success' : status}
+        loading={
+          <div className="space-y-2" role="status">
+            <span className="sr-only">Loading your papers</span>
+            <Skeleton className="h-14" />
+            <Skeleton className="h-14" />
+          </div>
+        }
+        errorMessage="Your past papers didn't load. Check your connection and try again."
+        onRetry={onRetry}
+        isEmpty={attempts.length === 0}
+        empty={
+          <p className="rounded-lg border border-dashed border-line-strong px-4 py-6 text-sm leading-relaxed text-ink-2">
+            Papers you finish in the exam hall are kept here with their scorecards. Your first full paper sets the score to beat.
+          </p>
+        }
+      >
         <ul className="divide-y divide-line rounded-lg border border-line bg-panel">
           {shown.map((a) => (
             <li key={a.attemptId}>
@@ -281,12 +323,23 @@ function PaperHistory({ attempts, onOpen }: { attempts: AttemptSummary[] | null;
             </li>
           ))}
         </ul>
-      )}
+      </FetchState>
     </section>
   );
 }
 
-function ExamSetup({ catalog, isGuest, onOpenExam, onRequestLogin }: { catalog: CatalogResponse | null } & Pick<ArenaLobbyProps, 'isGuest' | 'onOpenExam' | 'onRequestLogin'>) {
+function ExamSetup({
+  catalog,
+  catalogStatus,
+  onRetryCatalog,
+  isGuest,
+  onOpenExam,
+  onRequestLogin,
+}: {
+  catalog: CatalogResponse | null;
+  catalogStatus: FetchStatus;
+  onRetryCatalog: () => void;
+} & Pick<ArenaLobbyProps, 'isGuest' | 'onOpenExam' | 'onRequestLogin'>) {
   const [paper, setPaper] = useState<PaperCode>('GS1_FULL');
   const [subject, setSubject] = useState<SectionSubject>('Mixed');
   const subjects = (catalog?.sectionSubjects ?? []).filter((s) => s.subject !== 'Mixed');
@@ -314,14 +367,25 @@ function ExamSetup({ catalog, isGuest, onOpenExam, onRequestLogin }: { catalog: 
                 {checked && p.code === 'GS1_SECTION' && (
                   <div className="px-4 pb-4 pl-11.5">
                     <label htmlFor="exam-section-subject" className="mb-1.5 block text-ui font-medium text-ink-2">Subject</label>
-                    <select id="exam-section-subject" value={subject} onChange={(e) => setSubject(e.target.value as SectionSubject)} className={`${fieldClass} max-w-sm cursor-pointer`}>
-                      <option value="Mixed">All subjects, mixed</option>
-                      {subjects.map((s) => (
-                        <option key={s.subject} value={s.subject}>
-                          {SUBJECT_LABELS[s.subject] ?? s.subject} ({s.available} questions)
-                        </option>
-                      ))}
-                    </select>
+                    {catalogStatus === 'error' && (
+                      <ErrorBanner
+                        className="mb-3"
+                        message="Couldn't load the subject list. You can still sit a mixed paper, or try again."
+                        onRetry={onRetryCatalog}
+                      />
+                    )}
+                    {catalogStatus === 'loading' ? (
+                      <Skeleton className="h-10 max-w-sm" />
+                    ) : (
+                      <select id="exam-section-subject" value={subject} onChange={(e) => setSubject(e.target.value as SectionSubject)} className={`${fieldClass} max-w-sm cursor-pointer`}>
+                        <option value="Mixed">All subjects, mixed</option>
+                        {subjects.map((s) => (
+                          <option key={s.subject} value={s.subject}>
+                            {SUBJECT_LABELS[s.subject] ?? s.subject} ({s.available} questions)
+                          </option>
+                        ))}
+                      </select>
+                    )}
                   </div>
                 )}
               </div>
@@ -812,7 +876,9 @@ export const ArenaLobby: React.FC<ArenaLobbyProps> = (props) => {
     onOpenExam, onClearTargetPillar, onResumeSavedSession, onDiscardSavedSession, onStartTargetedDrill,
   } = props;
   const targeted = arenaConfig && arenaConfig.mode !== 'full_mock' ? arenaConfig : null;
-  const { catalog, running, attempts } = useExamRecords(isGuest);
+  const { catalog, active, attempts } = useExamRecords(isGuest);
+  const running = !isGuest && active.status === 'success' ? active.data : null;
+  const activeCheckFailed = !isGuest && active.status === 'error';
   const [mode, setMode] = useState<ArenaMode>(targetPillar ? 'drill' : 'exam');
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -832,9 +898,15 @@ export const ArenaLobby: React.FC<ArenaLobbyProps> = (props) => {
     return formatTimeLeft(secondsLeft(running.active.deadlineAt, Date.now(), offset));
   }, [running]);
 
-  const notices = (errorMsg || cachedSessionAvailable || running?.active || running?.finalized) && (
+  const notices = (errorMsg || activeCheckFailed || cachedSessionAvailable || running?.active || running?.finalized) && (
     <div className="mb-6 space-y-3">
       {errorMsg && <Notice tone="bad" icon={CircleAlert} role="alert">{errorMsg}</Notice>}
+      {activeCheckFailed && (
+        <ErrorBanner
+          message="We couldn't check whether you have a paper still running. Try again before starting a new one."
+          onRetry={active.retry}
+        />
+      )}
       {running?.active && (
         <Resume actions={<Button size="sm" variant="primary" onClick={() => onOpenExam({ kind: 'resume' })}>Return to the paper</Button>}>
           Your paper is still running, with <strong className="font-semibold tabular-nums">{minutesLeft}</strong> left.
@@ -921,13 +993,26 @@ export const ArenaLobby: React.FC<ArenaLobbyProps> = (props) => {
             })}
           </div>
           <div id="arena-setup" role="tabpanel" aria-labelledby={`arena-tab-${mode}`} key={mode} className="page-enter p-5 md:p-8">
-            {mode === 'exam' && <ExamSetup catalog={catalog} {...props} />}
+            {mode === 'exam' && (
+              <ExamSetup
+                catalog={catalog.status === 'success' ? catalog.data : null}
+                catalogStatus={catalog.status}
+                onRetryCatalog={catalog.retry}
+                {...props}
+              />
+            )}
             {mode === 'pyq' && <PyqSetup {...props} />}
             {mode === 'drill' && <DrillSetup {...props} />}
             {mode === 'practice' && <PracticeSetup {...props} />}
           </div>
         </Panel>
-        <PaperHistory attempts={attempts} onOpen={(attemptId) => onOpenExam({ kind: 'result', attemptId })} />
+        <PaperHistory
+          status={attempts.status}
+          attempts={attempts.items}
+          remoteFailed={attempts.remoteFailed}
+          onRetry={attempts.retry}
+          onOpen={(attemptId) => onOpenExam({ kind: 'result', attemptId })}
+        />
       </div>
     </div>
   );

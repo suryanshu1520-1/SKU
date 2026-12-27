@@ -66,7 +66,7 @@ test('useArenaSession toggleBookmark checks res.ok on /api/bookmark and shows er
 test('CurrentAffairs pagination tracks loadingMore for pageIndex > 0, resets on page 0, and retries current page', () => {
   assert.match(currentAffairsSrc, /const\s*\[\s*loadingMore\s*,\s*setLoadingMore\s*\]\s*=\s*useState\(\s*false\s*\)/);
 
-  const fetchBlock = sliceBetween(currentAffairsSrc, 'const fetchPolicyData = async', '// Toggle Bookmark');
+  const fetchBlock = sliceBetween(currentAffairsSrc, 'const fetchPolicyData = useCallback(async', '// Toggle Bookmark');
   assert.match(fetchBlock, /if\s*\(\s*pageIndex\s*===\s*0\s*\)\s*\{[\s\S]*?setLoadingMore\(false\)/);
   assert.match(fetchBlock, /setLoadingMore\(true\)/);
   assert.match(fetchBlock, /finally\s*\{[\s\S]*?setLoadingMore\(false\)/);
@@ -77,16 +77,20 @@ test('CurrentAffairs pagination tracks loadingMore for pageIndex > 0, resets on 
     /<Button\s+loading=\{loadingMore\}\s+onClick=\{\(\)\s*=>\s*setPage\(\(prev\)\s*=>\s*prev\s*\+\s*1\)\}>Show older briefs<\/Button>/
   );
 
-  // Error Notice "Try again" retries current `page` instead of hardcoded `0`
-  const noticeBlock = sliceBetween(currentAffairsSrc, '{errorMsg && (', '{loading ? (');
+  // Retry handler retries current `page` instead of hardcoded `0`, and is wired to FetchState and load-more ErrorBanner
+  const retryBlock = sliceBetween(currentAffairsSrc, 'const retryFeed =', '// Toggle Bookmark');
   assert.match(
-    noticeBlock,
+    retryBlock,
     /fetchPolicyData\(\s*true\s*,\s*startDate\s*\|\|\s*undefined\s*,\s*endDate\s*\|\|\s*undefined\s*,\s*page\s*,\s*selectedMinistry\s*,\s*selectedSource\s*\)/
   );
   assert.doesNotMatch(
-    noticeBlock,
+    retryBlock,
     /fetchPolicyData\(\s*true\s*,\s*startDate\s*\|\|\s*undefined\s*,\s*endDate\s*\|\|\s*undefined\s*,\s*0\s*,/
   );
+  const fetchStateBlock = sliceBetween(currentAffairsSrc, '<FetchState', '</FetchState>');
+  assert.match(fetchStateBlock, /onRetry=\{retryFeed\}/);
+  const loadMoreErrorBlock = sliceBetween(fetchStateBlock, '{loadMoreFailed && (', '{hasMore && !loadMoreFailed && (');
+  assert.match(loadMoreErrorBlock, /<ErrorBanner[\s\S]*?onRetry=\{retryFeed\}/);
 });
 
 test('CurrentAffairs telemetry useEffect excludes guest users from user-autopsy endpoint', () => {

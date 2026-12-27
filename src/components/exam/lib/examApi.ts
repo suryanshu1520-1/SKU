@@ -60,8 +60,8 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export const examApi = {
-  catalog(): Promise<CatalogResponse> {
-    return request<CatalogResponse>('/api/exam/catalog');
+  catalog(signal?: AbortSignal): Promise<CatalogResponse> {
+    return request<CatalogResponse>('/api/exam/catalog', { signal });
   },
 
   start(req: StartRequest): Promise<StartResponse> {
@@ -72,8 +72,8 @@ export const examApi = {
     });
   },
 
-  active(): Promise<ActiveResponse> {
-    return request<ActiveResponse>('/api/exam/active');
+  active(signal?: AbortSignal): Promise<ActiveResponse> {
+    return request<ActiveResponse>('/api/exam/active', { signal });
   },
 
   checkpoint(
@@ -101,8 +101,8 @@ export const examApi = {
     });
   },
 
-  attempts(): Promise<{ attempts: AttemptSummary[] }> {
-    return request<{ attempts: AttemptSummary[] }>('/api/exam/attempts');
+  attempts(signal?: AbortSignal): Promise<{ attempts: AttemptSummary[] }> {
+    return request<{ attempts: AttemptSummary[] }>('/api/exam/attempts', { signal });
   },
 
   result(attemptId: string): Promise<SubmitResponse> {

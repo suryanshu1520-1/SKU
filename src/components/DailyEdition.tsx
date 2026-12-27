@@ -1,12 +1,13 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { fetchWithAuth } from '../lib/api';
+import { useAsyncData } from '../lib/useAsyncData';
 import { ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Printer } from 'lucide-react';
 import { PolicyStoryLink } from './policy-story/PolicyStory';
 import { SourceAnchor, GroundingBadge, ContestedCard, type VerifiedClaim, type ContestedClaim } from './TrustUI';
 import { ConceptInsightRenderer, EmptyState } from './shared';
 import { AnswerOption } from './arena/AnswerOption';
-import { Badge, Button, Dialog, IconButton, Notice, Panel, Segmented, Skeleton } from './ui';
+import { Badge, Button, Dialog, FetchState, IconButton, Notice, Panel, Segmented, Skeleton, type FetchStatus } from './ui';
 import { updateDocumentMeta } from '../lib/seo';
 import { articleIssuerLabel, classifyArticle } from '../lib/article-classification';
 import { parseSyllabusTag } from './CurrentAffairs';
@@ -93,8 +94,6 @@ export default function DailyEdition({ onOpenArenaQuiz, onBrowse, onRequestLogin
   }, [today]);
 
   const [currentDate, setCurrentDate] = useState<string>(initialDate);
-  const [items, setItems] = useState<EditionItem[]>([]);
-  const [loading, setLoading] = useState(true);
   const [readUrls, setReadUrls] = useState<Set<string>>(new Set());
   const [compact, setCompact] = useState(false);
   const [opened, setOpened] = useState<Set<string>>(new Set());
@@ -117,13 +116,7 @@ export default function DailyEdition({ onOpenArenaQuiz, onBrowse, onRequestLogin
 
   // Quiz state — strictly isolated by currentDate so stale MCQs never replay across dates
   const [quizOpen, setQuizOpen] = useState(false);
-  const [mcqsByDate, setMcqsByDate] = useState<Record<string, EditionMcq[]>>({});
-  const [quizLoading, setQuizLoading] = useState(false);
-  const [quizError, setQuizError] = useState('');
   const [, setProgressTick] = useState(0);
-  const activeDateRef = useRef(currentDate);
-  activeDateRef.current = currentDate;
-  const quizAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const onProgress = () => setProgressTick((n) => n + 1);
@@ -131,7 +124,10 @@ export default function DailyEdition({ onOpenArenaQuiz, onBrowse, onRequestLogin
     return () => window.removeEventListener(QUIZ_PROGRESS_EVENT, onProgress);
   }, []);
 
-  const mcqs = mcqsByDate[currentDate] ?? [];
+  useEffect(() => {
+    setQuizOpen(false);
+  }, [currentDate]);
+
   const editionCompletion = getEditionQuizCompletion(currentDate);
 
   const readKey = `tark_edition_read_${currentDate}`;
@@ -175,56 +171,68 @@ export default function DailyEdition({ onOpenArenaQuiz, onBrowse, onRequestLogin
     [readKey]
   );
 
-  // Fetch edition items for currentDate and reset any active quiz state from another date
-  useEffect(() => {
-    let alive = true;
-    quizAbortRef.current?.abort();
-    quizAbortRef.current = null;
-    setQuizOpen(false);
-    setQuizLoading(false);
-    setQuizError('');
-    (async () => {
-      setLoading(true);
-      try {
-        let query = supabase
-          .from('current_affairs')
-          .select('*')
-          .neq('source', 'PIB_Digest')
-          .neq('source', 'PRS');
+  // Fetch edition items for currentDate
+  const edition = useAsyncData<EditionItem[]>(
+    async (signal) => {
+      let query = supabase
+        .from('current_affairs')
+        .select('*')
+        .neq('source', 'PIB_Digest')
+        .neq('source', 'PRS');
 
-        if (currentDate === today) {
-          const since = new Date(Date.now() - 36 * 3600 * 1000).toISOString();
-          query = query.gte('created_at', since);
-        } else {
-          query = query.or(`created_at.like.${currentDate}%,published_at.like.${currentDate}%`);
-        }
-
-        const { data, error } = await query
-          .order('created_at', { ascending: false })
-          .limit(120);
-
-        if (error) throw error;
-        if (!alive) return;
-
-        const scored = (data || [])
-          .filter((it: EditionItem) => typeof it.summary?.significance === 'number')
-          .sort(
-            (a: EditionItem, b: EditionItem) =>
-              (b.summary.significance || 0) - (a.summary.significance || 0)
-          )
-          .slice(0, EDITION_CAP);
-        setItems(scored);
-      } catch (err) {
-        console.error('[DailyEdition] fetch failed:', err);
-        if (alive) setItems([]);
-      } finally {
-        if (alive) setLoading(false);
+      if (currentDate === today) {
+        const since = new Date(Date.now() - 36 * 3600 * 1000).toISOString();
+        query = query.gte('created_at', since);
+      } else {
+        query = query.or(`created_at.like.${currentDate}%,published_at.like.${currentDate}%`);
       }
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [currentDate, today]);
+
+      const { data, error } = await query
+        .order('created_at', { ascending: false })
+        .limit(120)
+        .abortSignal(signal);
+
+      if (error) {
+        console.error('[DailyEdition] fetch failed:', error);
+        throw error;
+      }
+
+      return (data || [])
+        .filter((it: EditionItem) => typeof it.summary?.significance === 'number')
+        .sort(
+          (a: EditionItem, b: EditionItem) =>
+            (b.summary.significance || 0) - (a.summary.significance || 0)
+        )
+        .slice(0, EDITION_CAP);
+    },
+    [currentDate, today]
+  );
+
+  const items = edition.status === 'success' ? edition.data : [];
+  const loading = edition.status === 'loading';
+
+  // Fetch quiz MCQs for currentDate only while the quiz dialog is open; changing currentDate resets state
+  const quiz = useAsyncData<EditionMcq[]>(
+    async (signal) => {
+      const params = new URLSearchParams({
+        edition_date: currentDate,
+        mode: 'edition',
+        count: String(Math.max(items.length, EDITION_CAP)),
+      });
+      const response = await fetchWithAuth(`/api/current-affairs-quiz?${params.toString()}`, {
+        signal,
+      });
+      if (!response.ok) {
+        throw new Error('Could not load edition quiz');
+      }
+      const data = await response.json();
+      return Array.isArray(data?.questions) ? data.questions : [];
+    },
+    [currentDate],
+    { enabled: quizOpen }
+  );
+
+  const mcqs = quiz.status === 'success' ? quiz.data : [];
 
   const toggleRead = (url: string) => {
     const next = new Set(readUrls);
@@ -240,46 +248,8 @@ export default function DailyEdition({ onOpenArenaQuiz, onBrowse, onRequestLogin
     });
   };
 
-  const openQuiz = async () => {
-    const requestedDate = currentDate;
+  const openQuiz = () => {
     setQuizOpen(true);
-    setQuizError('');
-    if (Object.prototype.hasOwnProperty.call(mcqsByDate, requestedDate)) {
-      return;
-    }
-
-    quizAbortRef.current?.abort();
-    const controller = new AbortController();
-    quizAbortRef.current = controller;
-    setQuizLoading(true);
-
-    try {
-      const params = new URLSearchParams({
-        edition_date: requestedDate,
-        mode: 'edition',
-        count: String(Math.max(items.length, EDITION_CAP)),
-      });
-      const response = await fetchWithAuth(`/api/current-affairs-quiz?${params.toString()}`, {
-        signal: controller.signal,
-      });
-      if (!response.ok) {
-        throw new Error(`Failed to load edition quiz (${response.status})`);
-      }
-      const data = await response.json();
-      if (activeDateRef.current !== requestedDate) return;
-      const list: EditionMcq[] = Array.isArray(data?.questions) ? data.questions : [];
-      setMcqsByDate((prev) => ({ ...prev, [requestedDate]: list }));
-    } catch (err: any) {
-      if (err?.name === 'AbortError') return;
-      console.error('[DailyEdition] quiz fetch failed:', err);
-      if (activeDateRef.current === requestedDate) {
-        setQuizError('We could not load the questions for this edition. Try again in a moment.');
-      }
-    } finally {
-      if (activeDateRef.current === requestedDate) {
-        setQuizLoading(false);
-      }
-    }
   };
 
   const prevDate = useMemo(() => {
@@ -339,21 +309,30 @@ export default function DailyEdition({ onOpenArenaQuiz, onBrowse, onRequestLogin
         )}
       </div>
 
-      {loading ? (
-        <div className="mt-6 space-y-4" aria-label="Loading the edition">
-          {[0, 1, 2].map((n) => <Skeleton key={n} className="h-44 w-full rounded-lg" />)}
-        </div>
-      ) : items.length === 0 ? (
-        <div className="mt-6">
-          <EmptyState
-            icon={CalendarDays}
-            title={isToday ? "Today's edition isn't out yet" : 'No edition for this day'}
-            description={isToday ? 'It is put together as the ministries publish. Yesterday’s is one step back.' : 'Try the day before, or browse all the briefs.'}
-            actionText="Browse all briefs"
-            onAction={onBrowse}
-          />
-        </div>
-      ) : (
+      <FetchState
+        status={edition.status}
+        className="mt-6"
+        loading={
+          <div className="mt-6 space-y-4" role="status" aria-label="Loading the edition">
+            <span className="sr-only">Loading the edition</span>
+            {[0, 1, 2].map((n) => <Skeleton key={n} className="h-44 w-full rounded-lg" />)}
+          </div>
+        }
+        errorMessage="This edition didn't load. Check your connection and try again."
+        onRetry={edition.retry}
+        isEmpty={items.length === 0}
+        empty={
+          <div className="mt-6">
+            <EmptyState
+              icon={CalendarDays}
+              title={isToday ? "Today's edition isn't out yet" : 'No edition for this day'}
+              description={isToday ? 'It is put together as the ministries publish. Yesterday’s is one step back.' : 'Try the day before, or browse all the briefs.'}
+              actionText="Browse all briefs"
+              onAction={onBrowse}
+            />
+          </div>
+        }
+      >
         <>
           <div className="mt-4">
             <div className="flex justify-between text-ui tabular-nums text-ink-3">
@@ -441,14 +420,14 @@ export default function DailyEdition({ onOpenArenaQuiz, onBrowse, onRequestLogin
             </Notice>
           )}
         </>
-      )}
+      </FetchState>
 
       <EditionQuiz
         isOpen={quizOpen}
         editionDate={currentDate}
         mcqs={mcqs}
-        loading={quizLoading}
-        errorMsg={quizError}
+        status={quiz.status}
+        onRetry={quiz.retry}
         onRequestLogin={onRequestLogin}
         onComplete={(score, total) => {
           if (total > 0) {
@@ -551,8 +530,8 @@ function EditionQuiz({
   isOpen,
   editionDate,
   mcqs,
-  loading,
-  errorMsg,
+  status,
+  onRetry,
   onRequestLogin,
   onComplete,
   onClose,
@@ -560,8 +539,8 @@ function EditionQuiz({
   isOpen: boolean;
   editionDate: string;
   mcqs: EditionMcq[];
-  loading: boolean;
-  errorMsg?: string;
+  status: FetchStatus;
+  onRetry: () => void;
   onRequestLogin?: () => void;
   onComplete: (score: number, total: number) => void;
   onClose: () => void;
@@ -652,60 +631,69 @@ function EditionQuiz({
       title={finished ? `You got ${score} of ${mcqs.length}` : `Quiz on ${new Date(editionDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`}
       description={finished ? (score === mcqs.length ? 'All of them right.' : 'Go back over the stories you missed while they are fresh.') : question ? `Question ${index + 1} of ${mcqs.length}` : undefined}
       footer={
-        finished || (!loading && mcqs.length === 0)
+        finished || status === 'error' || (status === 'success' && mcqs.length === 0)
           ? <Button variant="primary" onClick={onClose}>Done</Button>
           : question && <Button variant="primary" disabled={!picked || checking} onClick={() => { reset(); setIndex(index + 1); }}>{index + 1 === mcqs.length ? 'See your score' : 'Next question'}</Button>
       }
     >
-      {loading ? (
-        <div className="space-y-3 py-2"><Skeleton className="h-5 w-4/5" />{[0, 1, 2, 3].map((n) => <Skeleton key={n} className="h-12" />)}</div>
-      ) : errorMsg ? (
-        <p className="py-2 text-sm text-bad">{errorMsg}</p>
-      ) : mcqs.length === 0 ? (
-        <p className="py-2 text-sm text-ink-2">There are no questions for this edition yet.</p>
-      ) : question ? (
-        <>
-          <p id="edition-question" className="whitespace-pre-line font-serif text-xl leading-snug text-ink">{question.question_text}</p>
-          <div role="radiogroup" aria-labelledby="edition-question" className="mt-4 space-y-2">
-            {optionEntries.map(([key, option]) => (
-              <AnswerOption
-                key={key}
-                optionKey={key}
-                optionVal={option}
-                isSelected={picked === key}
-                isQuestionLocked={picked !== null}
-                isOptionCorrect={marking?.correct_option ? marking.correct_option === key : undefined}
-                isStruck={struck.has(key)}
-                onSelect={choose}
-                onToggleStrike={(id) => setStruck((prev) => { const next = new Set(prev); next.has(id) ? next.delete(id) : next.add(id); return next; })}
-              />
-            ))}
+      <FetchState
+        status={status}
+        loading={
+          <div className="space-y-3 py-2" role="status">
+            <span className="sr-only">Loading edition quiz</span>
+            <Skeleton className="h-5 w-4/5" />
+            {[0, 1, 2, 3].map((n) => <Skeleton key={n} className="h-12" />)}
           </div>
-          {picked && !checking && (
-            <div className="mt-5 border-t border-line pt-4" role="status">
-              {marking ? (
-                <>
-                  <p className={`mb-2 text-sm font-semibold ${marking.correct_option === picked ? 'text-good' : 'text-bad'}`}>
-                    {marking.correct_option === picked ? 'Right.' : `Not this one. The answer is ${marking.correct_option}.`}
-                  </p>
-                  <ConceptInsightRenderer content={marking.explanation || question.conceptual_explanation} showBadges={false} />
-                </>
-              ) : authRequired ? (
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-sm text-ink-2">Sign in to check your answer and see the explanation.</p>
-                  {onRequestLogin && (
-                    <Button size="sm" variant="primary" onClick={() => { onClose(); onRequestLogin(); }}>
-                      Sign in
-                    </Button>
-                  )}
-                </div>
-              ) : (
-                <p className="text-sm text-ink-2">We could not mark this answer. Check your connection and try again.</p>
-              )}
+        }
+        errorMessage="We couldn't load the questions for this edition. Check your connection and try again."
+        onRetry={onRetry}
+        isEmpty={mcqs.length === 0}
+        empty={<p className="py-2 text-sm text-ink-2">There are no questions for this edition yet.</p>}
+      >
+        {question ? (
+          <>
+            <p id="edition-question" className="whitespace-pre-line font-serif text-xl leading-snug text-ink">{question.question_text}</p>
+            <div role="radiogroup" aria-labelledby="edition-question" className="mt-4 space-y-2">
+              {optionEntries.map(([key, option]) => (
+                <AnswerOption
+                  key={key}
+                  optionKey={key}
+                  optionVal={option}
+                  isSelected={picked === key}
+                  isQuestionLocked={picked !== null}
+                  isOptionCorrect={marking?.correct_option ? marking.correct_option === key : undefined}
+                  isStruck={struck.has(key)}
+                  onSelect={choose}
+                  onToggleStrike={(id) => setStruck((prev) => { const next = new Set(prev); next.has(id) ? next.delete(id) : next.add(id); return next; })}
+                />
+              ))}
             </div>
-          )}
-        </>
-      ) : null}
+            {picked && !checking && (
+              <div className="mt-5 border-t border-line pt-4" role="status">
+                {marking ? (
+                  <>
+                    <p className={`mb-2 text-sm font-semibold ${marking.correct_option === picked ? 'text-good' : 'text-bad'}`}>
+                      {marking.correct_option === picked ? 'Right.' : `Not this one. The answer is ${marking.correct_option}.`}
+                    </p>
+                    <ConceptInsightRenderer content={marking.explanation || question.conceptual_explanation} showBadges={false} />
+                  </>
+                ) : authRequired ? (
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-sm text-ink-2">Sign in to check your answer and see the explanation.</p>
+                    {onRequestLogin && (
+                      <Button size="sm" variant="primary" onClick={() => { onClose(); onRequestLogin(); }}>
+                        Sign in
+                      </Button>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-sm text-ink-2">We could not mark this answer. Check your connection and try again.</p>
+                )}
+              </div>
+            )}
+          </>
+        ) : null}
+      </FetchState>
     </Dialog>
   );
 }
