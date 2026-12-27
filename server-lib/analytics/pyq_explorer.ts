@@ -4,11 +4,16 @@
  * Canonical QBank query engine backed by `public.qbank_questions`, `public.qbank_keys`,
  * `public.qbank_discrepancies`, and `public.qbank_explanations` via `server-lib/qbank/adapter.ts`.
  *
+ * Sitting helpers (`loadSittingItems`, `getPrelimsYearPapers`, `selectPYQSessionItems`)
+ * draw from the cleaned in-memory exam pool (`server-lib/exam/pool.ts`).
+ *
  * Zero runtime reads from legacy PYQ tables or local JSON dumps.
  * Enforces Rule 1: unknown keys stay `key_unavailable` (`correctKey: null`) and
  * `reference_only` / `withdrawn` records are excluded from scored accuracy calculations.
  */
 
+import { getPool, getPoolItem } from '../exam/pool.js';
+import type { PoolItem } from '../exam/types.js';
 import {
   fetchCanonicalQBankById,
   fetchCanonicalQBankRecords,
@@ -30,9 +35,9 @@ export interface PYQItem {
   options: string[];
   /** Uppercase 'A'|'B'|'C'|'D' ONLY when official-final & scored; otherwise null. */
   correctKey: string | null;
-  key_status: CanonicalKeyStatus;
-  key_authority: KeyAuthority;
-  eligibility_tier: 'scored' | 'reference_only';
+  key_status?: CanonicalKeyStatus;
+  key_authority?: KeyAuthority;
+  eligibility_tier?: 'scored' | 'reference_only';
   cognitiveType: string;
   wordCount: number;
   trapAnalysis: string;
@@ -43,6 +48,8 @@ export interface PYQItem {
 }
 
 export interface PYQQueryParams {
+  /** For tests: only questions from the cleaned set. Reading pages show the whole bank. */
+  forTests?: boolean;
   q?: string;
   subject?: string;
   era?: string;
@@ -96,8 +103,35 @@ export interface PYQQueryResult {
   data: PYQItem[];
 }
 
+export interface PrelimsYearPaper {
+  year: number;
+  verifiedCount: number;
+  gs1Count: number;
+  paperCount: number;
+  subjects: Record<string, number>;
+}
+
+export interface PYQSessionParams {
+  mode?: 'drill' | 'paper';
+  subject?: string;
+  era?: string;
+  year?: number | string;
+  cognitiveType?: string;
+  q?: string;
+  count?: number;
+}
+
+export interface PYQSessionSelection {
+  items: PYQItem[];
+  totalMatching: number;
+}
+
 const EXTREME_RE = /\b(only|all|never|none|always|solely|drastically|exclusively|entirely)\b/gi;
 const CONTINGENT_RE = /\b(can be|may|some|generally|often|largely|usually|sometimes)\b/gi;
+const PLACEHOLDER_OPTION_RE = /^(\(?[a-d]\)?[\s.:-]*)?option\s*[a-d]?$/i;
+
+let cachedYearPapers: PrelimsYearPaper[] | null = null;
+let cachedSittingItems: PYQItem[] | null = null;
 
 function extractQualifiers(text: string): { extreme: string[]; contingent: string[] } {
   const extreme = [...new Set((text.match(EXTREME_RE) || []).map((m) => m.toLowerCase()))];
@@ -120,6 +154,131 @@ function formatCognitiveType(format: string | null): string {
   if (f.includes('statement') || f.includes('assertion')) return 'Multi-Statement';
   if (f.includes('assumption') || f.includes('passage') || f.includes('comprehension')) return 'Assumption';
   return 'Direct';
+}
+
+export function isVerifiedPYQ(item: PYQItem): boolean {
+  if (!item || !item.stem || !item.stem.trim()) return false;
+  if (!Array.isArray(item.options) || item.options.length < 4) return false;
+  if (
+    item.options
+      .slice(0, 4)
+      .some((opt) => !opt || isEmptyOption(String(opt)) || isPlaceholderOption(String(opt)) || PLACEHOLDER_OPTION_RE.test(String(opt).trim()))
+  ) {
+    return false;
+  }
+  const key = (item.correctKey || '').trim().toUpperCase();
+  if (!['A', 'B', 'C', 'D'].includes(key)) return false;
+  return true;
+}
+
+function matchesSubjectFilter(itemSubject: string, subjectFilter: string, itemPaper = ''): boolean {
+  if (!subjectFilter || subjectFilter === 'all') return true;
+  const itemSub = (itemSubject || '').toLowerCase();
+  if (subjectFilter === 'polity') {
+    return itemSub.includes('polity') || itemSub.includes('governance') || itemSub.includes('constitution') || itemSub.includes('law');
+  }
+  if (subjectFilter === 'economy') {
+    return itemSub.includes('economy') || itemSub.includes('economics') || itemSub.includes('finance') || itemSub.includes('fiscal') || itemSub.includes('monetary');
+  }
+  if (subjectFilter === 'environment') {
+    return itemSub.includes('environment') || itemSub.includes('ecology') || itemSub.includes('wildlife') || itemSub.includes('biodiversity');
+  }
+  if (subjectFilter === 'geography') {
+    return itemSub.includes('geography') || itemSub.includes('agriculture') || itemSub.includes('climate');
+  }
+  if (subjectFilter === 'history') {
+    return itemSub.includes('history') || itemSub.includes('culture') || itemSub.includes('ancient') || itemSub.includes('medieval') || itemSub.includes('art');
+  }
+  if (subjectFilter === 'science') {
+    return itemSub.includes('science') || itemSub.includes('tech') || itemSub.includes('space') || itemSub.includes('biotech');
+  }
+  if (subjectFilter === 'csat') {
+    return itemSub.includes('csat') || itemSub.includes('reasoning') || itemSub.includes('reading') || itemSub.includes('quant') || itemSub.includes('comprehension') || itemPaper.toUpperCase() === 'GS-2';
+  }
+  return itemSub.includes(subjectFilter);
+}
+
+function matchesEraOrYear(item: PYQItem, eraFilter: string): boolean {
+  if (!eraFilter || eraFilter === 'All' || eraFilter === 'all') return true;
+  if (item.year == null) return false;
+  if (eraFilter === '2011-2025' || eraFilter === 'recent15' || eraFilter === 'Last 15 Years') {
+    return item.year >= 2011 && item.year <= 2025;
+  }
+  if (eraFilter === '2020-2025' || eraFilter === 'recent5' || eraFilter === 'Latest 5 Years') {
+    return item.year >= 2020 && item.year <= 2025;
+  }
+  if (eraFilter === '2015-2019') {
+    return item.year >= 2015 && item.year <= 2019;
+  }
+  if (eraFilter === '2011-2014') {
+    return item.year >= 2011 && item.year <= 2014;
+  }
+  if (eraFilter === '2000-2010') {
+    return item.year <= 2010;
+  }
+  const rangeMatch = /^(\d{4})\s*[-–]\s*(\d{4})$/.exec(eraFilter);
+  if (rangeMatch) {
+    const from = parseInt(rangeMatch[1], 10);
+    const to = parseInt(rangeMatch[2], 10);
+    return item.year >= from && item.year <= to;
+  }
+  const parsedYear = parseInt(eraFilter, 10);
+  if (!isNaN(parsedYear)) {
+    return item.year === parsedYear;
+  }
+  return item.era === eraFilter;
+}
+
+function matchesCognitiveType(itemType: string, cognitiveFilter: string): boolean {
+  if (!cognitiveFilter || cognitiveFilter === 'all') return true;
+  const normalizedItem = (itemType || '').toLowerCase();
+  if (cognitiveFilter === 'pair-matching' || cognitiveFilter === 'paired matching' || cognitiveFilter === 'pair') {
+    return normalizedItem.includes('pair');
+  }
+  return normalizedItem.includes(cognitiveFilter);
+}
+
+export function poolItemToPYQItem(clean: PoolItem): PYQItem {
+  const words = clean.stem ? clean.stem.split(/\s+/).filter(Boolean).length : 0;
+  return {
+    id: clean.id,
+    year: clean.year,
+    paper: 'GS-1',
+    stage: 'Prelims',
+    subject: clean.subject || 'General Studies',
+    era: deriveEra(clean.year),
+    stem: clean.stem,
+    options: [...clean.options],
+    correctKey: clean.key,
+    key_status: 'verified',
+    key_authority: 'official-final',
+    eligibility_tier: 'scored',
+    cognitiveType: formatCognitiveType(clean.format),
+    wordCount: words,
+    trapAnalysis: clean.explanation || '',
+    qualifiers: extractQualifiers(clean.stem),
+  };
+}
+
+/**
+ * Past questions fit to sit. Drawn directly from the cleaned exam hall pool
+ * (zero legacy JSON dump reads).
+ */
+export function loadSittingItems(): PYQItem[] {
+  if (!cachedSittingItems) {
+    cachedSittingItems = getPool()
+      .map(poolItemToPYQItem)
+      .filter(isVerifiedPYQ);
+  }
+  return cachedSittingItems;
+}
+
+export function getSittingPYQById(id: string): PYQItem | undefined {
+  const cleanId = String(id || '').replace(/^pyq_/, '');
+  const clean = getPoolItem(cleanId);
+  if (!clean) return undefined;
+  const item = poolItemToPYQItem(clean);
+  return isVerifiedPYQ(item) ? item : undefined;
 }
 
 export function canonicalRecordToPYQItem(rec: CanonicalPYQRecord): PYQItem {
@@ -164,19 +323,28 @@ export async function getPYQById(
   options: { client?: any; releaseId?: string } = {}
 ): Promise<PYQItem | undefined> {
   const rec = await fetchCanonicalQBankById(id, options);
-  return rec ? canonicalRecordToPYQItem(rec) : undefined;
+  if (rec) return canonicalRecordToPYQItem(rec);
+  if (!options.client) {
+    return getSittingPYQById(id);
+  }
+  return undefined;
 }
 
 export function filterPYQItems(corpus: PYQItem[], params: PYQQueryParams): PYQQueryResult {
   const searchQ = (params.q || '').trim().toLowerCase();
   const subjectFilter = (params.subject || 'All').trim().toLowerCase();
-  const eraFilter = (params.era || '2011-2025').trim();
+  const eraFilter =
+    params.year !== undefined &&
+    String(params.year).trim() !== '' &&
+    String(params.year).trim().toLowerCase() !== 'all'
+      ? String(params.year).trim()
+      : (params.era || '2011-2025').trim();
   const cognitiveFilter = (params.cognitiveType || 'All').trim().toLowerCase();
   const stageFilter = (params.stage || 'All').trim().toLowerCase();
   const qualityFilter = params.quality || 'verified';
   const scoredOnly = Boolean(params.scoredOnly);
   const page = Math.max(1, Number(params.page) || 1);
-  const limit = Math.min(50, Math.max(1, Number(params.limit) || 10));
+  const limit = Math.min(100, Math.max(1, Number(params.limit) || 10));
 
   const filtered = corpus.filter((item) => {
     if (scoredOnly) {
@@ -194,76 +362,29 @@ export function filterPYQItems(corpus: PYQItem[], params: PYQQueryParams): PYQQu
       if (item.options.some((opt) => isEmptyOption(opt) || isPlaceholderOption(opt))) return false;
     }
 
-    // Subject filter with intelligent keyword & cross-subject categorization
-    if (subjectFilter !== 'all') {
-      const itemSub = (item.subject || '').toLowerCase();
-      if (subjectFilter === 'polity') {
-        if (!itemSub.includes('polity') && !itemSub.includes('governance') && !itemSub.includes('constitution') && !itemSub.includes('law')) return false;
-      } else if (subjectFilter === 'economy') {
-        if (!itemSub.includes('economy') && !itemSub.includes('economics') && !itemSub.includes('finance') && !itemSub.includes('fiscal') && !itemSub.includes('monetary')) return false;
-      } else if (subjectFilter === 'environment') {
-        if (!itemSub.includes('environment') && !itemSub.includes('ecology') && !itemSub.includes('wildlife') && !itemSub.includes('biodiversity')) return false;
-      } else if (subjectFilter === 'geography') {
-        if (!itemSub.includes('geography') && !itemSub.includes('agriculture') && !itemSub.includes('climate')) return false;
-      } else if (subjectFilter === 'history') {
-        if (!itemSub.includes('history') && !itemSub.includes('culture') && !itemSub.includes('ancient') && !itemSub.includes('medieval') && !itemSub.includes('art')) return false;
-      } else if (subjectFilter === 'science') {
-        if (!itemSub.includes('science') && !itemSub.includes('tech') && !itemSub.includes('space') && !itemSub.includes('biotech')) return false;
-      } else if (subjectFilter === 'csat') {
-        if (!itemSub.includes('csat') && !itemSub.includes('reasoning') && !itemSub.includes('reading') && !itemSub.includes('quant') && !itemSub.includes('comprehension') && item.paper.toUpperCase() !== 'GS-2') return false;
-      } else {
-        if (!itemSub.includes(subjectFilter)) return false;
-      }
+    if (!matchesSubjectFilter(item.subject, subjectFilter, item.paper)) {
+      return false;
     }
 
-    // Explicit year parameter takes precedence
-    if (params.year !== undefined && params.year !== '') {
-      const parsedParamYear = Number(params.year);
-      if (!Number.isNaN(parsedParamYear)) {
-        if (item.year !== parsedParamYear) return false;
-      }
-    } else if (eraFilter !== 'All' && eraFilter !== 'all') {
-      if (item.year == null) return false;
-      if (eraFilter === '2011-2025' || eraFilter === 'recent15' || eraFilter === 'Last 15 Years') {
-        if (item.year < 2011 || item.year > 2025) return false;
-      } else if (eraFilter === '2020-2025' || eraFilter === 'recent5' || eraFilter === 'Latest 5 Years') {
-        if (item.year < 2020 || item.year > 2025) return false;
-      } else if (eraFilter === '2015-2019') {
-        if (item.year < 2015 || item.year > 2019) return false;
-      } else if (eraFilter === '2011-2014') {
-        if (item.year < 2011 || item.year > 2014) return false;
-      } else if (eraFilter === '2000-2010') {
-        if (item.year > 2010) return false;
-      } else {
-        const parsedYear = parseInt(eraFilter, 10);
-        if (!isNaN(parsedYear)) {
-          if (item.year !== parsedYear) return false;
-        } else if (item.era !== eraFilter) {
-          return false;
-        }
-      }
+    if (!matchesEraOrYear(item, eraFilter)) {
+      return false;
     }
 
-    // Stage filter
     if (stageFilter !== 'all') {
-      if (item.stage.toLowerCase() !== stageFilter) {
+      if ((item.stage || '').toLowerCase() !== stageFilter) {
         return false;
       }
     }
 
-    // Cognitive Type filter
-    if (cognitiveFilter !== 'all') {
-      if (!item.cognitiveType.toLowerCase().includes(cognitiveFilter)) {
-        return false;
-      }
+    if (!matchesCognitiveType(item.cognitiveType, cognitiveFilter)) {
+      return false;
     }
 
-    // Full text search query
     if (searchQ) {
       const inStem = item.stem.toLowerCase().includes(searchQ);
-      const inTrap = item.trapAnalysis.toLowerCase().includes(searchQ);
-      const inSubject = item.subject.toLowerCase().includes(searchQ);
-      const inCog = item.cognitiveType.toLowerCase().includes(searchQ);
+      const inTrap = (item.trapAnalysis || '').toLowerCase().includes(searchQ);
+      const inSubject = (item.subject || '').toLowerCase().includes(searchQ);
+      const inCog = (item.cognitiveType || '').toLowerCase().includes(searchQ);
       const inOpts = item.options.some((opt) => opt.toLowerCase().includes(searchQ));
       if (!inStem && !inTrap && !inSubject && !inCog && !inOpts) {
         return false;
@@ -315,7 +436,6 @@ export function filterPYQItems(corpus: PYQItem[], params: PYQQueryParams): PYQQu
     withdrawnCount,
   };
 
-  // Slice for pagination
   const startIndex = (page - 1) * limit;
   const paginatedData = filtered.slice(startIndex, startIndex + limit);
 
@@ -333,8 +453,111 @@ export async function queryMasterPYQs(
   params: PYQQueryParams,
   options: QBankQueryOptions = {}
 ): Promise<PYQQueryResult> {
+  if (params.forTests && !options.client) {
+    return filterPYQItems(loadSittingItems(), params);
+  }
   const corpus = await loadCorpus(options);
   return filterPYQItems(corpus, params);
+}
+
+export function getPrelimsYearPapers(minYear = 2011, maxYear = 2023): PrelimsYearPaper[] {
+  if (!cachedYearPapers) {
+    const corpus = loadSittingItems();
+    const byYear = new Map<number, { verifiedCount: number; gs1Count: number; subjects: Record<string, number> }>();
+
+    for (const item of corpus) {
+      const yr = Number(item.year);
+      if (!Number.isFinite(yr)) continue;
+
+      let bucket = byYear.get(yr);
+      if (!bucket) {
+        bucket = { verifiedCount: 0, gs1Count: 0, subjects: {} };
+        byYear.set(yr, bucket);
+      }
+      bucket.verifiedCount += 1;
+      if ((item.paper || '').toUpperCase() === 'GS-1') {
+        bucket.gs1Count += 1;
+      }
+      const subj = item.subject || 'General Studies';
+      bucket.subjects[subj] = (bucket.subjects[subj] || 0) + 1;
+    }
+
+    cachedYearPapers = Array.from(byYear.entries())
+      .map(([year, stats]) => ({
+        year,
+        verifiedCount: stats.verifiedCount,
+        gs1Count: stats.gs1Count,
+        paperCount: Math.min(100, stats.gs1Count > 0 ? stats.gs1Count : stats.verifiedCount),
+        subjects: stats.subjects,
+      }))
+      .sort((a, b) => b.year - a.year);
+  }
+
+  return cachedYearPapers.filter((entry) => entry.year >= minYear && entry.year <= maxYear);
+}
+
+function shuffleItems<T>(list: T[]): T[] {
+  const arr = [...list];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+export function selectPYQSessionItems(params: PYQSessionParams): PYQSessionSelection {
+  const corpus = loadSittingItems();
+  const mode = params.mode === 'paper' ? 'paper' : 'drill';
+  const subjectFilter = (params.subject || 'All').trim().toLowerCase();
+  const eraFilter =
+    params.year !== undefined &&
+    String(params.year).trim() !== '' &&
+    String(params.year).trim().toLowerCase() !== 'all'
+      ? String(params.year).trim()
+      : (params.era || '2011-2025').trim();
+  const cognitiveFilter = (params.cognitiveType || 'All').trim().toLowerCase();
+  const searchQ = (params.q || '').trim().toLowerCase();
+  const requestedCount = Math.min(100, Math.max(1, Number(params.count) || (mode === 'paper' ? 100 : 10)));
+
+  let matching = corpus.filter((item) => {
+    if (!matchesSubjectFilter(item.subject, subjectFilter, item.paper)) return false;
+    if (!matchesEraOrYear(item, eraFilter)) return false;
+    if (!matchesCognitiveType(item.cognitiveType, cognitiveFilter)) return false;
+    if (searchQ) {
+      const inStem = item.stem.toLowerCase().includes(searchQ);
+      const inTrap = (item.trapAnalysis || '').toLowerCase().includes(searchQ);
+      const inSubject = (item.subject || '').toLowerCase().includes(searchQ);
+      const inCog = (item.cognitiveType || '').toLowerCase().includes(searchQ);
+      const inOpts = item.options.some((opt) => opt.toLowerCase().includes(searchQ));
+      if (!inStem && !inTrap && !inSubject && !inCog && !inOpts) return false;
+    }
+    return true;
+  });
+
+  // Deduplicate identical stems within the same year to avoid repeats in a single sitting.
+  const seenStems = new Set<string>();
+  matching = matching.filter((item) => {
+    const key = `${item.year}:${item.stem.trim().toLowerCase().slice(0, 100)}`;
+    if (seenStems.has(key)) return false;
+    seenStems.add(key);
+    return true;
+  });
+
+  if (mode === 'paper' && subjectFilter === 'all') {
+    const gs1Only = matching.filter((item) => (item.paper || '').toUpperCase() === 'GS-1');
+    if (gs1Only.length > 0) {
+      matching = gs1Only;
+    }
+  }
+
+  const totalMatching = matching.length;
+  const selected =
+    mode === 'paper' ? matching.slice(0, requestedCount) : shuffleItems(matching).slice(0, requestedCount);
+
+  return {
+    items: selected,
+    totalMatching,
+  };
 }
 
 /**

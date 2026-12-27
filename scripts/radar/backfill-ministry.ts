@@ -102,17 +102,113 @@ export async function runBackfill(apply = false): Promise<{
   return { scanned, resolved, still_fallback };
 }
 
+export async function runDefenceMinistryAudit(
+  apply = false,
+  options?: {
+    supabase?: Pick<ReturnType<typeof createClient>, "from">;
+    pageSize?: number;
+  }
+): Promise<{
+  scanned: number;
+  misclassified: number;
+  reclassified_ids: string[];
+}> {
+  const supabase = options?.supabase ?? (() => {
+    const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || "";
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || "";
+    if (!supabaseUrl) throw new Error("SUPABASE_URL / VITE_SUPABASE_URL is required");
+    return createClient(supabaseUrl, serviceKey);
+  })();
+  const pageSize = options?.pageSize ?? 500;
+
+  let scanned = 0;
+  let misclassified = 0;
+  const reclassifiedIds: string[] = [];
+  let lastId: string | null = null;
+
+  while (true) {
+    let query = supabase
+      .from("current_affairs")
+      .select("id, headline, summary, ministry, source")
+      .eq("ministry", "Ministry of Defence")
+      .order("id", { ascending: true })
+      .limit(pageSize);
+
+    if (lastId !== null) {
+      query = query.gt("id", lastId);
+    }
+
+    const { data: rows, error } = await query;
+    if (error) {
+      throw new Error(`Database query failed: ${error.message}`);
+    }
+
+    const batch = (rows || []) as Array<{
+      id: string;
+      headline?: string | null;
+      summary?: any;
+      ministry?: string | null;
+      source?: string | null;
+    }>;
+    if (batch.length === 0) break;
+
+    for (const row of batch) {
+      lastId = row.id;
+      scanned++;
+      const quote = extractFirstQuote(row.summary);
+      const textToScan = `${row.headline || ""} ${quote || ""}`.trim();
+      const attribution = deriveMinistryDetailed(textToScan, "Government of India", null);
+
+      if (attribution.ministry !== "Ministry of Defence") {
+        misclassified++;
+        reclassifiedIds.push(row.id);
+        if (apply) {
+          const { error: updateError } = await supabase
+            .from("current_affairs")
+            .update({ ministry: attribution.ministry })
+            .eq("id", row.id);
+          if (updateError) {
+            console.error(`Failed to update ministry for row ${row.id}: ${updateError.message}`);
+          }
+        }
+      }
+    }
+
+    if (batch.length < pageSize) break;
+  }
+
+  return {
+    scanned,
+    misclassified,
+    reclassified_ids: reclassifiedIds.sort(),
+  };
+}
+
 // Direct execution entry point
 if (process.argv[1]?.endsWith("backfill-ministry.ts") || process.argv[1]?.endsWith("backfill-ministry.js")) {
   const isApply = process.argv.includes("--apply");
-  console.log(`[backfill-ministry] Running in ${isApply ? "APPLY" : "DRY-RUN"} mode...`);
-  runBackfill(isApply)
-    .then((stats) => {
-      console.log(JSON.stringify(stats, null, 2));
-      process.exit(0);
-    })
-    .catch((err) => {
-      console.error("[backfill-ministry] Fatal error:", err);
-      process.exit(1);
-    });
+  const isAuditDefence = process.argv.includes("--audit-defence");
+  if (isAuditDefence) {
+    console.log(`[backfill-ministry] Running DEFENCE AUDIT in ${isApply ? "APPLY" : "DRY-RUN"} mode...`);
+    runDefenceMinistryAudit(isApply)
+      .then((stats) => {
+        console.log(JSON.stringify(stats, null, 2));
+        process.exit(0);
+      })
+      .catch((err) => {
+        console.error("[backfill-ministry] Fatal error:", err);
+        process.exit(1);
+      });
+  } else {
+    console.log(`[backfill-ministry] Running in ${isApply ? "APPLY" : "DRY-RUN"} mode...`);
+    runBackfill(isApply)
+      .then((stats) => {
+        console.log(JSON.stringify(stats, null, 2));
+        process.exit(0);
+      })
+      .catch((err) => {
+        console.error("[backfill-ministry] Fatal error:", err);
+        process.exit(1);
+      });
+  }
 }

@@ -4,13 +4,16 @@ import Landing from './components/Landing';
 import Dock from './components/shell/Dock';
 import TopBar from './components/shell/TopBar';
 import TabBar from './components/shell/TabBar';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Button, Dialog, Skeleton } from './components/ui';
 import { supabase } from './lib/supabase';
 import { NAV_ITEMS, NAV_LETTER_KEYS, runBriefTool, type NavItem, type NavTab } from './lib/navItems';
 import { resolveRoute, type LegalRoute } from './lib/routes';
 import { updateDocumentMeta, ROUTE_META_DEFAULTS } from './lib/seo';
 import { loadStoredPreferences, readLocalPreferences, DEFAULT_PREFERENCES } from './lib/candidatePreferences';
-import type { ArenaLaunchConfig, CandidatePreferences } from './types';
+import { buildCurrentAffairsPracticeLaunch, type BriefPracticeRequest } from './lib/practice-launch';
+import type { DailyChallengeBrief } from './lib/dailyChallenge';
+import type { ArenaLaunchConfig, ArenaReviewMeta, CandidatePreferences, ReviewItem, SessionReviewKind } from './types';
 import type { ExamLaunch } from './components/exam/types';
 
 // Each page is its own download. The dock asks for a page as the pointer reaches it, and the
@@ -57,6 +60,8 @@ interface ArenaStats {
   subjectStats: Record<string, { correct: number; total: number }>;
   isRanked?: boolean;
   contextTag?: string;
+  isUnsaved?: boolean;
+  uncheckedCount?: number;
 }
 
 const NO_STATS: ArenaStats = { correct: 0, incorrect: 0, unattempted: 0, totalTimeSeconds: 0, subjectStats: {}, isRanked: true };
@@ -80,10 +85,35 @@ function store(key: string, value: string | null) {
   }
 }
 
-function readResults(): { stats: ArenaStats; percentile: number } | null {
+interface StoredArenaResults {
+  stats: ArenaStats;
+  percentile: number;
+  sessionId?: string;
+  sessionKind?: SessionReviewKind;
+  reviewItems?: ReviewItem[];
+  restoredFromStorage?: boolean;
+}
+
+function readResults(): StoredArenaResults | null {
   try {
     const parsed = JSON.parse(stored(RESULTS_KEY));
-    return parsed?.resultsData ? { stats: parsed.resultsData, percentile: parsed.percentile ?? 0 } : null;
+    if (!parsed?.resultsData) return null;
+    const sessionKind: SessionReviewKind | undefined =
+      parsed.sessionKind === 'drill' || parsed.sessionKind === 'practice'
+        ? parsed.sessionKind
+        : typeof parsed.resultsData.isRanked === 'boolean'
+          ? parsed.resultsData.isRanked
+            ? 'drill'
+            : 'practice'
+          : undefined;
+    return {
+      stats: parsed.resultsData,
+      percentile: parsed.percentile ?? 0,
+      sessionId: typeof parsed.sessionId === 'string' && parsed.sessionId ? parsed.sessionId : undefined,
+      sessionKind,
+      reviewItems: Array.isArray(parsed.reviewItems) ? parsed.reviewItems : undefined,
+      restoredFromStorage: true,
+    };
   } catch {
     return null;
   }
@@ -102,6 +132,23 @@ function PagePlaceholder() {
       <Skeleton className="h-5 w-[28rem] max-w-full" />
       <Skeleton className="mt-8! h-72 w-full" />
     </div>
+  );
+}
+
+function NotFoundView({ pathname, onGoHome, onGoArena }: { pathname: string; onGoHome: () => void; onGoArena: () => void }) {
+  return (
+    <section aria-labelledby="not-found-heading" className="mx-auto max-w-lg py-16 md:py-24">
+      <h1 id="not-found-heading" className="font-serif text-3xl font-medium tracking-tight text-ink">
+        There is no page here
+      </h1>
+      <p className="mt-3 text-base leading-relaxed text-ink-2">
+        Nothing on Tark lives at <span className="break-all text-ink">{pathname}</span>. The link may be old, or a letter may be off.
+      </p>
+      <div className="mt-6 flex flex-wrap items-center gap-2.5">
+        <Button variant="primary" onClick={onGoHome}>Go home</Button>
+        <Button onClick={onGoArena}>Go to the arena</Button>
+      </div>
+    </section>
   );
 }
 
@@ -126,6 +173,7 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>(first.results ? 'results' : first.route.view);
   const [tab, setTab] = useState<NavTab>(first.route.tab);
   const [legal, setLegal] = useState<LegalRoute | null>(first.route.legal);
+  const [notFound, setNotFound] = useState(first.route.notFound);
   const [showManifesto, setShowManifesto] = useState(first.route.manifesto);
   /** Highlights the dock the moment it is clicked, while the next page gets ready behind the current one. */
   const [headingTo, setHeadingTo] = useState<NavItem['id'] | null>(null);
@@ -137,13 +185,20 @@ export default function App() {
   );
   const [targetPillar, setTargetPillar] = useState<{ id: string; title: string } | null>(null);
   const [arenaConfig, setArenaConfig] = useState<ArenaLaunchConfig | null>(null);
-  const [results, setResults] = useState(first.results ?? { stats: NO_STATS, percentile: 0 });
+  const [results, setResults] = useState<StoredArenaResults>(first.results ?? { stats: NO_STATS, percentile: 0 });
   const [hallOpen, setHallOpen] = useState(Boolean(first.route.scorecardId));
   const [activeTest, setActiveTest] = useState<'drill' | 'exam' | null>(null);
   const reportTest = useCallback((active: boolean, kind?: 'drill' | 'exam') => setActiveTest(active ? kind ?? 'drill' : null), []);
   // The arena watches these two in effects, so they must stay the same between renders.
-  const showResults = useCallback((stats: typeof results.stats, percentile: number) => {
-    setResults({ stats, percentile });
+  const showResults = useCallback((stats: ArenaStats, percentile: number, reviewMeta?: ArenaReviewMeta) => {
+    setResults({
+      stats,
+      percentile,
+      sessionId: reviewMeta?.sessionId,
+      sessionKind: reviewMeta?.sessionKind ?? (stats.isRanked === false ? 'practice' : 'drill'),
+      reviewItems: reviewMeta?.reviewItems,
+      restoredFromStorage: false,
+    });
     startTransition(() => setScreen('results'));
   }, []);
   const [pendingLeave, setPendingLeave] = useState<(() => void) | null>(null);
@@ -153,7 +208,8 @@ export default function App() {
   const [showPasswordReset, setShowPasswordReset] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [showTour, setShowTour] = useState(false);
-  const [showChallenge, setShowChallenge] = useState(false);
+  const [challenge, setChallenge] = useState<{ brief: DailyChallengeBrief | null } | null>(null);
+  const openChallenge = useCallback((brief?: DailyChallengeBrief) => setChallenge({ brief: brief ?? null }), []);
 
   // Where the navigation sits
   const [navOnTop, setNavOnTop] = useState(() => stored('tark_nav_orientation') === 'horizontal');
@@ -161,7 +217,7 @@ export default function App() {
   const pinned = dockPinned && !activeTest;
 
   const signedIn = Boolean(userEmail);
-  const pageKey = legal ? 'legal' : screen === 'app' || screen === 'results' ? (tab === 'arena' ? `arena-${screen}` : tab) : screen;
+  const pageKey = notFound ? 'not-found' : legal ? 'legal' : screen === 'app' || screen === 'results' ? (tab === 'arena' ? `arena-${screen}` : tab) : screen;
 
   /* ── Moving between pages ── */
 
@@ -199,6 +255,7 @@ export default function App() {
         setTargetPillar(launch?.pillar ?? null);
         setArenaConfig(launch?.config ?? null);
         if (cached) setResults(cached);
+        setNotFound(false);
         setLegal(null);
         setTab(next);
         setScreen(cached ? 'results' : 'app');
@@ -215,6 +272,7 @@ export default function App() {
     startTransition(() => {
       setTargetPillar(null);
       setArenaConfig(null);
+      setNotFound(false);
       setLegal(null);
       setTab('arena');
       setScreen('landing');
@@ -225,6 +283,7 @@ export default function App() {
     (then?: NavTab) => {
       afterLogin.current = then ? { screen: 'app', tab: then } : { screen: screen === 'login' ? 'landing' : screen, tab };
       startTransition(() => {
+        setNotFound(false);
         setLegal(null);
         setScreen('login');
       });
@@ -237,7 +296,10 @@ export default function App() {
       updateDocumentMeta(ROUTE_META_DEFAULTS[type]);
       if (legal) window.history.replaceState(null, '', `/${type}`);
       else pushPath(`/${type}`);
-      startTransition(() => setLegal(type));
+      startTransition(() => {
+        setNotFound(false);
+        setLegal(type);
+      });
     },
     [legal, pushPath]
   );
@@ -258,6 +320,11 @@ export default function App() {
   };
 
   const startDrill = (config: ArenaLaunchConfig, pillar: { id: string; title: string } | null) => openTab('arena', { pillar, config });
+  /** Every practice button around the Daily Brief comes through here. */
+  const launchPractice = (request: string | BriefPracticeRequest) => {
+    const { config, pillar } = buildCurrentAffairsPracticeLaunch(request);
+    startDrill(config, pillar);
+  };
 
   const openScorecard = (attemptId: string) => {
     setExamLaunch({ kind: 'result', attemptId });
@@ -288,6 +355,7 @@ export default function App() {
         setTargetPillar(null);
         setArenaConfig(null);
         if (cached) setResults(cached);
+        setNotFound(route.notFound);
         setLegal(route.legal);
         setShowManifesto(route.manifesto);
         setTab(route.tab);
@@ -427,9 +495,9 @@ export default function App() {
   /* ── Layout ── */
 
   const activeId: NavItem['id'] | null =
-    headingTo ?? (legal || screen === 'login' ? null : screen === 'landing' ? 'home' : tab);
-  const inHall = hallOpen && screen === 'app' && tab === 'arena' && !legal;
-  const fullWidth = !legal && (screen === 'landing' || (screen === 'app' && tab === 'globe'));
+    headingTo ?? (notFound || legal || screen === 'login' ? null : screen === 'landing' ? 'home' : tab);
+  const inHall = hallOpen && screen === 'app' && tab === 'arena' && !legal && !notFound;
+  const fullWidth = !notFound && !legal && (screen === 'landing' || (screen === 'app' && tab === 'globe'));
   const dockSpace = pinned ? 'md:pl-56' : 'md:pl-16';
 
   const mainClass = inHall
@@ -440,6 +508,15 @@ export default function App() {
       }`;
 
   const page = useMemo(() => {
+    if (notFound) {
+      return (
+        <NotFoundView
+          pathname={window.location.pathname}
+          onGoHome={openHome}
+          onGoArena={() => openTab('arena', { pillar: null, config: null })}
+        />
+      );
+    }
     if (legal) {
       return <LegalPage documentType={legal} onClose={openHome} onSelectType={openLegal} />;
     }
@@ -454,10 +531,11 @@ export default function App() {
           onNavigateLibrary={() => navigate('library')}
           onNavigateHumanities={() => navigate('humanities')}
           onNavigateObservatory={() => navigate('observatory')}
+          onNavigateGlobe={() => navigate('globe')}
           onNavigateLeaderboard={() => navigate('leaderboard')}
           onNavigateManifesto={() => setShowManifesto(true)}
           onNavigateLegal={openLegal}
-          onLaunchConveyor={() => setShowChallenge(true)}
+          onLaunchConveyor={() => openChallenge()}
           candidatePreferences={preferences}
         />
       );
@@ -496,7 +574,9 @@ export default function App() {
             onOpenArena={() => openTab('arena', { pillar: null, config: null })}
             onOpenScorecard={openScorecard}
             onOpenArticle={(id) => openTab('tracker', undefined, `/intelligence?id=${encodeURIComponent(id)}`)}
-            onOpenPassage={(thinker, position) => openTab('humanities', undefined, `/humanities?thinker=${encodeURIComponent(thinker)}&passage=${position}`)}
+            onOpenPassage={(thinker, position) =>
+              openTab('humanities', undefined, `/humanities/${encodeURIComponent(thinker)}${position > 1 ? `?passage=${position}` : ''}`)
+            }
             onSupport={() => setShowManifesto(true)}
           />
         );
@@ -507,24 +587,9 @@ export default function App() {
           <CurrentAffairs
             userId={userId || 'guest'}
             candidatePreferences={preferences}
-            onLaunchPractice={() =>
-              startDrill(
-                {
-                  mode: 'daily_brief',
-                  title: 'Daily current affairs drill',
-                  subtitle: '10 questions from the latest briefs',
-                  targetId: 'CURRENT_AFFAIRS',
-                  questionCount: 10,
-                  isRanked: false,
-                  timePerQuestionSeconds: 60,
-                  autoStart: true,
-                  contextTag: 'Daily Current Affairs',
-                  originTab: 'tracker',
-                },
-                { id: 'CURRENT_AFFAIRS', title: 'Daily Current Affairs' }
-              )
-            }
-            onLaunchConveyor={() => setShowChallenge(true)}
+            onLaunchPractice={launchPractice}
+            onRequestLogin={() => openLogin('tracker')}
+            onLaunchConveyor={openChallenge}
           />
         );
       case 'observatory':
@@ -545,23 +610,61 @@ export default function App() {
                 null
               )
             }
-            onLaunchPractice={(subject) =>
+            onLaunchPractice={(subjectOrFilter) => {
+              if (typeof subjectOrFilter === 'string') {
+                startDrill(
+                  {
+                    mode: 'topic_drill',
+                    title: `${subjectOrFilter} drill`,
+                    subtitle: '10 questions from past papers',
+                    targetId: subjectOrFilter,
+                    questionCount: 10,
+                    isRanked: false,
+                    timePerQuestionSeconds: 60,
+                    autoStart: true,
+                    contextTag: `${subjectOrFilter} Practice`,
+                    originTab: 'observatory',
+                  },
+                  { id: subjectOrFilter, title: subjectOrFilter }
+                );
+                return;
+              }
+
+              const subject = subjectOrFilter.subject || 'All';
+              const range = subjectOrFilter.range || '2011-2023';
+              const format = subjectOrFilter.format || 'All';
+              const count = subjectOrFilter.count || 10;
+              const isSingleYear = /^\d{4}$/.test(range);
+              const titleParts = [
+                subject !== 'All' ? subject : 'Prelims',
+                isSingleYear ? range : null,
+                'past questions',
+              ].filter(Boolean);
+
               startDrill(
                 {
-                  mode: 'topic_drill',
-                  title: `${subject} drill`,
-                  subtitle: '10 questions from past papers',
-                  targetId: subject,
-                  questionCount: 10,
+                  mode: 'pyq_drill',
+                  title: titleParts.join(' '),
+                  subtitle: 'Asked in real Prelims papers',
+                  targetId: subject !== 'All' ? subject : undefined,
+                  questionCount: count,
                   isRanked: false,
                   timePerQuestionSeconds: 60,
                   autoStart: true,
-                  contextTag: `${subject} Practice`,
+                  contextTag: titleParts.join(' '),
                   originTab: 'observatory',
+                  pyqFilters: {
+                    subject,
+                    era: range,
+                    year: isSingleYear ? Number(range) : undefined,
+                    cognitiveType: format,
+                    q: subjectOrFilter.search,
+                    sessionType: 'drill',
+                  },
                 },
-                { id: subject, title: subject }
-              )
-            }
+                subject !== 'All' ? { id: subject, title: subject } : null
+              );
+            }}
           />
         );
       case 'library':
@@ -597,6 +700,10 @@ export default function App() {
           <Autopsy
             stats={results.stats}
             percentile={results.percentile}
+            sessionId={results.sessionId}
+            sessionKind={results.sessionKind}
+            initialReviewItems={results.reviewItems}
+            shouldRefreshReview={results.restoredFromStorage}
             onNavigateManifesto={() => setShowManifesto(true)}
             onReturnToDashboard={() => {
               store(RESULTS_KEY, null);
@@ -634,7 +741,7 @@ export default function App() {
         );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [legal, screen, tab, signedIn, userEmail, userId, userName, preferences, results, targetPillar, arenaConfig, examLaunch, navOnTop, activeTest]);
+  }, [notFound, legal, screen, tab, signedIn, userEmail, userId, userName, preferences, results, targetPillar, arenaConfig, examLaunch, navOnTop, activeTest]);
 
   return (
     <div className="relative min-h-dvh font-sans text-ink selection:bg-gold selection:text-[#072e63]">
@@ -687,11 +794,18 @@ export default function App() {
 
       <main ref={mainRef} id="main-content" tabIndex={-1} className={mainClass}>
         {/* The boundary sits outside the keyed page, so the current page stays up until the next one is ready. */}
-        <Suspense fallback={fullWidth ? <div className="min-h-dvh" /> : <div className={PAGE_FRAME}><PagePlaceholder /></div>}>
-          <div key={pageKey} className={inHall ? undefined : `page-enter ${fullWidth ? '' : PAGE_FRAME}`}>
-            {page}
-          </div>
-        </Suspense>
+        <ErrorBoundary
+          scope="route"
+          resetKey={pageKey}
+          onNavigateArena={() => openTab('arena', { pillar: null, config: null })}
+          onNavigateHome={openHome}
+        >
+          <Suspense fallback={fullWidth ? <div className="min-h-dvh" /> : <div className={PAGE_FRAME}><PagePlaceholder /></div>}>
+            <div key={pageKey} className={inHall ? undefined : `page-enter ${fullWidth ? '' : PAGE_FRAME}`}>
+              {page}
+            </div>
+          </Suspense>
+        </ErrorBoundary>
       </main>
 
       <AnimatePresence>
@@ -745,9 +859,21 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {showChallenge && (
+      {challenge && (
         <Suspense fallback={null}>
-          <DailyChallenge onExit={() => setShowChallenge(false)} />
+          <DailyChallenge
+            brief={challenge.brief}
+            userId={userId || undefined}
+            onSignIn={() => {
+              setChallenge(null);
+              openLogin();
+            }}
+            onStartArena={() => {
+              setChallenge(null);
+              launchPractice('CURRENT_AFFAIRS');
+            }}
+            onExit={() => setChallenge(null)}
+          />
         </Suspense>
       )}
 

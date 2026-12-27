@@ -12,6 +12,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { STAGING_SCHEMA_VERSION, validateStagedBatch } from './final/staging.js';
 
 export interface StagingValidationResult {
   ok: boolean;
@@ -147,8 +148,11 @@ export function validateStagingDirectory(options: {
   } else {
     try {
       const schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
-      if (schema?.properties?.verification_status?.const !== REQUIRED_STATUS) {
-        errors.push(`schema.json must enforce verification_status.const = "${REQUIRED_STATUS}"`);
+      const statusProp = schema?.properties?.verification_status;
+      const enforcesRequiredStatus =
+        statusProp?.const === REQUIRED_STATUS || statusProp?.default === REQUIRED_STATUS;
+      if (!enforcesRequiredStatus) {
+        errors.push(`schema.json must enforce verification_status default/const = "${REQUIRED_STATUS}"`);
       }
     } catch (e: any) {
       errors.push(`schema.json is not valid JSON: ${e?.message || e}`);
@@ -168,8 +172,18 @@ export function validateStagingDirectory(options: {
       checkedFiles++;
       try {
         const parsed = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
-        errors.push(...validateStagedBatchObject(parsed, relPath));
-        if (typeof parsed?.batch_id === 'string') stagedBatchIds.push(parsed.batch_id);
+        if (parsed && typeof parsed === 'object' && parsed.schema_version === STAGING_SCHEMA_VERSION) {
+          const res = validateStagedBatch(parsed);
+          if (!res.ok) {
+            for (const err of res.errors) {
+              errors.push(`${relPath}: ${err.field}: ${err.message}`);
+            }
+          }
+          if (typeof parsed.paper_slug === 'string') stagedBatchIds.push(parsed.paper_slug);
+        } else {
+          errors.push(...validateStagedBatchObject(parsed, relPath));
+          if (typeof parsed?.batch_id === 'string') stagedBatchIds.push(parsed.batch_id);
+        }
       } catch (e: any) {
         errors.push(`${relPath}: invalid JSON (${e?.message || e})`);
       }

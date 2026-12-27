@@ -1,112 +1,195 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.tark.live/schemas/pyq-research-staging.schema.json",
-  "title": "Tark PYQ Research Staging Batch",
-  "description": "Schema for unverified UPSC PYQ research batches staged prior to human key verification and canonical qbank_* promotion.",
+  "$id": "https://www.tark.live/schemas/pyq-research-batch.v1.json",
+  "title": "Tark PYQ Research Staged Paper Batch",
+  "description": "Git-tracked staging schema for UPSC CSE Prelims key verification receipts, distractor explanations, and human sign-off.",
   "type": "object",
+  "additionalProperties": false,
   "required": [
-    "batch_id",
+    "schema_version",
+    "paper_slug",
+    "exam",
+    "stage",
+    "year",
+    "paper",
     "verification_status",
-    "created_at",
-    "source_notes",
+    "key_verification_receipts",
     "items"
   ],
-  "additionalProperties": false,
   "properties": {
-    "batch_id": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "paper_slug": {
       "type": "string",
-      "minLength": 3,
-      "pattern": "^[a-zA-Z0-9._-]+$"
+      "pattern": "^20[12][0-9]-(GS-1|GS-2)$",
+      "description": "Paper identifier in <year>-<paper> format, e.g. 2024-GS-1."
+    },
+    "exam": {
+      "const": "UPSC_CSE"
+    },
+    "stage": {
+      "const": "Prelims"
+    },
+    "year": {
+      "type": "integer",
+      "minimum": 2011,
+      "maximum": 2026
+    },
+    "paper": {
+      "type": "string",
+      "enum": ["GS-1", "GS-2"]
     },
     "verification_status": {
-      "const": "needs_human_key_check",
-      "description": "All staged PYQ drafts must carry verification_status = 'needs_human_key_check' until promoted by human review."
-    },
-    "created_at": {
       "type": "string",
-      "format": "date-time"
+      "enum": ["needs_human_key_check", "verified_human_signoff", "rejected"],
+      "default": "needs_human_key_check",
+      "description": "Defaults to needs_human_key_check until human editorial sign-off verifies official UPSC key receipts and explanations."
     },
-    "author": {
-      "type": "string"
+    "key_verification_receipts": {
+      "type": "array",
+      "description": "Official UPSC PDF key receipts backing this batch.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_document_id",
+          "source_url",
+          "sha256",
+          "retrieved_at",
+          "booklet_series",
+          "authority",
+          "paper_series_join"
+        ],
+        "properties": {
+          "source_document_id": { "type": "string", "minLength": 1 },
+          "source_url": { "type": "string", "minLength": 1 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "retrieved_at": { "type": "string", "minLength": 10 },
+          "booklet_series": { "type": "string", "enum": ["A", "B", "C", "D"] },
+          "authority": {
+            "type": "string",
+            "enum": [
+              "official-final",
+              "official-provisional",
+              "secondary-claimed",
+              "withdrawn",
+              "unavailable"
+            ]
+          },
+          "paper_series_join": { "type": "string", "minLength": 5 }
+        }
+      }
     },
-    "source_notes": {
-      "type": "string",
-      "minLength": 5
+    "signoff": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["reviewer", "reviewed_at", "notes"],
+      "properties": {
+        "reviewer": { "type": "string", "minLength": 2 },
+        "reviewed_at": { "type": "string", "minLength": 10 },
+        "notes": { "type": "string", "minLength": 10 },
+        "pr_url": { "type": "string" }
+      }
     },
     "items": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": [
-          "draft_id",
-          "verification_status",
-          "exam",
-          "stage",
-          "paper",
-          "stem",
-          "options",
-          "key_authority",
-          "claimed_key"
-        ],
         "additionalProperties": false,
+        "required": [
+          "canonical_id",
+          "question_number",
+          "official_booklet_series",
+          "official_question_number",
+          "verification_status",
+          "key_receipt",
+          "explanation"
+        ],
         "properties": {
-          "draft_id": {
-            "type": "string",
-            "minLength": 3
-          },
-          "verification_status": {
-            "const": "needs_human_key_check"
-          },
-          "exam": {
-            "const": "UPSC_CSE"
-          },
-          "stage": {
-            "enum": ["Prelims", "Mains"]
-          },
-          "year": {
-            "type": ["integer", "null"],
-            "minimum": 1990,
-            "maximum": 2100
-          },
-          "paper": {
-            "enum": ["GS-1", "GS-2", "GS-M1", "GS-M2", "GS-M3", "GS-M4", "Essay"]
-          },
-          "booklet_series": {
+          "canonical_id": { "type": "string", "minLength": 1 },
+          "question_number": { "type": "integer", "minimum": 1 },
+          "official_booklet_series": {
             "type": ["string", "null"],
             "enum": ["A", "B", "C", "D", null]
           },
-          "question_number": {
+          "official_question_number": {
             "type": ["integer", "null"],
             "minimum": 1
           },
-          "stem": {
+          "verification_status": {
             "type": "string",
-            "minLength": 10
+            "enum": ["needs_human_key_check", "verified_human_signoff", "rejected"],
+            "default": "needs_human_key_check"
           },
-          "options": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "required": ["key", "text"],
-              "properties": {
-                "key": { "enum": ["a", "b", "c", "d"] },
-                "text": { "type": "string", "minLength": 1 }
+          "key_receipt": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["authority", "key"],
+            "properties": {
+              "authority": {
+                "type": "string",
+                "enum": [
+                  "official-final",
+                  "official-provisional",
+                  "secondary-claimed",
+                  "disputed",
+                  "withdrawn",
+                  "unavailable"
+                ]
+              },
+              "key": {
+                "type": ["string", "null"],
+                "enum": ["a", "b", "c", "d", null]
+              },
+              "accepted_keys": {
+                "type": ["array", "null"],
+                "items": { "type": "string", "enum": ["a", "b", "c", "d"] }
+              },
+              "source_ref_sha256": {
+                "type": ["string", "null"],
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "paper_series_join": {
+                "type": ["string", "null"]
               }
             }
           },
-          "key_authority": {
-            "enum": ["unavailable", "secondary-claimed", "official-provisional", "disputed", "not-applicable"],
-            "description": "Staged items cannot assert 'official-final'; promotion requires human key verification."
-          },
-          "claimed_key": {
-            "type": ["string", "null"],
-            "enum": ["a", "b", "c", "d", null]
-          },
-          "source_url": {
-            "type": ["string", "null"]
-          },
-          "examiner_psyche_notes": {
-            "type": ["string", "null"]
+          "explanation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "provenance",
+              "review_state",
+              "text",
+              "distractor_explanations"
+            ],
+            "properties": {
+              "provenance": {
+                "type": "string",
+                "enum": ["editorial", "model-authored", "none"]
+              },
+              "review_state": {
+                "type": "string",
+                "enum": ["unreviewed", "pending", "approved", "rejected", "unresolved"]
+              },
+              "reviewed_at": { "type": ["string", "null"] },
+              "text": { "type": ["string", "null"] },
+              "distractor_explanations": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "a": { "type": ["string", "null"] },
+                  "b": { "type": ["string", "null"] },
+                  "c": { "type": ["string", "null"] },
+                  "d": { "type": ["string", "null"] }
+                }
+              },
+              "source_refs": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            }
           }
         }
       }

@@ -358,3 +358,72 @@ html:has(.exam-hall) {
     animation: none;
   }
 }
+
+/* ── Print: the light theme's ink and gold, on white paper ── */
+@page {
+  size: A4;
+  margin: 14mm 16mm;
+}
+
+@media print {
+  :root {
+    --surface: #f9f5ee;
+    --surface-elevated: #f5f0e8;
+    --surface-shell: #ffffff;
+    --bg-base: #ffffff;
+    --bg-surface: #f9f5ee;
+    --bg-elevated: #f5f0e8;
+    --bg-overlay: transparent;
+    --text-primary: #1a2130;
+    --text-secondary: #3a4252;
+    --text-muted: #5b6474;
+    --text-accent: #6f5418;
+    --text-accent-muted: #6f5418;
+    --accent: #6f5418;
+    --accent-foreground: #ffffff;
+    --border: rgba(26, 33, 48, 0.14);
+    --border-subtle: rgba(26, 33, 48, 0.14);
+    --border-hover: rgba(26, 33, 48, 0.3);
+    --border-active: rgba(26, 33, 48, 0.3);
+    --success: #047857;
+    --warning: #92500a;
+    --danger: #b91c1c;
+    --color-ink: #1a2130;
+    --color-ink-2: #3a4252;
+    --color-ink-3: #5b6474;
+    --color-gold: #6f5418;
+    --color-on-gold: #ffffff;
+    --color-canvas: #ffffff;
+    --color-well: #ffffff;
+    --color-panel: #f9f5ee;
+    --color-raised: #f5f0e8;
+    --color-good: #047857;
+    --color-bad: #b91c1c;
+    --color-warn: #92500a;
+    --color-line: rgba(26, 33, 48, 0.14);
+    --color-line-strong: rgba(26, 33, 48, 0.3);
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #1a2130 !important;
+    color-scheme: light !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  body.tark-printing-sheet > *:not(.tark-print-sheet) {
+    display: none !important;
+  }
+
+  body.tark-brief-open:not(.tark-printing-sheet) > #root,
+  body:has(.brief-backdrop):not(.tark-printing-sheet) > #root {
+    display: none !important;
+  }
+}

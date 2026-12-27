@@ -2,8 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeSanitize from 'rehype-sanitize';
-import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, Flag, LayoutGrid, Loader2 } from 'lucide-react';
-import { Badge, Button, Dialog, IconButton, Skeleton } from '../ui';
+import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, CircleAlert, Flag, LayoutGrid, Loader2, LogIn, RotateCcw, WifiOff } from 'lucide-react';
+import { Badge, Button, Dialog, IconButton, Notice, Skeleton } from '../ui';
 import { ConceptInsightRenderer } from '../shared/ConceptInsightRenderer';
 import { AnswerOption } from './AnswerOption';
 import { QuestionNavigator } from './QuestionNavigator';
@@ -11,10 +11,55 @@ import type { useArenaSession, PacingMode } from './useArenaSession';
 import { EXAMINER_OPERATORS } from '../../types';
 
 function clockText(seconds: number) {
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  const hrs = Math.floor(seconds / 3600);
+  const mins = Math.floor((seconds % 3600) / 60);
+  const secs = seconds % 60;
+  if (hrs > 0) {
+    return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+  return `${mins}:${String(secs).padStart(2, '0')}`;
 }
 
-function DrillClock({ pacingMode, locked, timedOut, timeLeft, timeSpent, total }: { pacingMode: PacingMode; locked: boolean; timedOut: boolean; timeLeft: number; timeSpent: number; total: number }) {
+function DrillClock({
+  pacingMode,
+  locked,
+  timedOut,
+  paused,
+  timeLeft,
+  timeSpent,
+  total,
+  paperTimeLeft,
+  paperTotalSeconds,
+}: {
+  pacingMode: PacingMode;
+  locked: boolean;
+  timedOut: boolean;
+  paused: boolean;
+  timeLeft: number;
+  timeSpent: number;
+  total: number;
+  paperTimeLeft?: number | null;
+  paperTotalSeconds?: number | null;
+}) {
+  if (paperTimeLeft !== null && paperTimeLeft !== undefined) {
+    const paperTotal = paperTotalSeconds || Math.max(paperTimeLeft, 1);
+    const urgent = !paused && paperTimeLeft <= 300;
+    const low = !paused && paperTimeLeft <= paperTotal * 0.2;
+    return (
+      <span className="flex items-center gap-3">
+        {paused && <span className="hidden sm:block"><Badge tone="warn">Paused</Badge></span>}
+        <span className="hidden h-1 w-24 overflow-hidden rounded-full bg-raised sm:block">
+          <span
+            className={`block h-full origin-left rounded-full transition-transform duration-1000 ease-linear motion-reduce:transition-none ${urgent ? 'bg-bad' : low ? 'bg-warn' : 'bg-gold'}`}
+            style={{ transform: `scaleX(${Math.max(0, Math.min(1, paperTimeLeft / paperTotal))})` }}
+          />
+        </span>
+        <span className={`text-lg font-semibold leading-none tabular-nums ${paused ? 'text-warn' : urgent ? 'text-bad' : low ? 'text-warn' : 'text-ink'}`} role="timer" aria-label={paused ? `Paused at ${clockText(paperTimeLeft)}` : undefined}>
+          {clockText(paperTimeLeft)}
+        </span>
+      </span>
+    );
+  }
   if (pacingMode === 'untimed' || locked) {
     return (
       <span className="text-sm text-ink-3">
@@ -22,17 +67,18 @@ function DrillClock({ pacingMode, locked, timedOut, timeLeft, timeSpent, total }
       </span>
     );
   }
-  const urgent = timeLeft <= 5;
-  const low = timeLeft <= total * 0.2;
+  const urgent = !paused && timeLeft <= 5;
+  const low = !paused && timeLeft <= total * 0.2;
   return (
     <span className="flex items-center gap-3">
+      {paused && <span className="hidden sm:block"><Badge tone="warn">Paused</Badge></span>}
       <span className="hidden h-1 w-24 overflow-hidden rounded-full bg-raised sm:block">
         <span
           className={`block h-full origin-left rounded-full transition-transform duration-1000 ease-linear motion-reduce:transition-none ${urgent ? 'bg-bad' : low ? 'bg-warn' : 'bg-gold'}`}
           style={{ transform: `scaleX(${Math.max(0, Math.min(1, timeLeft / total))})` }}
         />
       </span>
-      <span className={`text-lg font-semibold leading-none tabular-nums ${urgent ? 'text-bad' : low ? 'text-warn' : 'text-ink'}`} role="timer">
+      <span className={`text-lg font-semibold leading-none tabular-nums ${paused ? 'text-warn' : urgent ? 'text-bad' : low ? 'text-warn' : 'text-ink'}`} role="timer" aria-label={paused ? `Paused at ${clockText(timeLeft)}` : undefined}>
         {clockText(timeLeft)}
       </span>
       <span className="sr-only" aria-live="polite">{urgent && timeLeft === 5 ? '5 seconds left' : ''}</span>
@@ -49,7 +95,15 @@ function Shortcut({ keys, children }: { keys: string; children: React.ReactNode 
   );
 }
 
-export function DrillScreen({ session, title }: { session: ReturnType<typeof useArenaSession>; title: string }) {
+export function DrillScreen({
+  session,
+  title,
+  onRequestLogin,
+}: {
+  session: ReturnType<typeof useArenaSession>;
+  title: string;
+  onRequestLogin?: () => void;
+}) {
   const [showAll, setShowAll] = useState(false);
   const [confirmFinish, setConfirmFinish] = useState(false);
 
@@ -75,7 +129,9 @@ export function DrillScreen({ session, title }: { session: ReturnType<typeof use
   const marked = !!session.markedForReviewMap[id];
 
   const explanation = session.explanationCache[id] || question.ai_insights;
+  const explanationError = session.explanationErrorMap[id];
   const loadingExplanation = !!session.loadingExplanationMap[id] && !explanation;
+  const authRequiredForGrading = !!session.explanationAuthRequiredMap[id] && !correct;
   const saved = session.savedInsightIds.has(String(id));
   const saving = !!session.bookmarkToggling[String(id)];
   const operator = question.primary_operator ? EXAMINER_OPERATORS[question.primary_operator] : null;
@@ -124,9 +180,12 @@ export function DrillScreen({ session, title }: { session: ReturnType<typeof use
               pacingMode={session.pacingMode}
               locked={locked}
               timedOut={timedOut}
+              paused={session.timerPaused}
               timeLeft={session.timeLeftMap[id] ?? session.defaultTimeForQuestion}
               timeSpent={session.timeSpentMap[id] || 0}
               total={session.defaultTimeForQuestion}
+              paperTimeLeft={session.paperTimeLeft}
+              paperTotalSeconds={session.paperTotalSeconds}
             />
             <IconButton label="All questions" icon={LayoutGrid} onClick={() => setShowAll(true)} className="lg:hidden" />
             <Button size="sm" variant="quiet" onClick={() => session.setShowAbandonModal(true)}>Leave</Button>
@@ -137,13 +196,49 @@ export function DrillScreen({ session, title }: { session: ReturnType<typeof use
         </div>
       </div>
 
+      {session.submitError ? (
+        <Notice tone="bad" icon={CircleAlert} role="alert" className="mt-4">
+          <p className="font-medium text-ink">Your test hasn&apos;t been sent yet</p>
+          <p className="mt-0.5">
+            {session.submitError.message}
+            {session.answersKeptOnDevice ? ' Your answers are saved on this device.' : ' Stay on this page to keep your answers.'}
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {session.submitError.kind === 'auth' && session.answersKeptOnDevice && onRequestLogin && (
+              <Button size="sm" variant="primary" icon={LogIn} onClick={onRequestLogin}>Sign in</Button>
+            )}
+            <Button size="sm" variant={session.submitError.kind === 'auth' ? 'secondary' : 'primary'} icon={RotateCcw} onClick={session.finishTest}>Send again</Button>
+            {session.canPreviewLocally && <Button size="sm" onClick={session.viewLocalPreview}>View local preview</Button>}
+            <Button size="sm" variant="quiet" onClick={session.dismissSubmitError}>Back to the questions</Button>
+          </div>
+        </Notice>
+      ) : session.pendingSubmitReady ? (
+        <Notice tone="gold" role="status" className="mt-4">
+          <p className="font-medium text-ink">Your answers are still here</p>
+          <p className="mt-0.5">This test was finished but never sent. Send it now to get your marks.</p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <Button size="sm" variant="primary" onClick={session.finishTest}>Send my answers</Button>
+            <Button size="sm" variant="quiet" onClick={session.dismissSubmitError}>Back to the questions</Button>
+          </div>
+        </Notice>
+      ) : session.isOffline ? (
+        <Notice tone="warn" icon={WifiOff} role="status" className="mt-4">
+          You are offline, so the clock has stopped. It starts again when you are back online.
+        </Notice>
+      ) : null}
+
       <div className="grid items-start gap-12 pt-6 md:pt-8 lg:grid-cols-[minmax(0,1fr)_15.5rem]">
         <div className="min-w-0 max-w-3xl">
           <article key={id} className="page-enter">
-            <p className="text-ui text-ink-3">
-              <span className="hidden font-medium text-ink-2 lg:inline">Question {index + 1} of {total}. </span>
-              {[question.subject_category, question.exam_origin_tag].filter(Boolean).join(', ')}
-            </p>
+            <div className="flex flex-wrap items-center gap-2 text-ui text-ink-3">
+              <p>
+                <span className="hidden font-medium text-ink-2 lg:inline">Question {index + 1} of {total}. </span>
+                {[question.subject_category, question.exam_origin_tag].filter(Boolean).join(', ')}
+              </p>
+              {question.source_kind === 'article_mcq' && (
+                <Badge tone="gold" data-testid="article-mcq-badge">From this brief</Badge>
+              )}
+            </div>
             <div className="prose prose-invert mt-3 max-w-none font-serif text-xl leading-relaxed text-ink prose-p:my-3 prose-p:text-ink prose-li:text-ink">
               <Markdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]}>{question.question_text}</Markdown>
             </div>
@@ -204,7 +299,30 @@ export function DrillScreen({ session, title }: { session: ReturnType<typeof use
                   {question.statutory_anchor && <Badge>{question.statutory_anchor}</Badge>}
                 </div>
               )}
-              {loadingExplanation && !question.conceptual_explanation ? (
+              {authRequiredForGrading ? (
+                <div className="space-y-4">
+                  <Notice role="status">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <p>Sign in to see the answer and its explanation as you go.</p>
+                      {onRequestLogin && <Button size="sm" variant="primary" onClick={onRequestLogin}>Sign in</Button>}
+                    </div>
+                  </Notice>
+                  {question.conceptual_explanation && <ConceptInsightRenderer content={undefined} fallbackText={question.conceptual_explanation} showBadges />}
+                </div>
+              ) : explanationError && !explanation ? (
+                <div className="space-y-4">
+                  {question.conceptual_explanation && <ConceptInsightRenderer content={undefined} fallbackText={question.conceptual_explanation} showBadges />}
+                  <Notice tone="bad" icon={CircleAlert} role="alert">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p className="font-medium text-ink">Couldn&apos;t load the explanation</p>
+                        <p className="mt-0.5 text-ui text-ink-3">{explanationError}</p>
+                      </div>
+                      <Button size="sm" icon={RotateCcw} onClick={() => session.retryExplanation(id)}>Retry</Button>
+                    </div>
+                  </Notice>
+                </div>
+              ) : loadingExplanation && !question.conceptual_explanation ? (
                 <div className="space-y-2.5" role="status">
                   <span className="sr-only">Loading the explanation</span>
                   <Skeleton className="h-4 w-full" />

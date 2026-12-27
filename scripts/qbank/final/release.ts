@@ -269,7 +269,7 @@ export function formatReleaseMarkdown(
     for (const [slug, row] of Object.entries(reconcileReport.per_slug) as any) {
       if (row.rate != null) {
         const pct = (row.rate * 100).toFixed(2);
-        lines.push(`| ${slug} | ${pct}% | ${row.agree}/${row.n} | ${row.aligned ? 'Yes (Series A)' : 'No (Unresolved)'} |`);
+        lines.push(`| ${slug} | ${pct}% | ${row.agree}/${row.n} | ${row.aligned ? `Yes (Series ${row.series || 'A'})` : 'No (Unresolved)'} |`);
       }
     }
   }

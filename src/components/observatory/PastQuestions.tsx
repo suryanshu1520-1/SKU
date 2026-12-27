@@ -31,6 +31,8 @@ const RANGES = [
   ['2011-2025', '2011 to 2025'], ['2020-2025', '2020 to 2025'], ['2015-2019', '2015 to 2019'], ['2011-2014', '2011 to 2014'], ['All', 'Every year since 2000'],
 ];
 const YEARS = Array.from({ length: 15 }, (_, i) => String(2025 - i));
+/** Years with no cleaned questions to sit, so the practise buttons stay away. */
+const READ_ONLY_YEARS = ['2025', '2024', '2020'];
 const FORMATS = [
   ['All', 'All types'], ['Direct', 'One fact'], ['Pair-Matching', 'How many are correct'], ['Multi-Statement', 'Statements 1 and 2'], ['Assumption', 'CSAT assumption'],
 ];
@@ -61,7 +63,15 @@ function matches(question: PastQuestion, search: string, subject: string, range:
     && (!search || text.includes(search.toLowerCase()));
 }
 
-export default function PastQuestions({ onPractice }: { onPractice?: (subject: string) => void }) {
+export interface ObservatoryPracticeFilter {
+  subject: string;
+  range?: string;
+  format?: string;
+  search?: string;
+  count?: number;
+}
+
+export default function PastQuestions({ onPractice }: { onPractice?: (request: ObservatoryPracticeFilter) => void }) {
   const [search, setSearch] = useState('');
   const [subject, setSubject] = useState('All');
   const [range, setRange] = useState('2011-2025');
@@ -220,6 +230,23 @@ export default function PastQuestions({ onPractice }: { onPractice?: (subject: s
             </span>
           )}
         </p>
+        {onPractice && !READ_ONLY_YEARS.includes(range) && !loading && !onlySaved && (result?.total ?? 0) > 0 && (
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() =>
+              onPractice({
+                subject,
+                range,
+                format,
+                search: search.trim() || undefined,
+                count: Math.min(10, result?.total ?? 10),
+              })
+            }
+          >
+            Practise these
+          </Button>
+        )}
       </div>
 
       {offline && !loading && <Notice tone="warn" className="mt-4">The question bank is not answering, so this is a small sample. Try again in a minute.</Notice>}
@@ -284,7 +311,23 @@ export default function PastQuestions({ onPractice }: { onPractice?: (subject: s
                         <p className={`text-sm font-semibold ${answer === key ? 'text-good' : 'text-bad'}`}>{answer === key ? 'Right.' : `Not this one. The answer is ${key}.`}</p>
                       )}
                       {question.trapAnalysis && <p className="mt-1 max-w-[70ch] whitespace-pre-line text-base leading-relaxed text-ink-2">{question.trapAnalysis}</p>}
-                      {onPractice && <Button size="sm" className="mt-3" onClick={() => onPractice(question.subject)}>Practise 10 like this</Button>}
+                      {onPractice && !READ_ONLY_YEARS.includes(range) && (
+                        <Button
+                          size="sm"
+                          className="mt-3"
+                          onClick={() =>
+                            onPractice({
+                              subject: subject !== 'All' ? subject : question.subject,
+                              range,
+                              format,
+                              search: search.trim() || undefined,
+                              count: 10,
+                            })
+                          }
+                        >
+                          Practise 10 like this
+                        </Button>
+                      )}
                     </div>
                   )}
                 </Panel>

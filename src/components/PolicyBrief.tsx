@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowUpRight, Bookmark, ChevronDown, ExternalLink, Link2, ShieldCheck, X } from 'lucide-react';
+import { ArrowUpRight, Bookmark, CheckCircle2, ChevronDown, ExternalLink, Link2, Printer, ShieldCheck, X } from 'lucide-react';
 import { type CurrentAffairsItem, type ParsedSyllabusTag } from './CurrentAffairs';
+import { recordArticleQuizCompletion, type ArticleQuizCompletion } from '../lib/quiz-progress';
+import type { BriefPracticeRequest } from '../lib/practice-launch';
 import { PolicyStory } from './policy-story/PolicyStory';
 import { policyFileFor } from '../lib/policy-files';
 import { EXAMINER_OPERATORS } from '../types';
@@ -12,6 +14,20 @@ import { ContestedCard, SourceAnchor } from './TrustUI';
 import { TheHinduLogo, PibLogo } from './SourceLogos';
 import { getCanonicalArticleUrl } from '../lib/seo';
 import { getArticleNodalSwapRisk, getStoredVulnerabilityIndex } from '../lib/vulnerabilityIndex';
+import {
+  PRINTING_BODY_CLASS,
+  PrintSheet,
+  formatFilenameDate,
+  formatPrintDate,
+  formatPrintFilename,
+  usePrintSheet,
+} from './print';
+import { BriefPrintContent } from './print/BriefPrintContent';
+import { supabase } from '../lib/supabase';
+import { fetchWithAuth } from '../lib/api';
+import { fetchArticleMcq, gradeBriefMcq, type BriefMcq, type BriefMcqMarking } from '../lib/brief-mcq';
+import { AnswerOption } from './arena/AnswerOption';
+import { ConceptInsightRenderer } from './shared';
 import './PolicyBrief.css';
 
 interface PolicyBriefProps {
@@ -19,12 +35,14 @@ interface PolicyBriefProps {
   syllabusTags: ParsedSyllabusTag[];
   saved: boolean;
   saving: boolean;
+  practiced?: ArticleQuizCompletion | null;
   onClose: () => void;
   onSave: () => void;
   onShare: () => void;
-  onPractice?: () => void;
+  onPractice?: (request: BriefPracticeRequest) => void;
   onLaunchConveyor?: () => void;
   onInspectGrounding: () => void;
+  onRequestLogin?: () => void;
 }
 
 const allSections = [
@@ -32,9 +50,12 @@ const allSections = [
   { id: 'story', label: 'Story so far' },
   { id: 'analysis', label: 'Mains analysis' },
   { id: 'connections', label: 'Connections' },
+  { id: 'practice', label: 'Practice' },
   { id: 'evidence', label: 'Evidence' },
 ] as const;
 type SectionId = typeof allSections[number]['id'];
+
+const letterOf = (index: number) => String.fromCharCode(65 + index);
 
 function NoteSection({ id, title, children }: { id: SectionId; title: string; children: ReactNode }) {
   return (
@@ -49,9 +70,12 @@ function Note({ title, children }: { title: string; children: ReactNode }) {
   return <div className="brief-note"><h4>{title}</h4>{children}</div>;
 }
 
-export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose, onSave, onShare, onPractice, onLaunchConveyor, onInspectGrounding }: PolicyBriefProps) {
+export default function PolicyBrief({ item, syllabusTags, saved, saving, practiced, onClose, onSave, onShare, onPractice, onLaunchConveyor, onInspectGrounding, onRequestLogin }: PolicyBriefProps) {
   const summary = item.summary;
   const classification = classifyArticle(item);
+  const hasArticleQuiz = Boolean(summary?.has_quiz);
+  const primaryNodeId = classification.primary?.nodeId || item.node_id || 'CURRENT_AFFAIRS';
+  const primaryTopicLabel = classification.primary?.topic;
   const reducedMotion = useReducedMotion();
   const dialogRef = useRef<HTMLDivElement>(null);
   const readerRef = useRef<HTMLDivElement>(null);
@@ -60,12 +84,23 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
   const closeCallback = useRef(onClose);
   closeCallback.current = onClose;
   const [activeSection, setActiveSection] = useState<SectionId>('revision');
+  const { isPrinting, triggerPrint } = usePrintSheet();
+  const [mcq, setMcq] = useState<BriefMcq | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [struck, setStruck] = useState<Set<string>>(new Set());
+  const [marking, setMarking] = useState<BriefMcqMarking | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [gradeError, setGradeError] = useState<'auth' | 'network' | null>(null);
   const canonicalUrl = getCanonicalArticleUrl(item);
   const examInsights = resolveArticleExamInsights(item);
   const historicalTwin = item.historical_twin;
   const nodalRisk = getArticleNodalSwapRisk(item, getStoredVulnerabilityIndex());
   const policyFile = policyFileFor(item);
-  const sections = allSections.filter(section => section.id !== 'story' || policyFile);
+  const sections = allSections.filter(section => {
+    if (section.id === 'story') return Boolean(policyFile);
+    if (section.id === 'practice') return Boolean(mcq);
+    return true;
+  });
   const syllabusPapers = Array.from(new Set(syllabusTags.map(tag => tag.paper)));
   const singleSyllabusTopic = syllabusTags.length === 1 ? `${syllabusTags[0].paper}, ${syllabusTags[0].topic}` : '';
   const syllabusOverview = singleSyllabusTopic && singleSyllabusTopic.length <= 48
@@ -83,7 +118,30 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    document.body.classList.add('tark-brief-open');
     closeRef.current?.focus({ preventScroll: true });
+
+    let autoOpenedDetails: HTMLDetailsElement[] = [];
+    const handleBeforePrint = () => {
+      if (document.body.classList.contains(PRINTING_BODY_CLASS)) return;
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      autoOpenedDetails = [];
+      dialog.querySelectorAll<HTMLDetailsElement>('details.brief-disclosure').forEach((el) => {
+        if (!el.open) {
+          el.open = true;
+          autoOpenedDetails.push(el);
+        }
+      });
+    };
+    const handleAfterPrint = () => {
+      for (const el of autoOpenedDetails) {
+        el.open = false;
+      }
+      autoOpenedDetails = [];
+    };
+    window.addEventListener('beforeprint', handleBeforePrint);
+    window.addEventListener('afterprint', handleAfterPrint);
 
     const handleKey = (event: KeyboardEvent) => {
       const dialog = dialogRef.current;
@@ -110,10 +168,50 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
     document.addEventListener('keydown', handleKey);
     return () => {
       document.body.style.overflow = previousOverflow;
+      document.body.classList.remove('tark-brief-open');
+      window.removeEventListener('beforeprint', handleBeforePrint);
+      window.removeEventListener('afterprint', handleAfterPrint);
       document.removeEventListener('keydown', handleKey);
       if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
     };
   }, []);
+
+  useEffect(() => {
+    setMcq(null);
+    setPicked(null);
+    setStruck(new Set());
+    setMarking(null);
+    setChecking(false);
+    setGradeError(null);
+    if (!summary?.has_quiz) return;
+    let alive = true;
+    void fetchArticleMcq(supabase, { url: item.url, headline: item.headline }).then(found => {
+      if (alive && found) setMcq(found);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [item.url, item.headline, summary?.has_quiz]);
+
+  const verifyAnswer = async (mcqId: string, answer: string) => {
+    setChecking(true);
+    setGradeError(null);
+    const result = await gradeBriefMcq(mcqId, fetchWithAuth);
+    if (result.ok) {
+      setMarking(result.marking);
+      const right = result.marking.correct_option === answer;
+      recordArticleQuizCompletion({ affairUrl: item.url, questionId: `ca_${mcqId}`, correct: right ? 1 : 0, total: 1, articleCorrect: right });
+    } else if ('reason' in result) {
+      setGradeError(result.reason);
+    }
+    setChecking(false);
+  };
+
+  const chooseOption = (key: string) => {
+    if (picked || !mcq) return;
+    setPicked(key);
+    void verifyAnswer(mcq.id, key);
+  };
 
   // With five sections the row is wider than a phone, so keep the current one in sight.
   useEffect(() => {
@@ -132,7 +230,9 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
       const element = reader.querySelector(`#brief-${section.id}`);
       if (element && element.getBoundingClientRect().top <= threshold) current = section.id;
     }
-    if (reader.scrollTop + reader.clientHeight >= reader.scrollHeight - 2) current = 'evidence';
+    if (reader.scrollTop + reader.clientHeight >= reader.scrollHeight - 2) {
+      current = sections[sections.length - 1]?.id || 'evidence';
+    }
     setActiveSection(current);
   };
 
@@ -147,32 +247,52 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
     setActiveSection(id);
   };
 
-  return createPortal(
-    <motion.div
-      className="brief-backdrop"
-      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-      onClick={event => { if (event.target === event.currentTarget) onClose(); }}
-    >
-      <motion.div
-        ref={dialogRef}
-        role="dialog" aria-modal="true" aria-labelledby="brief-title"
-        className="policy-brief"
-        initial={reducedMotion ? { opacity: 0 } : { x: '100%' }}
-        animate={{ x: 0, opacity: 1 }}
-        exit={reducedMotion ? { opacity: 0 } : { x: '100%' }}
-        transition={{ type: 'spring', stiffness: 320, damping: 36 }}
-      >
-        <div className="brief-toolbar">
-          <span className="brief-toolbar-title">Brief</span>
-          <div className="brief-toolbar-actions">
-            <button type="button" className="brief-action" onClick={onShare}>
-              <Link2 size={16} aria-hidden="true" /><span>Copy link</span>
-            </button>
-            <button ref={closeRef} type="button" className="brief-icon-action" onClick={onClose} aria-label="Close brief">
-              <X size={20} aria-hidden="true" />
-            </button>
-          </div>
-        </div>
+  const handleExportPdf = () => {
+    const dateSlug = formatFilenameDate(validDate);
+    const filename = formatPrintFilename(['Tark Brief', item.headline, dateSlug]);
+    triggerPrint(filename);
+  };
+
+  const printSubtitle = [item.source, articleIssuerLabel(item), formatPrintDate(validDate)]
+    .filter(Boolean)
+    .join(' · ');
+  const printMeta = [
+    summary?.prelims_relevance ? `Prelims: ${summary.prelims_relevance}` : null,
+    summary?.mains_relevance ? `Mains: ${summary.mains_relevance}` : null,
+    classification.primary ? `${classification.primary.paper} · ${classification.primary.topic}` : null,
+  ];
+
+  return (
+    <>
+      {createPortal(
+        <motion.div
+          className="brief-backdrop"
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+          onClick={event => { if (event.target === event.currentTarget) onClose(); }}
+        >
+          <motion.div
+            ref={dialogRef}
+            role="dialog" aria-modal="true" aria-labelledby="brief-title"
+            className="policy-brief"
+            initial={reducedMotion ? { opacity: 0 } : { x: '100%' }}
+            animate={{ x: 0, opacity: 1 }}
+            exit={reducedMotion ? { opacity: 0 } : { x: '100%' }}
+            transition={{ type: 'spring', stiffness: 320, damping: 36 }}
+          >
+            <div className="brief-toolbar">
+              <span className="brief-toolbar-title">Brief</span>
+              <div className="brief-toolbar-actions">
+                <button type="button" className="brief-action" onClick={handleExportPdf} title="Print or save as PDF">
+                  <Printer size={16} aria-hidden="true" /><span>Export PDF</span>
+                </button>
+                <button type="button" className="brief-action" onClick={onShare}>
+                  <Link2 size={16} aria-hidden="true" /><span>Copy link</span>
+                </button>
+                <button ref={closeRef} type="button" className="brief-icon-action" onClick={onClose} aria-label="Close brief">
+                  <X size={20} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
 
         <div ref={readerRef} className="brief-reader" onScroll={updateActiveSection}>
           <header className="brief-header">
@@ -194,6 +314,17 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
                 {summary.prelims_relevance && <div><dt>Prelims</dt><dd>{summary.prelims_relevance.toLowerCase()}</dd></div>}
                 {summary.mains_relevance && <div><dt>Mains</dt><dd>{summary.mains_relevance.toLowerCase()}</dd></div>}
               </dl>}
+              {hasArticleQuiz && (
+                <span className="brief-quiz-badge" data-testid="brief-quiz-ready-badge">
+                  <span>Question on this story</span>
+                </span>
+              )}
+              {practiced && (
+                <span className="brief-practiced-badge" data-testid="brief-practiced-badge">
+                  <CheckCircle2 size={13} strokeWidth={1.8} aria-hidden="true" />
+                  <span>Practised{practiced.total > 0 ? ` · ${practiced.correct}/${practiced.total}` : ''}</span>
+                </span>
+              )}
               <button type="button" className="brief-evidence-access" onClick={onInspectGrounding}>
                 <ShieldCheck size={15} strokeWidth={1.6} aria-hidden="true" />
                 <span>How this was checked</span>
@@ -323,6 +454,71 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
               </div>}
             </NoteSection>
 
+            {mcq && (
+              <NoteSection id="practice" title="Practice">
+                <p className="brief-section-context">Check your Prelims recall on this brief.</p>
+                <div className="brief-mcq">
+                  <p id="brief-mcq-question" className="brief-mcq-question">{mcq.question}</p>
+                  <div role="radiogroup" aria-labelledby="brief-mcq-question" className="brief-mcq-options">
+                    {mcq.options.map((option, index) => {
+                      const key = letterOf(index);
+                      return (
+                        <AnswerOption
+                          key={key}
+                          optionKey={key}
+                          optionVal={option}
+                          isSelected={picked === key}
+                          isQuestionLocked={picked !== null}
+                          isOptionCorrect={marking?.correct_option ? marking.correct_option === key : undefined}
+                          isStruck={struck.has(key)}
+                          onSelect={chooseOption}
+                          onToggleStrike={id => setStruck(prev => {
+                            const next = new Set(prev);
+                            if (next.has(id)) next.delete(id);
+                            else next.add(id);
+                            return next;
+                          })}
+                        />
+                      );
+                    })}
+                  </div>
+                  {picked && (
+                    <div className="brief-mcq-feedback" role="status" aria-live="polite">
+                      {checking ? (
+                        <p className="brief-mcq-status">Checking your answer…</p>
+                      ) : marking ? (
+                        <>
+                          <p className={`brief-mcq-verdict ${marking.correct_option === picked ? 'is-right' : 'is-wrong'}`}>
+                            {marking.correct_option === picked
+                              ? 'Right.'
+                              : `Not this one. The answer is ${marking.correct_option}.`}
+                          </p>
+                          {marking.explanation && (
+                            <div className="brief-mcq-explanation">
+                              <ConceptInsightRenderer content={marking.explanation} showBadges={false} />
+                            </div>
+                          )}
+                        </>
+                      ) : gradeError ? (
+                        <div className="brief-mcq-error">
+                          <p className="brief-mcq-status">
+                            {gradeError === 'auth'
+                              ? 'Sign in to check your answer and see the explanation.'
+                              : 'We could not check your answer right now. Check your connection and try again.'}
+                          </p>
+                          {gradeError === 'auth' && onRequestLogin ? (
+                            <button type="button" className="brief-mcq-retry" onClick={onRequestLogin}>Sign in</button>
+                          ) : (
+                            <button type="button" className="brief-mcq-retry" onClick={() => void verifyAnswer(mcq.id, picked)}>Try again</button>
+                          )}
+                        </div>
+                      ) : null}
+                    </div>
+                  )}
+                </div>
+              </NoteSection>
+            )}
+
             <NoteSection id="evidence" title="Evidence">
               <div className="brief-evidence-intro">
                 <p className="brief-section-context">Each line, with the sentence it came from.</p>
@@ -359,16 +555,39 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
             {saving ? 'Saving…' : saved ? 'Saved' : 'Save'}
           </button>
           <div className="brief-practice-actions">
-            {onPractice && <button type="button" className={`brief-practice${onLaunchConveyor ? ' brief-practice--secondary' : ''}`} onClick={onPractice}>
-              Practise this topic
+            {onPractice && <button
+              type="button"
+              className="brief-practice"
+              onClick={() => onPractice({
+                affair_url: item.url,
+                headline: item.headline,
+                has_quiz: hasArticleQuiz,
+                nodeId: primaryNodeId,
+                topicLabel: primaryTopicLabel,
+                edition_date: summary?.edition_date,
+              })}
+            >
+              {hasArticleQuiz ? 'Practise this brief' : 'Practise this topic'}
             </button>}
-            {onLaunchConveyor && <button type="button" className="brief-practice" title="Correct answer: +2 marks. Incorrect answer: −0.66 marks." onClick={onLaunchConveyor}>
-              Eight-minute trap drill
+            {onLaunchConveyor && <button type="button" className={`brief-practice${onPractice ? ' brief-practice--secondary' : ''}`} title="Eight questions, 60 seconds each. Right answer: +2 marks. Wrong answer: −0.66 marks." onClick={onLaunchConveyor}>
+              {hasArticleQuiz ? 'Trap drill on this brief' : 'Today’s 8-minute drill'}
             </button>}
           </div>
         </footer>
-      </motion.div>
-    </motion.div>,
-    document.body,
+          </motion.div>
+        </motion.div>,
+        document.body,
+      )}
+      <PrintSheet
+        active={isPrinting}
+        kind="Brief"
+        title={item.headline}
+        subtitle={printSubtitle}
+        meta={printMeta}
+        footerNote={canonicalUrl}
+      >
+        <BriefPrintContent item={item} syllabusTags={syllabusTags} />
+      </PrintSheet>
+    </>
   );
 }
