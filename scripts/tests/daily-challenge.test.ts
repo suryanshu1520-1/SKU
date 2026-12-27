@@ -291,7 +291,7 @@ test("DailyChallenge removes hardcoded 2023 demo items and PolicyBrief prioritiz
   assert.doesNotMatch(dailySource, /National Green Hydrogen Mission/);
   assert.doesNotMatch(dailySource, /Offshore Areas Mineral/);
   assert.doesNotMatch(dailySource, /Delimitation Commission/);
-  assert.match(dailySource, /\/api\/questions\?mode=daily/);
+  assert.match(dailySource, /dailyChallengeUrl\(brief\)/);
   assert.match(dailySource, /\/api\/daily-challenge\/check/);
   assert.match(dailySource, /\/api\/submit-quiz/);
 
@@ -299,6 +299,6 @@ test("DailyChallenge removes hardcoded 2023 demo items and PolicyBrief prioritiz
     path.resolve(process.cwd(), "src/components/PolicyBrief.tsx"),
     "utf8"
   );
-  assert.match(briefSource, /className="brief-practice" onClick=\{onPractice\}/);
+  assert.match(briefSource, /onClick=\{onLaunchConveyor\}/);
   assert.match(briefSource, /Today’s 8-minute drill/);
 });
