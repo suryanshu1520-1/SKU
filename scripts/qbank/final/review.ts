@@ -4,6 +4,22 @@ import readline from 'node:readline';
 import { execSync, spawnSync } from 'node:child_process';
 import { getRunDir, assertRunDirSafe, stableStringify } from './run-dir.js';
 import type { QueueItem } from './reconcile.js';
+import { BOOKLET_SERIES, type BookletSeries } from '../../../server-lib/qbank/types.js';
+
+const SHA256_RE = /^[0-9a-f]{64}$/;
+
+export interface SeriesMappingDecisionValue {
+  booklet_series: BookletSeries;
+  paper_series_join: string;
+  source_ref: {
+    source_document_id: string;
+    source_url: string;
+    sha256: string;
+    retrieved_at: string;
+    page: number;
+  };
+  slot_map?: Record<string, number>;
+}
 
 export interface ReviewDecision {
   item_id: string;
@@ -50,11 +66,83 @@ export function findNextUndecidedIndex(queue: QueueItem[], decisions: ReviewDeci
   return queue.length;
 }
 
+export function validateSeriesMappingValue(
+  val: unknown,
+  reason?: string,
+  requireReason = true
+): { valid: boolean; error?: string } {
+  if (!val || typeof val !== 'object') {
+    return { valid: false, error: 'G_SERIES decision value must be a valid JSON object' };
+  }
+  const v = val as Record<string, any>;
+  if (
+    typeof v.booklet_series !== 'string' ||
+    !(BOOKLET_SERIES as readonly string[]).includes(v.booklet_series)
+  ) {
+    return {
+      valid: false,
+      error: "G_SERIES decision requires booklet_series to be one of 'A', 'B', 'C', or 'D'",
+    };
+  }
+  if (typeof v.paper_series_join !== 'string' || v.paper_series_join.trim().length < 5) {
+    return {
+      valid: false,
+      error: 'G_SERIES decision requires a non-empty paper_series_join note (>= 5 chars)',
+    };
+  }
+  if (!v.source_ref || typeof v.source_ref !== 'object') {
+    return {
+      valid: false,
+      error: 'G_SERIES decision requires an official source_ref with SHA-256 provenance',
+    };
+  }
+  const sr = v.source_ref as Record<string, any>;
+  if (typeof sr.source_document_id !== 'string' || !sr.source_document_id.trim()) {
+    return { valid: false, error: 'G_SERIES source_ref requires non-empty source_document_id' };
+  }
+  if (typeof sr.source_url !== 'string' || !sr.source_url.trim()) {
+    return { valid: false, error: 'G_SERIES source_ref requires non-empty source_url' };
+  }
+  if (typeof sr.sha256 !== 'string' || !SHA256_RE.test(sr.sha256)) {
+    return {
+      valid: false,
+      error: 'G_SERIES source_ref requires a valid 64-character lowercase hex sha256',
+    };
+  }
+  if (sr.page != null && (!Number.isInteger(sr.page) || sr.page < 1)) {
+    return { valid: false, error: 'G_SERIES source_ref.page must be a positive integer' };
+  }
+  if (v.slot_map != null) {
+    if (typeof v.slot_map !== 'object' || Array.isArray(v.slot_map)) {
+      return { valid: false, error: 'G_SERIES slot_map must be an object mapping source qno to official qno' };
+    }
+    for (const [srcQ, offQ] of Object.entries(v.slot_map)) {
+      if (!/^\d+$/.test(srcQ) || !Number.isInteger(offQ) || (offQ as number) < 1) {
+        return {
+          valid: false,
+          error: `G_SERIES slot_map entry '${srcQ}' must map to a positive integer official question number`,
+        };
+      }
+    }
+  }
+  if (requireReason && (!reason || reason.trim().length < 10)) {
+    return {
+      valid: false,
+      error: 'G_SERIES edit requires an evidence reason of >= 10 characters',
+    };
+  }
+  return { valid: true };
+}
+
 export function validateEditValue(
   item: QueueItem,
   val: unknown,
   reason?: string
 ): { valid: boolean; error?: string } {
+  if (item.gate === 'G_SERIES') {
+    return validateSeriesMappingValue(val, reason, true);
+  }
+
   if (!val || typeof val !== 'object') {
     return { valid: false, error: 'Edited value must be a valid JSON object' };
   }
@@ -125,8 +213,9 @@ export function applyCommand(
     };
   }
 
-  // Gate restrictions for G_SERIES and G_ANSWER_CELL
-  if (item.gate === 'G_SERIES' || item.gate === 'G_ANSWER_CELL') {
+  // Gate restrictions: G_ANSWER_CELL remains strictly park/skip only.
+  // G_SERIES allows evidence-backed series mapping decisions (accept_candidate, edit) in addition to park/skip.
+  if (item.gate === 'G_ANSWER_CELL') {
     if (trimmed !== 'p' && trimmed !== 's' && !trimmed.startsWith('p ')) {
       return {
         state,
@@ -156,6 +245,16 @@ export function applyCommand(
         return {
           state,
           error: 'Cannot accept primary candidate with null marks for G_MARKS',
+        };
+      }
+    }
+
+    if (item.gate === 'G_SERIES') {
+      const seriesCheck = validateSeriesMappingValue(candidates[candidateIdx]?.value, undefined, false);
+      if (!seriesCheck.valid) {
+        return {
+          state,
+          error: `Cannot accept candidate ${trimmed} for G_SERIES: ${seriesCheck.error}`,
         };
       }
     }
@@ -405,6 +504,9 @@ export async function runReviewCli(): Promise<void> {
         options.editValue = JSON.parse(editedContent);
         if (item.gate === 'G_MARKS') {
           const reason = await promptUser('Reason / evidence source for marks (>= 10 chars): ');
+          options.reason = reason.trim();
+        } else if (item.gate === 'G_SERIES') {
+          const reason = await promptUser('Reason / evidence source for series mapping (>= 10 chars): ');
           options.reason = reason.trim();
         }
       } catch (e: any) {

@@ -1,10 +1,19 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { planLoad, runLoad } from '../../qbank/final/load.js';
-import { jaccard, tokenize } from '../../qbank/final/parity.js';
+import {
+  deriveExplanationDisplayPolicy,
+  planLoad,
+  runLoad,
+  sha256String,
+} from '../../qbank/final/load.js';
+import { buildRelease } from '../../qbank/final/release.js';
+import { jaccard, runParity, tokenize } from '../../qbank/final/parity.js';
 import { getRunDir, REPO_ROOT } from '../../qbank/final/run-dir.js';
+import { deriveEligibility } from '../../../server-lib/qbank/validators.js';
+import type { QuestionRecord } from '../../../server-lib/qbank/types.js';
 
 test('1. Migration SQL: strict security, RLS, and column lockdown', () => {
   const migrationPath = path.join(
@@ -136,4 +145,175 @@ test('4. Jaccard tokenization logic', () => {
   const disjointA = tokenize('apple orange banana');
   const disjointB = tokenize('car train airplane');
   assert.equal(jaccard(disjointA, disjointB), 0.0);
+});
+
+test('6. Explanation display_policy derivation: public only for approved + official-final', () => {
+  assert.equal(deriveExplanationDisplayPolicy('approved', 'official-final'), 'public');
+
+  // Non-approved review states stay internal_only even with official-final key
+  for (const state of ['unreviewed', 'pending', 'rejected', 'unresolved', null, undefined]) {
+    assert.equal(
+      deriveExplanationDisplayPolicy(state, 'official-final'),
+      'internal_only',
+      `Expected internal_only for review_state=${String(state)}`
+    );
+  }
+
+  // Non-official-final key authorities stay internal_only even when approved
+  for (const auth of [
+    'official-provisional',
+    'secondary-claimed',
+    'disputed',
+    'withdrawn',
+    'unavailable',
+    'not-applicable',
+    null,
+    undefined,
+  ]) {
+    assert.equal(
+      deriveExplanationDisplayPolicy('approved', auth),
+      'internal_only',
+      `Expected internal_only for authority=${String(auth)}`
+    );
+  }
+});
+
+test('7. Loader & release preview in isolated runDir: display_policy gating and zero validator errors', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tark-load-policy-'));
+  try {
+    fs.mkdirSync(path.join(tmpDir, 'canonical'), { recursive: true });
+    fs.mkdirSync(path.join(tmpDir, 'conflicts'), { recursive: true });
+    fs.mkdirSync(path.join(tmpDir, 'reports'), { recursive: true });
+
+    const sha = 'e'.repeat(64);
+    const makeRecord = (
+      qno: number,
+      authority: QuestionRecord['key']['authority'],
+      reviewState: QuestionRecord['explanation']['review_state']
+    ): QuestionRecord => {
+      const rec: QuestionRecord = {
+        canonical_id: `UPSC_CSE_Prelims_2024_GS-1_Q00${qno}_en`,
+        identity: {
+          exam: 'UPSC_CSE',
+          stage: 'Prelims',
+          year: 2024,
+          paper: 'GS-1',
+          booklet_series: authority === 'official-final' ? 'B' : undefined,
+          language: 'en',
+          question_number: qno,
+        },
+        text: {
+          stem: `Sample question ${qno}`,
+          statements: null,
+          passage: null,
+          options: [
+            { key: 'a', text: 'First statement' },
+            { key: 'b', text: 'Second statement' },
+            { key: 'c', text: 'Third statement' },
+            { key: 'd', text: 'Fourth statement' },
+          ],
+          figures: null,
+          instruction_refs: null,
+        },
+        key:
+          authority === 'official-final'
+            ? {
+                authority: 'official-final',
+                key: 'b',
+                paper_series_join: 'VisionIAS numbering joined to Series B: agreement 100/100',
+                source_ref: {
+                  source_document_id: 'upsc:2024-GS-1:key:en',
+                  source_url: 'https://www.upsc.gov.in/sites/default/files/2024-gs1-key.pdf',
+                  sha256: sha,
+                  retrieved_at: '2026-10-22T00:00:00.000Z',
+                  page: 1,
+                  language: 'en',
+                  extraction_method: 'official-pdf-table',
+                  extraction_version: '1',
+                },
+              }
+            : { authority, key: authority === 'secondary-claimed' ? 'b' : null },
+        explanation: {
+          provenance: 'editorial',
+          review_state: reviewState,
+          text: `Explanation text ${qno}`,
+        },
+        classification: {
+          topic: 'Polity',
+          difficulty: 'moderate',
+          format: 'standard',
+          annotation_method: 'test',
+          annotation_version: '1',
+          review_state: 'unreviewed',
+        },
+        evidence: [
+          {
+            source_document_id: 'visionias:2024-GS-1:en',
+            source_url: 'https://example.com/2024-gs1.pdf',
+            sha256: sha,
+            retrieved_at: '2026-10-22T00:00:00.000Z',
+            page: 1,
+            language: 'en',
+            extraction_method: 'native-pdf-text',
+            extraction_version: '1',
+          },
+        ],
+        status: 'complete',
+        discrepancies:
+          authority === 'official-final'
+            ? []
+            : [{ code: 'series_unresolved', detail: 'booklet series unresolved', question_number: qno }],
+        eligibility: {
+          authentic: false,
+          text_complete: false,
+          key_verified: false,
+          scored: false,
+          reference_only: false,
+          blocking: [],
+        },
+        version: 1,
+        created_at: '2026-10-22T00:00:00.000Z',
+        updated_at: '2026-10-22T00:00:00.000Z',
+      };
+      rec.eligibility = deriveEligibility(rec);
+      return rec;
+    };
+
+    const records = [
+      makeRecord(1, 'official-final', 'approved'), // -> public
+      makeRecord(2, 'official-final', 'unreviewed'), // -> internal_only
+      makeRecord(3, 'secondary-claimed', 'approved'), // -> internal_only
+      makeRecord(4, 'withdrawn', 'approved'), // -> internal_only
+    ];
+
+    fs.writeFileSync(
+      path.join(tmpDir, 'canonical', 'questions.preview.jsonl'),
+      records.map((r) => JSON.stringify(r)).join('\n') + '\n',
+      'utf-8'
+    );
+    fs.writeFileSync(path.join(tmpDir, 'canonical', 'mains.preview.jsonl'), '', 'utf-8');
+    fs.writeFileSync(path.join(tmpDir, 'canonical', 'occurrences.preview.jsonl'), '', 'utf-8');
+    fs.writeFileSync(path.join(tmpDir, 'canonical', 'manifests.preview.json'), '{}', 'utf-8');
+    fs.writeFileSync(path.join(tmpDir, 'canonical', 'gaps.preview.json'), '[]', 'utf-8');
+
+    const { previewReport, validatorErrors } = await buildRelease({
+      runDir: tmpDir,
+      preview: true,
+    });
+    assert.equal(validatorErrors, 0);
+    assert.equal(previewReport?.gates.R3.pass, true);
+    assert.equal(previewReport?.gates.R7.pass, true);
+
+    const { plan, rowsByTable } = await planLoad({ runDir: tmpDir, preview: true });
+    assert.equal(plan.tables.qbank_explanations.rows, 4);
+    assert.ok(fs.existsSync(path.join(tmpDir, 'release-preview', 'load-plan.json')));
+
+    const byId = new Map(rowsByTable.qbank_explanations.map((r) => [r.canonical_id, r]));
+    assert.equal(byId.get('UPSC_CSE_Prelims_2024_GS-1_Q001_en')?.display_policy, 'public');
+    assert.equal(byId.get('UPSC_CSE_Prelims_2024_GS-1_Q002_en')?.display_policy, 'internal_only');
+    assert.equal(byId.get('UPSC_CSE_Prelims_2024_GS-1_Q003_en')?.display_policy, 'internal_only');
+    assert.equal(byId.get('UPSC_CSE_Prelims_2024_GS-1_Q004_en')?.display_policy, 'internal_only');
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });
