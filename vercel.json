@@ -2,6 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": false,
+  "git": {
+    "deploymentEnabled": {
+      "stitch/*": false
+    }
+  },
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/server" },
     { "source": "/sitemap-news.xml", "destination": "/api/server" },
