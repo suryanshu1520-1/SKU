@@ -40,7 +40,7 @@ await page.route('**/*.supabase.co/**', (r) => {
 });
 const wait = (ms) => page.waitForTimeout(ms);
 const shot = async (n) => {
-  const info = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, h: document.documentElement.scrollHeight, title: document.title, h1: document.querySelector('h1')?.textContent?.slice(0, 80) }));
+  const info = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - (matchMedia('(pointer: coarse)').matches ? 390 : innerWidth), wide: [...document.querySelectorAll('body *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > (matchMedia('(pointer: coarse)').matches ? 391 : innerWidth) && getComputedStyle(e).position !== 'fixed'; }).slice(0, 6).map((e) => e.tagName + '.' + String(e.className).slice(0, 60)), h: document.documentElement.scrollHeight, title: document.title, h1: document.querySelector('h1')?.textContent?.slice(0, 80) }));
   console.log('PAGE', n, JSON.stringify(info));
   const b = (await page.screenshot({ type: 'jpeg', quality: 50 })).toString('base64');
   for (let i = 0; i < b.length; i += 3000) console.log('IMG', `${kind}-${part}-${n}`, b.slice(i, i + 3000));
@@ -55,24 +55,13 @@ const sheet = async (n) => { // the page as it would print
   await page.evaluate(() => window.dispatchEvent(new Event('afterprint'))); await page.emulateMedia({ media: null }); await wait(300); };
 const see = async (sel, n, block = 'center') => { const ok = await page.evaluate(([q, b]) => { const e = document.querySelector(q); e?.scrollIntoView({ block: b }); return !!e; }, [sel, block]); await wait(400); if (ok) await shot(n); else console.log('NOSEE', n); };
 
-await step('home', async () => { await go('/', 3500); await shot('home'); await page.evaluate(() => scrollTo(0, innerHeight * 1.1)); await wait(400); await shot('home2'); });
-await step('brief', async () => { await go('/intelligence', 4500); await click(/^Latest|^All briefs/, 'tab'); await wait(800); await shot('brief'); });
-await step('edition', async () => { await go('/daily-edition', 4000); await shot('edition'); if (after) { await click(/Export PDF/); await sheet('print-edition'); } await click(/Quiz me/); await wait(1200); await shot('edition-quiz'); });
-await step('reader', async () => { await go('/intelligence', 4000); await click(/^Latest|^All briefs/, 'tab'); await click(/^Read brief/); await wait(1500); await shot('reader');
-  if (after) { await see('.brief-mcq', 'reader-question'); await page.locator('.brief-mcq-options [role=radio]').first().click({ timeout: 4000 }); await wait(900); await shot('reader-marked'); await click(/Export PDF/); await sheet('print-brief'); }
-  await see('.brief-practice', 'reader-end'); });
-await step('observatory', async () => { await go('/observatory', 3500); await shot('observatory'); await click(/Past questions/, 'tab'); await wait(2000); await shot('observatory-past'); });
-await step('arena', async () => { await go('/arena'); await shot('arena'); await click(/Practice/, 'tab') || await click(/^Practice/); await wait(800); await shot('arena-practice'); });
-await step('profile', async () => { await go('/profile', 2500); await shot('profile'); });
-await step('drill8', async () => { await go('/', 3000); await click(/8-minute/); await wait(2500); await shot('daily-drill'); });
+await step('brief', async () => { await go('/intelligence', 4000); await shot('brief'); await click(/Policy stories/); await wait(800); await shot('stories'); await page.keyboard.press('Escape'); await click(/PIB digest/); await wait(1200); await shot('digest'); });
+await step('drill8', async () => { await go('/', 3000); await click(/8-minute/); await wait(14000); await shot('daily-drill'); });
 if (after) {
-  await step('404', async () => { await go('/no-such-page'); await shot('404'); });
-  for (const [p, n] of [['/globe/lesson_farakka', 'lesson'], ['/humanities/kant', 'thinker']]) await step(n, async () => { await go(p, 3000); await shot(n); });
-  await step('papers', async () => { await go('/arena'); await click(/Past questions/, 'tab') || await click(/Past questions/); await wait(1800); await shot('papers'); await click(/By topic/, 'radio') || await click(/By topic/); await shot('papers-topic'); await click(/By year/, 'radio'); });
+await step('papers', async () => { await go('/arena'); await click(/Past questions/, 'tab') || await click(/Past questions/); await wait(1800); await shot('papers'); await click(/By topic/, 'radio') || await click(/By topic/); await shot('papers-topic'); await click(/By year/, 'radio'); });
   await step('sit', async () => { await click(/^Start 20/); await wait(2500); await shot('paper-q1'); await page.locator('[role=radiogroup][aria-label=Answers] [role=radio]').first().click(); mark = true; await click(/Check answer/); await wait(1500); await shot('paper-checked');
     if (phone) await click(/All questions/); await click(/Finish now/); await click(/Finish and see results/); await wait(2000); await shot('send-failed');
     submit = 'guest'; await click(/Send again|Send my answers/); await wait(2500); await shot('results'); await see('#session-review', 'review', 'start'); });
-  await step('ssr', async () => { const c2 = await browser.newContext({ viewport: page.viewportSize(), javaScriptEnabled: false }); const p2 = await c2.newPage(); await p2.goto(base + '/globe/lesson_farakka'); await p2.waitForTimeout(1500); const b = (await p2.screenshot({ type: 'jpeg', quality: 50 })).toString('base64'); for (let i = 0; i < b.length; i += 3000) console.log('IMG', `${kind}-${part}-server-lesson`, b.slice(i, i + 3000)); });
 }
 const fonts = await page.evaluate(() => [...new Set([...document.querySelectorAll('body *')].map((e) => getComputedStyle(e).fontFamily.split(',')[0]))]);
 console.log('TEXT fonts', fonts.join(' | '));

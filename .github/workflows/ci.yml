@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         kind: [phone, wide]
-        part: [before, after]
+        part: [after]
     env:
       VITE_SUPABASE_URL: https://example.supabase.co
       VITE_SUPABASE_ANON_KEY: preview
