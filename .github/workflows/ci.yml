@@ -78,6 +78,9 @@ jobs:
       - name: Production Build
         run: npm run build
 
+      - name: Validate PYQ Staging Gate
+        run: npm run validate:pyq-staging
+
   validate-models:
     name: Validate Model IDs
     runs-on: ubuntu-latest

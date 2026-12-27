@@ -1,5 +1,10 @@
-import { getPYQById } from "./analytics/pyq_explorer.js";
+import { getSittingPYQById } from "./analytics/pyq_explorer.js";
 import { inferExaminerOperator } from "./daily-challenge.js";
+import {
+  fetchCanonicalQBankByIds,
+  normalizeCanonicalId,
+  type CanonicalKeyStatus,
+} from "./qbank/adapter.js";
 
 export type ReviewVerdict = "correct" | "wrong" | "blank";
 export type SessionReviewKind = "drill" | "practice";
@@ -22,7 +27,10 @@ export interface HydratedQuestion {
   questionText: string;
   options: Record<string, string>;
   subject: string;
-  correctOption: string;
+  correctOption: string | null;
+  acceptedKeys?: string[] | null;
+  keyStatus?: CanonicalKeyStatus;
+  scored?: boolean;
   explanation: string | null;
   primaryOperator?: string;
   nodeId?: string;
@@ -263,8 +271,8 @@ export async function hydrateQuestions(
       if (UUID_RE.test(rawCaId)) {
         caIds.push(rawCaId);
       }
-    } else if (id.startsWith("pyq_")) {
-      pyqIds.push(id.replace(/^pyq_/, ""));
+    } else if (id.startsWith("pyq_") || id.startsWith("UPSC_CSE_")) {
+      pyqIds.push(id);
     } else if (!id.startsWith("static_")) {
       if (UUID_RE.test(id)) {
         staticIds.push(id);
@@ -337,26 +345,77 @@ export async function hydrateQuestions(
     }
   }
 
-  // 3. Master PYQs
-  for (const rawPyqId of pyqIds) {
+  // 3. Canonical QBank PYQs (with cleaned sitting-pool fallback when offline)
+  if (pyqIds.length > 0) {
+    let canonicalMap = new Map<string, any>();
     try {
-      const pyq = getPYQById(rawPyqId);
-      if (pyq) {
-        const hydrated: HydratedQuestion = {
-          questionId: `pyq_${rawPyqId}`,
-          questionText: String(pyq.stem || "").trim(),
-          options: normalizeOptions(pyq.options),
-          subject: pyq.subject || "General Studies",
-          correctOption: pyq.correctKey?.trim().toUpperCase() || "C",
-          explanation: normalizeExplanation(pyq.trapAnalysis),
-          primaryOperator:
-            inferExaminerOperator([pyq.stem, ...(pyq.options || [])].join(" "), pyq.qualifiers?.extreme) || undefined,
-        };
-        questionMap.set(`pyq_${rawPyqId}`, hydrated);
-        questionMap.set(rawPyqId, hydrated);
+      canonicalMap = await fetchCanonicalQBankByIds(pyqIds, { client: supabase });
+    } catch (qbankErr) {
+      console.warn("[review-hydration] Canonical QBank batch lookup failed:", qbankErr);
+    }
+
+    for (const originalId of pyqIds) {
+      const rawPyqId = normalizeCanonicalId(originalId);
+      try {
+        const rec = canonicalMap.get(rawPyqId);
+        if (rec) {
+          const isScored =
+            rec.eligibility?.scored === true &&
+            rec.key_authority === "official-final" &&
+            rec.key_status === "verified" &&
+            rec.correct_option !== null;
+          const opts: Record<string, string> = {};
+          for (const opt of rec.options || []) {
+            opts[String(opt.key).toUpperCase()] = String(opt.text || "").trim();
+          }
+          const fullStem = [
+            rec.passage ? `${rec.passage}\n\n` : "",
+            rec.stem,
+            rec.statements && rec.statements.length > 0 ? `\n${rec.statements.join("\n")}` : "",
+          ]
+            .join("")
+            .trim();
+          const hydrated: HydratedQuestion = {
+            questionId: originalId,
+            questionText: fullStem,
+            options: opts,
+            subject: rec.topic || "General Studies",
+            correctOption: isScored ? rec.correct_option : null,
+            acceptedKeys: isScored ? rec.accepted_keys : null,
+            keyStatus: rec.key_status,
+            scored: isScored,
+            explanation: normalizeExplanation(rec.public_explanation),
+            primaryOperator:
+              inferExaminerOperator([fullStem, ...Object.values(opts)].join(" ")) || undefined,
+          };
+          questionMap.set(originalId, hydrated);
+          questionMap.set(`pyq_${rawPyqId}`, hydrated);
+          questionMap.set(rawPyqId, hydrated);
+          continue;
+        }
+
+        const pyq = getSittingPYQById(rawPyqId);
+        if (pyq) {
+          const correctOpt = pyq.correctKey ? pyq.correctKey.trim().toUpperCase() : null;
+          const hydrated: HydratedQuestion = {
+            questionId: originalId,
+            questionText: String(pyq.stem || "").trim(),
+            options: normalizeOptions(pyq.options),
+            subject: pyq.subject || "General Studies",
+            correctOption: correctOpt,
+            keyStatus: correctOpt ? "verified" : "key_unavailable",
+            scored: Boolean(correctOpt),
+            explanation: normalizeExplanation(pyq.trapAnalysis),
+            primaryOperator:
+              inferExaminerOperator([pyq.stem, ...(pyq.options || [])].join(" "), pyq.qualifiers?.extreme) || undefined,
+          };
+          questionMap.set(originalId, hydrated);
+          questionMap.set(`pyq_${rawPyqId}`, hydrated);
+          questionMap.set(rawPyqId, hydrated);
+        }
+      } catch (pyqErr) {
+        console.warn("[review-hydration] PYQ lookup failed:", rawPyqId, pyqErr);
       }
-    } catch (pyqErr) {
-      console.warn("[review-hydration] PYQ lookup failed:", rawPyqId, pyqErr);
     }
   }
 

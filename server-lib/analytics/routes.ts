@@ -24,26 +24,27 @@ import {
 import { queryMasterPYQs, getCorpusCensus } from "./pyq_explorer.js";
 export const analyticsRouter = Router();
 
-// Master 7,841 PYQ Live Corpus Census & Distribution Endpoint
+// Canonical QBank Live Corpus Census & Distribution Endpoint
 analyticsRouter.get("/observatory/census", async (_req: Request, res: Response) => {
   try {
-    const data = getCorpusCensus();
+    const data = await getCorpusCensus();
     res.json({ success: true, data });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-// Master 7,841 PYQ Intelligence Explorer Live Search Endpoint
+// Canonical QBank Intelligence Explorer Live Search Endpoint
 analyticsRouter.get("/observatory/pyqs", async (req: Request, res: Response) => {
   try {
-    const result = queryMasterPYQs({
+    const result = await queryMasterPYQs({
       q: req.query.q as string,
       subject: req.query.subject as string,
       era: req.query.era as string,
       cognitiveType: req.query.cognitiveType as string,
       stage: req.query.stage as string,
       quality: (req.query.quality as any) || 'verified',
+      scoredOnly: req.query.scoredOnly === 'true',
       page: req.query.page ? parseInt(req.query.page as string, 10) : 1,
       limit: req.query.limit ? parseInt(req.query.limit as string, 10) : 10,
     });

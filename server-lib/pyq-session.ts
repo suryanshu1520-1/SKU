@@ -32,7 +32,7 @@ export function mapPYQItemToArenaQuestion(
 
   return {
     id: item.id.startsWith('pyq_') ? item.id : `pyq_${item.id}`,
-    exam_origin_tag: `UPSC CSE ${item.year} Prelims`,
+    exam_origin_tag: item.year != null ? `UPSC CSE ${item.year} Prelims` : 'UPSC CSE Prelims',
     subject_category: item.subject || 'General Studies',
     difficulty_level: 'standard',
     question_text: item.stem,
@@ -128,7 +128,7 @@ export async function pyqRevealHandler(req: any, res: any) {
       return res.status(400).json({ success: false, error: 'Missing required field: questionId' });
     }
 
-    const pyq = getPYQById(questionId);
+    const pyq = await getPYQById(questionId);
     if (!pyq) {
       return res.status(404).json({ success: false, error: 'PYQ item not found' });
     }
@@ -136,7 +136,8 @@ export async function pyqRevealHandler(req: any, res: any) {
     res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=3600');
     return res.status(200).json({
       success: true,
-      correct_option: pyq.correctKey?.trim().toUpperCase() || '',
+      correct_option: pyq.correctKey ? pyq.correctKey.trim().toUpperCase() : null,
+      key_status: pyq.key_status ?? (pyq.correctKey ? 'verified' : 'key_unavailable'),
       explanation: pyq.trapAnalysis || 'Official UPSC Prelims answer key and analysis.',
       year: pyq.year,
       subject: pyq.subject,

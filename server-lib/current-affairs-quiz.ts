@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { queryMasterPYQs } from "./analytics/pyq_explorer.js";
+import { queryMasterPYQs, type PYQQueryParams, type PYQQueryResult } from "./analytics/pyq_explorer.js";
 
 function cleanEnvValue(val: unknown): string {
   if (typeof val !== "string") return "";
@@ -327,9 +327,11 @@ export function composeArticleFirstQuestions(
   return result;
 }
 
+export type QueryPyqsFn = (params: PYQQueryParams) => PYQQueryResult | Promise<PYQQueryResult>;
+
 export interface CurrentAffairsQuizDeps {
   getSupabase?: () => any;
-  queryPyqs?: typeof queryMasterPYQs;
+  queryPyqs?: QueryPyqsFn;
 }
 
 const CA_SAFE_COLUMNS = "id, affair_url, headline, question, options, subject, edition_date, created_at";
@@ -372,7 +374,7 @@ async function lookupArticleMcq(
 
 async function fetchTopicSupplementQuestions(
   supabase: any,
-  queryPyqs: typeof queryMasterPYQs,
+  queryPyqs: QueryPyqsFn,
   options: {
     nodeId?: string;
     subject?: string;
@@ -425,7 +427,7 @@ async function fetchTopicSupplementQuestions(
 
   if (combined.length < options.count && options.examTrack !== "ssc") {
     try {
-      const pyqRes = queryPyqs({
+      const pyqRes = await queryPyqs({
         forTests: true,
         q: resolution.pyqQuery,
         subject: resolution.pyqSubject,

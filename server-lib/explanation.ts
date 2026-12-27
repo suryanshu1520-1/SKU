@@ -1,9 +1,80 @@
 import { GoogleGenAI } from "@google/genai";
 import { createClient } from "@supabase/supabase-js";
-import { getPYQById } from "./analytics/pyq_explorer.js";
+import {
+  fetchCanonicalQBankById,
+  type CanonicalKeyStatus,
+  type CanonicalPYQRecord,
+} from "./qbank/adapter.js";
+import type { KeyAuthority } from "./qbank/types.js";
 import { generateContentWithRetry } from "./llm.js";
-import * as fs from "fs";
-import * as path from "path";
+
+export interface CanonicalExplanationPayload {
+  explanation: string;
+  correct_option: 'A' | 'B' | 'C' | 'D' | null;
+  accepted_keys?: ('A' | 'B' | 'C' | 'D')[] | null;
+  key_status: CanonicalKeyStatus;
+  key_authority: KeyAuthority;
+  eligibility_tier: 'scored' | 'reference_only';
+}
+
+/**
+ * Pure canonical PYQ explanation resolver.
+ * Rule 1: Unknown keys stay `key_unavailable` with `correct_option: null` — NEVER 'C'.
+ * `internal_only` explanations are already stripped by the canonical adapter.
+ */
+export function resolveCanonicalPyqExplanation(
+  record: CanonicalPYQRecord | null
+): CanonicalExplanationPayload {
+  if (!record) {
+    return {
+      explanation: 'Official UPSC final answer key is unavailable for this question.',
+      correct_option: null,
+      key_status: 'key_unavailable',
+      key_authority: 'unavailable',
+      eligibility_tier: 'reference_only',
+    };
+  }
+
+  if (record.key_authority === 'withdrawn' || record.key_status === 'withdrawn') {
+    return {
+      explanation:
+        record.public_explanation ||
+        'This question was withdrawn/dropped by UPSC and is excluded from scored evaluation.',
+      correct_option: null,
+      key_status: 'withdrawn',
+      key_authority: 'withdrawn',
+      eligibility_tier: 'reference_only',
+    };
+  }
+
+  if (
+    record.eligibility.scored === true &&
+    record.key_authority === 'official-final' &&
+    record.key_status === 'verified' &&
+    record.correct_option !== null
+  ) {
+    return {
+      explanation:
+        record.public_explanation ||
+        'Official UPSC final answer key verified. Editorial explanation pending review.',
+      correct_option: record.correct_option,
+      accepted_keys: record.accepted_keys,
+      key_status: 'verified',
+      key_authority: 'official-final',
+      eligibility_tier: 'scored',
+    };
+  }
+
+  return {
+    explanation:
+      record.public_explanation ||
+      'Official UPSC final answer key is unavailable for this question. Provided for reference only and excluded from scored evaluation.',
+    correct_option: null,
+    key_status: 'key_unavailable',
+    key_authority: record.key_authority,
+    eligibility_tier: 'reference_only',
+  };
+}
 
 function cleanEnvValue(val: any): string {
   if (typeof val !== 'string') return '';
@@ -145,20 +216,21 @@ export default async function handler(req: any, res: any) {
       }
     }
 
-    // Handle master PYQs
-    if (questionId && String(questionId).startsWith('pyq_')) {
-      const rawPyqId = String(questionId).replace(/^pyq_/, '');
+    // Handle canonical QBank PYQs (`pyq_*` or `UPSC_CSE_*`)
+    if (
+      questionId &&
+      (String(questionId).startsWith('pyq_') || String(questionId).startsWith('UPSC_CSE_'))
+    ) {
       try {
-        const pyq = getPYQById(rawPyqId);
-        if (pyq) {
-          res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=3600');
-          return res.status(200).json({
-            explanation: pyq.trapAnalysis || 'Official UPSC answer key and analysis.',
-            correct_option: pyq.correctKey?.trim().toUpperCase() || 'C'
-          });
-        }
+        const canonicalPyq = await fetchCanonicalQBankById(String(questionId), {
+          client: supabaseServer,
+        });
+        const payload = resolveCanonicalPyqExplanation(canonicalPyq);
+        res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=3600');
+        return res.status(200).json(payload);
       } catch (pyqEx) {
-        console.warn("PYQ explanation fetch error:", pyqEx);
+        console.warn("Canonical QBank explanation fetch error:", pyqEx);
+        return res.status(200).json(resolveCanonicalPyqExplanation(null));
       }
     }
 

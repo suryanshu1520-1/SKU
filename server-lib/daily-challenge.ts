@@ -344,7 +344,7 @@ export function buildDailyEditionQuestions(params: {
       return {
         id: `pyq_${p.id}`,
         sourceType: "pyq",
-        sourceLabel: `UPSC CSE ${p.year} Prelims`,
+        sourceLabel: p.year != null ? `UPSC CSE ${p.year} Prelims` : "UPSC CSE Prelims",
         headline: subject,
         briefContext: "",
         agency: null,
@@ -354,7 +354,7 @@ export function buildDailyEditionQuestions(params: {
         },
         questionText: p.stem.trim(),
         options,
-        year: p.year,
+        year: p.year ?? undefined,
       };
     });
   }
@@ -388,7 +388,7 @@ export async function evaluateDailyAnswer(
       question?: string | null;
       primary_operator?: string | null;
     } | null>;
-    lookupPyq?: (rawId: string) => PYQItem | undefined;
+    lookupPyq?: (rawId: string) => PYQItem | undefined | Promise<PYQItem | undefined>;
   }
 ): Promise<{ status: number; body: DailyAnswerEvaluation | { error: string } }> {
   const questionId = typeof input.questionId === "string" ? input.questionId.trim() : "";
@@ -411,7 +411,7 @@ export async function evaluateDailyAnswer(
 
   if (questionId.startsWith("pyq_")) {
     const rawId = questionId.replace(/^pyq_/, "");
-    const pyq = (deps?.lookupPyq ?? getPYQById)(rawId);
+    const pyq = await (deps?.lookupPyq ?? getPYQById)(rawId);
     if (!pyq) {
       return { status: 404, body: { error: "Question not found." } };
     }

@@ -1,11 +1,125 @@
 import { createClient } from "@supabase/supabase-js";
 import {
+  type CanonicalKeyStatus,
+  type CanonicalPYQRecord,
+  type UpperOptionKey,
+} from "./qbank/adapter.js";
+import {
   buildReviewItem,
   hydrateQuestions,
   type ReviewItem,
   type ReviewVerdict,
 } from "./review-hydration.js";
 import { visitorKey } from "./visitor-ip.js";
+
+export interface GradingEntry {
+  correct_option: string | null;
+  accepted_keys?: UpperOptionKey[] | null;
+  key_status: CanonicalKeyStatus;
+  scored: boolean;
+  subject_category: string;
+  primary_operator?: string;
+}
+
+/**
+ * Pure canonical PYQ grading key resolver.
+ * Rule 1: Never substitutes 'C' or any fallback letter when an official-final
+ * key is absent, empty, withdrawn, or unverified.
+ */
+export function resolveCanonicalPyqGradingEntry(
+  record: CanonicalPYQRecord | null
+): GradingEntry {
+  if (!record) {
+    return {
+      correct_option: null,
+      accepted_keys: null,
+      key_status: 'key_unavailable',
+      scored: false,
+      subject_category: 'General Studies',
+    };
+  }
+
+  if (record.key_authority === 'withdrawn' || record.key_status === 'withdrawn') {
+    return {
+      correct_option: null,
+      accepted_keys: null,
+      key_status: 'withdrawn',
+      scored: false,
+      subject_category: record.topic || 'General Studies',
+    };
+  }
+
+  if (
+    record.eligibility.scored === true &&
+    record.key_authority === 'official-final' &&
+    record.key_status === 'verified' &&
+    record.correct_option !== null
+  ) {
+    return {
+      correct_option: record.correct_option,
+      accepted_keys: record.accepted_keys,
+      key_status: 'verified',
+      scored: true,
+      subject_category: record.topic || 'General Studies',
+    };
+  }
+
+  return {
+    correct_option: null,
+    accepted_keys: null,
+    key_status: 'key_unavailable',
+    scored: false,
+    subject_category: record.topic || 'General Studies',
+  };
+}
+
+/**
+ * Grades a single selected option against a resolved GradingEntry.
+ * Unscored / key_unavailable / withdrawn items return `isCorrect: null`
+ * and `excludedFromScore: true` so they never corrupt scored accuracy.
+ */
+export function gradeSingleAttempt(
+  entry: GradingEntry | undefined,
+  selected: string | null,
+  isTimeout: boolean
+): {
+  isCorrect: boolean | null;
+  excludedFromScore: boolean;
+  key_status: CanonicalKeyStatus;
+  correct_option: string | null;
+} {
+  if (!entry || !entry.scored || !entry.correct_option) {
+    return {
+      isCorrect: null,
+      excludedFromScore: true,
+      key_status: entry?.key_status ?? 'key_unavailable',
+      correct_option: null,
+    };
+  }
+
+  if (!selected || (isTimeout && !selected)) {
+    return {
+      isCorrect: null,
+      excludedFromScore: false,
+      key_status: 'verified',
+      correct_option: entry.correct_option,
+    };
+  }
+
+  const normalizedSelected = selected.trim().toUpperCase();
+  const normalizedCorrect = entry.correct_option.trim().toUpperCase();
+  const accepted =
+    Array.isArray(entry.accepted_keys) && entry.accepted_keys.length >= 2
+      ? entry.accepted_keys.map((k) => k.toUpperCase())
+      : [normalizedCorrect];
+
+  return {
+    isCorrect: accepted.includes(normalizedSelected),
+    excludedFromScore: false,
+    key_status: 'verified',
+    correct_option: normalizedCorrect,
+  };
+}
 
 function cleanEnvValue(val: any): string {
   if (typeof val !== 'string') return '';
@@ -126,21 +240,35 @@ async function gradeSubmission(supabase: any, payload: SubmitPayload) {
     const timeSpent = Math.min(longest, Math.max(0, Number(payload.timeSpentMap?.[qId]) || 0));
     const subject = dbQ?.subject || q.subject_category || 'CORE';
     const correctOpt = dbQ?.correctOption?.trim().toUpperCase() || '';
+    const isUnscoredReference = dbQ?.scored === false;
 
-    const subjectScore = (stats.subjectStats[subject] ??= { correct: 0, total: 0 });
-    subjectScore.total += 1;
     stats.totalTimeSeconds += timeSpent;
 
     let verdict: ReviewVerdict = 'blank';
-    if (!selected) {
-      stats.unattempted += 1;
-    } else if (selected === correctOpt) {
-      stats.correct += 1;
-      subjectScore.correct += 1;
-      verdict = 'correct';
+    if (isUnscoredReference) {
+      // Reference-only / key_unavailable / withdrawn items are excluded from scored accuracy.
+      verdict = 'blank';
     } else {
-      stats.incorrect += 1;
-      verdict = 'wrong';
+      const subjectScore = (stats.subjectStats[subject] ??= { correct: 0, total: 0 });
+      subjectScore.total += 1;
+
+      const accepted =
+        Array.isArray(dbQ?.acceptedKeys) && dbQ.acceptedKeys.length >= 2
+          ? dbQ.acceptedKeys.map((k) => k.trim().toUpperCase())
+          : correctOpt
+            ? [correctOpt]
+            : [];
+
+      if (!selected) {
+        stats.unattempted += 1;
+      } else if (accepted.includes(selected)) {
+        stats.correct += 1;
+        subjectScore.correct += 1;
+        verdict = 'correct';
+      } else {
+        stats.incorrect += 1;
+        verdict = 'wrong';
+      }
     }
 
     attemptRows.push({
@@ -342,9 +470,9 @@ export function createSubmitQuizHandler(deps: SubmitQuizHandlerDeps = {}) {
         const qId = String(q.id);
         const dbQ = questionMap.get(qId);
         const selected = payload.answers[q.id] || payload.answers[String(q.id)] || null;
-        if (!selected || !dbQ?.primaryOperator) continue;
+        if (!selected || !dbQ?.primaryOperator || dbQ.scored === false || !dbQ.correctOption) continue;
 
-        const correctOpt = dbQ.correctOption?.trim() || '';
+        const correctOpt = dbQ.correctOption.trim();
         const isCorrect = selected.toUpperCase() === correctOpt.toUpperCase();
         const marksDelta = isCorrect ? 2.0 : -0.66;
         const eliminated = payload.eliminatedOptions?.[qId] || payload.eliminatedOptions?.[String(q.id)] || [];
@@ -357,7 +485,7 @@ export function createSubmitQuizHandler(deps: SubmitQuizHandlerDeps = {}) {
           node_id: dbQ.nodeId || 'NODE-GS2-001',
           operator_tested: dbQ.primaryOperator,
           selected_option: selected.toLowerCase(),
-          official_key: correctOpt.toLowerCase() || 'a',
+          official_key: correctOpt.toLowerCase(),
           is_correct: isCorrect,
           marks_delta: marksDelta,
           is_50_50_call: is5050,

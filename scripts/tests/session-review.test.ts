@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadCorpus } from "../../server-lib/analytics/pyq_explorer.js";
+import { loadSittingItems } from "../../server-lib/analytics/pyq_explorer.js";
 import { createSubmitQuizHandler } from "../../server-lib/submit-quiz.js";
 import { createSessionReviewHandler } from "../../server-lib/session-review.js";
 
@@ -173,7 +173,7 @@ function createBaseState(): MockDbState {
 }
 
 test("POST /api/submit-quiz returns hydrated reviewItems across all 4 question sources and handles retired IDs", async () => {
-  const corpus = loadCorpus();
+  const corpus = loadSittingItems();
   const samplePyq = corpus[0];
   assert.ok(samplePyq, "expected at least one PYQ in master corpus");
 
@@ -181,7 +181,7 @@ test("POST /api/submit-quiz returns hydrated reviewItems across all 4 question s
   const supabase = createMockSupabase(state);
   const submitHandler = createSubmitQuizHandler({ getSupabase: () => supabase });
 
-  const pyqCorrect = samplePyq.correctKey.trim().toUpperCase();
+  const pyqCorrect = samplePyq.correctKey!.trim().toUpperCase();
   const pyqWrong = pyqCorrect === "A" ? "B" : "A";
 
   const req = {

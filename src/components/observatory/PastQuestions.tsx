@@ -7,12 +7,14 @@ import { SAMPLE_QUESTIONS } from '../../data/observatory';
 
 interface PastQuestion {
   id: string;
-  year: number;
+  year: number | null;
   era?: string;
   subject: string;
   stem: string;
   options: string[] | Record<string, string>;
-  correctKey: string;
+  correctKey: string | null;
+  key_status?: 'verified' | 'key_unavailable' | 'withdrawn';
+  eligibility_tier?: 'scored' | 'reference_only';
   cognitiveType: string;
   trapAnalysis?: string;
 }
@@ -126,8 +128,14 @@ export default function PastQuestions({ onPractice }: { onPractice?: (request: O
     let wrong = 0;
     for (const question of result?.questions ?? []) {
       const answer = answers[question.id];
-      if (!answer) continue;
-      if (answer === question.correctKey?.toUpperCase()) right += 1;
+      const verifiedKey =
+        question.key_status === 'key_unavailable' ||
+        question.key_status === 'withdrawn' ||
+        question.eligibility_tier === 'reference_only'
+          ? null
+          : question.correctKey?.toUpperCase() || null;
+      if (!answer || !verifiedKey) continue;
+      if (answer === verifiedKey) right += 1;
       else wrong += 1;
     }
     return { right, wrong, marks: right * 2 - wrong * 0.66 };
@@ -157,9 +165,9 @@ export default function PastQuestions({ onPractice }: { onPractice?: (request: O
   });
 
   const copy = async (question: PastQuestion) => {
-    const key = question.correctKey?.toUpperCase();
+    const key = question.correctKey ? question.correctKey.toUpperCase() : question.key_status === 'withdrawn' ? 'Withdrawn by UPSC' : 'Key unavailable';
     await navigator.clipboard?.writeText(
-      `UPSC Prelims ${question.year}, ${question.subject}\n\n${question.stem}\n\n${optionList(question.options).join('\n')}\n\nAnswer: ${key}\n${question.trapAnalysis || ''}`
+      `UPSC Prelims ${question.year ?? 'Year N/A'}, ${question.subject}\n\n${question.stem}\n\n${optionList(question.options).join('\n')}\n\nAnswer: ${key}\n${question.trapAnalysis || ''}`
     );
     setCopied(question.id);
     setTimeout(() => setCopied(null), 2000);
@@ -293,7 +301,15 @@ export default function PastQuestions({ onPractice }: { onPractice?: (request: O
                   )}
                   {answer && !lost && (
                     <div role="status" className="mt-4 border-t border-line pt-4">
-                      <p className={`text-sm font-semibold ${answer === key ? 'text-good' : 'text-bad'}`}>{answer === key ? 'Right.' : `Not this one. The answer is ${key}.`}</p>
+                      {!key || question.key_status === 'key_unavailable' || question.key_status === 'withdrawn' ? (
+                        <p className="text-sm font-semibold text-ink-2">
+                          {question.key_status === 'withdrawn'
+                            ? 'Withdrawn by UPSC — excluded from scored evaluation.'
+                            : 'Official UPSC final key unavailable — reference only (excluded from score).'}
+                        </p>
+                      ) : (
+                        <p className={`text-sm font-semibold ${answer === key ? 'text-good' : 'text-bad'}`}>{answer === key ? 'Right.' : `Not this one. The answer is ${key}.`}</p>
+                      )}
                       {question.trapAnalysis && <p className="mt-1 max-w-[70ch] whitespace-pre-line text-base leading-relaxed text-ink-2">{question.trapAnalysis}</p>}
                       {onPractice && !READ_ONLY_YEARS.includes(range) && (
                         <Button

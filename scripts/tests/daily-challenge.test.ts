@@ -10,7 +10,7 @@ import {
   type RawCurrentAffairsArticle,
   type RawCurrentAffairsMcqRow,
 } from "../../server-lib/daily-challenge.js";
-import { loadCorpus } from "../../server-lib/analytics/pyq_explorer.js";
+import { loadSittingItems } from "../../server-lib/analytics/pyq_explorer.js";
 import {
   getDailyCompletion,
   parseQuestionStem,
@@ -143,13 +143,14 @@ test("buildDailyEditionQuestions supplements <8 current affairs items with verif
 });
 
 test("evaluateDailyAnswer grades PYQ and CA items strictly server-side", async () => {
-  const samplePyq = loadCorpus().find(
+  const samplePyq = loadSittingItems().find(
     (p) =>
       p.stage?.toLowerCase() === "prelims" &&
-      ["A", "B", "C", "D"].includes(p.correctKey?.trim().toUpperCase())
+      p.correctKey != null &&
+      ["A", "B", "C", "D"].includes(p.correctKey.trim().toUpperCase())
   );
   assert.ok(samplePyq, "Expected at least one verified Prelims PYQ in corpus");
-  const expectedKey = samplePyq.correctKey.trim().toUpperCase();
+  const expectedKey = samplePyq.correctKey!.trim().toUpperCase();
   const wrongKey = expectedKey === "A" ? "B" : "A";
 
   const rightRes = await evaluateDailyAnswer({
