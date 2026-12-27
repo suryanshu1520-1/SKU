@@ -3,10 +3,12 @@ import { supabase } from '../lib/supabase';
 import { fetchWithAuth } from '../lib/api';
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertCircle, Bookmark, Newspaper } from 'lucide-react';
-import { PolicyStoryLink } from './policy-story/PolicyStory';
 import DailyEdition from './DailyEdition';
 import PolicyBrief from './PolicyBrief';
+import type { BriefPracticeRequest } from '../lib/practice-launch';
+import type { DailyChallengeBrief } from '../lib/dailyChallenge';
 import NewsSignalCard from './NewsSignalCard';
+import { getArticleQuizCompletion, QUIZ_PROGRESS_EVENT } from '../lib/quiz-progress';
 import NewsSignalGrid from './NewsSignalGrid';
 import DailyBriefHeader, { DailyBriefFilters, type BriefTimePreset, type BriefTrustFilter, type BriefView } from './DailyBriefHeader';
 import PibDigestDialog from './PibDigestDialog';
@@ -139,8 +141,9 @@ export function getDispatchOperator(item: CurrentAffairsItem): ExaminerOperatorT
 interface CurrentAffairsProps {
   userId: string;
   candidatePreferences?: CandidatePreferences;
-  onLaunchPractice?: (pillarOrSubject: string) => void;
-  onLaunchConveyor?: () => void;
+  onLaunchPractice?: (request: string | BriefPracticeRequest) => void;
+  onLaunchConveyor?: (brief?: DailyChallengeBrief) => void;
+  onRequestLogin?: () => void;
 }
 
 const TOPICS: { id: string; label: string; subjectIds?: string[] }[] = [
@@ -275,10 +278,17 @@ export function parseSyllabusTag(rawTag: string): ParsedSyllabusTag {
   return { paper: 'UPSC', topic: formatted, full: clean };
 }
 
-export default function CurrentAffairs({ userId, candidatePreferences, onLaunchPractice, onLaunchConveyor }: CurrentAffairsProps) {
+export default function CurrentAffairs({ userId, candidatePreferences, onLaunchPractice, onLaunchConveyor, onRequestLogin }: CurrentAffairsProps) {
+  const [, setQuizProgressTick] = useState(0);
+  useEffect(() => {
+    const onUpdate = () => setQuizProgressTick((n) => n + 1);
+    window.addEventListener(QUIZ_PROGRESS_EVENT, onUpdate);
+    return () => window.removeEventListener(QUIZ_PROGRESS_EVENT, onUpdate);
+  }, []);
   const [items, setItems] = useState<CurrentAffairsItem[]>([]);
   const vulnerabilityIndex = useMemo(() => getStoredVulnerabilityIndex(), []);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
   const [page, setPage] = useState(0);
@@ -313,7 +323,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
 
   // Load candidate psyche autopsy for personal trap radar
   useEffect(() => {
-    if (userId && userId !== '00000000-0000-0000-0000-000000000000') {
+    if (userId && userId !== 'guest' && userId !== '00000000-0000-0000-0000-000000000000') {
       fetchWithAuth(`/api/analytics/examiner-psyche/user-autopsy/${userId}`)
         .then((res) => res.json())
         .then((json) => {
@@ -593,7 +603,12 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
     filterSource = 'ALL'
   ) => {
     const request = ++latestRequest.current;
-    if (showSkeleton && pageIndex === 0) setLoading(true);
+    if (pageIndex === 0) {
+      setLoadingMore(false);
+      if (showSkeleton) setLoading(true);
+    } else {
+      setLoadingMore(true);
+    }
     setErrorMsg('');
     try {
       const makeQuery = () => {
@@ -685,7 +700,10 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
       console.error('Error fetching current affairs:', err);
       if (request === latestRequest.current) setErrorMsg('The briefs did not load. Check your connection and try again.');
     } finally {
-      if (request === latestRequest.current && (pageIndex === 0 || showSkeleton)) setLoading(false);
+      if (request === latestRequest.current) {
+        if (pageIndex === 0 || showSkeleton) setLoading(false);
+        setLoadingMore(false);
+      }
     }
   };
 
@@ -722,15 +740,17 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
 
     try {
       if (isSaved) {
-        await supabase
+        const { error } = await supabase
           .from('saved_articles')
           .delete()
           .eq('user_id', resolvedUserId)
           .eq('article_id', articleId);
+        if (error) throw error;
       } else {
-        await supabase
+        const { error } = await supabase
           .from('saved_articles')
           .insert({ user_id: resolvedUserId, article_id: articleId });
+        if (error) throw error;
         setToastMsg('Saved. Find it in your profile.');
       }
     } catch (err) {
@@ -741,6 +761,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
         else next.delete(articleId);
         return next;
       });
+      setToastMsg(isSaved ? 'Could not remove bookmark. Please try again.' : 'Could not save brief. Please try again.');
     } finally {
       setSavingArticleIds((prev) => {
         const next = new Set(prev);
@@ -859,6 +880,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
         lead={lead}
         saved={savedArticleIds.has(item.id || '')}
         saving={savingArticleIds.has(item.id || '')}
+        practiced={getArticleQuizCompletion(item.url)}
         contextOpen={expandedContextIds.has(articleId)}
         onToggleContext={() => setExpandedContextIds((current) => {
           const next = new Set(current);
@@ -910,7 +932,6 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
               ) : null}
               {optional?.matches && <div><dt>Optional subject</dt><dd>{optional.optionalName}, Paper 2</dd></div>}
             </dl>
-            <PolicyStoryLink item={item} />
             {twin && (
               <section className="news-signal__historical">
                 <h4>Asked like this in Prelims {twin.year}</h4>
@@ -936,11 +957,11 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
         onInspectGrounding={() => setShowGrounding(true)}
         onOpenPib={() => setShowPibModal(true)}
         onLaunchPractice={onLaunchPractice ? () => onLaunchPractice('CURRENT_AFFAIRS') : undefined}
-        onLaunchConveyor={onLaunchConveyor}
+        onLaunchConveyor={onLaunchConveyor ? () => onLaunchConveyor() : undefined}
       />
 
       {view === 'edition' ? (
-        <DailyEdition userId={userId} onOpenArenaQuiz={() => onLaunchPractice?.('CURRENT_AFFAIRS')} onBrowse={() => showView('latest')} />
+        <DailyEdition userId={userId} onOpenArenaQuiz={() => onLaunchPractice?.('CURRENT_AFFAIRS')} onBrowse={() => showView('latest')} onRequestLogin={onRequestLogin} />
       ) : (
         <>
           <DailyBriefFilters
@@ -979,7 +1000,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
             <Notice tone="bad" icon={AlertCircle} role="alert" className="mb-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 {errorMsg}
-                <Button size="sm" onClick={() => fetchPolicyData(true, startDate || undefined, endDate || undefined, 0, selectedMinistry, selectedSource)}>Try again</Button>
+                <Button size="sm" onClick={() => fetchPolicyData(true, startDate || undefined, endDate || undefined, page, selectedMinistry, selectedSource)}>Try again</Button>
               </div>
             </Notice>
           )}
@@ -1019,7 +1040,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
               )}
               {hasMore && (
                 <div className="flex justify-center pt-4">
-                  <Button onClick={() => setPage((prev) => prev + 1)}>Show older briefs</Button>
+                  <Button loading={loadingMore} onClick={() => setPage((prev) => prev + 1)}>Show older briefs</Button>
                 </div>
               )}
             </div>
@@ -1039,19 +1060,21 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
             })()}
             saved={savedArticleIds.has(selectedDossier.id || '')}
             saving={savingArticleIds.has(selectedDossier.id || '')}
+            practiced={getArticleQuizCompletion(selectedDossier.url)}
             onClose={() => setSelectedDossier(null)}
             onSave={() => toggleBookmark(selectedDossier.id || '')}
             onShare={() => handleShareArticle(selectedDossier, undefined, true)}
-            onPractice={onLaunchPractice ? () => {
-              const tag = classifyArticle(selectedDossier).primary?.nodeId || 'CURRENT_AFFAIRS';
+            onPractice={onLaunchPractice ? (payload) => {
               setSelectedDossier(null);
-              onLaunchPractice(tag);
+              onLaunchPractice(payload);
             } : undefined}
             onLaunchConveyor={onLaunchConveyor ? () => {
+              const { id, url, headline, summary } = selectedDossier;
               setSelectedDossier(null);
-              onLaunchConveyor();
+              onLaunchConveyor(summary?.has_quiz ? { articleId: id, url, headline } : undefined);
             } : undefined}
             onInspectGrounding={() => setShowGrounding(true)}
+            onRequestLogin={onRequestLogin}
           />
         )}
       </AnimatePresence>

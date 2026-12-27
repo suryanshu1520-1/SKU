@@ -5,22 +5,22 @@ import type {
   LessonSparkDefinition,
   TypedCausalEdge,
 } from '../../../types/earthSystems';
-import { ASHOKA_EDICTS_LESSON } from './ashokaEdicts';
-import { CAUVERY_LESSON } from './cauvery';
-import { DELHI_AIR_LESSON } from './delhiAir';
-import { FARAKKA_LESSON } from './farakka';
-import { FOLLOW_ON_TOPICS } from './followOns';
-import { HORMUZ_LESSON } from './hormuz';
-import { INDIAN_OCEAN_PORTS_LESSON } from './indianOceanPorts';
-import { JAMSHEDPUR_STEEL_LESSON } from './jamshedpurSteel';
-import { ALL_MASTERCLASSES } from './masterclasses';
-import { ODISHA_CYCLONES_LESSON } from './odishaCyclones';
-import { PARTITION_MIGRATION_LESSON } from './partitionMigration';
-import { PUNJAB_RICE_TRAP_LESSON } from './punjabRiceTrap';
-import { RADCLIFFE_1947_LESSON } from './radcliffe1947';
-import { ALL_SPARKS } from './sparks';
-import { STATES_REORGANISATION_LESSON } from './statesReorganisation';
-import { SUNDARBANS_SLR_LESSON } from './sundarbansSlr';
+import { ASHOKA_EDICTS_LESSON } from './ashokaEdicts.js';
+import { CAUVERY_LESSON } from './cauvery.js';
+import { DELHI_AIR_LESSON } from './delhiAir.js';
+import { FARAKKA_LESSON } from './farakka.js';
+import { FOLLOW_ON_TOPICS } from './followOns.js';
+import { HORMUZ_LESSON } from './hormuz.js';
+import { INDIAN_OCEAN_PORTS_LESSON } from './indianOceanPorts.js';
+import { JAMSHEDPUR_STEEL_LESSON } from './jamshedpurSteel.js';
+import { ALL_MASTERCLASSES } from './masterclasses.js';
+import { ODISHA_CYCLONES_LESSON } from './odishaCyclones.js';
+import { PARTITION_MIGRATION_LESSON } from './partitionMigration.js';
+import { PUNJAB_RICE_TRAP_LESSON } from './punjabRiceTrap.js';
+import { RADCLIFFE_1947_LESSON } from './radcliffe1947.js';
+import { ALL_SPARKS } from './sparks.js';
+import { STATES_REORGANISATION_LESSON } from './statesReorganisation.js';
+import { SUNDARBANS_SLR_LESSON } from './sundarbansSlr.js';
 
 export interface LessonFamily {
   key: LessonFamilyKey;

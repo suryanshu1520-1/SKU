@@ -14,7 +14,11 @@ import {
   validatePaperManifest,
   validateQuestionRecord,
 } from '../../../server-lib/qbank/validators.js';
+import {
+  BOOKLET_SERIES,
+} from '../../../server-lib/qbank/types.js';
 import type {
+  BookletSeries,
   ClassificationAssertion,
   Discrepancy,
   EvidenceRef,
@@ -61,6 +65,7 @@ export interface EnvelopeOccurrence {
       paper: PaperKind;
       language: 'en' | 'hi';
       question_number: number;
+      booklet_series?: BookletSeries;
     };
     key_claim?: KeyAssertion;
     occurrence_id: string;
@@ -89,6 +94,9 @@ export interface OfficialKeyFile {
   paper_slug?: string;
   series: {
     A?: Record<string, KeyAssertion>;
+    B?: Record<string, KeyAssertion>;
+    C?: Record<string, KeyAssertion>;
+    D?: Record<string, KeyAssertion>;
     [series: string]: Record<string, KeyAssertion> | undefined;
   };
 }
@@ -157,14 +165,56 @@ export interface AcqRow {
 }
 
 // ---------------------------------------------------------------------------
-// Series Alignment
+// Series Alignment (Multi-Series A/B/C/D + Stem-to-Slot)
 // ---------------------------------------------------------------------------
 
-export function computeSeriesAlignment(
+export interface SingleSeriesAlignmentStats {
+  n: number;
+  agree: number;
+  rate: number;
+  aligned: boolean;
+}
+
+export interface SeriesAlignmentResult extends SingleSeriesAlignmentStats {
+  series: BookletSeries | null;
+  perSeries?: Partial<Record<BookletSeries, SingleSeriesAlignmentStats>>;
+}
+
+export interface StemToSlotMapping {
+  sourceQuestionNumber: number;
+  officialQuestionNumber: number;
+  bookletSeries: BookletSeries;
+  similarity: number;
+  officialKey: KeyAssertion;
+  referenceEvidence: EvidenceRef;
+  paperSeriesJoin: string;
+}
+
+export interface StemToSlotAlignmentResult {
+  aligned: boolean;
+  series: BookletSeries | null;
+  n: number;
+  agree: number;
+  rate: number;
+  matchedCount: number;
+  mappings: Map<number, StemToSlotMapping>;
+  perSeries?: Partial<Record<BookletSeries, SingleSeriesAlignmentStats>>;
+}
+
+export interface PrelimsSeriesOptions {
+  bookletSeries?: BookletSeries;
+  officialQuestionNumber?: number;
+  alignmentMethod?: 'direct' | 'stem-to-slot';
+  similarity?: number;
+  paperSeriesJoin?: string;
+}
+
+function evaluateSingleSeriesAlignment(
   envelopes: EnvelopeOccurrence[],
-  officialKeysSeriesA: Record<string, KeyAssertion> | undefined
-): { n: number; agree: number; rate: number; aligned: boolean } {
-  if (!officialKeysSeriesA) {
+  officialKeys: Record<string, KeyAssertion> | undefined,
+  threshold = 0.8
+): SingleSeriesAlignmentStats {
+  if (!officialKeys) {
     return { n: 0, agree: 0, rate: 0, aligned: false };
   }
 
@@ -174,7 +224,7 @@ export function computeSeriesAlignment(
   for (const env of envelopes) {
     const qn = String(env.occurrence.identity.question_number);
     const claimKey = env.occurrence.key_claim?.key;
-    const off = officialKeysSeriesA[qn];
+    const off = officialKeys[qn];
     if (!off) continue;
 
     if (
@@ -194,7 +244,241 @@ export function computeSeriesAlignment(
   }
 
   const rate = n > 0 ? agree / n : 0;
-  return { n, agree, rate, aligned: rate >= 0.8 };
+  return { n, agree, rate, aligned: n > 0 && rate >= threshold };
+}
+
+function isMultiSeriesKeyMap(
+  input: Record<string, KeyAssertion> | OfficialKeyFile['series']
+): input is OfficialKeyFile['series'] {
+  const keys = Object.keys(input);
+  if (keys.length === 0) return false;
+  return keys.some((k) => {
+    if (!(BOOKLET_SERIES as readonly string[]).includes(k)) return false;
+    const val = (input as Record<string, unknown>)[k];
+    return val != null && typeof val === 'object' && !('authority' in (val as Record<string, unknown>));
+  });
+}
+
+export function computeSeriesAlignment(
+  envelopes: EnvelopeOccurrence[],
+  officialKeys: Record<string, KeyAssertion> | OfficialKeyFile['series'] | undefined
+): SeriesAlignmentResult {
+  if (!officialKeys) {
+    return { n: 0, agree: 0, rate: 0, aligned: false, series: null };
+  }
+
+  if (!isMultiSeriesKeyMap(officialKeys)) {
+    const single = evaluateSingleSeriesAlignment(envelopes, officialKeys);
+    return {
+      ...single,
+      series: single.aligned ? 'A' : null,
+      perSeries: { A: single },
+    };
+  }
+
+  const perSeries: Partial<Record<BookletSeries, SingleSeriesAlignmentStats>> = {};
+  let bestSeries: BookletSeries | null = null;
+  let bestStats: SingleSeriesAlignmentStats = { n: 0, agree: 0, rate: 0, aligned: false };
+
+  for (const s of BOOKLET_SERIES) {
+    const seriesMap = officialKeys[s];
+    if (!seriesMap) continue;
+    const stats = evaluateSingleSeriesAlignment(envelopes, seriesMap);
+    perSeries[s] = stats;
+
+    const isBetter =
+      bestSeries === null ||
+      (stats.aligned && !bestStats.aligned) ||
+      (stats.aligned === bestStats.aligned &&
+        (stats.rate > bestStats.rate ||
+          (stats.rate === bestStats.rate && stats.agree > bestStats.agree)));
+
+    if (isBetter) {
+      bestSeries = s;
+      bestStats = stats;
+    }
+  }
+
+  return {
+    ...bestStats,
+    series: bestStats.aligned ? bestSeries : null,
+    perSeries,
+  };
+}
+
+export function computeStemToSlotAlignment(
+  secondaryEnvelopes: EnvelopeOccurrence[],
+  referenceEnvelopes: EnvelopeOccurrence[],
+  officialSeriesKeys: OfficialKeyFile['series'] | undefined,
+  options?: { minJaccard?: number; minKeyAgreement?: number }
+): StemToSlotAlignmentResult {
+  const minJaccard = options?.minJaccard ?? 0.6;
+  const minKeyAgreement = options?.minKeyAgreement ?? 0.8;
+
+  if (!officialSeriesKeys || secondaryEnvelopes.length === 0 || referenceEnvelopes.length === 0) {
+    return {
+      aligned: false,
+      series: null,
+      n: 0,
+      agree: 0,
+      rate: 0,
+      matchedCount: 0,
+      mappings: new Map(),
+    };
+  }
+
+  // Greedy 1-to-1 stem/option pairing by descending Jaccard similarity
+  const pairCandidates: Array<{
+    score: number;
+    secIdx: number;
+    refIdx: number;
+  }> = [];
+
+  for (let si = 0; si < secondaryEnvelopes.length; si++) {
+    const sToks = extractTokens(secondaryEnvelopes[si].occurrence.text);
+    for (let ri = 0; ri < referenceEnvelopes.length; ri++) {
+      const rToks = extractTokens(referenceEnvelopes[ri].occurrence.text);
+      const score = tokenSetJaccard(sToks, rToks);
+      if (score >= minJaccard) {
+        pairCandidates.push({ score, secIdx: si, refIdx: ri });
+      }
+    }
+  }
+
+  pairCandidates.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    if (a.secIdx !== b.secIdx) return a.secIdx - b.secIdx;
+    return a.refIdx - b.refIdx;
+  });
+
+  const usedSec = new Set<number>();
+  const usedRef = new Set<number>();
+  const matchedPairs: Array<{
+    secEnv: EnvelopeOccurrence;
+    refEnv: EnvelopeOccurrence;
+    score: number;
+  }> = [];
+
+  for (const cand of pairCandidates) {
+    if (usedSec.has(cand.secIdx) || usedRef.has(cand.refIdx)) continue;
+    usedSec.add(cand.secIdx);
+    usedRef.add(cand.refIdx);
+    matchedPairs.push({
+      secEnv: secondaryEnvelopes[cand.secIdx],
+      refEnv: referenceEnvelopes[cand.refIdx],
+      score: cand.score,
+    });
+  }
+
+  if (matchedPairs.length === 0) {
+    return {
+      aligned: false,
+      series: null,
+      n: 0,
+      agree: 0,
+      rate: 0,
+      matchedCount: 0,
+      mappings: new Map(),
+    };
+  }
+
+  // Determine candidate booklet series to evaluate:
+  // If all matched references declare the same booklet_series, evaluate that series;
+  // otherwise evaluate all four BOOKLET_SERIES (A, B, C, D).
+  const declaredSeries = new Set<BookletSeries>();
+  for (const p of matchedPairs) {
+    if (p.refEnv.occurrence.identity.booklet_series) {
+      declaredSeries.add(p.refEnv.occurrence.identity.booklet_series);
+    }
+  }
+  const seriesToTest: readonly BookletSeries[] =
+    declaredSeries.size === 1 ? [Array.from(declaredSeries)[0]] : BOOKLET_SERIES;
+
+  const perSeries: Partial<Record<BookletSeries, SingleSeriesAlignmentStats>> = {};
+  let bestSeries: BookletSeries | null = null;
+  let bestStats: SingleSeriesAlignmentStats = { n: 0, agree: 0, rate: 0, aligned: false };
+
+  for (const s of seriesToTest) {
+    const seriesMap = officialSeriesKeys[s];
+    if (!seriesMap) continue;
+
+    let n = 0;
+    let agree = 0;
+    for (const { secEnv, refEnv } of matchedPairs) {
+      const refQno = String(refEnv.occurrence.identity.question_number);
+      const claimKey = secEnv.occurrence.key_claim?.key;
+      const off = seriesMap[refQno];
+      if (!off) continue;
+
+      if (
+        off.authority === 'official-final' &&
+        claimKey &&
+        claimKey.length === 1 &&
+        /^[a-z]$/i.test(claimKey)
+      ) {
+        n++;
+        const normClaim = claimKey.toLowerCase();
+        const normOff = off.key?.toLowerCase();
+        const accepted = (off.accepted_keys || []).map((k) => k.toLowerCase());
+        if (normClaim === normOff || accepted.includes(normClaim)) {
+          agree++;
+        }
+      }
+    }
+
+    const rate = n > 0 ? agree / n : 0;
+    const stats: SingleSeriesAlignmentStats = {
+      n,
+      agree,
+      rate,
+      aligned: n > 0 && rate >= minKeyAgreement,
+    };
+    perSeries[s] = stats;
+
+    const isBetter =
+      bestSeries === null ||
+      (stats.aligned && !bestStats.aligned) ||
+      (stats.aligned === bestStats.aligned &&
+        (stats.rate > bestStats.rate ||
+          (stats.rate === bestStats.rate && stats.agree > bestStats.agree)));
+
+    if (isBetter) {
+      bestSeries = s;
+      bestStats = stats;
+    }
+  }
+
+  const mappings = new Map<number, StemToSlotMapping>();
+  if (bestStats.aligned && bestSeries) {
+    const seriesMap = officialSeriesKeys[bestSeries]!;
+    for (const { secEnv, refEnv, score } of matchedPairs) {
+      const secQno = secEnv.occurrence.identity.question_number;
+      const officialQno = refEnv.occurrence.identity.question_number;
+      const off = seriesMap[String(officialQno)];
+      if (!off) continue;
+
+      mappings.set(secQno, {
+        sourceQuestionNumber: secQno,
+        officialQuestionNumber: officialQno,
+        bookletSeries: bestSeries,
+        similarity: score,
+        officialKey: off,
+        referenceEvidence: refEnv.occurrence.evidence,
+        paperSeriesJoin: `Stem-to-slot alignment: source Q${secQno} mapped to official Series ${bestSeries} Q${officialQno} (jaccard=${score.toFixed(4)}, agreement=${bestStats.agree}/${bestStats.n})`,
+      });
+    }
+  }
+
+  return {
+    aligned: bestStats.aligned && bestSeries !== null && mappings.size > 0,
+    series: bestStats.aligned ? bestSeries : null,
+    n: bestStats.n,
+    agree: bestStats.agree,
+    rate: bestStats.rate,
+    matchedCount: matchedPairs.length,
+    mappings,
+    perSeries,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -375,11 +659,19 @@ export function reconcilePrelimsSlot(
     isDiff?: boolean;
     diffDetail?: string | null;
   } | undefined,
-  clockTime: string
+  clockTime: string,
+  seriesOptions?: PrelimsSeriesOptions
 ): { record: QuestionRecord; queueItems: QueueItem[] } {
-  const qno = env.occurrence.identity.question_number;
+  const sourceQno = env.occurrence.identity.question_number;
+  const qno =
+    aligned &&
+    seriesOptions?.alignmentMethod === 'stem-to-slot' &&
+    seriesOptions.officialQuestionNumber != null
+      ? seriesOptions.officialQuestionNumber
+      : sourceQno;
   const year = env.occurrence.identity.year;
   const paper = env.occurrence.identity.paper;
+  const bookletSeries: BookletSeries = seriesOptions?.bookletSeries ?? 'A';
 
   const identity = {
     exam: 'UPSC_CSE' as const,
@@ -388,7 +680,7 @@ export function reconcilePrelimsSlot(
     paper,
     language: 'en' as const,
     question_number: qno,
-    ...(aligned ? { booklet_series: 'A' as const } : {}),
+    ...(aligned ? { booklet_series: bookletSeries } : {}),
   };
 
   const canonical_id = buildCanonicalId(identity);
@@ -400,9 +692,15 @@ export function reconcilePrelimsSlot(
   // Key Resolution
   let key: KeyAssertion;
   if (aligned && officialKeyAssertion) {
+    const paperSeriesJoin =
+      seriesOptions?.paperSeriesJoin ||
+      (seriesOptions?.alignmentMethod === 'stem-to-slot' &&
+      seriesOptions.officialQuestionNumber != null
+        ? `Stem-to-slot alignment: source Q${sourceQno} mapped to official Series ${bookletSeries} Q${seriesOptions.officialQuestionNumber} (jaccard=${(seriesOptions.similarity ?? 1).toFixed(4)}, agreement=${agree}/${n})`
+        : `VisionIAS numbering joined to Series ${bookletSeries}: agreement ${agree}/${n}`);
     key = {
       ...officialKeyAssertion,
-      paper_series_join: `VisionIAS numbering joined to Series A: agreement ${agree}/${n}`,
+      paper_series_join: paperSeriesJoin,
     };
   } else {
     key = env.occurrence.key_claim || { authority: 'secondary-claimed', key: null };
@@ -897,6 +1195,8 @@ export async function runReconcile(customRunDir?: string): Promise<{
       accounted: number;
       unresolved: number;
       aligned: boolean | null;
+      series?: BookletSeries | null;
+      alignment_method?: 'direct' | 'stem-to-slot' | null;
       rate: number | null;
       agree: number | null;
       n: number | null;
@@ -952,26 +1252,76 @@ export async function runReconcile(customRunDir?: string): Promise<{
         keyData = JSON.parse(fs.readFileSync(keyPath, 'utf-8'));
       }
 
-      // Series alignment
-      const officialA = keyData?.series?.A;
-      const { n, agree, rate, aligned } = computeSeriesAlignment(primaryEnvelopes, officialA);
+      // Read handoff envelopes if available (used for both stem-to-slot alignment and corroboration)
+      const handoffPath = path.join(occurrencesDir, 'handoff', `${slug}.jsonl`);
+      let handoffEnvelopes: EnvelopeOccurrence[] = [];
+      if (fs.existsSync(handoffPath)) {
+        handoffEnvelopes = fs
+          .readFileSync(handoffPath, 'utf-8')
+          .split('\n')
+          .filter((l) => l.trim().length > 0)
+          .map((l) => JSON.parse(l));
+      }
+
+      // Multi-series alignment across Series A, B, C, and D
+      const directAlign = computeSeriesAlignment(primaryEnvelopes, keyData?.series);
+      let aligned = directAlign.aligned;
+      let matchedSeries: BookletSeries | null = directAlign.series;
+      let n = directAlign.n;
+      let agree = directAlign.agree;
+      let rate = directAlign.rate;
+      let alignmentMethod: 'direct' | 'stem-to-slot' | null = aligned ? 'direct' : null;
+      let stemAlign: StemToSlotAlignmentResult | null = null;
+
+      // Stem-to-slot fallback for topic-ordered secondary sources
+      if (keyData && !aligned && handoffEnvelopes.length > 0) {
+        stemAlign = computeStemToSlotAlignment(
+          primaryEnvelopes,
+          handoffEnvelopes,
+          keyData.series
+        );
+        if (stemAlign.aligned && stemAlign.series) {
+          aligned = true;
+          matchedSeries = stemAlign.series;
+          n = stemAlign.n;
+          agree = stemAlign.agree;
+          rate = stemAlign.rate;
+          alignmentMethod = 'stem-to-slot';
+        }
+      }
+
+      const matchedOfficialSeriesKeys =
+        matchedSeries && keyData?.series ? keyData.series[matchedSeries] : undefined;
 
       if (keyData && !aligned) {
+        const keyEvidence: EvidenceRef[] | null =
+          keyData.documents && keyData.documents.length > 0
+            ? keyData.documents.map((doc) => ({
+                source_document_id: doc.source_document_id,
+                source_url: doc.source_url,
+                sha256: doc.sha256,
+                retrieved_at: doc.retrieved_at,
+                page: 1,
+                language: doc.language || 'en',
+                extraction_method: doc.extraction_method || 'official-key-import',
+                extraction_version: doc.extraction_version || '1',
+                ...(doc.adjudication ? { adjudication: doc.adjudication } : {}),
+              }))
+            : null;
         queueItems.push({
           item_id: `${slug}:G_SERIES`,
           canonical_id: null,
           occurrence_id: null,
           gate: 'G_SERIES',
           reason_code: 'series_unresolved',
-          detail: `Series alignment rate ${rate.toFixed(4)} < 0.80 for ${slug} (${agree}/${n})`,
-          candidates: null,
-          evidence: null,
+          detail: `Series alignment rate ${rate.toFixed(4)} < 0.80 across Series A/B/C/D for ${slug} (${agree}/${n})`,
+          candidates: directAlign.perSeries ? { per_series: directAlign.perSeries } : null,
+          evidence: keyEvidence,
           crop: null,
         });
       }
 
       // Corroboration with handoff if available
-      const handoffPath = path.join(occurrencesDir, 'handoff', `${slug}.jsonl`);
       const corroborationMap = new Map<
         number,
         {
@@ -985,13 +1335,7 @@ export async function runReconcile(customRunDir?: string): Promise<{
       let xsrcDiffsCount = 0;
       const pairedHandoffEnvelopes: EnvelopeOccurrence[] = [];
 
-      if (fs.existsSync(handoffPath)) {
-        const handoffEnvelopes: EnvelopeOccurrence[] = fs
-          .readFileSync(handoffPath, 'utf-8')
-          .split('\n')
-          .filter((l) => l.trim().length > 0)
-          .map((l) => JSON.parse(l));
-
+      if (handoffEnvelopes.length > 0) {
         // Pair greedily by descending Jaccard
         const pairCandidates: Array<{
           score: number;
@@ -1061,17 +1405,43 @@ export async function runReconcile(customRunDir?: string): Promise<{
 
       for (const env of primaryEnvelopes) {
         const qno = env.occurrence.identity.question_number;
-        const officialKeyAssertion = officialA ? officialA[String(qno)] : undefined;
         const corrob = corroborationMap.get(qno);
+
+        let slotAligned = false;
+        let officialKeyAssertion: KeyAssertion | undefined = undefined;
+        let seriesOptions: PrelimsSeriesOptions | undefined = undefined;
+
+        if (alignmentMethod === 'direct' && matchedSeries && matchedOfficialSeriesKeys) {
+          slotAligned = true;
+          officialKeyAssertion = matchedOfficialSeriesKeys[String(qno)];
+          seriesOptions = {
+            bookletSeries: matchedSeries,
+            alignmentMethod: 'direct',
+          };
+        } else if (alignmentMethod === 'stem-to-slot' && stemAlign) {
+          const mapping = stemAlign.mappings.get(qno);
+          if (mapping) {
+            slotAligned = true;
+            officialKeyAssertion = mapping.officialKey;
+            seriesOptions = {
+              bookletSeries: mapping.bookletSeries,
+              officialQuestionNumber: mapping.officialQuestionNumber,
+              alignmentMethod: 'stem-to-slot',
+              similarity: mapping.similarity,
+              paperSeriesJoin: mapping.paperSeriesJoin,
+            };
+          }
+        }
 
         const { record, queueItems: itemQueue } = reconcilePrelimsSlot(
           env,
-          aligned,
+          slotAligned,
           agree,
           n,
           officialKeyAssertion,
           corrob,
-          clockTime
+          clockTime,
+          seriesOptions
         );
 
         // Validate QuestionRecord
@@ -1082,7 +1452,7 @@ export async function runReconcile(customRunDir?: string): Promise<{
         }
 
         canonicalQuestions.push(record);
-        accountedSlots.push(qno);
+        accountedSlots.push(record.identity.question_number);
 
         // Update occurrence linkage for primary
         const primOcc: SourceOccurrence = {
@@ -1122,8 +1492,8 @@ export async function runReconcile(customRunDir?: string): Promise<{
         }
       }
 
-      accountedSlots.sort((a, b) => a - b);
       const accountedSet = new Set(accountedSlots);
+      const uniqueAccountedSlots = Array.from(accountedSet).sort((a, b) => a - b);
       const unresolvedSlots = expectedSlots.filter((s) => !accountedSet.has(s));
 
       // Slot coverage unresolved also adds to unavailable
@@ -1181,13 +1551,13 @@ export async function runReconcile(customRunDir?: string): Promise<{
         stage: 'Prelims',
         year,
         paper,
-        ...(aligned ? { booklet_series: 'A' } : {}),
+        ...(aligned && matchedSeries ? { booklet_series: matchedSeries } : {}),
         language: 'en',
         source_documents: sourceDocs,
         key_documents: keyDocs,
         coverage: {
           expected: expectedSlots,
-          accounted: accountedSlots,
+          accounted: uniqueAccountedSlots,
           unresolved: unresolvedSlots,
         },
         key_status: {
@@ -1209,9 +1579,11 @@ export async function runReconcile(customRunDir?: string): Promise<{
 
       perSlugReport[slug] = {
         expected: expectedCount,
-        accounted: accountedSlots.length,
+        accounted: uniqueAccountedSlots.length,
         unresolved: unresolvedSlots.length,
         aligned: keyData ? aligned : null,
+        series: keyData && aligned ? matchedSeries : null,
+        alignment_method: keyData && aligned ? alignmentMethod : null,
         rate: keyData && n > 0 ? parseFloat(rate.toFixed(4)) : null,
         agree: keyData ? agree : null,
         n: keyData ? n : null,

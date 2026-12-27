@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Landmark, Search, SlidersHorizontal, X } from 'lucide-react';
+import { PolicyStoryIndex } from './policy-story/PolicyStory';
 import { hasPersonalMinistrySwapRisk, type TrapVulnerabilityMetrics } from '../lib/vulnerabilityIndex';
 import { Button, Field, IconButton, PageHeader, Panel, Tabs, fieldClass } from './ui';
 
@@ -61,8 +62,9 @@ export default function DailyBriefHeader({ view, showTrack, metrics, onView, onI
         )}
         actions={(
           <>
-            <Button icon={Landmark} onClick={onOpenPib}>PIB digest</Button>
-            <Button aria-expanded={toolsOpen} aria-controls="daily-brief-tools" onClick={() => setToolsOpen(!toolsOpen)}>
+            <PolicyStoryIndex />
+            <Button icon={Landmark} className="max-md:px-2 max-md:text-ui max-md:[&>svg]:hidden" onClick={onOpenPib}>PIB digest</Button>
+            <Button className="max-md:px-2 max-md:text-ui" aria-expanded={toolsOpen} aria-controls="daily-brief-tools" onClick={() => setToolsOpen(!toolsOpen)}>
               Practice
               <ChevronDown className={`size-4 transition-transform duration-150 ${toolsOpen ? 'rotate-180' : ''}`} />
             </Button>
@@ -88,7 +90,7 @@ export default function DailyBriefHeader({ view, showTrack, metrics, onView, onI
           {(onLaunchPractice || onLaunchConveyor) && (
             <div className="mt-6 flex flex-wrap gap-2">
               {onLaunchPractice && <Button variant="primary" onClick={onLaunchPractice}>Practise current affairs</Button>}
-              {onLaunchConveyor && <Button onClick={onLaunchConveyor}>Eight-minute trap drill</Button>}
+              {onLaunchConveyor && <Button onClick={onLaunchConveyor}>Today’s 8-minute drill</Button>}
             </div>
           )}
         </Panel>

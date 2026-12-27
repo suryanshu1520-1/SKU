@@ -17,10 +17,13 @@ Sterile, minimalist, analytical testing arena and daily UPSC/current affairs int
 ## Quick Commands
 
 - **Dev Server**: `npm run dev` (starts Express + Vite on port 5173 / 3000)
-- **Build**: `npm run build` (Vite client + esbuild backend)
-- **Lint Web**: `npm run lint:web`
-- **Lint API**: `npm run lint:api`
-- **Full Lint**: `npm run lint`
+- **Full Lint** (CI `lint`): `npm run lint` (runs `npm run lint:web` and `npm run lint:api`)
+  - **Lint Web**: `npm run lint:web`
+  - **Lint API**: `npm run lint:api`
+- **Unit Tests** (CI `test-unit`): `npm run test:unit` (also invoked by `npm test`; hermetic — requires no `.env`, Supabase credentials, or `_raw_source_archive/` files)
+- **Integration Tests**: `npm run test:integration` (requires `.env.local` / `.env` with `VITE_SUPABASE_URL` & `SUPABASE_SERVICE_ROLE_KEY` for live Supabase read endpoints, plus local `_raw_source_archive/qbank-quality/final-2026-10/` and `scripts/tests/fixtures/pib/2325286.html` fixtures)
+- **Production Build** (CI `build`): `npm run build` (Vite client + esbuild backend)
+- **Validate Model IDs** (CI `validate-models`, optional): `npx tsx scripts/validate-model-ids.ts` (requires `GEMINI_API_KEY` and/or `GROQ_API_KEY`; skips cleanly when unset)
 
 ## Operational Invariants
 

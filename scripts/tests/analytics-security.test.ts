@@ -54,16 +54,4 @@ test('Analytics Security Hardening - Authentication & Ownership Invariants', asy
     assert.strictEqual(body.success, false);
     assert.strictEqual(body.error, 'UNAUTHORIZED');
   });
-
-  await t.test('GET /examiner-psyche/node/:nodeId returns node data without noisy stem fallback', async () => {
-    const res = await fetch(`${baseUrl}/examiner-psyche/node/GS2.POL.CONSTITUTION`);
-    assert.strictEqual(res.status, 200);
-    const body = await res.json();
-    assert.strictEqual(body.success, true);
-    assert.ok(Array.isArray(body.data.prelimsQuestions));
-    // Verify all returned prelims questions actually belong to GS2.POL.CONSTITUTION
-    for (const q of body.data.prelimsQuestions) {
-      assert.strictEqual(q.node_id || 'GS2.POL.CONSTITUTION', 'GS2.POL.CONSTITUTION');
-    }
-  });
 });

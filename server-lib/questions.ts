@@ -1,5 +1,14 @@
 import { createClient } from "@supabase/supabase-js";
 import { queryMasterPYQs } from "./analytics/pyq_explorer.js";
+import {
+  buildDailyEditionQuestions,
+  DAILY_CHALLENGE_COUNT,
+  DAILY_MCQ_COLUMNS,
+  resolveBriefMcq,
+  resolveEditionDate,
+  type RawCurrentAffairsArticle,
+  type RawCurrentAffairsMcqRow,
+} from "./daily-challenge.js";
 
 function cleanEnvValue(val: any): string {
   if (typeof val !== 'string') return '';
@@ -38,10 +47,74 @@ export default async function handler(req: any, res: any) {
   }
 
   try {
+    const mode = ((req.query.mode as string) || '').trim().toLowerCase();
     const examTrack = (req.query.examTrack as string || 'upsc').toLowerCase();
     const pillarUpper = (req.query.pillar as string || '').toUpperCase();
     const rawTarget = ((req.query.subject as string) || (req.query.pillar as string) || '').trim();
-    const count = Math.min(100, Math.max(1, parseInt((req.query.count as string) || (req.query.limit as string)) || 25));
+    const isDailyMode = mode === 'daily' || pillarUpper === 'DAILY_CHALLENGE';
+    const defaultCount = isDailyMode ? DAILY_CHALLENGE_COUNT : 25;
+    const count = Math.min(100, Math.max(1, parseInt((req.query.count as string) || (req.query.limit as string)) || defaultCount));
+
+    // ─── Deterministic Daily Edition (8-Minute Trap Drill) ───
+    if (isDailyMode) {
+      const editionDate = resolveEditionDate(typeof req.query.date === 'string' ? req.query.date : undefined);
+      let caRows: RawCurrentAffairsMcqRow[] = [];
+      const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
+      const brief = { articleId: text(req.query.articleId), articleUrl: text(req.query.articleUrl), headline: text(req.query.headline) };
+      const fromBrief = Boolean(brief.articleId || brief.articleUrl || brief.headline);
+      let briefRow: RawCurrentAffairsMcqRow | null = null;
+      const articleMap = new Map<string, RawCurrentAffairsArticle>();
+
+      try {
+        const supabase = getSupabaseAnon();
+        if (fromBrief) briefRow = await resolveBriefMcq(supabase, brief);
+        const { data: todayCa, error: caError } = await supabase
+          .from('current_affairs_mcqs')
+          .select(DAILY_MCQ_COLUMNS)
+          .eq('edition_date', editionDate)
+          .order('created_at', { ascending: false })
+          .limit(Math.max(count * 3, 24));
+
+        if (caError) {
+          console.warn('[questions/daily] current_affairs_mcqs query failed, falling back to PYQs:', caError.message);
+        } else if (Array.isArray(todayCa) && todayCa.length > 0) {
+          caRows = todayCa as RawCurrentAffairsMcqRow[];
+        }
+
+        // Best-effort enrichment from current_affairs for source attribution, summary context, and agency
+        const affairUrls = Array.from(
+          new Set([briefRow, ...caRows].map((r) => r?.affair_url).filter((u): u is string => typeof u === 'string' && u.trim().length > 0))
+        );
+        if (affairUrls.length > 0) {
+          const { data: articles, error: artErr } = await supabase
+            .from('current_affairs')
+            .select('url, source, ministry, headline, summary')
+            .in('url', affairUrls);
+          if (!artErr && Array.isArray(articles)) {
+            for (const art of articles as RawCurrentAffairsArticle[]) {
+              if (art?.url) articleMap.set(art.url, art);
+            }
+          }
+        }
+      } catch (dailyDbErr: any) {
+        console.warn('[questions/daily] Supabase unavailable, using verified PYQ pool:', dailyDbErr?.message || dailyDbErr);
+      }
+
+      const payload = buildDailyEditionQuestions({
+        editionDate,
+        count: Math.min(20, count),
+        caRows,
+        articleMap,
+        briefRow: fromBrief ? briefRow : undefined,
+      });
+
+      if (payload.questions.length === 0) {
+        return res.status(503).json({ error: "No daily challenge questions are currently available." });
+      }
+
+      res.setHeader('Cache-Control', 'no-store');
+      return res.json(payload);
+    }
 
     // ─── Current Affairs MCQ Integration ─────────────────────
     if (pillarUpper === 'CURRENT_AFFAIRS' || rawTarget.toLowerCase().includes('current_affairs') || rawTarget.toLowerCase().includes('current affairs')) {
@@ -74,8 +147,7 @@ export default async function handler(req: any, res: any) {
           difficulty_level: 'intermediate',
           question_text: row.question,
           options_matrix: matrix,
-          conceptual_explanation: row.explanation,
-          ai_insights: row.explanation,
+          conceptual_explanation: '',
           is_generated: true,
           created_at: row.created_at
         };
@@ -168,6 +240,7 @@ export default async function handler(req: any, res: any) {
     if (finalQuestions.length < count) {
       try {
         const pyqRes = queryMasterPYQs({
+          forTests: true,
           q: rawTarget || undefined,
           subject: mappedPyqSubject !== 'All' ? mappedPyqSubject : undefined,
           limit: Math.max(count * 2, 20),

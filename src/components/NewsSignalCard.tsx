@@ -2,6 +2,8 @@ import React, { useId, useLayoutEffect, useRef } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { ArrowRight, Bookmark, Check, ChevronDown, Share2 } from 'lucide-react';
 import type { CurrentAffairsItem } from './CurrentAffairs';
+import { PolicyStoryLink } from './policy-story/PolicyStory';
+import type { ArticleQuizCompletion } from '../lib/quiz-progress';
 import { ContestedCard, GroundingBadge, SourceAnchor } from './TrustUI';
 import { articleIssuerLabel, classifyArticle } from '../lib/article-classification';
 import './NewsSignalCard.css';
@@ -14,6 +16,7 @@ export interface NewsSignalCardProps {
   lead?: boolean;
   saved: boolean;
   saving: boolean;
+  practiced?: ArticleQuizCompletion | null;
   contextOpen: boolean;
   onToggleContext: () => void;
   onOpen: () => void;
@@ -30,6 +33,7 @@ export default function NewsSignalCard({
   lead = false,
   saved,
   saving,
+  practiced,
   contextOpen,
   onToggleContext,
   onOpen,
@@ -179,10 +183,15 @@ export default function NewsSignalCard({
         </button>
       </div>
 
-      {(classification.primary || classification.coverage.scope === 'cross_border' || classification.coverage.scope === 'international') && (
+      {(classification.primary || classification.coverage.scope === 'cross_border' || classification.coverage.scope === 'international' || practiced || item.summary?.has_quiz) && (
         <p className="news-signal__classification" aria-label="Article subject and coverage">
           {classification.primary && <span>{classification.primary.topic}</span>}
           {(classification.coverage.scope === 'cross_border' || classification.coverage.scope === 'international') && <span>{classification.coverage.label}</span>}
+          {practiced ? (
+            <span className="text-good">Practised</span>
+          ) : item.summary?.has_quiz ? (
+            <span className="text-gold">has a question</span>
+          ) : null}
         </p>
       )}
       <Heading className="news-signal__headline" id={headlineId}>
@@ -207,6 +216,8 @@ export default function NewsSignalCard({
       )}
 
       <ContestedCard contested={item.summary?.contested} />
+
+      <div className="news-signal__story"><PolicyStoryLink item={item} /></div>
 
       <div className="news-signal__footer">
         <button className="news-signal__read" type="button" onClick={onOpen}>

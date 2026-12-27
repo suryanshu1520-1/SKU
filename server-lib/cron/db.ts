@@ -1,8 +1,37 @@
 import { createClient } from "@supabase/supabase-js";
 import { llmGenerate } from "../llm.js";
 import { CLASSIFICATION_VERSION, classificationSummary } from '../../src/lib/article-classification.js';
+import { isValidCanonicalTaxonomyNode } from "../policy/node-assign.js";
 
 const DEVANAGARI_REGEX = /[\u0900-\u097F]/;
+const ZERO_WIDTH_REGEX = /[\u200B\u200C\u200D\uFEFF]/g;
+const TRAILING_PUBLISHER_SUFFIX_REGEX =
+  /\s*(?:\||[-–—])\s*(?:The\s+Hindu(?:\s+Business\s*Line)?|Business\s*Line|Live\s*Mint|Mint|The\s+Indian\s+Express|Indian\s+Express|The\s+Economic\s+Times|Economic\s+Times|The\s+Times\s+of\s+India|Times\s+of\s+India|Hindustan\s+Times|Business\s+Standard|Deccan\s+Herald|Financial\s+Express|Down\s+To\s+Earth|The\s+Print|ThePrint|The\s+Wire|Scroll\.in|NDTV|Reuters|Bloomberg|PTI|ANI|PIB|Press\s+Information\s+Bureau)\s*$/i;
+
+/**
+ * Deterministic headline sanitizer:
+ * 1. Strips Unicode zero-width characters (\u200B, \u200C, \u200D, \uFEFF).
+ * 2. Strips trailing raw publisher suffixes such as "| The Hindu", "- Mint", "- LiveMint".
+ * 3. Collapses whitespace and preserves non-empty headlines.
+ */
+export function sanitizeHeadline(raw: string): string {
+  if (typeof raw !== "string") return "";
+  let cleaned = raw.replace(ZERO_WIDTH_REGEX, "").replace(/\s+/g, " ").trim();
+  if (!cleaned) return "";
+
+  let prev = "";
+  while (cleaned !== prev) {
+    prev = cleaned;
+    const candidate = cleaned.replace(TRAILING_PUBLISHER_SUFFIX_REGEX, "").trim();
+    if (candidate.length > 0) {
+      cleaned = candidate;
+    } else {
+      break;
+    }
+  }
+
+  return cleaned.replace(/\s+/g, " ").trim();
+}
 
 export async function upsertCurrentAffairs(params: {
   source: string;
@@ -19,6 +48,8 @@ export async function upsertCurrentAffairs(params: {
 }): Promise<{ ok: boolean; id?: string; errorMessage?: string }> {
   let { source, headline, url, ministry, summary, published_at, primary_operator, node_id, source_published_at, coverage_scope } = params;
 
+  headline = sanitizeHeadline(headline);
+
   // Auto-translate Hindi headlines into rich contextual English
   if (headline && DEVANAGARI_REGEX.test(headline)) {
     try {
@@ -30,14 +61,16 @@ Output ONLY the clean translated English headline string without quotes or prefi
 
       const res = await llmGenerate({ prompt, temperature: 0.2, maxTokens: 2048 });
       if (res && res.text) {
-        let clean = res.text.trim().replace(/^["']|["']$/g, "").replace(/^(Headline|Translated Headline|English Headline):\s*/i, "").trim();
+        let clean = sanitizeHeadline(
+          res.text.trim().replace(/^["']|["']$/g, "").replace(/^(Headline|Translated Headline|English Headline):\s*/i, "").trim()
+        );
         if (clean.length >= 10 && !DEVANAGARI_REGEX.test(clean)) {
           headline = clean;
         }
       }
     } catch {
       if (summary?.prelims) {
-        const fallback = summary.prelims.split(".")[0].trim();
+        const fallback = sanitizeHeadline(summary.prelims.split(".")[0].trim());
         if (fallback && !DEVANAGARI_REGEX.test(fallback)) {
           headline = fallback;
         }
@@ -65,6 +98,17 @@ Output ONLY the clean translated English headline string without quotes or prefi
   summary = { ...summary, ...classifiedSummary };
   coverage_scope = classifiedSummary.classification.coverage.scope;
   const classificationVersion = classifiedSummary.classification.version || CLASSIFICATION_VERSION;
+
+  // Resolve and validate node_id against canonical taxonomy (nodeById + CANONICAL_NODE_IDS).
+  // When incoming node_id is null or non-canonical, fall back to classifiedSummary.classification.primary.nodeId.
+  let resolvedNodeId: string | null = isValidCanonicalTaxonomyNode(node_id) ? node_id.trim() : null;
+  if (!resolvedNodeId) {
+    const fallbackNodeId = classifiedSummary.classification.primary?.nodeId ?? null;
+    if (isValidCanonicalTaxonomyNode(fallbackNodeId)) {
+      resolvedNodeId = fallbackNodeId.trim();
+    }
+  }
+  node_id = resolvedNodeId;
 
   // Preserve immutable created_at and original published_at on updates
   let createdAtToUse = nowIso;

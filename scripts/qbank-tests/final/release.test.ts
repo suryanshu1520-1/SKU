@@ -1,41 +1,9 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
 import { test } from 'node:test';
-import {
-  buildRelease,
-  computeGates,
-} from '../../qbank/final/release.js';
-import { REPO_ROOT } from '../../qbank/final/run-dir.js';
+import { computeGates } from '../../qbank/final/release.js';
 import type { QuestionRecord } from '../../../server-lib/qbank/types.js';
 import type { QueueItem } from '../../qbank/final/reconcile.js';
 import type { ReviewDecision } from '../../qbank/final/review.js';
-
-test('1. Release Builder: refusal while an item is undecided', async () => {
-  // Attempting full release when queue items have no decisions throws Error
-  await assert.rejects(
-    async () => {
-      await buildRelease({ preview: false });
-    },
-    {
-      message: /Cannot build release: \d+ items are undecided/,
-    }
-  );
-});
-
-test('2. Release Builder: Preview mode succeeds and reports undecided items', async () => {
-  const { previewReport, validatorErrors } = await buildRelease({ preview: true });
-  assert.equal(validatorErrors, 0);
-  assert.ok(previewReport);
-  assert.equal(previewReport.counts.questions, 2240);
-  assert.equal(previewReport.counts.mains, 248);
-  assert.equal(previewReport.counts.manifests, 39);
-  assert.equal(previewReport.counts.gaps, 58);
-
-  // While G2 is pending, undecided_by_gate total equals queue items count (93)
-  const totalUndecided = Object.values(previewReport.undecided_by_gate).reduce((a, b) => a + b, 0);
-  assert.equal(totalUndecided, 93);
-});
 
 test('3. Release Builder: Accept, edit and park semantics', () => {
   const mockRecord: QuestionRecord = {

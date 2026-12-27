@@ -2,10 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeSanitize from 'rehype-sanitize';
-import { ChevronLeft, ChevronRight, Landmark, Moon, Sun } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Landmark, Moon, Printer, Sun } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { EmptyState } from './shared';
 import { Button, Dialog, IconButton, Skeleton } from './ui';
+import { PrintSheet, formatFilenameDate, formatPrintFilename, usePrintSheet } from './print';
 
 interface PibDigestItem {
   id: string;
@@ -35,6 +36,7 @@ export default function PibDigestDialog({ isOpen, onClose }: { isOpen: boolean; 
   const [digests, setDigests] = useState<PibDigestItem[] | null>(null);
   const [index, setIndex] = useState(0);
   const [light, setLight] = useState(false);
+  const { isPrinting, triggerPrint } = usePrintSheet();
 
   useEffect(() => {
     if (!isOpen) return;
@@ -59,35 +61,67 @@ export default function PibDigestDialog({ isOpen, onClose }: { isOpen: boolean; 
   const digest = digests?.[index];
   const minutes = useMemo(() => Math.max(1, Math.round((digest?.content || '').trim().split(/\s+/).filter(Boolean).length / 200)), [digest]);
 
+  const handleExportPdf = () => {
+    if (!digest) return;
+    const filename = formatPrintFilename([
+      'Tark PIB Digest',
+      digest.title,
+      formatFilenameDate(digest.date),
+    ]);
+    triggerPrint(filename);
+  };
+
   return (
-    <Dialog
-      isOpen={isOpen}
-      onClose={onClose}
-      size="lg"
-      className={light ? 'light-theme' : undefined}
-      title={digest?.title || 'PIB digest'}
-      description={digest ? `Press Information Bureau, ${formatDate(digest.date)}. About ${minutes} min to read.` : undefined}
-      actions={digest && <IconButton label={light ? 'Read on a dark page' : 'Read on a light page'} icon={light ? Moon : Sun} onClick={() => setLight((v) => !v)} />}
-      scrollKey={digest?.id}
-      footer={total > 1 && (
-        <div className="flex w-full items-center justify-between gap-3">
-          <Button icon={ChevronLeft} disabled={index === 0} onClick={() => setIndex(index - 1)}>Newer</Button>
-          <span className="text-ui tabular-nums text-ink-3">{index + 1} of {total}</span>
-          <Button iconRight={ChevronRight} disabled={index === total - 1} onClick={() => setIndex(index + 1)}>Older</Button>
-        </div>
+    <>
+      <Dialog
+        isOpen={isOpen}
+        onClose={onClose}
+        size="lg"
+        className={light ? 'light-theme' : undefined}
+        title={digest?.title || 'PIB digest'}
+        description={digest ? `Press Information Bureau, ${formatDate(digest.date)}. About ${minutes} min to read.` : undefined}
+        actions={digest && (
+          <div className="flex items-center gap-1">
+            <IconButton label="Print or save as PDF" icon={Printer} onClick={handleExportPdf} />
+            <IconButton label={light ? 'Read on a dark page' : 'Read on a light page'} icon={light ? Moon : Sun} onClick={() => setLight((v) => !v)} />
+          </div>
+        )}
+        scrollKey={digest?.id}
+        footer={total > 1 && (
+          <div className="flex w-full items-center justify-between gap-3">
+            <Button icon={ChevronLeft} disabled={index === 0} onClick={() => setIndex(index - 1)}>Newer</Button>
+            <span className="text-ui tabular-nums text-ink-3">{index + 1} of {total}</span>
+            <Button iconRight={ChevronRight} disabled={index === total - 1} onClick={() => setIndex(index + 1)}>Older</Button>
+          </div>
+        )}
+      >
+        {digests === null ? (
+          <div className="space-y-3 py-2"><Skeleton className="h-5 w-2/3" /><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-11/12" /><Skeleton className="h-4 w-4/5" /></div>
+        ) : !digest ? (
+          <EmptyState icon={Landmark} title="No digest yet" description="The next one appears here once PIB has published the day's releases." />
+        ) : (
+          <div className="mx-auto max-w-[68ch] font-serif text-lg leading-relaxed text-ink-2">
+            <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]} components={markdown}>
+              {digest.content || 'This digest is empty.'}
+            </ReactMarkdown>
+          </div>
+        )}
+      </Dialog>
+
+      {digest && (
+        <PrintSheet
+          active={isPrinting}
+          kind="PIB digest"
+          title={digest.title || 'PIB Digest'}
+          subtitle={`Press Information Bureau, ${formatDate(digest.date)}. About ${minutes} minutes to read.`}
+        >
+          <div className="tark-print-markdown">
+            <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]}>
+              {digest.content || 'This digest is empty.'}
+            </ReactMarkdown>
+          </div>
+        </PrintSheet>
       )}
-    >
-      {digests === null ? (
-        <div className="space-y-3 py-2"><Skeleton className="h-5 w-2/3" /><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-11/12" /><Skeleton className="h-4 w-4/5" /></div>
-      ) : !digest ? (
-        <EmptyState icon={Landmark} title="No digest yet" description="The next one appears here once PIB has published the day's releases." />
-      ) : (
-        <div className="mx-auto max-w-[68ch] font-serif text-lg leading-relaxed text-ink-2">
-          <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]} components={markdown}>
-            {digest.content || 'This digest is empty.'}
-          </ReactMarkdown>
-        </div>
-      )}
-    </Dialog>
+    </>
   );
 }
