@@ -1,6 +1,7 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import fs from 'fs';
 import path from 'path';
+import { fetchVerifiedSitemapEntries } from './pyq-data.js';
 import { ALL_LESSONS } from '../../src/data/earth-systems/lessons/index.js';
 import { getSitemapStaticRoutes, canonicalUrlFor } from '../../src/lib/route-manifest.js';
 import { isThinArticleStub, type ThinStubSummaryLike } from './thin-stub.js';
@@ -164,6 +165,11 @@ let newsSitemapCache: { xml: string; timestamp: number } | null = null;
 let lastExcludedStubIds: string[] = [];
 const CACHE_DURATION_MS = 60 * 60 * 1000; // 1 hour for full sitemap
 const NEWS_CACHE_DURATION_MS = 15 * 60 * 1000; // 15 mins for fast-moving Google News
+
+export function clearSitemapCache(): void {
+  mainSitemapCache = null;
+  newsSitemapCache = null;
+}
 
 export const CURRENT_AFFAIRS_PAGE_SIZE = 1000;
 export const PIB_DIGESTS_PAGE_SIZE = 1000;
@@ -366,6 +372,40 @@ export async function generateMainSitemap(options?: GenerateMainSitemapOptions):
       }
     } catch (err) {
       console.warn('[sitemap] Supabase pib_digests query error:', err);
+    }
+
+    // 4. Emit verified /syllabus/:nodeId hubs (non-empty nodes only) and verified /observatory/pyq/:canonicalId pages
+    try {
+      const verified = await fetchVerifiedSitemapEntries(supabase);
+
+      for (const nodeId of verified.activeSyllabusNodeIds) {
+        urls.push({
+          loc: `https://www.tark.live/syllabus/${encodeURIComponent(nodeId)}`,
+          lastmod: todayStr,
+          changefreq: 'weekly',
+          priority: '0.8',
+        });
+      }
+
+      for (const canonicalId of verified.prelimsCanonicalIds) {
+        urls.push({
+          loc: `https://www.tark.live/observatory/pyq/${encodeURIComponent(canonicalId)}`,
+          lastmod: todayStr,
+          changefreq: 'monthly',
+          priority: '0.75',
+        });
+      }
+
+      for (const canonicalId of verified.mainsCanonicalIds) {
+        urls.push({
+          loc: `https://www.tark.live/observatory/pyq/${encodeURIComponent(canonicalId)}`,
+          lastmod: todayStr,
+          changefreq: 'monthly',
+          priority: '0.75',
+        });
+      }
+    } catch (err) {
+      console.warn('[sitemap] Failed to load verified PYQ/syllabus URLs:', err);
     }
   }
 

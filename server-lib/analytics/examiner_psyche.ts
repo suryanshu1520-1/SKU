@@ -626,7 +626,7 @@ export async function getLiveQuestionBankTrends() {
     const [prelimsCountRes, staticCountRes, mainsCountRes, nodesCountRes, prelimsRowsRes] = await Promise.all([
       sb.from("pyq_prelims").select("id", { count: "exact", head: true }),
       sb.from("static_questions").select("id, exam_origin_tag, subject_category").limit(2000),
-      sb.from("pyq_mains").select("id", { count: "exact", head: true }),
+      sb.from("qbank_mains_questions").select("canonical_id", { count: "exact", head: true }),
       sb.from("syllabus_nodes").select("id", { count: "exact", head: true }),
       sb.from("pyq_prelims").select("paper, node_id").limit(3500)
     ]);
@@ -775,7 +775,7 @@ export async function getLiveQuestionBankTrends() {
       census: {
         totalPrelimsQuestions: totalPrelims,
         totalStaticQuestions: totalStatic,
-        totalMainsQuestions: mainsCountRes.count || 32,
+        totalMainsQuestions: mainsCountRes.count || 248,
         totalSyllabusNodes: nodesCountRes.count || 137,
         upscQuestionsCount: upscCount,
         sscQuestionsCount: sscCount,
@@ -791,7 +791,7 @@ export async function getLiveQuestionBankTrends() {
       census: {
         totalPrelimsQuestions: 2890,
         totalStaticQuestions: 1801,
-        totalMainsQuestions: 32,
+        totalMainsQuestions: 248,
         totalSyllabusNodes: 137,
         upscQuestionsCount: 4156,
         sscQuestionsCount: 535,

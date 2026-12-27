@@ -22,6 +22,7 @@ import {
   recordPsycheTelemetry,
 } from "./examiner_psyche.js";
 import { queryMasterPYQs, getCorpusCensus } from "./pyq_explorer.js";
+import { mapNodeToMainsPaper } from "../seo/pyq-data.js";
 export const analyticsRouter = Router();
 
 // Master 7,841 PYQ Live Corpus Census & Distribution Endpoint
@@ -128,6 +129,7 @@ analyticsRouter.get("/examiner-psyche/node/:nodeId", async (req: Request, res: R
   try {
     const nodeId = req.params.nodeId;
     const sb = getSupabase();
+    const mainsPaper = mapNodeToMainsPaper(nodeId);
     const [nodeRes, analyticsRes, prelimsRes, mainsRes] = await Promise.all([
       sb.from("syllabus_nodes").select("*").eq("id", nodeId).maybeSingle(),
       sb.from("pyq_node_analytics").select("*").eq("node_id", nodeId).maybeSingle(),
@@ -136,11 +138,15 @@ analyticsRouter.get("/examiner-psyche/node/:nodeId", async (req: Request, res: R
         .eq("node_id", nodeId)
         .order("year", { ascending: false })
         .limit(40),
-      sb.from("pyq_mains")
-        .select("id, year, paper, question_num, marks, prompt, directive_verb, nature, rubric_level_1, rubric_level_2, rubric_level_3, trigger_entity")
-        .eq("node_id", nodeId)
-        .order("year", { ascending: false })
-        .limit(20),
+      mainsPaper
+        ? sb.from("qbank_mains_questions")
+            .select("canonical_id, year, paper, question_number, subpart, marks_allotted, word_limit, prompt, case_study, section")
+            .eq("paper", mainsPaper)
+            .gte("year", 2023)
+            .lte("year", 2025)
+            .order("year", { ascending: false })
+            .limit(20)
+        : Promise.resolve({ data: [], error: null }),
     ]);
 
     let cleanPrelims: any[] = ((prelimsRes.data || []) as any[]).filter(isCleanPrelimsRow);
@@ -173,13 +179,27 @@ analyticsRouter.get("/examiner-psyche/node/:nodeId", async (req: Request, res: R
       }
     }
 
+    const mainsQuestions = ((mainsRes.data || []) as any[]).map((q: any) => ({
+      id: q.canonical_id,
+      canonical_id: q.canonical_id,
+      year: q.year,
+      paper: q.paper,
+      question_num: q.question_number,
+      subpart: q.subpart ?? null,
+      marks: q.marks_allotted ?? null,
+      word_limit: q.word_limit ?? null,
+      prompt: q.prompt,
+      case_study: q.case_study ?? null,
+      section: q.section ?? null,
+    }));
+
     res.json({
       success: true,
       data: {
         node: nodeRes.data,
         analytics: analyticsRes.data,
         prelimsQuestions: diversePrelims,
-        mainsQuestions: mainsRes.data || [],
+        mainsQuestions,
       }
     });
   } catch (error: any) {

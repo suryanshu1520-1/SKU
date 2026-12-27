@@ -16,6 +16,7 @@ import {
 } from "../../src/lib/syllabus-mapping.js";
 import { STUDY_SUBJECTS, STUDY_RESOURCES } from "../../src/lib/study-library.js";
 import { isCleanPrelimsRow } from "../analytics/examiner_psyche.js";
+import { mapNodeToMainsPaper } from "../seo/pyq-data.js";
 
 function cleanEnv(val?: string): string {
   if (!val) return "";
@@ -113,11 +114,19 @@ syllabusRouter.get("/nodes/:nodeId", async (req: Request, res: Response) => {
   res.set("Cache-Control", "public, max-age=1800, s-maxage=1800, stale-while-revalidate=43200");
   try {
     const sb = getSupabase();
+    const mainsPaper = mapNodeToMainsPaper(nodeId);
     const [nodeRes, analyticsRes, prelimsCountRes, mainsCountRes] = await Promise.all([
       sb.from("syllabus_nodes").select("*").eq("id", nodeId).maybeSingle(),
       sb.from("pyq_node_analytics").select("*").eq("node_id", nodeId).maybeSingle(),
       sb.from("pyq_prelims").select("id", { count: "exact", head: true }).eq("node_id", nodeId),
-      sb.from("pyq_mains").select("id", { count: "exact", head: true }).eq("node_id", nodeId),
+      mainsPaper
+        ? sb
+            .from("qbank_mains_questions")
+            .select("canonical_id", { count: "exact", head: true })
+            .eq("paper", mainsPaper)
+            .gte("year", 2023)
+            .lte("year", 2025)
+        : Promise.resolve({ count: 0, error: null }),
     ]);
 
     if (!nodeRes.data) {
@@ -165,7 +174,7 @@ syllabusRouter.get("/nodes/:nodeId", async (req: Request, res: Response) => {
         },
         mainsTotal: {
           value: mainsCountRes.count ?? a.total_mains_count ?? 0,
-          observedYears: { from: 2019, to: 2024 },
+          observedYears: { from: 2023, to: 2025 },
         },
         lastTestedYear: a.last_tested_year ?? null,
         dominantOperator: a.dominant_operator ?? null,
@@ -276,11 +285,37 @@ syllabusRouter.get("/nodes/:nodeId/questions", async (req: Request, res: Respons
         questions: sanitized,
       });
     } else {
-      // Mains questions
+      // Mains questions from verified 2023-2025 qbank_mains_questions
+      const mainsPaper = mapNodeToMainsPaper(nodeId);
+      if (!mainsPaper) {
+        return res.json({
+          success: true,
+          version: "2026.10",
+          dataVersion: "pyq-25yr-v2",
+          computedAt: new Date().toISOString(),
+          nodeId,
+          stage: "mains",
+          pagination: {
+            page,
+            pageSize,
+            totalItems: 0,
+            totalPages: 0,
+          },
+          eligibilityCriteria: {
+            excludedDropped: true,
+            excludedMalformed: true,
+            isDirectNodeOnly: false,
+          },
+          questions: [],
+        });
+      }
+
       let countQuery = sb
-        .from("pyq_mains")
-        .select("id", { count: "exact", head: true })
-        .eq("node_id", nodeId);
+        .from("qbank_mains_questions")
+        .select("canonical_id", { count: "exact", head: true })
+        .eq("paper", mainsPaper)
+        .gte("year", 2023)
+        .lte("year", 2025);
 
       if (yearFrom) countQuery = countQuery.gte("year", yearFrom);
       if (yearTo) countQuery = countQuery.lte("year", yearTo);
@@ -292,15 +327,18 @@ syllabusRouter.get("/nodes/:nodeId/questions", async (req: Request, res: Respons
 
       const offset = (page - 1) * pageSize;
       let dataQuery = sb
-        .from("pyq_mains")
-        .select("id, year, paper, question_num, marks, prompt, directive_verb, nature")
-        .eq("node_id", nodeId);
+        .from("qbank_mains_questions")
+        .select("canonical_id, year, paper, question_number, subpart, marks_allotted, word_limit, prompt, case_study, section")
+        .eq("paper", mainsPaper)
+        .gte("year", 2023)
+        .lte("year", 2025);
 
       if (yearFrom) dataQuery = dataQuery.gte("year", yearFrom);
       if (yearTo) dataQuery = dataQuery.lte("year", yearTo);
 
       const { data: rows, error: dataErr } = await dataQuery
         .order("year", { ascending: false })
+        .order("question_number", { ascending: true })
         .range(offset, offset + pageSize - 1);
 
       if (dataErr) {
@@ -308,15 +346,18 @@ syllabusRouter.get("/nodes/:nodeId/questions", async (req: Request, res: Respons
       }
 
       const sanitized = (rows || []).map((q: any) => ({
-        id: q.id,
+        id: q.canonical_id,
+        canonicalId: q.canonical_id,
         year: q.year,
         paper: q.paper,
-        questionNum: q.question_num,
+        questionNum: q.question_number,
+        subpart: q.subpart ?? null,
         prompt: q.prompt,
-        directiveVerb: q.directive_verb,
-        marks: q.marks,
-        nature: q.nature,
-        sourceCorpus: "UPSC CSE Mains Official Master Corpus",
+        caseStudy: q.case_study ?? null,
+        wordLimit: q.word_limit ?? null,
+        marks: q.marks_allotted ?? null,
+        section: q.section ?? null,
+        sourceCorpus: "UPSC CSE Mains Official Master Corpus (2023-2025)",
       }));
 
       return res.json({

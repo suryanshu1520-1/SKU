@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import GuessCalculator from './observatory/GuessCalculator';
 import PastQuestions, { type ObservatoryPracticeFilter } from './observatory/PastQuestions';
+import PyqDetailPage from './observatory/PyqDetailPage';
+import SyllabusNodeHub from './observatory/SyllabusNodeHub';
 import TimeAndMains from './observatory/TimeAndMains';
 import TopicList from './observatory/TopicList';
 import TrapGuide from './observatory/TrapGuide';
@@ -9,6 +11,11 @@ import { Button, PageHeader, Tabs, type TabItem } from './ui';
 interface ObservatoryProps {
   onNavigateArena?: () => void;
   onLaunchPractice?: (subjectOrFilter: string | ObservatoryPracticeFilter) => void;
+  syllabusNodeId?: string | null;
+  pyqCanonicalId?: string | null;
+  onOpenSyllabusNode?: (nodeId: string) => void;
+  onOpenPyq?: (canonicalId: string) => void;
+  onBackToObservatory?: (tab?: ObservatoryTab) => void;
 }
 
 // The ids are in shared links, so they stay as they were first published.
@@ -23,20 +30,59 @@ const TABS: Array<TabItem<ObservatoryTab>> = [
 ];
 
 function tabFromUrl(): ObservatoryTab {
+  if (window.location.pathname.toLowerCase() === '/syllabus') return 'matrix';
   const tab = new URLSearchParams(window.location.search).get('tab');
   return TABS.find((item) => item.id === tab)?.id ?? 'vault';
 }
 
-export default function Observatory({ onNavigateArena, onLaunchPractice }: ObservatoryProps) {
+export default function Observatory({
+  onNavigateArena,
+  onLaunchPractice,
+  syllabusNodeId,
+  pyqCanonicalId,
+  onOpenSyllabusNode,
+  onOpenPyq,
+  onBackToObservatory,
+}: ObservatoryProps) {
   const [tab, setTab] = useState<ObservatoryTab>(tabFromUrl);
 
   useEffect(() => {
     const sync = () => {
-      if (window.location.pathname.startsWith('/observatory')) setTab(tabFromUrl());
+      if (
+        window.location.pathname.startsWith('/observatory') ||
+        window.location.pathname.toLowerCase() === '/syllabus'
+      ) {
+        setTab(tabFromUrl());
+      }
     };
     window.addEventListener('popstate', sync);
     return () => window.removeEventListener('popstate', sync);
   }, []);
+
+  if (syllabusNodeId) {
+    return (
+      <SyllabusNodeHub
+        nodeId={syllabusNodeId}
+        onBack={() => {
+          setTab('matrix');
+          onBackToObservatory?.('matrix');
+        }}
+        onOpenPyq={(cid) => onOpenPyq?.(cid)}
+        onPractice={onLaunchPractice}
+      />
+    );
+  }
+
+  if (pyqCanonicalId) {
+    return (
+      <PyqDetailPage
+        canonicalId={pyqCanonicalId}
+        onBack={() => onBackToObservatory?.('vault')}
+        onOpenSyllabusNode={(nid) => onOpenSyllabusNode?.(nid)}
+        onNavigateArena={onNavigateArena}
+      />
+    );
+  }
 
   const changeTab = (next: ObservatoryTab) => {
     setTab(next);
@@ -56,7 +102,7 @@ export default function Observatory({ onNavigateArena, onLaunchPractice }: Obser
       <Tabs label="Observatory sections" value={tab} onChange={changeTab} items={TABS} />
       <div key={tab} className="page-enter pt-6">
         {tab === 'vault' && <PastQuestions onPractice={onLaunchPractice} />}
-        {tab === 'matrix' && <TopicList onPractice={onLaunchPractice} />}
+        {tab === 'matrix' && <TopicList onPractice={onLaunchPractice} onSelectNode={onOpenSyllabusNode} />}
         {tab === 'traps' && <TrapGuide />}
         {tab === 'calculator' && <GuessCalculator />}
         {tab === 'pacing' && <TimeAndMains />}

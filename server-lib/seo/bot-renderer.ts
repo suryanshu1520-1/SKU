@@ -4,6 +4,12 @@ import { createClient } from '@supabase/supabase-js';
 import { slugify, escapeXml, articleCanonicalPath, normalizeMinistrySlug } from './sitemap.js';
 import { isThinArticleStub } from './thin-stub.js';
 import { selectClassifiedPage } from '../../src/lib/article-feed-selection.js';
+import type {
+  SyllabusNodeHubData,
+  VerifiedPyqRecord,
+  VerifiedPrelimsPyq,
+  VerifiedMainsPyq,
+} from './pyq-data.js';
 import { getSsrFooterLinks } from '../../src/lib/route-manifest.js';
 import { ALL_LESSONS } from '../../src/data/earth-systems/lessons/index.js';
 
@@ -2590,6 +2596,535 @@ export function renderLegalSeoHtml(type: 'privacy' | 'terms' | 'refund'): string
     `<div id="root">${semanticHtml}</div>`
   );
   return modifiedHtml;
+}
+
+function safeJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/<\//g, '<\\/');
+}
+
+function applySeoHead(
+  baseHtml: string,
+  opts: {
+    title: string;
+    description: string;
+    canonicalUrl: string;
+    jsonLdGraph?: unknown[];
+    noindex?: boolean;
+  }
+): string {
+  let html = baseHtml;
+  html = html.replace(/<title>.*?<\/title>/i, `<title>${escapeXml(opts.title)}</title>`);
+  html = html.replace(
+    /<meta\s+name=["']title["']\s+content=["'].*?["']\s*\/?>/i,
+    `<meta name="title" content="${escapeXml(opts.title)}" />`
+  );
+  html = html.replace(
+    /<meta\s+name=["']description["']\s+content=["'].*?["']\s*\/?>/i,
+    `<meta name="description" content="${escapeXml(opts.description)}" />`
+  );
+
+  if (opts.noindex) {
+    if (/<meta\s+name=["']robots["']/i.test(html)) {
+      html = html.replace(
+        /<meta\s+name=["']robots["']\s+content=["'].*?["']\s*\/?>/i,
+        `<meta name="robots" content="noindex, follow" />`
+      );
+    } else {
+      html = html.replace('</head>', `  <meta name="robots" content="noindex, follow" />\n</head>`);
+    }
+  }
+
+  if (html.includes('<link rel="canonical"')) {
+    html = html.replace(
+      /<link\s+rel=["']canonical["']\s+href=["'].*?["']\s*\/?>/i,
+      `<link rel="canonical" href="${escapeXml(opts.canonicalUrl)}" />`
+    );
+  } else {
+    html = html.replace('</head>', `  <link rel="canonical" href="${escapeXml(opts.canonicalUrl)}" />\n</head>`);
+  }
+
+  html = html.replace(
+    /<meta\s+property=["']og:title["']\s+content=["'].*?["']\s*\/?>/i,
+    `<meta property="og:title" content="${escapeXml(opts.title)}" />`
+  );
+  html = html.replace(
+    /<meta\s+property=["']og:description["']\s+content=["'].*?["']\s*\/?>/i,
+    `<meta property="og:description" content="${escapeXml(opts.description)}" />`
+  );
+  html = html.replace(
+    /<meta\s+property=["']og:url["']\s+content=["'].*?["']\s*\/?>/i,
+    `<meta property="og:url" content="${escapeXml(opts.canonicalUrl)}" />`
+  );
+  html = html.replace(
+    /<meta\s+property=["']twitter:title["']\s+content=["'].*?["']\s*\/?>/i,
+    `<meta property="twitter:title" content="${escapeXml(opts.title)}" />`
+  );
+  html = html.replace(
+    /<meta\s+property=["']twitter:description["']\s+content=["'].*?["']\s*\/?>/i,
+    `<meta property="twitter:description" content="${escapeXml(opts.description)}" />`
+  );
+  html = html.replace(
+    /<meta\s+property=["']twitter:url["']\s+content=["'].*?["']\s*\/?>/i,
+    `<meta property="twitter:url" content="${escapeXml(opts.canonicalUrl)}" />`
+  );
+
+  if (opts.jsonLdGraph && opts.jsonLdGraph.length > 0) {
+    const extraHead = `
+    <script type="application/ld+json">
+      ${safeJsonLd({ '@context': 'https://schema.org', '@graph': opts.jsonLdGraph })}
+    </script>`;
+    html = html.replace('</head>', `${extraHead}\n</head>`);
+  }
+
+  return html;
+}
+
+/**
+ * Programmatic Syllabus Micro-Theme Hub Pre-Renderer (/syllabus/:nodeId)
+ */
+export function renderSyllabusNodeSeoHtml(data: SyllabusNodeHubData): string {
+  const baseHtml = getBaseHtml();
+  const { node, prelimsPyqs, mainsPyqs, articles, hasVerifiedContent } = data;
+  const encodedNodeId = encodeURIComponent(node.id);
+  const canonicalUrl = `https://www.tark.live/syllabus/${encodedNodeId}`;
+  const pathTrail = Array.isArray(node.path) && node.path.length > 0 ? node.path.join(' › ') : node.id;
+  const shortTitle = node.gloss ? `${node.id}: ${node.gloss.slice(0, 68)}` : `${node.id} UPSC Syllabus Hub`;
+  const title = `${shortTitle} | Tark`;
+  const description = `${node.paper} UPSC syllabus hub for ${node.id}: ${node.gloss}. Explore ${prelimsPyqs.length} verified Prelims PYQs, ${mainsPyqs.length} Mains prompts, and ${articles.length} linked current affairs briefs.`;
+
+  const prelimsHtml = prelimsPyqs.length > 0
+    ? prelimsPyqs
+        .map(
+          (q) => `
+          <li class="p-4 bg-slate-900/70 border border-slate-800 rounded-lg">
+            <div class="flex flex-wrap items-center gap-2 text-xs text-amber-300 mb-1">
+              <span>UPSC CSE Prelims ${q.year}</span>
+              <span>·</span>
+              <span>${escapeXml(q.paper)}</span>
+              <span>·</span>
+              <span>Official Final Key: (${escapeXml(q.officialKey.toUpperCase())})</span>
+            </div>
+            <p class="text-sm text-white leading-relaxed">${escapeXml(q.stem)}</p>
+            <div class="mt-2">
+              <a href="/observatory/pyq/${encodeURIComponent(q.canonicalId)}" class="text-xs text-[#e0d0ab] hover:underline">
+                View verified question &amp; official key →
+              </a>
+            </div>
+          </li>`
+        )
+        .join('')
+    : `<li class="text-sm text-slate-400">No verified official-final Prelims PYQs are mapped directly to this node yet.</li>`;
+
+  const mainsHtml = mainsPyqs.length > 0
+    ? mainsPyqs
+        .map(
+          (m) => `
+          <li class="p-4 bg-slate-900/70 border border-slate-800 rounded-lg">
+            <div class="flex flex-wrap items-center gap-2 text-xs text-cyan-300 mb-1">
+              <span>UPSC CSE Mains ${m.year}</span>
+              <span>·</span>
+              <span>${escapeXml(m.paper)}</span>
+              ${m.marksAllotted ? `<span>·</span><span>${m.marksAllotted} Marks</span>` : ''}
+              ${m.wordLimit ? `<span>·</span><span>${m.wordLimit} Words</span>` : ''}
+            </div>
+            <p class="text-sm text-white leading-relaxed">${escapeXml(m.prompt)}</p>
+            <div class="mt-2">
+              <a href="/observatory/pyq/${encodeURIComponent(m.canonicalId)}" class="text-xs text-[#e0d0ab] hover:underline">
+                Inspect Mains prompt →
+              </a>
+            </div>
+          </li>`
+        )
+        .join('')
+    : `<li class="text-sm text-slate-400">No verified 2023–2025 Mains prompts are listed for this paper.</li>`;
+
+  const articlesHtml = articles.length > 0
+    ? articles
+        .map((art) => {
+          const href = articleCanonicalPath(art);
+          return `
+          <li class="p-3.5 bg-slate-900/60 border border-slate-800 rounded">
+            <span class="text-xs text-slate-400">${escapeXml(art.source || 'Tark Intelligence')}</span>
+            <h3 class="text-sm font-serif font-bold text-white mt-1">
+              <a href="${escapeXml(href)}" class="hover:underline">${escapeXml(art.headline)}</a>
+            </h3>
+          </li>`;
+        })
+        .join('')
+    : `<li class="text-sm text-slate-400">No recent current affairs briefs linked to this syllabus node.</li>`;
+
+  const semanticHtml = `
+    <main class="max-w-4xl mx-auto px-4 py-8 text-neutral-100 font-sans" data-ssr="true">
+      <header class="border-b border-slate-800 pb-6 mb-8">
+        <nav class="text-xs text-slate-400 mb-3 flex flex-wrap items-center gap-2">
+          <a href="/" class="hover:text-slate-200">Home</a>
+          <span>/</span>
+          <a href="/syllabus" class="hover:text-slate-200">Syllabus</a>
+          <span>/</span>
+          <span class="text-amber-300 font-semibold">${escapeXml(node.id)}</span>
+        </nav>
+        <div class="text-xs uppercase tracking-wider text-amber-300 mb-2">${escapeXml(node.paper)} · ${escapeXml(pathTrail)}</div>
+        <h1 class="text-2xl sm:text-3xl font-serif font-bold text-white">${escapeXml(node.id)} — UPSC Syllabus Hub</h1>
+        <p class="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">${escapeXml(node.gloss)}</p>
+        <div class="mt-4 flex flex-wrap gap-3 text-xs">
+          <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800 text-slate-200">${prelimsPyqs.length} Verified Prelims PYQs</span>
+          <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800 text-slate-200">${mainsPyqs.length} Verified Mains Prompts (2023–2025)</span>
+          <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800 text-slate-200">${articles.length} Linked Current Affairs Briefs</span>
+        </div>
+        <div class="mt-5">
+          <a href="/arena" class="inline-flex items-center px-4 py-2 rounded bg-[#e0d0ab] text-[#072e63] font-semibold text-xs hover:opacity-90">
+            Practise ${escapeXml(node.paper)} in Tark Arena →
+          </a>
+        </div>
+      </header>
+
+      <section class="mb-8">
+        <h2 class="text-lg font-serif font-bold text-white mb-3">Verified UPSC Prelims PYQs (Official Final Key)</h2>
+        <ul class="space-y-3">${prelimsHtml}</ul>
+      </section>
+
+      <section class="mb-8">
+        <h2 class="text-lg font-serif font-bold text-white mb-3">Verified UPSC Mains Prompts (2023–2025)</h2>
+        <ul class="space-y-3">${mainsHtml}</ul>
+      </section>
+
+      <section class="mb-8">
+        <h2 class="text-lg font-serif font-bold text-white mb-3">Node-Linked Current Affairs Briefs</h2>
+        <ul class="space-y-3">${articlesHtml}</ul>
+      </section>
+
+      <nav class="pt-6 border-t border-slate-800 text-xs text-slate-400 flex flex-wrap gap-4">
+        <a href="/observatory" class="text-amber-300 hover:underline">← Question Observatory</a>
+        <a href="/syllabus" class="hover:text-slate-200">Full Syllabus Matrix</a>
+        <a href="/arena" class="hover:text-slate-200">Practice Arena</a>
+      </nav>
+    </main>
+  `;
+
+  const jsonLdGraph: unknown[] = [
+    {
+      '@type': 'CollectionPage',
+      '@id': `${canonicalUrl}#webpage`,
+      name: title,
+      description,
+      url: canonicalUrl,
+      isPartOf: {
+        '@type': 'WebSite',
+        '@id': 'https://www.tark.live/#website',
+        name: 'Tark | तर्क',
+        url: 'https://www.tark.live/',
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${canonicalUrl}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.tark.live/' },
+        { '@type': 'ListItem', position: 2, name: 'Syllabus', item: 'https://www.tark.live/syllabus' },
+        { '@type': 'ListItem', position: 3, name: node.id, item: canonicalUrl },
+      ],
+    },
+  ];
+
+  const html = applySeoHead(baseHtml, {
+    title,
+    description,
+    canonicalUrl,
+    jsonLdGraph,
+    noindex: !hasVerifiedContent,
+  });
+
+  return html.replace(/<div\s+id=["']root["']>[\s\S]*?<\/div>/i, `<div id="root">${semanticHtml}</div>`);
+}
+
+function buildPrelimsPyqHtml(q: VerifiedPrelimsPyq, canonicalUrl: string): {
+  title: string;
+  description: string;
+  semanticHtml: string;
+  jsonLdGraph: unknown[];
+} {
+  const title = `UPSC CSE Prelims ${q.year} ${q.paper} Q${q.questionNumber} (${q.canonicalId}) | Tark`;
+  const stemPreview = q.stem.replace(/\s+/g, ' ').slice(0, 140);
+  const description = `Verified UPSC CSE Prelims ${q.year} (${q.paper}) question with official UPSC final answer key (${q.officialKey.toUpperCase()}): ${stemPreview}`;
+
+  const matchedOption = q.options.find((o) => o.key === q.officialKey);
+  const acceptedAnswerText = matchedOption
+    ? `(${q.officialKey.toUpperCase()}) ${matchedOption.text} — Verified against UPSC Official Final Answer Key.`
+    : `Option (${q.officialKey.toUpperCase()}) — Verified against UPSC Official Final Answer Key.`;
+
+  const statementsHtml = q.statements.length > 0
+    ? `<ol class="list-decimal pl-5 space-y-1.5 text-sm text-slate-200 my-4">${q.statements
+        .map((st) => `<li>${escapeXml(st)}</li>`)
+        .join('')}</ol>`
+    : '';
+
+  const passageHtml = q.passage
+    ? `<blockquote class="p-4 my-4 bg-slate-900/70 border-l-2 border-amber-400 text-sm text-slate-200 leading-relaxed">${escapeXml(
+        q.passage
+      )}</blockquote>`
+    : '';
+
+  const optionsHtml = q.options
+    .map((opt) => {
+      const isCorrect = q.acceptedKeys.includes(opt.key);
+      return `
+        <li class="p-3 rounded border ${
+          isCorrect ? 'bg-emerald-950/40 border-emerald-500/50 text-white' : 'bg-slate-900/60 border-slate-800 text-slate-200'
+        } text-sm">
+          <strong class="uppercase mr-2">(${escapeXml(opt.key)})</strong>
+          <span>${escapeXml(opt.text)}</span>
+          ${isCorrect ? '<span class="ml-2 text-xs text-emerald-300 font-semibold">[Official Final Key]</span>' : ''}
+        </li>`;
+    })
+    .join('');
+
+  const explanationHtml = q.explanation
+    ? `<section class="mt-6 p-4 bg-slate-900/70 border border-slate-800 rounded-lg">
+         <h2 class="text-sm font-semibold text-amber-300 mb-2">Verified Explanation</h2>
+         <p class="text-sm text-slate-200 leading-relaxed">${escapeXml(q.explanation)}</p>
+       </section>`
+    : '';
+
+  const syllabusLinkHtml = q.nodeId
+    ? `<a href="/syllabus/${encodeURIComponent(q.nodeId)}" class="text-xs text-[#e0d0ab] hover:underline">Explore ${escapeXml(
+        q.nodeId
+      )} Syllabus Hub →</a>`
+    : '';
+
+  const semanticHtml = `
+    <main class="max-w-3xl mx-auto px-4 py-8 text-neutral-100 font-sans" data-ssr="true">
+      <header class="border-b border-slate-800 pb-5 mb-6">
+        <nav class="text-xs text-slate-400 mb-3 flex flex-wrap items-center gap-2">
+          <a href="/" class="hover:text-slate-200">Home</a>
+          <span>/</span>
+          <a href="/observatory" class="hover:text-slate-200">Observatory</a>
+          <span>/</span>
+          <span class="text-amber-300 font-semibold">${escapeXml(q.canonicalId)}</span>
+        </nav>
+        <div class="flex flex-wrap items-center gap-2 text-xs text-amber-300 mb-2">
+          <span>UPSC CSE Prelims ${q.year}</span>
+          <span>·</span>
+          <span>${escapeXml(q.paper)}</span>
+          <span>·</span>
+          <span>Question ${q.questionNumber}</span>
+          ${q.bookletSeries ? `<span>·</span><span>Series ${escapeXml(q.bookletSeries)}</span>` : ''}
+        </div>
+        <h1 class="text-xl sm:text-2xl font-serif font-bold text-white leading-snug">
+          UPSC Prelims ${q.year} ${escapeXml(q.paper)} — Question ${q.questionNumber}
+        </h1>
+      </header>
+
+      <article class="space-y-4">
+        ${passageHtml}
+        <p class="text-base text-white leading-relaxed">${escapeXml(q.stem)}</p>
+        ${statementsHtml}
+        <ul class="space-y-2.5 mt-4">${optionsHtml}</ul>
+
+        <section class="mt-6 p-4 bg-emerald-950/30 border border-emerald-500/40 rounded-lg">
+          <h2 class="text-xs uppercase tracking-wider text-emerald-300 font-semibold mb-1">Verified Official UPSC Answer Key</h2>
+          <p class="text-sm text-white font-semibold">${escapeXml(acceptedAnswerText)}</p>
+          <p class="text-xs text-slate-400 mt-1">Key Authority: official-final · Canonical ID: ${escapeXml(q.canonicalId)}</p>
+        </section>
+
+        ${explanationHtml}
+
+        <div class="pt-4 flex flex-wrap items-center gap-4">
+          <a href="/arena" class="inline-flex items-center px-4 py-2 rounded bg-[#e0d0ab] text-[#072e63] font-semibold text-xs hover:opacity-90">
+            Practise Timed UPSC Prelims in Arena →
+          </a>
+          ${syllabusLinkHtml}
+        </div>
+      </article>
+
+      <nav class="pt-8 mt-8 border-t border-slate-800 text-xs text-slate-400 flex flex-wrap gap-4">
+        <a href="/observatory" class="text-amber-300 hover:underline">← Back to Observatory</a>
+        <a href="/syllabus" class="hover:text-slate-200">Syllabus Matrix</a>
+        <a href="/arena" class="hover:text-slate-200">Practice Arena</a>
+      </nav>
+    </main>
+  `;
+
+  const fullQuestionText = [
+    q.passage || '',
+    q.stem,
+    ...q.statements.map((s, i) => `${i + 1}. ${s}`),
+    ...q.options.map((o) => `(${o.key.toUpperCase()}) ${o.text}`),
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const jsonLdGraph: unknown[] = [
+    {
+      '@type': 'QAPage',
+      '@id': `${canonicalUrl}#qapage`,
+      url: canonicalUrl,
+      name: title,
+      mainEntity: {
+        '@type': 'Question',
+        name: `UPSC CSE Prelims ${q.year} ${q.paper} Question ${q.questionNumber}`,
+        text: fullQuestionText,
+        answerCount: 1,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: acceptedAnswerText,
+          author: {
+            '@type': 'Organization',
+            name: 'Union Public Service Commission (Official Final Key)',
+          },
+        },
+      },
+    },
+    {
+      '@type': 'Quiz',
+      '@id': `${canonicalUrl}#quiz`,
+      name: title,
+      educationalAlignment: {
+        '@type': 'AlignmentObject',
+        alignmentType: 'educationalSubject',
+        targetName: q.nodeId || q.paper,
+      },
+      hasPart: [
+        {
+          '@type': 'Question',
+          eduQuestionType: 'Multiple choice',
+          text: q.stem,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: acceptedAnswerText,
+          },
+        },
+      ],
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${canonicalUrl}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.tark.live/' },
+        { '@type': 'ListItem', position: 2, name: 'Observatory', item: 'https://www.tark.live/observatory' },
+        { '@type': 'ListItem', position: 3, name: q.canonicalId, item: canonicalUrl },
+      ],
+    },
+  ];
+
+  return { title, description, semanticHtml, jsonLdGraph };
+}
+
+function buildMainsPyqHtml(m: VerifiedMainsPyq, canonicalUrl: string): {
+  title: string;
+  description: string;
+  semanticHtml: string;
+  jsonLdGraph: unknown[];
+} {
+  const qLabel = m.questionNumber ? `Q${m.questionNumber}${m.subpart ? `(${m.subpart})` : ''}` : m.canonicalId;
+  const title = `UPSC CSE Mains ${m.year} ${m.paper} ${qLabel} | Tark`;
+  const promptPreview = m.prompt.replace(/\s+/g, ' ').slice(0, 145);
+  const description = `Verified UPSC CSE Mains ${m.year} (${m.paper}) question${m.marksAllotted ? ` (${m.marksAllotted} marks)` : ''}: ${promptPreview}`;
+
+  const caseStudyHtml = m.caseStudy
+    ? `<section class="p-4 my-4 bg-slate-900/70 border-l-2 border-cyan-400 text-sm text-slate-200 leading-relaxed">
+         <h2 class="text-xs uppercase tracking-wider text-cyan-300 font-semibold mb-2">Case Study Context</h2>
+         <p>${escapeXml(m.caseStudy)}</p>
+       </section>`
+    : '';
+
+  const syllabusLinkHtml = m.nodeId
+    ? `<a href="/syllabus/${encodeURIComponent(m.nodeId)}" class="text-xs text-[#e0d0ab] hover:underline">Explore ${escapeXml(
+        m.nodeId
+      )} Syllabus Hub →</a>`
+    : '';
+
+  const semanticHtml = `
+    <main class="max-w-3xl mx-auto px-4 py-8 text-neutral-100 font-sans" data-ssr="true">
+      <header class="border-b border-slate-800 pb-5 mb-6">
+        <nav class="text-xs text-slate-400 mb-3 flex flex-wrap items-center gap-2">
+          <a href="/" class="hover:text-slate-200">Home</a>
+          <span>/</span>
+          <a href="/observatory" class="hover:text-slate-200">Observatory</a>
+          <span>/</span>
+          <span class="text-cyan-300 font-semibold">${escapeXml(m.canonicalId)}</span>
+        </nav>
+        <div class="flex flex-wrap items-center gap-2 text-xs text-cyan-300 mb-2">
+          <span>UPSC CSE Mains ${m.year}</span>
+          <span>·</span>
+          <span>${escapeXml(m.paper)}</span>
+          ${m.questionNumber ? `<span>·</span><span>${escapeXml(qLabel)}</span>` : ''}
+          ${m.marksAllotted ? `<span>·</span><span>${m.marksAllotted} Marks</span>` : ''}
+          ${m.wordLimit ? `<span>·</span><span>${m.wordLimit} Words</span>` : ''}
+          ${m.section ? `<span>·</span><span>Section ${escapeXml(m.section)}</span>` : ''}
+        </div>
+        <h1 class="text-xl sm:text-2xl font-serif font-bold text-white leading-snug">
+          UPSC Mains ${m.year} ${escapeXml(m.paper)} — ${escapeXml(qLabel)}
+        </h1>
+      </header>
+
+      <article class="space-y-4">
+        ${caseStudyHtml}
+        <p class="text-base text-white leading-relaxed">${escapeXml(m.prompt)}</p>
+        <p class="text-xs text-slate-400">Canonical ID: ${escapeXml(m.canonicalId)} · Source: UPSC CSE Mains Official Question Paper (${m.year})</p>
+
+        <div class="pt-4 flex flex-wrap items-center gap-4">
+          <a href="/arena" class="inline-flex items-center px-4 py-2 rounded bg-[#e0d0ab] text-[#072e63] font-semibold text-xs hover:opacity-90">
+            Practise in Tark Arena →
+          </a>
+          ${syllabusLinkHtml}
+        </div>
+      </article>
+
+      <nav class="pt-8 mt-8 border-t border-slate-800 text-xs text-slate-400 flex flex-wrap gap-4">
+        <a href="/observatory" class="text-amber-300 hover:underline">← Back to Observatory</a>
+        <a href="/syllabus" class="hover:text-slate-200">Syllabus Matrix</a>
+        <a href="/arena" class="hover:text-slate-200">Practice Arena</a>
+      </nav>
+    </main>
+  `;
+
+  const jsonLdGraph: unknown[] = [
+    {
+      '@type': 'QAPage',
+      '@id': `${canonicalUrl}#qapage`,
+      url: canonicalUrl,
+      name: title,
+      mainEntity: {
+        '@type': 'Question',
+        name: `UPSC CSE Mains ${m.year} ${m.paper} ${qLabel}`,
+        text: m.caseStudy ? `${m.caseStudy}\n\n${m.prompt}` : m.prompt,
+        answerCount: 0,
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${canonicalUrl}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.tark.live/' },
+        { '@type': 'ListItem', position: 2, name: 'Observatory', item: 'https://www.tark.live/observatory' },
+        { '@type': 'ListItem', position: 3, name: m.canonicalId, item: canonicalUrl },
+      ],
+    },
+  ];
+
+  return { title, description, semanticHtml, jsonLdGraph };
+}
+
+/**
+ * Verified PYQ Pre-Renderer (/observatory/pyq/:canonicalId)
+ * Strictly gated to verified `official-final` `scored` Prelims rows and verified 2023-2025 Mains rows.
+ */
+export function renderPyqSeoHtml(pyq: VerifiedPyqRecord): string {
+  const baseHtml = getBaseHtml();
+  const canonicalUrl = `https://www.tark.live/observatory/pyq/${encodeURIComponent(pyq.canonicalId)}`;
+  const built =
+    pyq.stage === 'prelims'
+      ? buildPrelimsPyqHtml(pyq, canonicalUrl)
+      : buildMainsPyqHtml(pyq, canonicalUrl);
+
+  const html = applySeoHead(baseHtml, {
+    title: built.title,
+    description: built.description,
+    canonicalUrl,
+    jsonLdGraph: built.jsonLdGraph,
+  });
+
+  return html.replace(/<div\s+id=["']root["']>[\s\S]*?<\/div>/i, `<div id="root">${built.semanticHtml}</div>`);
 }
 
 const globeLessonCache = new Map<string, { html: string; timestamp: number }>();

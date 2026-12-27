@@ -8,11 +8,18 @@ import {
   renderMinistryHubSeoHtml,
   renderDailyEditionSeoHtml,
   renderLegalSeoHtml,
+  renderSyllabusNodeSeoHtml,
+  renderPyqSeoHtml,
   renderGlobeLessonSeoHtml,
   renderThinkerSeoHtml,
   getBaseHtml,
   getNoindexFallbackHtml,
 } from './bot-renderer.js';
+import {
+  fetchVerifiedPyqByCanonicalId,
+  fetchSyllabusNodeHubData,
+} from './pyq-data.js';
+import { isValidCanonicalNodeId } from '../../src/lib/syllabus-mapping.js';
 import { INDEXNOW_KEY, submitToIndexNow } from './indexnow.js';
 import {
   resolveLegacyRedirect,
@@ -353,6 +360,80 @@ seoRouter.get('/globe/:lessonId', (req: Request, res: Response, next: NextFuncti
   if (!html) {
     return sendNotFound(res);
   }
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
+  return res.status(200).send(html);
+});
+
+// 10d. Verified PYQ Public Read Endpoint (/api/observatory/pyq/:canonicalId)
+// Strictly gated to `official-final` `scored` Prelims rows and verified 2023-2025 Mains rows.
+seoRouter.get('/api/observatory/pyq/:canonicalId', async (req: Request, res: Response) => {
+  const canonicalId = (req.params.canonicalId || '').trim();
+  if (!canonicalId) {
+    return res.status(404).json({ success: false, error: 'NOT_FOUND', message: 'Missing canonicalId.' });
+  }
+  try {
+    const pyq = await fetchVerifiedPyqByCanonicalId(canonicalId);
+    if (!pyq) {
+      return res.status(404).json({
+        success: false,
+        error: 'NOT_FOUND',
+        message: 'Verified question not found.',
+      });
+    }
+    res.setHeader('Cache-Control', 'public, max-age=1800, s-maxage=3600, stale-while-revalidate=86400');
+    return res.status(200).json({ success: true, data: pyq });
+  } catch (err: any) {
+    console.warn('[seo-router] Error fetching verified PYQ:', err);
+    return res.status(500).json({ success: false, error: 'INTERNAL_ERROR', message: 'Failed to load question.' });
+  }
+});
+
+// 10e. Programmatic Syllabus Micro-Theme Hubs (/syllabus/:nodeId)
+// Registered BEFORE the catch-all hub routes loop so /syllabus/:nodeId gets unique SSR & canonical.
+seoRouter.get('/syllabus/:nodeId', async (req: Request, res: Response, next: NextFunction) => {
+  if (passThroughOrBaseHtml(req, res, next)) return;
+  const nodeId = (req.params.nodeId || '').trim();
+  if (!nodeId || !isValidCanonicalNodeId(nodeId)) {
+    return sendNotFound(res);
+  }
+
+  const { value: hubData, timedOut } = await resolveWithTimeout(() => fetchSyllabusNodeHubData(nodeId));
+  if (!hubData) {
+    if (timedOut) {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=120');
+      return res.status(200).send(getNoindexFallbackHtml());
+    }
+    return sendNotFound(res);
+  }
+
+  const html = renderSyllabusNodeSeoHtml(hubData);
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
+  return res.status(200).send(html);
+});
+
+// 10f. Verified Individual PYQ Pages (/observatory/pyq/:canonicalId)
+// Registered BEFORE the catch-all hub routes loop; strictly gated by Zero-Hallucination Gate.
+seoRouter.get('/observatory/pyq/:canonicalId', async (req: Request, res: Response, next: NextFunction) => {
+  if (passThroughOrBaseHtml(req, res, next)) return;
+  const canonicalId = (req.params.canonicalId || '').trim();
+  if (!canonicalId) {
+    return sendNotFound(res);
+  }
+
+  const { value: pyq, timedOut } = await resolveWithTimeout(() => fetchVerifiedPyqByCanonicalId(canonicalId));
+  if (!pyq) {
+    if (timedOut) {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=120');
+      return res.status(200).send(getNoindexFallbackHtml());
+    }
+    return sendNotFound(res);
+  }
+
+  const html = renderPyqSeoHtml(pyq);
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
   return res.status(200).send(html);
