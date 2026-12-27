@@ -139,33 +139,108 @@ test('3. Review Core: Edit rejects 3 options on Prelims and empty prompt on Main
   assert.match(resEmptyPrompt.error, /non-empty prompt/);
 });
 
-test('4. Review Core: G_SERIES and G_ANSWER_CELL reject accept and edit', () => {
-  for (const gate of ['G_SERIES', 'G_ANSWER_CELL'] as const) {
-    const item = makeMockQueueItem({ gate, item_id: `test:${gate}` });
-    const state: ReviewState = {
-      queue: [item],
-      decisions: [],
-      currentIndex: 0,
-      runDir: '/mock',
-    };
+test('4. Review Core: G_ANSWER_CELL rejects accept and edit; G_SERIES allows evidence-backed mapping', () => {
+  // G_ANSWER_CELL remains strictly park/skip only
+  const ansItem = makeMockQueueItem({ gate: 'G_ANSWER_CELL', item_id: 'test:G_ANSWER_CELL' });
+  const ansState: ReviewState = {
+    queue: [ansItem],
+    decisions: [],
+    currentIndex: 0,
+    runDir: '/mock',
+  };
 
-    // Reject accept candidate
-    const resAccept = applyCommand(state, '1');
-    assert.ok(resAccept.error);
-    assert.match(resAccept.error, /Only park \(p\) and skip \(s\) are allowed/);
+  const resAcceptAns = applyCommand(ansState, '1');
+  assert.ok(resAcceptAns.error);
+  assert.match(resAcceptAns.error, /Only park \(p\) and skip \(s\) are allowed/);
 
-    // Reject edit
-    const resEdit = applyCommand(state, 'e', {
-      editValue: { stem: 'stem', options: [{ key: 'a', text: 'a' }] },
-    });
-    assert.ok(resEdit.error);
-    assert.match(resEdit.error, /Only park \(p\) and skip \(s\) are allowed/);
+  const resEditAns = applyCommand(ansState, 'e', {
+    editValue: { stem: 'stem', options: [{ key: 'a', text: 'a' }] },
+  });
+  assert.ok(resEditAns.error);
+  assert.match(resEditAns.error, /Only park \(p\) and skip \(s\) are allowed/);
 
-    // Allow park
-    const resPark = applyCommand(state, 'p', { reason: 'Allowed parking for series or answer cell' });
-    assert.equal(resPark.error, undefined);
-    assert.equal(resPark.decision?.decision, 'park');
-  }
+  const resParkAns = applyCommand(ansState, 'p', { reason: 'Allowed parking for answer cell' });
+  assert.equal(resParkAns.error, undefined);
+  assert.equal(resParkAns.decision?.decision, 'park');
+
+  // G_SERIES supports evidence-backed edit and candidate acceptance, plus park/skip
+  const validSha = 'f'.repeat(64);
+  const validSeriesMapping = {
+    booklet_series: 'C' as const,
+    paper_series_join: 'Verified against official UPSC 2024 GS-1 Series C key PDF',
+    source_ref: {
+      source_document_id: 'upsc:2024-GS-1:key:en',
+      source_url: 'https://www.upsc.gov.in/sites/default/files/2024-GS-1-key.pdf',
+      sha256: validSha,
+      retrieved_at: '2026-10-22T00:00:00.000Z',
+      page: 1,
+    },
+    slot_map: { '1': 14, '2': 27 },
+  };
+
+  const seriesItem = makeMockQueueItem({
+    gate: 'G_SERIES',
+    item_id: '2024-GS-1:G_SERIES',
+    canonical_id: null,
+    candidates: [
+      { source: 'unverified_draft', value: { booklet_series: 'Z' } },
+      { source: 'upsc_official_series_c', value: validSeriesMapping },
+    ],
+  });
+  const seriesState: ReviewState = {
+    queue: [seriesItem],
+    decisions: [],
+    currentIndex: 0,
+    runDir: '/mock',
+  };
+
+  // Reject unverified edit missing source_ref / SHA-256
+  const resBadEdit = applyCommand(seriesState, 'e', {
+    editValue: { booklet_series: 'C', paper_series_join: 'guessed without sha' },
+    reason: 'Trying to guess series without official PDF receipt',
+  });
+  assert.ok(resBadEdit.error);
+  assert.match(resBadEdit.error, /source_ref/);
+
+  // Reject edit with short reason
+  const resShortReason = applyCommand(seriesState, 'e', {
+    editValue: validSeriesMapping,
+    reason: 'too short',
+  });
+  assert.ok(resShortReason.error);
+  assert.match(resShortReason.error, /reason of >= 10 characters/);
+
+  // Accept valid evidence-backed edit
+  const resGoodEdit = applyCommand(seriesState, 'e', {
+    editValue: validSeriesMapping,
+    reason: 'Verified Series C alignment against official UPSC key PDF sha256',
+    reviewer: 'editorial-reviewer',
+    clockTime: '2026-10-24T00:00:00.000Z',
+  });
+  assert.equal(resGoodEdit.error, undefined);
+  assert.equal(resGoodEdit.decision?.decision, 'edit');
+  assert.deepEqual(resGoodEdit.decision?.value, validSeriesMapping);
+
+  // Reject invalid candidate 1
+  const resBadCand = applyCommand(seriesState, '1');
+  assert.ok(resBadCand.error);
+  assert.match(resBadCand.error, /Cannot accept candidate 1 for G_SERIES/);
+
+  // Accept valid evidence-backed candidate 2
+  const resGoodCand = applyCommand(seriesState, '2', {
+    reviewer: 'editorial-reviewer',
+    clockTime: '2026-10-24T00:00:00.000Z',
+  });
+  assert.equal(resGoodCand.error, undefined);
+  assert.equal(resGoodCand.decision?.decision, 'accept_candidate');
+  assert.equal(resGoodCand.decision?.candidate_index, 1);
+
+  // Park still works on G_SERIES
+  const resParkSeries = applyCommand(seriesState, 'p', {
+    reason: 'Waiting for official UPSC final key PDF publication',
+  });
+  assert.equal(resParkSeries.error, undefined);
+  assert.equal(resParkSeries.decision?.decision, 'park');
 });
 
 test('5. Review Core: Resume skips items already decided and computeStats', () => {
