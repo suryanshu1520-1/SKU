@@ -28,7 +28,7 @@ import {
   type SessionSource,
   type SubmissionError,
 } from './arenaRecovery';
-import type { Question, CandidatePreferences, ArenaLaunchConfig, ArenaReviewMeta } from '../../types';
+import type { Question, CandidatePreferences, ArenaLaunchConfig, ArenaReviewMeta, PracticeDifficulty, PracticeSource } from '../../types';
 
 export {
   ACTIVE_SESSION_KEY,
@@ -152,6 +152,10 @@ export function useArenaSession({
   const [selectedSubjects, setSelectedSubjects] = useState<Set<string>>(new Set());
   const [trainingLength, setTrainingLength] = useState<number>(() => candidatePreferences?.dailyMcqTarget || 25);
   const [loadingSubjects, setLoadingSubjects] = useState(false);
+  const [practiceSource, setPracticeSource] = useState<PracticeSource>('all');
+  const [yearFrom, setYearFrom] = useState<number | null>(null);
+  const [yearTo, setYearTo] = useState<number | null>(null);
+  const [difficulty, setDifficulty] = useState<PracticeDifficulty>('all');
 
   // Past papers and drills. A timed paper has one clock instead of one for each question.
   const [paperTimeLeft, setPaperTimeLeft] = useState<number | null>(null);
@@ -540,6 +544,10 @@ export function useArenaSession({
           count: trainingLength,
           userId,
           examTrack,
+          source: practiceSource,
+          yearFrom,
+          yearTo,
+          difficulty,
         }),
       });
 
@@ -548,7 +556,9 @@ export function useArenaSession({
       const data = await response.json();
       const questionsList = data.questions || [];
 
-      if (data.isBackfilled) {
+      if (data.shortPool && questionsList.length > 0) {
+        setToastMsg(`Only ${questionsList.length} new ${questionsList.length === 1 ? 'question fits' : 'questions fit'} these choices.`);
+      } else if (data.isBackfilled) {
         if (!localStorage.getItem('tark_backfill_seen')) {
           localStorage.setItem('tark_backfill_seen', 'true');
           setToastMsg('Your subjects ran short, so we added a few from nearby topics.');
@@ -556,7 +566,11 @@ export function useArenaSession({
       }
 
       if (questionsList.length === 0) {
-        setErrorMsg('No questions found for the selected subjects.');
+        setErrorMsg(
+          practiceSource !== 'all' || yearFrom !== null || yearTo !== null || difficulty !== 'all'
+            ? 'No new questions fit these choices. Try more years, another difficulty or more subjects.'
+            : 'No questions found for the selected subjects.'
+        );
         setIsLoading(false);
         setArenaPhase('intro');
         return;
@@ -1335,6 +1349,14 @@ export function useArenaSession({
     setSelectedSubjects,
     trainingLength,
     setTrainingLength,
+    practiceSource,
+    setPracticeSource,
+    yearFrom,
+    setYearFrom,
+    yearTo,
+    setYearTo,
+    difficulty,
+    setDifficulty,
     loadingSubjects,
     currentQuestion,
     currentQuestionId,

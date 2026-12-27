@@ -134,6 +134,14 @@ export default function Arena({
         loadSubjects={session.loadSubjects}
         trainingLength={session.trainingLength}
         setTrainingLength={session.setTrainingLength}
+        practiceSource={session.practiceSource}
+        setPracticeSource={session.setPracticeSource}
+        yearFrom={session.yearFrom}
+        setYearFrom={session.setYearFrom}
+        yearTo={session.yearTo}
+        setYearTo={session.setYearTo}
+        difficulty={session.difficulty}
+        setDifficulty={session.setDifficulty}
         onOpenExam={(launch) => {
           if (isGuest && launch.kind !== 'result') {
             onRequestLogin?.();

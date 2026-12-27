@@ -171,6 +171,9 @@ export interface CandidateProfile {
   preferences: CandidatePreferences;
 }
 
+export type PracticeSource = 'all' | 'pyq_only' | 'practice_only';
+export type PracticeDifficulty = 'all' | 'easy' | 'medium' | 'hard';
+
 export interface ArticlePracticeRef {
   affairUrl?: string;
   headline?: string;

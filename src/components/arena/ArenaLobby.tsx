@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Calendar, Check, CircleAlert, FileText, Timer } from 'lucide-react';
 import { Badge, Button, Notice, PageHeader, Panel, Segmented, Skeleton, fieldClass } from '../ui';
-import type { ArenaLaunchConfig, CandidatePreferences } from '../../types';
+import type { ArenaLaunchConfig, CandidatePreferences, PracticeDifficulty, PracticeSource } from '../../types';
 import type { CachedSession, PacingMode, PyqSessionRequest } from './useArenaSession';
 import type {
   ActiveResponse,
@@ -44,6 +44,14 @@ export interface ArenaLobbyProps {
   loadSubjects: () => void;
   trainingLength: number;
   setTrainingLength: (length: number) => void;
+  practiceSource: PracticeSource;
+  setPracticeSource: (source: PracticeSource) => void;
+  yearFrom: number | null;
+  setYearFrom: (year: number | null) => void;
+  yearTo: number | null;
+  setYearTo: (year: number | null) => void;
+  difficulty: PracticeDifficulty;
+  setDifficulty: (difficulty: PracticeDifficulty) => void;
   onOpenExam: (launch: ExamLaunch) => void;
   onRequestLogin?: () => void;
   onClearTargetPillar?: () => void;
@@ -101,6 +109,21 @@ const PAPERS: Array<{ code: PaperCode; label: string; note: string }> = [
   { code: 'GS1_HALF', label: 'Half paper', note: '50 questions, 1 hour' },
   { code: 'GS1_SECTION', label: 'Sectional', note: '25 questions on one subject, 30 minutes' },
 ];
+
+const PRACTICE_SOURCES: Array<{ id: PracticeSource; label: string }> = [
+  { id: 'all', label: 'All' },
+  { id: 'pyq_only', label: 'Past papers' },
+  { id: 'practice_only', label: 'Practice questions' },
+];
+
+const PRACTICE_DIFFICULTIES: Array<{ id: PracticeDifficulty; label: string }> = [
+  { id: 'all', label: 'Any' },
+  { id: 'easy', label: 'Easy' },
+  { id: 'medium', label: 'Medium' },
+  { id: 'hard', label: 'Hard' },
+];
+
+const PRACTICE_YEARS = Array.from({ length: 15 }, (_, i) => 2025 - i);
 
 const TIMED_PACES: Array<{ id: PacingMode; label: string }> = [
   { id: 'standard', label: '60 seconds' },
@@ -381,6 +404,14 @@ function PracticeSetup({
   loadSubjects,
   trainingLength,
   setTrainingLength,
+  practiceSource,
+  setPracticeSource,
+  yearFrom,
+  setYearFrom,
+  yearTo,
+  setYearTo,
+  difficulty,
+  setDifficulty,
   examTrack,
   setExamTrack,
   pacingMode,
@@ -389,15 +420,30 @@ function PracticeSetup({
 }: Pick<
   ArenaLobbyProps,
   | 'candidatePreferences' | 'allSubjects' | 'loadingSubjects' | 'selectedSubjects' | 'setSelectedSubjects' | 'toggleSubject' | 'loadSubjects'
+  | 'practiceSource' | 'setPracticeSource' | 'yearFrom' | 'setYearFrom' | 'yearTo' | 'setYearTo' | 'difficulty' | 'setDifficulty'
   | 'trainingLength' | 'setTrainingLength' | 'examTrack' | 'setExamTrack' | 'pacingMode' | 'setPacingMode' | 'onStartPractice'
 >) {
   const target = candidatePreferences?.dailyMcqTarget;
-  const lengths = Array.from(new Set([trainingLength, target, 25, 35, 50].filter((n): n is number => !!n))).sort((a, b) => a - b);
+  const lengths = Array.from(new Set([trainingLength, target, 10, 25, 35, 50].filter((n): n is number => !!n))).sort((a, b) => a - b);
   const allSelected = allSubjects.length > 0 && selectedSubjects.size === allSubjects.length;
   const [tried, setTried] = useState(false);
   useEffect(() => {
     if (loadingSubjects) setTried(true);
   }, [loadingSubjects]);
+
+  // Only past papers carry a year, so choosing one leaves the other behind.
+  const chooseSource = (next: PracticeSource) => {
+    setPracticeSource(next);
+    if (next === 'practice_only') {
+      setYearFrom(null);
+      setYearTo(null);
+    }
+  };
+  const chooseYears = (from: number | null, to: number | null, changed: 'from' | 'to') => {
+    const crossed = from !== null && to !== null && from > to;
+    setYearFrom(crossed && changed === 'to' ? to : from);
+    setYearTo(crossed && changed === 'from' ? from : to);
+  };
 
   return (
     <>
@@ -446,6 +492,27 @@ function PracticeSetup({
               <button type="button" onClick={loadSubjects} className="text-cyan hover:underline cursor-pointer">Try again</button>
             </p>
           )}
+        </Setting>
+        <Setting label="From">
+          <Segmented label="Where the questions come from" items={PRACTICE_SOURCES} value={practiceSource} onChange={chooseSource} className="max-w-full overflow-x-auto no-scrollbar" />
+        </Setting>
+        {practiceSource !== 'practice_only' && (
+          <Setting label="Years">
+            <div className="flex flex-wrap items-center gap-2">
+              <select aria-label="First year" value={yearFrom ?? ''} onChange={(e) => chooseYears(e.target.value ? Number(e.target.value) : null, yearTo, 'from')} className={`${fieldClass} !w-28 cursor-pointer tabular-nums`}>
+                <option value="">Any</option>
+                {PRACTICE_YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
+              </select>
+              <span className="text-sm text-ink-3">to</span>
+              <select aria-label="Last year" value={yearTo ?? ''} onChange={(e) => chooseYears(yearFrom, e.target.value ? Number(e.target.value) : null, 'to')} className={`${fieldClass} !w-28 cursor-pointer tabular-nums`}>
+                <option value="">Any</option>
+                {PRACTICE_YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
+              </select>
+            </div>
+          </Setting>
+        )}
+        <Setting label="Difficulty">
+          <Segmented label="Difficulty" items={PRACTICE_DIFFICULTIES} value={difficulty} onChange={setDifficulty} className="max-w-full overflow-x-auto no-scrollbar" />
         </Setting>
         <Setting label="Questions" hint={target ? `Your daily target is ${target}` : undefined}>
           <Segmented label="How many questions" items={lengths.map((n) => ({ id: String(n), label: String(n) }))} value={String(trainingLength)} onChange={(n) => setTrainingLength(Number(n))} />
