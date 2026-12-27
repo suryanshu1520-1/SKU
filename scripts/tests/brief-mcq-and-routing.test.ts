@@ -167,3 +167,74 @@ test('buildCurrentAffairsPracticeLaunch falls back to daily_brief for CURRENT_AF
     assert.equal(launch.pillar.id, 'CURRENT_AFFAIRS');
   }
 });
+
+test('buildCurrentAffairsPracticeLaunch preserves classified topicLabel and nodeId for BriefPracticeRequest', () => {
+  const classification = classifyArticle({
+    source: 'PIB',
+    headline: 'ISRO completes SpaDeX autonomous space docking trial',
+    summary: { bullets: ['ISRO achieved orbital docking under the SpaDeX mission.'] },
+  });
+  assert.equal(classification.primary?.nodeId, 'GS3.SCI.SPACE');
+  assert.equal(classification.primary?.topic, 'Space & technology');
+
+  const launch = buildCurrentAffairsPracticeLaunch({
+    nodeId: classification.primary.nodeId,
+    topicLabel: classification.primary.topic,
+    affair_url: 'https://pib.gov.in/spadex',
+    headline: 'ISRO completes SpaDeX autonomous space docking trial',
+    has_quiz: false,
+  });
+
+  assert.equal(launch.config.mode, 'topic_drill');
+  assert.equal(launch.config.targetId, 'GS3.SCI.SPACE');
+  assert.equal(launch.config.title, 'Space & technology drill');
+  assert.equal(launch.pillar.id, 'GS3.SCI.SPACE');
+  assert.equal(launch.pillar.title, 'Space & technology');
+  assert.equal(launch.config.originTab, 'tracker');
+});
+
+test('buildCurrentAffairsPracticeLaunch falls back to CURRENT_AFFAIRS for GS4.ETH and unclassified briefs', () => {
+  const ethics = classifyArticle({
+    source: 'PIB',
+    headline: 'Ethics and integrity framework for public probity',
+    summary: { bullets: ['Guidelines on conflict of interest and moral philosophy.'] },
+  });
+  assert.equal(ethics.primary?.nodeId, 'GS4.ETH');
+
+  const ethicsLaunch = buildCurrentAffairsPracticeLaunch({
+    nodeId: ethics.primary.nodeId,
+    topicLabel: ethics.primary.topic,
+    affair_url: 'https://pib.gov.in/ethics',
+    headline: 'Ethics and integrity framework for public probity',
+    has_quiz: false,
+  });
+  assert.equal(ethicsLaunch.config.mode, 'daily_brief');
+  assert.equal(ethicsLaunch.config.targetId, 'CURRENT_AFFAIRS');
+  assert.equal(ethicsLaunch.pillar.id, 'CURRENT_AFFAIRS');
+
+  const ethicsStringLaunch = buildCurrentAffairsPracticeLaunch('GS4.ETH', 'Ethics & integrity');
+  assert.equal(ethicsStringLaunch.config.mode, 'daily_brief');
+  assert.equal(ethicsStringLaunch.config.targetId, 'CURRENT_AFFAIRS');
+
+  const ethicsWithQuizLaunch = buildCurrentAffairsPracticeLaunch({
+    nodeId: 'GS4.ETH',
+    topicLabel: 'Ethics & integrity',
+    affair_url: 'https://pib.gov.in/ethics-quiz',
+    headline: 'Ethics and integrity framework',
+    has_quiz: true,
+  });
+  assert.equal(ethicsWithQuizLaunch.config.mode, 'daily_brief');
+  assert.equal(ethicsWithQuizLaunch.config.targetId, 'CURRENT_AFFAIRS');
+  assert.equal(ethicsWithQuizLaunch.config.articleRef?.nodeId, 'CURRENT_AFFAIRS');
+
+  const unclassified = classifyArticle({
+    source: 'PIB',
+    headline: 'Weekly schedule notice',
+    summary: { bullets: ['Routine timetable update for the coming week.'] },
+  });
+  assert.equal(unclassified.primary, null);
+
+  const unclassifiedLaunch = buildCurrentAffairsPracticeLaunch(unclassified.primary?.nodeId);
+  assert.equal(unclassifiedLaunch.config.mode, 'daily_brief');
+  assert.equal(unclassifiedLaunch.config.targetId, 'CURRENT_AFFAIRS');
+});
