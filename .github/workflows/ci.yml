@@ -6,30 +6,20 @@ permissions:
 jobs:
   look:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 6
     strategy:
       fail-fast: false
       matrix:
-        kind: [phone]
-        part: [after]
-    env:
-      VITE_SUPABASE_URL: https://example.supabase.co
-      VITE_SUPABASE_ANON_KEY: preview
-      NODE_ENV: ''
+        kind: [phone, wide]
     steps:
       - uses: actions/checkout@v6
-        with: { path: tools }
-      - uses: actions/checkout@v6
-        with: { path: app, ref: "${{ matrix.part == 'after' && 'integration/stitch-dec-27' || '8e1a66218be7213f64c88e1c3d490b5687058799' }}", fetch-depth: 0 }
       - uses: actions/setup-node@v6
-        with: { node-version: '22', cache: 'npm', cache-dependency-path: app/package-lock.json }
-      - run: cp -r tools/preview-check app/ && cd app && npm ci
-      - run: cd app && npm run build > /tmp/b.log 2>&1 || (tail -40 /tmp/b.log; exit 1)
+        with: { node-version: '22', cache: 'npm' }
+      - run: npm ci
       - run: |
-          cd app
-          if [ ${{ matrix.part }} = before ]; then export SUPABASE_SERVICE_ROLE_KEY=preview; fi
-          NODE_ENV=production npx tsx preview-check/ssr.ts
-          (NODE_ENV=production npx tsx server.ts > /tmp/s.log 2>&1 &)
-          for i in $(seq 45); do curl -sf -o /dev/null http://127.0.0.1:3000/ && break; sleep 1; done
-          timeout 420 node preview-check/shots.mjs ${{ matrix.kind }} ${{ matrix.part }}
-          echo SERVERLOG; tail -c 2500 /tmp/s.log
+          B=https://www.tark.live
+          for p in / /no-such-page /thinkers /earth-systems /pillars /news /globe/lesson_farakka /humanities/kant /arena /sitemap.xml /robots.txt; do echo "HTTP $p $(curl -s -o /tmp/o -w '%{http_code} %{redirect_url}' $B$p) $(grep -o '<title>[^<]*' /tmp/o | head -1)"; done
+          curl -s "$B/api/questions?mode=daily" > /tmp/d.json; echo "HTTP daily $(node -e 'const d=JSON.parse(require("fs").readFileSync("/tmp/d.json"));console.log(d.editionDate,d.totalQuestions,JSON.stringify(d.counts),d.questions?.map(q=>q.sourceLabel).join("; "), "leaks", /correct/i.test(JSON.stringify(d)))')"
+          curl -s $B/sitemap.xml > /tmp/s.xml; echo "HTTP sitemap $(grep -c '<loc>' /tmp/s.xml)"
+          L=$(grep -o 'https://www.tark.live/intelligence/[^<]*--[^<]*' /tmp/s.xml | head -1); echo "HTTP brief $L $(curl -s -o /tmp/b.html -w '%{http_code}' "$L") emoji $(grep -cE '🎯|⚖️|📚|🔬' /tmp/b.html)"
+          timeout 200 node preview-check/live.mjs ${{ matrix.kind }} "$L"

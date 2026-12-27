@@ -3,48 +3,174 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/sitemap.xml", "destination": "/api/server" },
-    { "source": "/sitemap-news.xml", "destination": "/api/server" },
-    { "source": "/intelligence", "destination": "/api/server" },
-    { "source": "/intelligence/(.*)", "destination": "/api/server" },
-    { "source": "/news", "destination": "/api/server" },
-    { "source": "/news/(.*)", "destination": "/api/server" },
-    { "source": "/prs", "destination": "/api/server" },
-    { "source": "/prs/(.*)", "destination": "/api/server" },
-    { "source": "/daily-edition", "destination": "/api/server" },
-    { "source": "/daily-edition/(.*)", "destination": "/api/server" },
-    { "source": "/privacy", "destination": "/api/server" },
-    { "source": "/terms", "destination": "/api/server" },
-    { "source": "/refund", "destination": "/api/server" },
-    { "source": "/api/(.*)", "destination": "/api/server" },
-    { "source": "/observatory", "destination": "/api/server" },
-    { "source": "/observatory/(.*)", "destination": "/api/server" },
-    { "source": "/globe", "destination": "/api/server" },
-    { "source": "/globe/(.*)", "destination": "/api/server" },
-    { "source": "/earth-systems", "destination": "/api/server" },
-    { "source": "/earth-systems/(.*)", "destination": "/api/server" },
-    { "source": "/syllabus", "destination": "/api/server" },
-    { "source": "/syllabus/(.*)", "destination": "/api/server" },
-    { "source": "/arena", "destination": "/api/server" },
-    { "source": "/arena/(.*)", "destination": "/api/server" },
-    { "source": "/tracker", "destination": "/api/server" },
-    { "source": "/tracker/(.*)", "destination": "/api/server" },
-    { "source": "/brief", "destination": "/api/server" },
-    { "source": "/brief/(.*)", "destination": "/api/server" },
-    { "source": "/library", "destination": "/api/server" },
-    { "source": "/library/(.*)", "destination": "/api/server" },
-    { "source": "/pillars", "destination": "/api/server" },
-    { "source": "/pillars/(.*)", "destination": "/api/server" },
-    { "source": "/humanities", "destination": "/api/server" },
-    { "source": "/humanities/(.*)", "destination": "/api/server" },
-    { "source": "/thinkers", "destination": "/api/server" },
-    { "source": "/thinkers/(.*)", "destination": "/api/server" },
-    { "source": "/leaderboard", "destination": "/api/server" },
-    { "source": "/leaderboard/(.*)", "destination": "/api/server" },
-    { "source": "/manifesto", "destination": "/api/server" },
-    { "source": "/manifesto/(.*)", "destination": "/api/server" },
-    { "source": "/sources", "destination": "/api/server" },
-    { "source": "/sources/(.*)", "destination": "/api/server" },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/sitemap-news.xml",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/intelligence",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/intelligence/(.*)",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/news",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/news/(.*)",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/prs",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/prs/(.*)",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/daily-edition",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/daily-edition/(.*)",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/terms",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/refund",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/observatory",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/observatory/(.*)",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/globe",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/globe/(.*)",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/earth-systems",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/earth-systems/(.*)",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/syllabus",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/syllabus/(.*)",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/arena",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/arena/(.*)",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/tracker",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/tracker/(.*)",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/brief",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/brief/(.*)",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/library",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/library/(.*)",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/pillars",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/pillars/(.*)",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/humanities",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/humanities/(.*)",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/thinkers",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/thinkers/(.*)",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/leaderboard",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/leaderboard/(.*)",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/manifesto",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/manifesto/(.*)",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/sources",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/sources/(.*)",
+      "destination": "/api/server"
+    },
     {
       "source": "/((?!api/|assets/|favicon|robots\\.txt|sitemap\\.xml|sitemap-news\\.xml|llms\\.txt|llms-full\\.txt|ai-catalog\\.json|.*\\.(?:png|jpg|jpeg|gif|webp|svg|ico|css|js|woff|woff2|ttf|json|xml|txt|glb|gltf|wasm|bin)$).*)",
       "destination": "/"
@@ -71,75 +197,147 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
       ]
     },
     {
       "source": "/assets/globe/ground/(.*).webp",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=2592000" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000"
+        }
       ]
     },
     {
       "source": "/sitemap.xml",
       "headers": [
-        { "key": "Content-Type", "value": "application/xml; charset=utf-8" },
-        { "key": "Cache-Control", "value": "public, max-age=3600, s-maxage=3600" },
-        { "key": "X-Robots-Tag", "value": "noindex" }
+        {
+          "key": "Content-Type",
+          "value": "application/xml; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, s-maxage=3600"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
       ]
     },
     {
       "source": "/sitemap-news.xml",
       "headers": [
-        { "key": "Content-Type", "value": "application/xml; charset=utf-8" },
-        { "key": "Cache-Control", "value": "public, max-age=900, s-maxage=900" },
-        { "key": "X-Robots-Tag", "value": "noindex" }
+        {
+          "key": "Content-Type",
+          "value": "application/xml; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=900, s-maxage=900"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
       ]
     },
     {
       "source": "/robots.txt",
       "headers": [
-        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
-        { "key": "Cache-Control", "value": "public, max-age=3600, s-maxage=3600" }
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, s-maxage=3600"
+        }
       ]
     },
     {
       "source": "/llms.txt",
       "headers": [
-        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
-        { "key": "Cache-Control", "value": "public, max-age=3600" }
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
       ]
     },
     {
       "source": "/llms-full.txt",
       "headers": [
-        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
-        { "key": "Cache-Control", "value": "public, max-age=3600" }
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
       ]
     },
     {
       "source": "/ai-catalog.json",
       "headers": [
-        { "key": "Content-Type", "value": "application/json; charset=utf-8" },
-        { "key": "Cache-Control", "value": "public, max-age=3600" }
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
       ]
     },
     {
       "source": "/5a812ebdf92548819d9b62615469adfe.txt",
       "headers": [
-        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
-        { "key": "Access-Control-Allow-Origin", "value": "*" }
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
       ]
     },
     {
       "source": "/e49286d54c56471291dc671e58500a13.txt",
       "headers": [
-        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
-        { "key": "Access-Control-Allow-Origin", "value": "*" }
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
       ]
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": false
+  }
 }
