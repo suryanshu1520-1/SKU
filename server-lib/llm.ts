@@ -173,3 +173,56 @@ export async function llmGenerate(params: LlmParams): Promise<LlmResult> {
   }
   return null;
 }
+
+/**
+ * Shared Gemini generateContent helper with exponential backoff and model fallback.
+ */
+export async function generateContentWithRetry(
+  aiClient: any,
+  params: any,
+  maxRetries = 3,
+  initialDelay = 1000
+) {
+  let attempt = 0;
+  const originalModel = params.model || "gemini-3.5-flash";
+  const modelsToTry = [originalModel, "gemini-3.1-flash-lite"];
+
+  for (const modelName of modelsToTry) {
+    attempt = 0;
+    while (attempt < maxRetries) {
+      try {
+        const payload = { ...params, model: modelName };
+        return await aiClient.models.generateContent(payload);
+      } catch (error: any) {
+        attempt++;
+        const isRetryableError =
+          error.status === 429 ||
+          error.status === 503 ||
+          error.message?.includes('429') ||
+          error.message?.includes('503') ||
+          error.message?.toLowerCase().includes('unavailable') ||
+          error.message?.toLowerCase().includes('demand') ||
+          error.message?.toLowerCase().includes('resource_exhausted') ||
+          error.message?.toLowerCase().includes('exhausted');
+        if (isRetryableError) {
+          if (attempt < maxRetries) {
+            const delay = initialDelay * Math.pow(2, attempt - 1);
+            console.log(
+              `[info] Gemini API experiencing high traffic on ${modelName}. Re-attempting in ${delay}ms... (Attempt ${attempt}/${maxRetries})`
+            );
+            await new Promise((resolve) => setTimeout(resolve, delay));
+          } else if (modelName !== modelsToTry[modelsToTry.length - 1]) {
+            console.log(
+              `[info] ${modelName} retries exhausted due to high traffic. Switching fallback to ${modelsToTry[modelsToTry.length - 1]}...`
+            );
+            break;
+          } else {
+            throw error;
+          }
+        } else {
+          throw error;
+        }
+      }
+    }
+  }
+}
