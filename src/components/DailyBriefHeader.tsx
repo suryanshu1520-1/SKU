@@ -233,7 +233,7 @@ export function DailyBriefFilters(props: DailyBriefFiltersProps) {
             <span role="status" className="text-ui tabular-nums text-ink-3">{props.loading ? 'Looking…' : props.resultCount === 1 ? '1 brief matches' : `${props.resultCount} briefs match`}</span>
             <div className="flex gap-2">
               <Button variant="quiet" onClick={props.onReset}>Clear all</Button>
-              <Button variant="primary" onClick={props.onToggle}>Done</Button>
+              <Button variant="secondary" onClick={props.onToggle}>Done</Button>
             </div>
           </div>
         </Panel>

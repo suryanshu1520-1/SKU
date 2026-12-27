@@ -26,6 +26,15 @@ test('no page asks for a monospaced font', () => {
   assert.deepEqual(offenders.map((file) => path.relative(ROOT, file)), []);
 });
 
+test('global navigation shell never uses filled-gold primary buttons', () => {
+  const shellDir = path.join(ROOT, 'components', 'shell');
+  const offenders = sourceFiles(shellDir).filter((file) => {
+    const text = fs.readFileSync(file, 'utf8');
+    return /\b(?:variant|tone)\s*=\s*(?:\{\s*)?['"]primary['"](?:\s*\})?/.test(text);
+  });
+  assert.deepEqual(offenders.map((file) => path.relative(ROOT, file)), []);
+});
+
 test('addresses open the page they name', () => {
   const tabs = { '/arena': 'arena', '/intelligence': 'tracker', '/daily-edition': 'tracker', '/observatory': 'observatory', '/humanities': 'humanities', '/library': 'library', '/leaderboard': 'leaderboard', '/profile': 'profile', '/globe': 'globe' };
   for (const [address, tab] of Object.entries(tabs)) {

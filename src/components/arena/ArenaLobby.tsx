@@ -836,12 +836,12 @@ export const ArenaLobby: React.FC<ArenaLobbyProps> = (props) => {
     <div className="mb-6 space-y-3">
       {errorMsg && <Notice tone="bad" icon={CircleAlert} role="alert">{errorMsg}</Notice>}
       {running?.active && (
-        <Resume actions={<Button size="sm" variant="primary" onClick={() => onOpenExam({ kind: 'resume' })}>Return to the paper</Button>}>
+        <Resume actions={<Button size="sm" variant="secondary" onClick={() => onOpenExam({ kind: 'resume' })}>Return to the paper</Button>}>
           Your paper is still running, with <strong className="font-semibold tabular-nums">{minutesLeft}</strong> left.
         </Resume>
       )}
       {!running?.active && running?.finalized && (
-        <Resume actions={<Button size="sm" variant="primary" onClick={() => onOpenExam({ kind: 'result', attemptId: running.finalized!.result.attemptId })}>See your result</Button>}>
+        <Resume actions={<Button size="sm" variant="secondary" onClick={() => onOpenExam({ kind: 'result', attemptId: running.finalized!.result.attemptId })}>See your result</Button>}>
           Your last paper was collected when time ran out.
         </Resume>
       )}
@@ -850,7 +850,7 @@ export const ArenaLobby: React.FC<ArenaLobbyProps> = (props) => {
           actions={
             <>
               <Button size="sm" variant="quiet" onClick={onDiscardSavedSession}>Discard</Button>
-              <Button size="sm" variant="primary" onClick={onResumeSavedSession}>Resume</Button>
+              <Button size="sm" variant="secondary" onClick={onResumeSavedSession}>Resume</Button>
             </>
           }
         >
