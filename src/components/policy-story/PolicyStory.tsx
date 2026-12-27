@@ -104,7 +104,7 @@ export function PolicyStoryIndex() {
 
   return (
     <>
-      <Button icon={History} aria-haspopup="dialog" onClick={show}>Policy stories</Button>
+      <Button icon={History} className="max-md:px-2 max-md:text-ui max-md:[&>svg]:hidden" aria-haspopup="dialog" onClick={show}>Policy stories</Button>
       <Dialog
         isOpen={open}
         onClose={() => setOpen(false)}

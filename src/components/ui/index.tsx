@@ -114,7 +114,7 @@ export function PageHeader({ title, description, meta, actions, actionsBelow, cl
         </div>
       )}
       {actions && (
-        <div className={cx('flex items-center gap-2 md:col-start-2 md:row-span-2 md:row-start-1 md:self-end', actionsBelow && 'max-md:col-span-2 max-md:row-start-3 max-md:mt-4 max-md:flex-wrap max-md:*:flex-1')}>{actions}</div>
+        <div className={cx('flex items-center gap-2 md:col-start-2 md:row-span-2 md:row-start-1 md:self-end', actionsBelow && 'max-md:col-span-2 max-md:row-start-3 max-md:mt-4 max-md:*:flex-1')}>{actions}</div>
       )}
     </header>
   );

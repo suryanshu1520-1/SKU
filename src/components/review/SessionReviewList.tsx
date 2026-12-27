@@ -175,7 +175,7 @@ export function SessionReviewList({
     <div className="space-y-5">
       {/* Filter bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Segmented
+        <Segmented<FilterId>
           label="Filter questions by outcome"
           value={filter}
           onChange={setFilter}

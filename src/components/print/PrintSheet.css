@@ -224,7 +224,7 @@
     list-style: none;
   }
 
-  .tark-print-tag {
+  .tark-print-sheet .tark-print-tag {
     display: inline-block;
     padding: 2px 7px;
     border: 1px solid var(--color-line);
@@ -305,7 +305,7 @@
     page-break-inside: avoid;
   }
 
-  .tark-print-source-url {
+  .tark-print-sheet .tark-print-source-url {
     margin-top: 8px;
     font-family: var(--font-sans);
     font-size: 9pt;

@@ -8,6 +8,7 @@ import {
   computeStemToSlotAlignment,
   checkCriticalDiff,
   reconcilePrelimsSlot,
+  runReconcile,
   type EnvelopeOccurrence,
   type OfficialKeyFile,
 } from '../../qbank/final/reconcile.js';
@@ -219,6 +220,29 @@ test('3. Critical diff: number change, "not" count, option text change, whitespa
   assert.equal(resWs.isDiff, false);
   assert.equal(resWs.detail, null);
 });
+
+function makeValidOptionText(label: string): QuestionText['options'] {
+  return [
+    { key: 'a', text: `${label} first choice` },
+    { key: 'b', text: `${label} second choice` },
+    { key: 'c', text: `${label} third choice` },
+    { key: 'd', text: `${label} fourth choice` },
+  ];
+}
+
+function makeOfficialSourceRef(slug: string, qno: number, sha256: string): EvidenceRef {
+  return {
+    source_document_id: `upsc:${slug}:key:en`,
+    source_url: `https://www.upsc.gov.in/sites/default/files/${slug}-key.pdf`,
+    sha256,
+    retrieved_at: '2026-10-22T00:00:00.000Z',
+    page: 1,
+    region: `Q${qno} cell`,
+    language: 'en',
+    extraction_method: 'official-pdf-table',
+    extraction_version: '1',
+  };
+}
 
 test('6. Multi-series alignment: matches Series B, C, and D across all four booklets', () => {
   const envelopes: EnvelopeOccurrence[] = Array.from({ length: 10 }, (_, i) =>

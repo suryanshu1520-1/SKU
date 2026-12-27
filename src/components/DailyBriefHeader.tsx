@@ -63,8 +63,8 @@ export default function DailyBriefHeader({ view, showTrack, metrics, onView, onI
         actions={(
           <>
             <PolicyStoryIndex />
-            <Button icon={Landmark} onClick={onOpenPib}>PIB digest</Button>
-            <Button aria-expanded={toolsOpen} aria-controls="daily-brief-tools" onClick={() => setToolsOpen(!toolsOpen)}>
+            <Button icon={Landmark} className="max-md:px-2 max-md:text-ui max-md:[&>svg]:hidden" onClick={onOpenPib}>PIB digest</Button>
+            <Button className="max-md:px-2 max-md:text-ui" aria-expanded={toolsOpen} aria-controls="daily-brief-tools" onClick={() => setToolsOpen(!toolsOpen)}>
               Practice
               <ChevronDown className={`size-4 transition-transform duration-150 ${toolsOpen ? 'rotate-180' : ''}`} />
             </Button>
