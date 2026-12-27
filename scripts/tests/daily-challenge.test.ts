@@ -89,6 +89,7 @@ test("buildDailyEditionQuestions supplements <8 current affairs items with verif
       "https://pib.gov.in/release/1",
       {
         url: "https://pib.gov.in/release/1",
+        headline: "RBI reviews its overnight liquidity tools",
         source: "Press Information Bureau",
         ministry: "Reserve Bank of India",
         summary: {
@@ -114,6 +115,7 @@ test("buildDailyEditionQuestions supplements <8 current affairs items with verif
   assert.equal(caItem.id, "ca_uuid-ca-1");
   assert.equal(caItem.sourceType, "current_affairs");
   assert.equal(caItem.sourceLabel, "Press Information Bureau");
+  assert.equal(caItem.headline, "RBI reviews its overnight liquidity tools", "the brief's own headline wins");
   assert.equal(caItem.agency, "Reserve Bank of India");
   assert.equal(caItem.syllabus.subject, "Indian Economy");
   assert.equal(caItem.syllabus.paper, "GS-3");

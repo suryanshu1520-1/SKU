@@ -305,7 +305,8 @@ export function buildDailyEditionQuestions(params: {
       id: `ca_${row.id}`,
       sourceType: "current_affairs",
       sourceLabel,
-      headline: row.headline?.trim() || article?.headline?.trim() || `Daily Brief · ${subject}`,
+      // The article's own headline is the one readers see on the brief. The question's copy can be in Hindi.
+      headline: article?.headline?.trim() || row.headline?.trim() || `Daily Brief · ${subject}`,
       briefContext: extractBriefContext(article, subject),
       agency,
       syllabus: {

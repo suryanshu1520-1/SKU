@@ -356,7 +356,7 @@ export function useArenaSession({
       setPaperTotalSeconds(clock);
       saveActiveSessionMeta({ currentQuestionIndex: 0, isRanked: false, mode: 'training' });
     } catch (error: any) {
-      setErrorMsg(`We couldn't load these past questions. ${error.message || 'Check your connection and try again.'}`);
+      setErrorMsg(`We couldn't load these past questions. ${error instanceof TypeError || !error.message ? 'Check your connection and try again.' : error.message}`);
       setArenaPhase('intro');
     } finally {
       setIsLoading(false);
