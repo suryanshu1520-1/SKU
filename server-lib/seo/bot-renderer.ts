@@ -2647,7 +2647,7 @@ export function renderGlobeLessonSeoHtml(lessonId: string): string | null {
     .map(
       (s, idx) => `
         <article class="p-4 bg-panel border border-line rounded-lg">
-          <h3 class="text-base font-serif font-medium text-ink">${idx + 1}. ${escapeXml(s.title)}</h3>
+          <h3 class="text-base font-serif font-medium text-ink">${idx + 1}. ${escapeXml(s.title.replace(/^\d+\s*·\s*/, ''))}</h3>
           <p class="text-sm text-ink-2 mt-2 leading-relaxed">${escapeXml(s.narration)}</p>
         </article>
       `
