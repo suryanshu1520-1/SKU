@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { createClient } from '@supabase/supabase-js';
 import { slugify, escapeXml, articleCanonicalPath, normalizeMinistrySlug } from './sitemap.js';
+import { isThinArticleStub } from './thin-stub.js';
 import { selectClassifiedPage } from '../../src/lib/article-feed-selection.js';
 import { getSsrFooterLinks } from '../../src/lib/route-manifest.js';
 
@@ -887,7 +888,21 @@ export function renderSeoHtml(article: ArticleRecord, reqUrl: string): string {
     ogType: 'article',
   });
 
-  const extraHead = `
+  const isThinStub = isThinArticleStub(article);
+  const robotsMetaRegex = /<meta\s+name=["']robots["']\s+content=["'].*?["']\s*\/?>/i;
+  let thinStubRobotsHead = '';
+  if (isThinStub) {
+    if (robotsMetaRegex.test(modifiedHtml)) {
+      modifiedHtml = modifiedHtml.replace(
+        robotsMetaRegex,
+        '<meta name="robots" content="noindex, follow" />'
+      );
+    } else {
+      thinStubRobotsHead = '\n    <meta name="robots" content="noindex, follow" />';
+    }
+  }
+
+  const extraHead = `${thinStubRobotsHead}
     <meta property="article:published_time" content="${publishedIso}" />
     <meta property="article:modified_time" content="${modifiedIso}" />
     <meta property="article:section" content="${escapeXml(article.ministry || 'Governance')}" />

@@ -2,6 +2,80 @@ import { createClient } from '@supabase/supabase-js';
 import fs from 'fs';
 import path from 'path';
 import { getSitemapStaticRoutes, canonicalUrlFor } from '../../src/lib/route-manifest.js';
+import { isThinArticleStub, type ThinStubSummaryLike } from './thin-stub.js';
+
+export interface SitemapArticleRow {
+  id?: string | null;
+  headline?: string | null;
+  published_at?: string | null;
+  created_at?: string | null;
+  source?: string | null;
+  ministry?: string | null;
+  summary?: ThinStubSummaryLike | null;
+}
+
+export interface SitemapArticlePartition {
+  included: SitemapArticleRow[];
+  excludedStubIds: string[];
+}
+
+export interface SitemapUrlEntry {
+  loc: string;
+  lastmod: string;
+  changefreq: string;
+  priority: string;
+}
+
+/**
+ * Deterministically partitions current_affairs rows into indexable sitemap articles
+ * and excluded thin stub IDs (deduplicated and sorted for the enrichment queue).
+ */
+export function partitionSitemapArticles(articles: SitemapArticleRow[]): SitemapArticlePartition {
+  const included: SitemapArticleRow[] = [];
+  const excludedIds = new Set<string>();
+
+  for (const art of articles) {
+    if (isThinArticleStub(art)) {
+      const id = (art.id || '').trim();
+      if (id) excludedIds.add(id);
+      continue;
+    }
+    included.push(art);
+  }
+
+  return {
+    included,
+    excludedStubIds: Array.from(excludedIds).sort(),
+  };
+}
+
+/**
+ * Builds BOM-free UTF-8 XML for the main sitemap with URL deduplication.
+ */
+export function buildMainSitemapXml(urls: SitemapUrlEntry[]): string {
+  const seenLocs = new Set<string>();
+  const uniqueUrls: SitemapUrlEntry[] = [];
+  for (const u of urls) {
+    if (uniqueUrls.length >= MAX_SITEMAP_URLS) break;
+    if (!seenLocs.has(u.loc)) {
+      seenLocs.add(u.loc);
+      uniqueUrls.push(u);
+    }
+  }
+
+  let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+  xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
+  for (const u of uniqueUrls) {
+    xml += `  <url>\n`;
+    xml += `    <loc>${escapeXml(u.loc)}</loc>\n`;
+    xml += `    <lastmod>${u.lastmod}</lastmod>\n`;
+    xml += `    <changefreq>${u.changefreq}</changefreq>\n`;
+    xml += `    <priority>${u.priority}</priority>\n`;
+    xml += `  </url>\n`;
+  }
+  xml += `</urlset>\n`;
+  return xml;
+}
 
 function cleanEnvValue(val: any): string {
   if (typeof val !== 'string') return '';
@@ -86,12 +160,18 @@ function formatDate(isoString?: string | null): string {
 
 let mainSitemapCache: { xml: string; timestamp: number } | null = null;
 let newsSitemapCache: { xml: string; timestamp: number } | null = null;
+let lastExcludedStubIds: string[] = [];
 const CACHE_DURATION_MS = 60 * 60 * 1000; // 1 hour for full sitemap
 const NEWS_CACHE_DURATION_MS = 15 * 60 * 1000; // 15 mins for fast-moving Google News
 
 export const CURRENT_AFFAIRS_PAGE_SIZE = 1000;
 export const PIB_DIGESTS_PAGE_SIZE = 1000;
 export const MAX_SITEMAP_URLS = 45000;
+
+/** The short articles left out of the last sitemap, sorted, so they can be filled in later. */
+export function getExcludedThinStubIds(): string[] {
+  return [...lastExcludedStubIds];
+}
 
 export interface GenerateMainSitemapOptions {
   supabase?: any;
@@ -106,7 +186,7 @@ export async function generateMainSitemap(options?: GenerateMainSitemapOptions):
   }
 
   const todayStr = new Date().toISOString().split('T')[0];
-  const urls: { loc: string; lastmod: string; changefreq: string; priority: string }[] =
+  const urls: SitemapUrlEntry[] =
     getSitemapStaticRoutes().map((route) => ({
       loc: canonicalUrlFor(route.path),
       lastmod: todayStr,
@@ -142,12 +222,13 @@ export async function generateMainSitemap(options?: GenerateMainSitemapOptions):
   const supabase = options?.supabase ?? getSupabaseClient();
   if (supabase) {
     const ministrySet = new Set<string>();
+    const thinIds: string[] = [];
     try {
       let offset = 0;
       while (urls.length < MAX_SITEMAP_URLS) {
         const { data: articles, error } = await supabase
           .from('current_affairs')
-          .select('id, headline, published_at, created_at, source, ministry')
+          .select('id, headline, published_at, created_at, source, ministry, summary')
           .neq('source', 'PIB_Digest')
           .order('created_at', { ascending: false })
           .order('id', { ascending: false })
@@ -162,7 +243,10 @@ export async function generateMainSitemap(options?: GenerateMainSitemapOptions):
           break;
         }
 
-        for (const art of articles) {
+        const { included, excludedStubIds } = partitionSitemapArticles(articles as SitemapArticleRow[]);
+        thinIds.push(...excludedStubIds);
+
+        for (const art of included) {
           if (art.ministry && art.ministry.trim().length > 3 && !['GENERAL', 'General Policy'].includes(art.ministry.trim())) {
             ministrySet.add(art.ministry.trim());
           }
@@ -187,6 +271,9 @@ export async function generateMainSitemap(options?: GenerateMainSitemapOptions):
     } catch (err) {
       console.warn('[sitemap] Supabase current affairs query error:', err);
     }
+
+    lastExcludedStubIds = [...new Set(thinIds)].sort();
+    if (thinIds.length > 0) console.info(`[sitemap] Left ${thinIds.length} short articles out of sitemap.xml`);
 
     // Programmatic Ministry Hubs (deduplicated by canonical slug)
     const seenMinistries = new Set<string>();
@@ -248,28 +335,7 @@ export async function generateMainSitemap(options?: GenerateMainSitemapOptions):
     }
   }
 
-  const seenLocs = new Set<string>();
-  const uniqueUrls: typeof urls = [];
-  for (const u of urls) {
-    if (uniqueUrls.length >= MAX_SITEMAP_URLS) break;
-    if (!seenLocs.has(u.loc)) {
-      seenLocs.add(u.loc);
-      uniqueUrls.push(u);
-    }
-  }
-
-  let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
-  xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
-  for (const u of uniqueUrls) {
-    xml += `  <url>\n`;
-    xml += `    <loc>${escapeXml(u.loc)}</loc>\n`;
-    xml += `    <lastmod>${u.lastmod}</lastmod>\n`;
-    xml += `    <changefreq>${u.changefreq}</changefreq>\n`;
-    xml += `    <priority>${u.priority}</priority>\n`;
-    xml += `  </url>\n`;
-  }
-  xml += `</urlset>\n`;
-
+  const xml = buildMainSitemapXml(urls);
   if (useCache) {
     mainSitemapCache = { xml, timestamp: now };
   }
@@ -291,13 +357,14 @@ export async function generateNewsSitemap(): Promise<string> {
     try {
       const { data, error } = await supabase
         .from('current_affairs')
-        .select('id, headline, published_at, created_at')
+        .select('id, headline, published_at, created_at, summary')
         .gte('created_at', twoDaysAgo)
         .order('created_at', { ascending: false })
         .limit(100);
 
       if (!error && data) {
-        for (const art of data) {
+        for (const art of data as SitemapArticleRow[]) {
+          if (isThinArticleStub(art)) continue;
           if (art.id && art.headline) {
             const pubDate = new Date(art.published_at || art.created_at || Date.now()).toISOString();
             items.push({

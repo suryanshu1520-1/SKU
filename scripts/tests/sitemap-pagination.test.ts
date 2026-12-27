@@ -131,6 +131,7 @@ test('generateMainSitemap paginates current_affairs beyond 2,000 rows with stabl
       created_at: '2026-04-01T00:00:00Z',
       source: 'PIB',
       ministry: isLast ? 'Ministry of Tribal Affairs' : 'Ministry of Finance',
+      summary: { prelims: 'What the scheme covers and who runs it.' },
     };
   });
 
