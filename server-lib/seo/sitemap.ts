@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import fs from 'fs';
 import path from 'path';
+import { ALL_LESSONS } from '../../src/data/earth-systems/lessons/index.js';
 
 function cleanEnvValue(val: any): string {
   if (typeof val !== 'string') return '';
@@ -102,7 +103,6 @@ export async function generateMainSitemap(): Promise<string> {
     { loc: 'https://www.tark.live/prs', lastmod: todayStr, changefreq: 'weekly', priority: '0.85' },
     { loc: 'https://www.tark.live/arena', lastmod: todayStr, changefreq: 'daily', priority: '0.9' },
     { loc: 'https://www.tark.live/syllabus', lastmod: todayStr, changefreq: 'weekly', priority: '0.85' },
-    { loc: 'https://www.tark.live/thinkers', lastmod: todayStr, changefreq: 'monthly', priority: '0.8' },
     { loc: 'https://www.tark.live/observatory', lastmod: todayStr, changefreq: 'weekly', priority: '0.8' },
     { loc: 'https://www.tark.live/globe', lastmod: todayStr, changefreq: 'weekly', priority: '0.85' },
     { loc: 'https://www.tark.live/manifesto', lastmod: todayStr, changefreq: 'monthly', priority: '0.6' },
@@ -119,6 +119,39 @@ export async function generateMainSitemap(): Promise<string> {
     { loc: 'https://www.tark.live/library', lastmod: todayStr, changefreq: 'weekly', priority: '0.85' },
     { loc: 'https://www.tark.live/leaderboard', lastmod: todayStr, changefreq: 'hourly', priority: '0.7' },
   ];
+
+  // 0a. Add the 10 live Earth-Systems Globe lessons (HELD_LESSONS strictly excluded)
+  for (const lesson of ALL_LESSONS) {
+    urls.push({
+      loc: `https://www.tark.live/globe/${encodeURIComponent(lesson.id)}`,
+      lastmod: todayStr,
+      changefreq: 'monthly',
+      priority: '0.8',
+    });
+  }
+
+  // 0b. Add all 10 Primary Thinkers (/humanities/:thinkerSlug)
+  try {
+    const canonPath = path.resolve(process.cwd(), 'src/data/humanities-canon.json');
+    if (fs.existsSync(canonPath)) {
+      const canonRaw = fs.readFileSync(canonPath, 'utf-8');
+      const canonData = JSON.parse(canonRaw);
+      if (Array.isArray(canonData?.thinkers)) {
+        for (const thinker of canonData.thinkers) {
+          if (thinker?.id) {
+            urls.push({
+              loc: `https://www.tark.live/humanities/${encodeURIComponent(thinker.id)}`,
+              lastmod: todayStr,
+              changefreq: 'monthly',
+              priority: '0.8',
+            });
+          }
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('[sitemap] Failed to load humanities canon:', err);
+  }
 
 
   // 1. Add PRS Vault Dossiers

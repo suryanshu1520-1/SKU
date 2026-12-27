@@ -43,6 +43,19 @@ function briefMeta(path: string): RouteMetaConfig {
   return paper ? ROUTE_META_DEFAULTS[`gs${paper}`] : ROUTE_META_DEFAULTS.tracker;
 }
 
+function isDeepLinkDetail(tab: NavTab, path: string, params: URLSearchParams): boolean {
+  if (tab === 'globe') {
+    const seg = path.replace(/^\/(globe|earth-systems)\/?/, '').split('/')[0];
+    return Boolean(seg);
+  }
+  if (tab === 'humanities') {
+    if (params.get('thinker')) return true;
+    const seg = path.replace(/^\/(humanities|thinkers)\/?/, '').split('/')[0];
+    return Boolean(seg);
+  }
+  return false;
+}
+
 /** Turns an address into the screen it shows. First load and the Back button both use this. */
 export function resolveRoute(pathname: string, search = ''): ResolvedRoute {
   const path = pathname.toLowerCase();
@@ -63,7 +76,7 @@ export function resolveRoute(pathname: string, search = ''): ResolvedRoute {
   }
   for (const [tab, prefixes] of TAB_PATHS) {
     if (prefixes.some((prefix) => path.startsWith(prefix))) {
-      return { ...route, view: 'app', tab, meta: ROUTE_META_DEFAULTS[tab] };
+      return { ...route, view: 'app', tab, meta: isDeepLinkDetail(tab, path, params) ? null : ROUTE_META_DEFAULTS[tab] };
     }
   }
   if (path.startsWith('/manifesto')) return { ...route, manifesto: true, meta: ROUTE_META_DEFAULTS.manifesto };

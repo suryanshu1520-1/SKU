@@ -8,6 +8,8 @@ import {
   renderMinistryHubSeoHtml,
   renderDailyEditionSeoHtml,
   renderLegalSeoHtml,
+  renderGlobeLessonSeoHtml,
+  renderThinkerSeoHtml,
   getBaseHtml,
 } from './bot-renderer.js';
 import { INDEXNOW_KEY, submitToIndexNow } from './indexnow.js';
@@ -44,6 +46,38 @@ seoRouter.use((req: Request, res: Response, next: NextFunction) => {
     const qs = qIdx >= 0 ? req.url.slice(qIdx) : '';
     return res.redirect(301, target + qs);
   }
+
+  // Consolidate /thinkers, /thinkers/:slug, and legacy /humanities?thinker=:slug
+  // onto canonical /humanities or /humanities/:slug while preserving ?passage= and ?view=book.
+  const trimmedPath = req.path.replace(/\/+$/, '') || '/';
+  const buildPreservedQuery = () => {
+    const preserved = new URLSearchParams();
+    if (typeof req.query.passage === 'string' && req.query.passage.trim()) {
+      preserved.set('passage', req.query.passage.trim());
+    }
+    if (req.query.view === 'book') {
+      preserved.set('view', 'book');
+    }
+    const qs = preserved.toString();
+    return qs ? `?${qs}` : '';
+  };
+
+  if (trimmedPath === '/thinkers') {
+    const thinkerParam = typeof req.query.thinker === 'string' ? req.query.thinker.trim() : '';
+    const target = thinkerParam ? `/humanities/${encodeURIComponent(thinkerParam)}` : '/humanities';
+    return res.redirect(301, target + buildPreservedQuery());
+  }
+  if (trimmedPath.startsWith('/thinkers/')) {
+    const slug = trimmedPath.slice('/thinkers/'.length).split('/')[0]?.trim() || '';
+    const target = slug ? `/humanities/${encodeURIComponent(slug)}` : '/humanities';
+    return res.redirect(301, target + buildPreservedQuery());
+  }
+  if (trimmedPath === '/humanities' && typeof req.query.thinker === 'string') {
+    const thinkerParam = req.query.thinker.trim();
+    const target = thinkerParam ? `/humanities/${encodeURIComponent(thinkerParam)}` : '/humanities';
+    return res.redirect(301, target + buildPreservedQuery());
+  }
+
   return next();
 });
 
@@ -358,6 +392,32 @@ seoRouter.get(
   }
 );
 
+// 10b. Deep-Link SSR Routes for Live Earth-Systems Globe Lessons (/globe/:lessonId)
+seoRouter.get('/globe/:lessonId', (req: Request, res: Response, next: NextFunction) => {
+  if (passThroughOrBaseHtml(req, res, next)) return;
+  const lessonId = (req.params.lessonId || '').trim();
+  const html = renderGlobeLessonSeoHtml(lessonId);
+  if (!html) {
+    return sendNotFound(res);
+  }
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
+  return res.status(200).send(html);
+});
+
+// 10c. Deep-Link SSR Routes for Primary Thinkers (/humanities/:thinkerSlug)
+seoRouter.get('/humanities/:thinkerSlug', (req: Request, res: Response, next: NextFunction) => {
+  if (passThroughOrBaseHtml(req, res, next)) return;
+  const thinkerSlug = (req.params.thinkerSlug || '').trim();
+  const html = renderThinkerSeoHtml(thinkerSlug);
+  if (!html) {
+    return sendNotFound(res);
+  }
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
+  return res.status(200).send(html);
+});
+
 // 11. Core Platform Hub Routes (Self-Referencing Canonical Hubs)
 const HUB_ROUTES: Record<string, Parameters<typeof renderHubSeoHtml>[0]> = {
   '/observatory': 'observatory',
@@ -365,7 +425,6 @@ const HUB_ROUTES: Record<string, Parameters<typeof renderHubSeoHtml>[0]> = {
   '/earth-systems': 'globe',
   '/syllabus': 'syllabus',
   '/arena': 'arena',
-  '/thinkers': 'thinkers',
   '/humanities': 'humanities',
   '/manifesto': 'manifesto',
   '/sources': 'sources',

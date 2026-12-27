@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import React, { useEffect, useState, type MouseEvent } from 'react';
+import { ArrowRight, Check, Share2 } from 'lucide-react';
 import { fetchWithAuth } from '../lib/api';
 import { AccuracyBar, ConceptInsightRenderer, OutcomeBar } from './shared';
 import { Button, PageHeader, Panel, SectionHeading, Skeleton } from './ui';
 import { SUPPORT_OPEN } from '../lib/support';
+import { buildAutopsyShareText } from '../lib/autopsyShare';
 
 interface AutopsyProps {
   stats: {
@@ -19,6 +20,8 @@ interface AutopsyProps {
   onNavigateManifesto?: () => void;
   onReturnToDashboard?: () => void;
   onDeployNext?: () => void;
+  onNavigateLibrary?: (subject?: string) => void;
+  onNavigateObservatory?: (subject?: string) => void;
 }
 
 interface Insights {
@@ -29,6 +32,14 @@ interface Insights {
 }
 
 const percent = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
+
+function localNav(navigate?: () => void) {
+  return (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!navigate || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    navigate();
+  };
+}
 
 function duration(seconds: number) {
   const whole = Math.round(seconds);
@@ -51,9 +62,18 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-export default function Autopsy({ stats, percentile, onNavigateManifesto, onReturnToDashboard, onDeployNext }: AutopsyProps) {
+export default function Autopsy({
+  stats,
+  percentile,
+  onNavigateManifesto,
+  onReturnToDashboard,
+  onDeployNext,
+  onNavigateLibrary,
+  onNavigateObservatory,
+}: AutopsyProps) {
   const [insights, setInsights] = useState<Insights | null>(null);
   const [loadingInsights, setLoadingInsights] = useState(false);
+  const [shareState, setShareState] = useState<'idle' | 'copied' | 'shared'>('idle');
 
   useEffect(() => {
     if (Object.keys(stats.subjectStats || {}).length === 0) return;
@@ -84,16 +104,46 @@ export default function Autopsy({ stats, percentile, onNavigateManifesto, onRetu
     .sort((a, b) => a.accuracy - b.accuracy || b.total - a.total);
 
   const withNotes = loadingInsights || Object.keys(insights?.subjectInsights || {}).length > 0;
+  const title = stats.contextTag || (ranked ? 'Timed drill results' : 'Practice results');
+  const weakestSubject = subjects[0] ?? null;
+
+  const handleShareScorecard = async () => {
+    const summary = buildAutopsyShareText({
+      title,
+      correct,
+      incorrect,
+      unattempted,
+      weakestSubject: weakestSubject ? { name: weakestSubject.name, accuracy: weakestSubject.accuracy } : null,
+    });
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(summary);
+        setShareState('copied');
+        window.setTimeout(() => setShareState('idle'), 2200);
+        return;
+      }
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        await navigator.share({ title: 'Tark UPSC Scorecard', text: summary, url: 'https://www.tark.live/arena' });
+        setShareState('shared');
+        window.setTimeout(() => setShareState('idle'), 2200);
+      }
+    } catch {
+      /* user cancelled share or clipboard denied */
+    }
+  };
 
   return (
     <div className="mx-auto w-full max-w-5xl">
       <PageHeader
-        title={stats.contextTag || (ranked ? 'Timed drill results' : 'Practice results')}
+        title={title}
         description={`${total} questions${seconds > 0 ? ` in ${duration(seconds)}` : ''}. ${ranked ? 'This one counts towards the leaderboard.' : 'Practice does not affect your rank.'}`}
         actionsBelow
         actions={
           <>
             <Button onClick={onReturnToDashboard}>Done</Button>
+            <Button icon={shareState !== 'idle' ? Check : Share2} onClick={handleShareScorecard}>
+              {shareState === 'copied' ? 'Scorecard copied' : shareState === 'shared' ? 'Shared' : 'Share scorecard'}
+            </Button>
             <Button variant="primary" iconRight={ArrowRight} onClick={onDeployNext}>Take another test</Button>
           </>
         }
@@ -134,7 +184,31 @@ export default function Autopsy({ stats, percentile, onNavigateManifesto, onRetu
           <ul className={withNotes ? 'divide-y divide-line border-y border-line' : 'grid gap-x-12 gap-y-6 md:grid-cols-2'}>
             {subjects.map((subject) => (
               <li key={subject.name} className={withNotes ? 'grid gap-x-8 gap-y-2 py-4 md:grid-cols-[17rem_minmax(0,1fr)]' : undefined}>
-                <AccuracyBar label={subject.name} accuracy={subject.accuracy} correctCount={subject.correct} totalCount={subject.total} />
+                <div>
+                  <AccuracyBar label={subject.name} accuracy={subject.accuracy} correctCount={subject.correct} totalCount={subject.total} />
+                  {(onNavigateLibrary || onNavigateObservatory) && (
+                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-3">
+                      {onNavigateLibrary && (
+                        <a
+                          href="/library"
+                          onClick={localNav(() => onNavigateLibrary(subject.name))}
+                          className="inline-flex items-center gap-1 text-gold hover:underline"
+                        >
+                          Revise in Study Library <ArrowRight className="size-3" />
+                        </a>
+                      )}
+                      {onNavigateObservatory && (
+                        <a
+                          href="/observatory"
+                          onClick={localNav(() => onNavigateObservatory(subject.name))}
+                          className="inline-flex items-center gap-1 text-ink-2 hover:text-gold hover:underline"
+                        >
+                          Past PYQs in Observatory <ArrowRight className="size-3" />
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </div>
                 {insights?.subjectInsights?.[subject.name] ? (
                   <p className="max-w-[65ch] text-sm leading-relaxed text-ink-2">{insights.subjectInsights[subject.name]}</p>
                 ) : loadingInsights ? (

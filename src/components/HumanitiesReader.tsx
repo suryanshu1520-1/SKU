@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Bookmark, BookmarkCheck, Check, ChevronLeft, ChevronRight, Copy, Search, SearchX, Trash2 } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, Check, ChevronLeft, ChevronRight, Copy, Search, SearchX, Trash2 } from 'lucide-react';
 import canonData from '../data/humanities-canon.json';
 import { getCanonOriginalWork } from '../data/canon-original-works';
 import { THINKER_PROFILES, TRADITIONS } from '../data/thinker-profiles';
+import { ROUTE_META_DEFAULTS, updateDocumentMeta } from '../lib/seo';
 import type { HumanitiesCanon, Passage, PyqCitation, Thinker } from '../types/humanities';
 import { EmptyState } from './shared';
 import ThinkerEngravingSvg from './ThinkerEngravingSvg';
@@ -41,9 +42,24 @@ interface Place {
   view: View;
 }
 
+function thinkerSlugFromLocation(): string | null {
+  if (typeof window === 'undefined') return null;
+  const match = window.location.pathname.match(/^\/(?:humanities|thinkers)\/([^/?#]+)/i);
+  if (match?.[1]) {
+    try {
+      return decodeURIComponent(match[1]).trim().toLowerCase();
+    } catch {
+      return match[1].trim().toLowerCase();
+    }
+  }
+  const param = new URLSearchParams(window.location.search).get('thinker');
+  return param ? param.trim().toLowerCase() : null;
+}
+
 function placeFromUrl(): Place {
   const params = new URLSearchParams(window.location.search);
-  const thinker = THINKERS.find((item) => item.id === params.get('thinker')) ?? null;
+  const slug = thinkerSlugFromLocation();
+  const thinker = slug ? THINKERS.find((item) => item.id.toLowerCase() === slug) ?? null : null;
   const index = Number(params.get('passage')) - 1;
   return {
     thinker,
@@ -54,13 +70,13 @@ function placeFromUrl(): Place {
 
 function urlFor({ thinker, index, view }: Place): string {
   const url = new URL(window.location.href);
+  url.pathname = thinker ? `/humanities/${encodeURIComponent(thinker.id)}` : '/humanities';
   url.search = '';
   if (thinker) {
-    url.searchParams.set('thinker', thinker.id);
     if (view === 'book') url.searchParams.set('view', 'book');
     else if (index > 0) url.searchParams.set('passage', String(index + 1));
   }
-  return url.toString();
+  return url.pathname + url.search;
 }
 
 function readSaved(): Passage[] {
@@ -91,7 +107,21 @@ function Portrait({ id, className, still = false }: { id: string; className: str
   );
 }
 
-export default function HumanitiesReader() {
+interface HumanitiesReaderProps {
+  onNavigateLibrary?: () => void;
+  onNavigateObservatory?: () => void;
+  onNavigateArena?: () => void;
+}
+
+function localNav(navigate?: () => void) {
+  return (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!navigate || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    navigate();
+  };
+}
+
+export default function HumanitiesReader({ onNavigateLibrary, onNavigateObservatory, onNavigateArena }: HumanitiesReaderProps) {
   const [place, setPlace] = useState<Place>(placeFromUrl);
   const [query, setQuery] = useState('');
   const [paper, setPaper] = useState('');
@@ -110,6 +140,18 @@ export default function HumanitiesReader() {
     window.addEventListener('popstate', sync);
     return () => window.removeEventListener('popstate', sync);
   }, []);
+
+  useEffect(() => {
+    if (thinker) {
+      updateDocumentMeta({
+        title: `${thinker.name} — ${thinker.workTitle} | Primary Thinkers | Tark`,
+        description: `Primary passages from ${thinker.name}'s ${thinker.workTitle} (${shownYear(thinker.year)}) with UPSC Mains GS-IV Ethics and Essay PYQ citations on Tark.`,
+        canonicalPath: `/humanities/${encodeURIComponent(thinker.id)}`,
+      });
+    } else {
+      updateDocumentMeta(ROUTE_META_DEFAULTS.humanities);
+    }
+  }, [thinker]);
 
   const go = useCallback((next: Place, how: 'push' | 'replace' = 'push') => {
     window.history[how === 'push' ? 'pushState' : 'replaceState']({}, '', urlFor(next));
@@ -272,13 +314,55 @@ export default function HumanitiesReader() {
             )}
           </article>
           <aside className="border-t border-line pt-6 lg:border-0 lg:pt-0">
-            <nav aria-label="Other thinkers" className="lg:sticky lg:top-8">
-              <h2 className="mb-2 text-sm font-semibold text-ink">Other thinkers</h2>
-              <ul className="grid grid-cols-2 gap-x-4 lg:grid-cols-1">
-                {THINKERS.filter((item) => item.id !== thinker.id).map((item) => (
-                  <li key={item.id}><button type="button" onClick={() => open(item)} className="w-full py-2.5 text-left md:py-1.5 text-sm text-ink-2 transition-colors hover:text-gold cursor-pointer">{item.name}</button></li>
-                ))}
-              </ul>
+            <nav aria-label="Other thinkers" className="lg:sticky lg:top-8 space-y-6">
+              <div>
+                <h2 className="mb-2 text-sm font-semibold text-ink">Other thinkers</h2>
+                <ul className="grid grid-cols-2 gap-x-4 lg:grid-cols-1">
+                  {THINKERS.filter((item) => item.id !== thinker.id).map((item) => (
+                    <li key={item.id}>
+                      <a
+                        href={`/humanities/${encodeURIComponent(item.id)}`}
+                        onClick={(event) => {
+                          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                          event.preventDefault();
+                          open(item);
+                        }}
+                        className="block w-full py-2.5 text-left md:py-1.5 text-sm text-ink-2 transition-colors hover:text-gold"
+                      >
+                        {item.name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              {(onNavigateLibrary || onNavigateObservatory || onNavigateArena) && (
+                <div className="border-t border-line pt-4">
+                  <h2 className="mb-2 text-sm font-semibold text-ink">Continue preparing</h2>
+                  <ul className="space-y-2 text-sm">
+                    {onNavigateLibrary && (
+                      <li>
+                        <a href="/library" onClick={localNav(onNavigateLibrary)} className="inline-flex items-center gap-1 text-gold hover:underline">
+                          GS-IV Ethics & Study Library <ArrowRight className="size-3.5" />
+                        </a>
+                      </li>
+                    )}
+                    {onNavigateObservatory && (
+                      <li>
+                        <a href="/observatory" onClick={localNav(onNavigateObservatory)} className="inline-flex items-center gap-1 text-ink-2 hover:text-gold hover:underline">
+                          Explore UPSC PYQ Observatory <ArrowRight className="size-3.5" />
+                        </a>
+                      </li>
+                    )}
+                    {onNavigateArena && (
+                      <li>
+                        <a href="/arena" onClick={localNav(onNavigateArena)} className="inline-flex items-center gap-1 text-ink-2 hover:text-gold hover:underline">
+                          Practice in Test Arena <ArrowRight className="size-3.5" />
+                        </a>
+                      </li>
+                    )}
+                  </ul>
+                </div>
+              )}
             </nav>
           </aside>
         </div>

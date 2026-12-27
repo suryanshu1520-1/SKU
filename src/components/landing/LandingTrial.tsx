@@ -9,7 +9,7 @@ import { Button, Panel } from '../ui';
 const COUNTRIES = ['Finland', 'Germany', 'Norway', 'Russia'];
 const ANSWERS = ['Only one', 'Only two', 'Only three', 'All four'];
 const CORRECT = 'B';
-const SOURCE = 'https://upsc.gov.in/sites/default/files/QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf#page=5';
+const SOURCE = 'https://upsc.gov.in/';
 
 export default function LandingTrial({ onNavigateArena }: { onNavigateArena: () => void }) {
   const [answer, setAnswer] = useState<string | null>(null);
@@ -21,7 +21,7 @@ export default function LandingTrial({ onNavigateArena }: { onNavigateArena: () 
   return (
     <Panel className="bg-canvas p-5 md:p-7">
       <a href={SOURCE} target="_blank" rel="noopener noreferrer" className="tap inline-flex items-center gap-1 text-ui text-ink-3 hover:text-ink hover:underline">
-        UPSC Prelims 2024, question 8 <ArrowUpRight className="size-3.5" />
+        UPSC Prelims 2024, question 8 · CSE-2024-GS1-A-Q08 <ArrowUpRight className="size-3.5" />
       </a>
       <div className="mt-3 font-serif text-xl leading-relaxed text-ink">
         <p id="trial-question">Consider the following countries:</p>

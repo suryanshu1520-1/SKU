@@ -454,6 +454,7 @@ export default function App() {
           onNavigateLibrary={() => navigate('library')}
           onNavigateHumanities={() => navigate('humanities')}
           onNavigateObservatory={() => navigate('observatory')}
+          onNavigateGlobe={() => navigate('globe')}
           onNavigateLeaderboard={() => navigate('leaderboard')}
           onNavigateManifesto={() => setShowManifesto(true)}
           onNavigateLegal={openLegal}
@@ -496,7 +497,9 @@ export default function App() {
             onOpenArena={() => openTab('arena', { pillar: null, config: null })}
             onOpenScorecard={openScorecard}
             onOpenArticle={(id) => openTab('tracker', undefined, `/intelligence?id=${encodeURIComponent(id)}`)}
-            onOpenPassage={(thinker, position) => openTab('humanities', undefined, `/humanities?thinker=${encodeURIComponent(thinker)}&passage=${position}`)}
+            onOpenPassage={(thinker, position) =>
+              openTab('humanities', undefined, `/humanities/${encodeURIComponent(thinker)}${position > 1 ? `?passage=${position}` : ''}`)
+            }
             onSupport={() => setShowManifesto(true)}
           />
         );
@@ -589,9 +592,22 @@ export default function App() {
           />
         );
       case 'humanities':
-        return <HumanitiesReader />;
+        return (
+          <HumanitiesReader
+            onNavigateLibrary={() => openTab('library')}
+            onNavigateObservatory={() => openTab('observatory')}
+            onNavigateArena={() => openTab('arena', { pillar: null, config: null })}
+          />
+        );
       case 'globe':
-        return <EarthSystemsGlobe navOrientation={navOnTop ? 'horizontal' : 'vertical'} />;
+        return (
+          <EarthSystemsGlobe
+            navOrientation={navOnTop ? 'horizontal' : 'vertical'}
+            onNavigateLibrary={() => openTab('library')}
+            onNavigateObservatory={() => openTab('observatory')}
+            onNavigateArena={() => openTab('arena', { pillar: null, config: null })}
+          />
+        );
       default:
         return screen === 'results' ? (
           <Autopsy
@@ -603,6 +619,14 @@ export default function App() {
               openTab(signedIn ? 'profile' : 'tracker');
             }}
             onDeployNext={() => openTab('arena', { pillar: null, config: null })}
+            onNavigateLibrary={() => {
+              store(RESULTS_KEY, null);
+              openTab('library');
+            }}
+            onNavigateObservatory={() => {
+              store(RESULTS_KEY, null);
+              openTab('observatory');
+            }}
           />
         ) : (
           <Arena

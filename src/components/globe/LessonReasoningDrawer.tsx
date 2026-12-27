@@ -37,6 +37,9 @@ interface LessonReasoningDrawerProps {
   /** Fly the camera to a point (follow-on topics). */
   onFlyTo?: (lat: number, lon: number) => void;
   onLessonLine?: (line: { drawn: [number, number][]; truth: [number, number][] | null } | null) => void;
+  onNavigateLibrary?: () => void;
+  onNavigateObservatory?: () => void;
+  onNavigateArena?: () => void;
 }
 
 /** The subjects a lesson runs through, in a fixed order. */
@@ -304,6 +307,9 @@ export default function LessonReasoningDrawer({
   onOpenConcept,
   onLessonLine,
   onFlyTo,
+  onNavigateLibrary,
+  onNavigateObservatory,
+  onNavigateArena,
 }: LessonReasoningDrawerProps) {
   const [tab, setTab] = useState<'scenes' | 'break'>('scenes');
   const [libraryOpen, setLibraryOpen] = useState(false);
@@ -975,6 +981,56 @@ export default function LessonReasoningDrawer({
               </details>
             )}
           </section>
+        )}
+
+        {(onNavigateArena || onNavigateLibrary || onNavigateObservatory) && (
+          <nav
+            aria-label="Next steps"
+            className="mt-4 pt-3 border-t border-[rgba(224,208,171,0.16)] space-y-2"
+          >
+            <p className="font-sans text-[12px] font-semibold text-[#e0d0ab]">Continue studying</p>
+            <div className="flex flex-wrap gap-2">
+              {onNavigateArena && (
+                <a
+                  href="/arena"
+                  onClick={(e) => {
+                    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    e.preventDefault();
+                    onNavigateArena();
+                  }}
+                  className={`inline-flex items-center gap-1 rounded-[8px] border border-[rgba(224,208,171,0.28)] bg-[#050b1a] px-2.5 py-1.5 font-sans text-[12px] font-medium text-[#f4ecd8] hover:border-[#e0d0ab] hover:text-[#e0d0ab] ${focusRing}`}
+                >
+                  Practice in Test Arena <ArrowRight className="w-3.5 h-3.5" />
+                </a>
+              )}
+              {onNavigateLibrary && (
+                <a
+                  href="/library"
+                  onClick={(e) => {
+                    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    e.preventDefault();
+                    onNavigateLibrary();
+                  }}
+                  className={`inline-flex items-center gap-1 rounded-[8px] border border-[rgba(224,208,171,0.18)] bg-[#050b1a]/70 px-2.5 py-1.5 font-sans text-[12px] text-[#cbd5e1] hover:border-[#e0d0ab]/60 hover:text-[#f4ecd8] ${focusRing}`}
+                >
+                  Study Library notes <ArrowRight className="w-3.5 h-3.5" />
+                </a>
+              )}
+              {onNavigateObservatory && (
+                <a
+                  href="/observatory"
+                  onClick={(e) => {
+                    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    e.preventDefault();
+                    onNavigateObservatory();
+                  }}
+                  className={`inline-flex items-center gap-1 rounded-[8px] border border-[rgba(224,208,171,0.18)] bg-[#050b1a]/70 px-2.5 py-1.5 font-sans text-[12px] text-[#cbd5e1] hover:border-[#e0d0ab]/60 hover:text-[#f4ecd8] ${focusRing}`}
+                >
+                  PYQ Observatory <ArrowRight className="w-3.5 h-3.5" />
+                </a>
+              )}
+            </div>
+          </nav>
         )}
       </div>
     </aside>

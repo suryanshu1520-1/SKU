@@ -3,6 +3,7 @@ import path from 'path';
 import { createClient } from '@supabase/supabase-js';
 import { slugify, escapeXml, articleCanonicalPath } from './sitemap.js';
 import { selectClassifiedPage } from '../../src/lib/article-feed-selection.js';
+import { ALL_LESSONS } from '../../src/data/earth-systems/lessons/index.js';
 
 function cleanEnvValue(val: any): string {
   if (typeof val !== 'string') return '';
@@ -1625,11 +1626,27 @@ export async function renderHubSeoHtml(section: HubSectionType): Promise<string>
       // ignore
     }
 
+    const lessonsListHtml = ALL_LESSONS.map((lesson) => `
+      <article class="p-4 bg-slate-900/80 border border-slate-800 rounded-lg">
+        <div class="text-xs text-[#e0d0ab] font-medium">${escapeXml(lesson.region)} · ${lesson.minutes} min</div>
+        <h2 class="text-base font-serif font-bold text-white mt-1">
+          <a href="/globe/${encodeURIComponent(lesson.id)}" class="hover:underline">${escapeXml(lesson.title)}</a>
+        </h2>
+        <p class="text-xs text-slate-300 mt-1">${escapeXml(lesson.subtitle)}</p>
+      </article>
+    `).join('');
+
     semanticBody = `
       <section class="space-y-6 text-sm text-slate-300">
         <p class="leading-relaxed">
           Explore the Earth as a single interconnected physical machine across 7 interactive 3D layers: Relief & Bathymetry, Tectonic Plates & Ring of Fire, Coriolis Wind Belts & ITCZ Monsoons, Ocean Currents & ENSO, Orographic Rain Shadows, Strahler-ordered River Basins, and Historical Chokepoints.
         </p>
+        <div class="space-y-3">
+          <h2 class="text-lg font-serif font-bold text-white">Interactive Causal Geography Lessons</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            ${lessonsListHtml}
+          </div>
+        </div>
         <div class="grid grid-cols-1 gap-4">
           ${modulesHtml}
         </div>
@@ -1728,7 +1745,9 @@ export async function renderHubSeoHtml(section: HubSectionType): Promise<string>
             return `
               <article class="p-5 bg-slate-900/70 border border-slate-800 rounded-lg">
                 <div class="flex items-center justify-between mb-2">
-                  <h2 class="text-lg font-serif font-bold text-white">${escapeXml(t.name)}</h2>
+                  <h2 class="text-lg font-serif font-bold text-white">
+                    <a href="/humanities/${encodeURIComponent(t.id)}" class="hover:underline">${escapeXml(t.name)}</a>
+                  </h2>
                   <span class="text-xs text-[#e0d0ab]">${escapeXml(t.workTitle || '')} (${t.year || ''})</span>
                 </div>
                 <p class="text-xs text-slate-400 mb-3">${escapeXml(t.publicDomainBasis || 'Public Domain')}</p>
@@ -1967,8 +1986,9 @@ export async function renderHubSeoHtml(section: HubSectionType): Promise<string>
         <a href="/prs" class="hover:text-slate-200">PRS Vault</a>
         <a href="/arena" class="hover:text-slate-200">Practice Arena</a>
         <a href="/observatory" class="hover:text-slate-200">PYQ Observatory</a>
+        <a href="/globe" class="hover:text-slate-200">Earth-Systems Globe</a>
         <a href="/syllabus" class="hover:text-slate-200">Syllabus</a>
-        <a href="/thinkers" class="hover:text-slate-200">Thinkers</a>
+        <a href="/humanities" class="hover:text-slate-200">Primary Thinkers</a>
         <a href="/manifesto" class="hover:text-slate-200">Manifesto</a>
         <a href="/sources" class="hover:text-slate-200">Sources</a>
         <a href="/privacy" class="hover:text-slate-200">Privacy</a>
@@ -2366,4 +2386,385 @@ export function renderLegalSeoHtml(type: 'privacy' | 'terms' | 'refund'): string
     `<div id="root">${semanticHtml}</div>`
   );
   return modifiedHtml;
+}
+
+const globeLessonCache = new Map<string, { html: string; timestamp: number }>();
+const thinkerCache = new Map<string, { html: string; timestamp: number }>();
+
+function injectSeoMetaAndRoot(
+  baseHtml: string,
+  meta: { title: string; description: string; canonicalUrl: string; ogType?: string },
+  extraHead: string,
+  semanticHtml: string
+): string {
+  let modifiedHtml = baseHtml;
+  modifiedHtml = modifiedHtml.replace(/<title>.*?<\/title>/i, `<title>${escapeXml(meta.title)}</title>`);
+  modifiedHtml = modifiedHtml.replace(
+    /<meta\s+name=["']title["']\s+content=["'].*?["']\s*\/?>/i,
+    `<meta name="title" content="${escapeXml(meta.title)}" />`
+  );
+  modifiedHtml = modifiedHtml.replace(
+    /<meta\s+name=["']description["']\s+content=["'].*?["']\s*\/?>/i,
+    `<meta name="description" content="${escapeXml(meta.description)}" />`
+  );
+
+  if (modifiedHtml.includes('<link rel="canonical"')) {
+    modifiedHtml = modifiedHtml.replace(
+      /<link\s+rel=["']canonical["']\s+href=["'].*?["']\s*\/?>/i,
+      `<link rel="canonical" href="${escapeXml(meta.canonicalUrl)}" />`
+    );
+  } else {
+    modifiedHtml = modifiedHtml.replace('</head>', `  <link rel="canonical" href="${escapeXml(meta.canonicalUrl)}" />\n</head>`);
+  }
+
+  modifiedHtml = modifiedHtml.replace(
+    /<meta\s+property=["']og:title["']\s+content=["'].*?["']\s*\/?>/i,
+    `<meta property="og:title" content="${escapeXml(meta.title)}" />`
+  );
+  modifiedHtml = modifiedHtml.replace(
+    /<meta\s+property=["']og:description["']\s+content=["'].*?["']\s*\/?>/i,
+    `<meta property="og:description" content="${escapeXml(meta.description)}" />`
+  );
+  modifiedHtml = modifiedHtml.replace(
+    /<meta\s+property=["']og:url["']\s+content=["'].*?["']\s*\/?>/i,
+    `<meta property="og:url" content="${escapeXml(meta.canonicalUrl)}" />`
+  );
+  if (meta.ogType) {
+    modifiedHtml = modifiedHtml.replace(
+      /<meta\s+property=["']og:type["']\s+content=["'].*?["']\s*\/?>/i,
+      `<meta property="og:type" content="${escapeXml(meta.ogType)}" />`
+    );
+  }
+
+  modifiedHtml = modifiedHtml.replace(
+    /<meta\s+property=["']twitter:title["']\s+content=["'].*?["']\s*\/?>/i,
+    `<meta property="twitter:title" content="${escapeXml(meta.title)}" />`
+  );
+  modifiedHtml = modifiedHtml.replace(
+    /<meta\s+property=["']twitter:description["']\s+content=["'].*?["']\s*\/?>/i,
+    `<meta property="twitter:description" content="${escapeXml(meta.description)}" />`
+  );
+  modifiedHtml = modifiedHtml.replace(
+    /<meta\s+property=["']twitter:url["']\s+content=["'].*?["']\s*\/?>/i,
+    `<meta property="twitter:url" content="${escapeXml(meta.canonicalUrl)}" />`
+  );
+
+  if (extraHead) {
+    modifiedHtml = modifiedHtml.replace('</head>', `${extraHead}\n</head>`);
+  }
+
+  modifiedHtml = modifiedHtml.replace(
+    /<div\s+id=["']root["']>[\s\S]*?<\/div>/i,
+    `<div id="root">${semanticHtml}</div>`
+  );
+
+  return modifiedHtml;
+}
+
+/**
+ * Earth-Systems Globe Deep-Link Pre-Renderer (/globe/:lessonId)
+ * Only renders the 10 live ALL_LESSONS; returns null for HELD_LESSONS and unknown IDs.
+ */
+export function renderGlobeLessonSeoHtml(lessonId: string): string | null {
+  const lesson = ALL_LESSONS.find((l) => l.id === lessonId);
+  if (!lesson) return null;
+
+  const now = Date.now();
+  const cached = globeLessonCache.get(lesson.id);
+  if (cached && now - cached.timestamp < TTL_2_HOURS) {
+    return cached.html;
+  }
+
+  const baseHtml = getBaseHtml();
+  const canonicalUrl = `https://www.tark.live/globe/${encodeURIComponent(lesson.id)}`;
+  const title = `${lesson.title} — Earth-Systems Globe Lesson | Tark`;
+  const rawDesc = `${lesson.subtitle} ${lesson.region}. Interactive UPSC Geography causal lesson on Tark.`;
+  const description = rawDesc.replace(/[<>"']/g, '').slice(0, 240);
+
+  const otherLessonsHtml = ALL_LESSONS.filter((l) => l.id !== lesson.id)
+    .map(
+      (l) => `
+        <li>
+          <a href="/globe/${encodeURIComponent(l.id)}" class="text-[#e0d0ab] hover:underline">${escapeXml(l.title)}</a>
+          <span class="text-slate-400"> · ${escapeXml(l.region)}</span>
+        </li>
+      `
+    )
+    .join('');
+
+  const nodesHtml = lesson.nodes
+    .map(
+      (n) => `
+        <li class="p-3 bg-slate-900/70 border border-slate-800 rounded">
+          <div class="text-sm font-semibold text-white">${escapeXml(n.label)}</div>
+          <p class="text-xs text-slate-300 mt-1">${escapeXml(n.summary)}</p>
+        </li>
+      `
+    )
+    .join('');
+
+  const scenesHtml = lesson.scenes
+    .map(
+      (s, idx) => `
+        <article class="p-4 bg-slate-900/60 border border-slate-800 rounded-lg">
+          <h3 class="text-base font-serif font-bold text-white">Scene ${idx + 1}: ${escapeXml(s.title)}</h3>
+          <p class="text-sm text-slate-300 mt-2 leading-relaxed">${escapeXml(s.narration)}</p>
+        </article>
+      `
+    )
+    .join('');
+
+  const semanticHtml = `
+    <main class="max-w-4xl mx-auto px-4 py-8 text-neutral-100 font-sans" data-ssr="true">
+      <header class="border-b border-slate-800 pb-5 mb-6">
+        <nav class="text-xs text-slate-400 mb-2 flex items-center gap-2">
+          <a href="/" class="hover:text-slate-200">Home</a>
+          <span>/</span>
+          <a href="/globe" class="hover:text-slate-200">Earth-Systems Globe</a>
+          <span>/</span>
+          <span class="text-[#e0d0ab] font-bold">${escapeXml(lesson.short_name)}</span>
+        </nav>
+        <h1 class="text-3xl font-serif font-bold text-white">${escapeXml(lesson.title)}</h1>
+        <p class="text-sm text-slate-300 mt-2">${escapeXml(lesson.subtitle)}</p>
+        <p class="text-xs text-[#e0d0ab] mt-2">${escapeXml(lesson.region)} · ${lesson.minutes} min causal walkthrough</p>
+        ${lesson.hook_stat ? `<p class="text-xs text-slate-300 mt-3 p-3 rounded bg-slate-900/80 border border-slate-800">${escapeXml(lesson.hook_stat)}</p>` : ''}
+      </header>
+
+      <section class="mb-8">
+        <h2 class="text-lg font-serif font-bold text-white mb-3">Lesson Walkthrough</h2>
+        <div class="space-y-3">${scenesHtml}</div>
+      </section>
+
+      <section class="mb-8">
+        <h2 class="text-lg font-serif font-bold text-white mb-3">Causal System Nodes</h2>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">${nodesHtml}</ul>
+      </section>
+
+      ${lesson.mains_prompt ? `
+        <section class="mb-8 p-4 rounded-lg bg-slate-900/80 border border-slate-800">
+          <h2 class="text-sm font-bold text-amber-300 mb-2">UPSC Mains Practice Prompt (${lesson.mains_prompt.word_limit} words)</h2>
+          <p class="text-sm text-slate-200 leading-relaxed">${escapeXml(lesson.mains_prompt.question)}</p>
+        </section>
+      ` : ''}
+
+      <section class="mb-8">
+        <h2 class="text-base font-serif font-bold text-white mb-2">More Earth-Systems Lessons</h2>
+        <ul class="space-y-1.5 text-xs">${otherLessonsHtml}</ul>
+      </section>
+
+      <nav class="pt-6 border-t border-slate-800 text-xs text-slate-400 flex flex-wrap gap-4">
+        <a href="/globe" class="text-[#e0d0ab] hover:underline">← All Globe Lessons</a>
+        <a href="/arena" class="hover:text-slate-200 hover:underline">Practice Geography in Test Arena</a>
+        <a href="/library" class="hover:text-slate-200 hover:underline">Study Library Notes</a>
+        <a href="/observatory" class="hover:text-slate-200 hover:underline">PYQ Observatory</a>
+      </nav>
+    </main>
+  `;
+
+  const extraHead = `
+    <script type="application/ld+json">
+      ${JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'LearningResource',
+            '@id': `${canonicalUrl}#lesson`,
+            name: lesson.title,
+            description,
+            url: canonicalUrl,
+            educationalLevel: 'UPSC Civil Services Examination',
+            learningResourceType: 'Interactive Causal Geography Lesson',
+            inLanguage: 'en-IN',
+            isPartOf: {
+              '@type': 'WebSite',
+              '@id': 'https://www.tark.live/#website',
+              name: 'Tark | तर्क',
+              url: 'https://www.tark.live/',
+            },
+          },
+          {
+            '@type': 'BreadcrumbList',
+            '@id': `${canonicalUrl}#breadcrumb`,
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.tark.live/' },
+              { '@type': 'ListItem', position: 2, name: 'Earth-Systems Globe', item: 'https://www.tark.live/globe' },
+              { '@type': 'ListItem', position: 3, name: lesson.title, item: canonicalUrl },
+            ],
+          },
+        ],
+      })}
+    </script>
+  `;
+
+  const html = injectSeoMetaAndRoot(
+    baseHtml,
+    { title, description, canonicalUrl, ogType: 'article' },
+    extraHead,
+    semanticHtml
+  );
+  setWithLruLimit(globeLessonCache, lesson.id, html, 30);
+  return html;
+}
+
+interface HumanitiesThinkerRecord {
+  id: string;
+  name: string;
+  workTitle: string;
+  year: number;
+  publicDomainBasis?: string;
+  passages: Array<{
+    id: string;
+    text: string;
+    pyqCitations?: Array<{ year: number; paper: string; note?: string }>;
+  }>;
+}
+
+let cachedThinkers: HumanitiesThinkerRecord[] | null = null;
+
+function loadHumanitiesThinkers(): HumanitiesThinkerRecord[] {
+  if (cachedThinkers) return cachedThinkers;
+  try {
+    const canonPath = path.resolve(process.cwd(), 'src/data/humanities-canon.json');
+    if (fs.existsSync(canonPath)) {
+      const parsed = JSON.parse(fs.readFileSync(canonPath, 'utf-8'));
+      if (Array.isArray(parsed?.thinkers)) {
+        cachedThinkers = parsed.thinkers as HumanitiesThinkerRecord[];
+        return cachedThinkers;
+      }
+    }
+  } catch (err) {
+    console.warn('[bot-renderer] Failed to load humanities canon:', err);
+  }
+  return [];
+}
+
+/**
+ * Primary Thinkers Deep-Link Pre-Renderer (/humanities/:thinkerSlug)
+ * Renders all 10 thinkers in src/data/humanities-canon.json; returns null for unknown slugs.
+ */
+export function renderThinkerSeoHtml(thinkerSlug: string): string | null {
+  const normalized = (thinkerSlug || '').trim().toLowerCase();
+  const thinkers = loadHumanitiesThinkers();
+  const thinker = thinkers.find((t) => t.id.toLowerCase() === normalized);
+  if (!thinker) return null;
+
+  const now = Date.now();
+  const cached = thinkerCache.get(thinker.id);
+  if (cached && now - cached.timestamp < TTL_2_HOURS) {
+    return cached.html;
+  }
+
+  const baseHtml = getBaseHtml();
+  const canonicalUrl = `https://www.tark.live/humanities/${encodeURIComponent(thinker.id)}`;
+  const yearLabel = thinker.year < 0 ? `around ${-thinker.year} BCE` : String(thinker.year);
+  const title = `${thinker.name} — ${thinker.workTitle} | Primary Thinkers | Tark`;
+  const rawDesc = `Primary passages from ${thinker.name}'s ${thinker.workTitle} (${yearLabel}) with UPSC Mains GS-IV Ethics and Essay PYQ citations on Tark.`;
+  const description = rawDesc.replace(/[<>"']/g, '').slice(0, 240);
+
+  const passagesHtml = (thinker.passages || [])
+    .map((p, idx) => {
+      const cites = Array.isArray(p.pyqCitations) ? p.pyqCitations : [];
+      return `
+        <article class="p-5 bg-slate-900/70 border border-slate-800 rounded-lg">
+          <div class="text-xs text-[#e0d0ab] mb-2">Passage ${idx + 1}</div>
+          <blockquote class="text-sm text-slate-200 font-serif leading-relaxed border-l-2 border-amber-400/70 pl-4">
+            "${escapeXml(p.text)}"
+          </blockquote>
+          ${cites.length > 0 ? `
+            <ul class="mt-3 pt-3 border-t border-slate-800/80 space-y-1 text-xs text-slate-300">
+              ${cites.map((c) => `<li><strong class="text-amber-300">${escapeXml(c.paper)} (${c.year}):</strong> ${escapeXml(c.note || '')}</li>`).join('')}
+            </ul>
+          ` : ''}
+        </article>
+      `;
+    })
+    .join('');
+
+  const otherThinkersHtml = thinkers
+    .filter((t) => t.id !== thinker.id)
+    .map(
+      (t) => `
+        <li>
+          <a href="/humanities/${encodeURIComponent(t.id)}" class="text-[#e0d0ab] hover:underline">${escapeXml(t.name)}</a>
+          <span class="text-slate-400"> · ${escapeXml(t.workTitle)}</span>
+        </li>
+      `
+    )
+    .join('');
+
+  const semanticHtml = `
+    <main class="max-w-4xl mx-auto px-4 py-8 text-neutral-100 font-sans" data-ssr="true">
+      <header class="border-b border-slate-800 pb-5 mb-6">
+        <nav class="text-xs text-slate-400 mb-2 flex items-center gap-2">
+          <a href="/" class="hover:text-slate-200">Home</a>
+          <span>/</span>
+          <a href="/humanities" class="hover:text-slate-200">Primary Thinkers</a>
+          <span>/</span>
+          <span class="text-[#e0d0ab] font-bold">${escapeXml(thinker.name)}</span>
+        </nav>
+        <h1 class="text-3xl font-serif font-bold text-white">${escapeXml(thinker.name)}</h1>
+        <p class="text-sm text-slate-300 mt-2">${escapeXml(thinker.workTitle)} (${escapeXml(yearLabel)})</p>
+        ${thinker.publicDomainBasis ? `<p class="text-xs text-slate-400 mt-1">${escapeXml(thinker.publicDomainBasis)}</p>` : ''}
+      </header>
+
+      <section class="mb-8 space-y-4">
+        <h2 class="text-lg font-serif font-bold text-white">Primary Passages & UPSC Mains Citations</h2>
+        ${passagesHtml}
+      </section>
+
+      <section class="mb-8">
+        <h2 class="text-base font-serif font-bold text-white mb-2">Other Primary Thinkers</h2>
+        <ul class="space-y-1.5 text-xs">${otherThinkersHtml}</ul>
+      </section>
+
+      <nav class="pt-6 border-t border-slate-800 text-xs text-slate-400 flex flex-wrap gap-4">
+        <a href="/humanities" class="text-[#e0d0ab] hover:underline">← All Primary Thinkers</a>
+        <a href="/library" class="hover:text-slate-200 hover:underline">GS-IV Ethics & Study Library</a>
+        <a href="/observatory" class="hover:text-slate-200 hover:underline">UPSC PYQ Observatory</a>
+        <a href="/arena" class="hover:text-slate-200 hover:underline">Practice in Test Arena</a>
+      </nav>
+    </main>
+  `;
+
+  const extraHead = `
+    <script type="application/ld+json">
+      ${JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'Article',
+            '@id': `${canonicalUrl}#article`,
+            headline: `${thinker.name} — ${thinker.workTitle}`,
+            description,
+            url: canonicalUrl,
+            inLanguage: 'en-IN',
+            isPartOf: {
+              '@type': 'WebSite',
+              '@id': 'https://www.tark.live/#website',
+              name: 'Tark | तर्क',
+              url: 'https://www.tark.live/',
+            },
+          },
+          {
+            '@type': 'BreadcrumbList',
+            '@id': `${canonicalUrl}#breadcrumb`,
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.tark.live/' },
+              { '@type': 'ListItem', position: 2, name: 'Primary Thinkers', item: 'https://www.tark.live/humanities' },
+              { '@type': 'ListItem', position: 3, name: thinker.name, item: canonicalUrl },
+            ],
+          },
+        ],
+      })}
+    </script>
+  `;
+
+  const html = injectSeoMetaAndRoot(
+    baseHtml,
+    { title, description, canonicalUrl, ogType: 'article' },
+    extraHead,
+    semanticHtml
+  );
+  setWithLruLimit(thinkerCache, thinker.id, html, 30);
+  return html;
 }
