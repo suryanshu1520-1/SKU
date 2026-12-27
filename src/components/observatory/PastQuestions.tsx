@@ -3,6 +3,7 @@ import { Bookmark, Check, ChevronLeft, ChevronRight, Copy, Search, SearchX, X } 
 import { AnswerOption } from '../arena/AnswerOption';
 import { EmptyState } from '../shared';
 import { Button, Field, IconButton, Notice, Panel, SearchFilters, Skeleton, fieldClass } from '../ui';
+import { OBSERVATORY_SUBJECTS } from '../../lib/observatory-routing';
 import { SAMPLE_QUESTIONS } from '../../data/observatory';
 
 interface PastQuestion {
@@ -21,10 +22,7 @@ const PAGE_SIZE = 10;
 const BOOKMARKS_KEY = 'tark_observatory_bookmarks';
 const LETTERS = ['A', 'B', 'C', 'D'];
 
-const SUBJECTS = [
-  ['All', 'All subjects'], ['Polity', 'Polity'], ['Economy', 'Economy'], ['Environment', 'Environment'],
-  ['Geography', 'Geography'], ['History', 'History and culture'], ['Science', 'Science and technology'], ['CSAT', 'CSAT'],
-];
+const SUBJECTS = OBSERVATORY_SUBJECTS;
 const RANGES = [
   ['2011-2025', '2011 to 2025'], ['2020-2025', '2020 to 2025'], ['2015-2019', '2015 to 2019'], ['2011-2014', '2011 to 2014'], ['All', 'Every year since 2000'],
 ];
@@ -69,9 +67,22 @@ export interface ObservatoryPracticeFilter {
   count?: number;
 }
 
-export default function PastQuestions({ onPractice }: { onPractice?: (request: ObservatoryPracticeFilter) => void }) {
+export default function PastQuestions({
+  subject = 'All',
+  onSubjectChange,
+  onPractice,
+}: {
+  subject?: string;
+  onSubjectChange?: (subject: string) => void;
+  onPractice?: (request: ObservatoryPracticeFilter) => void;
+}) {
   const [search, setSearch] = useState('');
-  const [subject, setSubject] = useState('All');
+  const [localSubject, setLocalSubject] = useState(subject);
+  const activeSubject = onSubjectChange ? subject : localSubject;
+  const setSubject = (next: string) => {
+    if (onSubjectChange) onSubjectChange(next);
+    else setLocalSubject(next);
+  };
   const [range, setRange] = useState('2011-2025');
   const [format, setFormat] = useState('All');
   const [includeIncomplete, setIncludeIncomplete] = useState(false);
@@ -87,12 +98,16 @@ export default function PastQuestions({ onPractice }: { onPractice?: (request: O
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setPage(1);
+  }, [activeSubject]);
+
+  useEffect(() => {
     const controller = new AbortController();
     const load = async () => {
       setLoading(true);
       try {
         const params = new URLSearchParams({
-          q: search, subject, era: range, cognitiveType: format, quality: includeIncomplete ? 'all' : 'verified', page: String(page), limit: String(PAGE_SIZE),
+          q: search, subject: activeSubject, era: range, cognitiveType: format, quality: includeIncomplete ? 'all' : 'verified', page: String(page), limit: String(PAGE_SIZE),
         });
         const res = await fetch(`/api/analytics/observatory/pyqs?${params}`, { signal: controller.signal });
         const json = res.ok ? await res.json() : null;
@@ -101,7 +116,7 @@ export default function PastQuestions({ onPractice }: { onPractice?: (request: O
         setOffline(false);
       } catch (err) {
         if ((err as Error).name === 'AbortError') return;
-        const questions = SAMPLE_QUESTIONS.filter((question) => matches(question, search, subject, range, format));
+        const questions = SAMPLE_QUESTIONS.filter((question) => matches(question, search, activeSubject, range, format));
         setResult({ questions, total: questions.length, pages: 1 });
         setOffline(true);
       }
@@ -112,7 +127,7 @@ export default function PastQuestions({ onPractice }: { onPractice?: (request: O
       controller.abort();
       clearTimeout(timer);
     };
-  }, [search, subject, range, format, includeIncomplete, page]);
+  }, [search, activeSubject, range, format, includeIncomplete, page]);
 
   const questions = useMemo(() => {
     let list = result?.questions ?? [];
@@ -168,7 +183,7 @@ export default function PastQuestions({ onPractice }: { onPractice?: (request: O
   return (
     <div>
       <SearchFilters
-        active={[subject !== SUBJECTS[0][0], range !== RANGES[0][0], format !== FORMATS[0][0], onlySaved, includeIncomplete].filter(Boolean).length}
+        active={[activeSubject !== SUBJECTS[0][0], range !== RANGES[0][0], format !== FORMATS[0][0], onlySaved, includeIncomplete].filter(Boolean).length}
         search={(
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" />
@@ -185,7 +200,7 @@ export default function PastQuestions({ onPractice }: { onPractice?: (request: O
         )}
       >
         <Field label="Subject">
-          {(id) => <select id={id} value={subject} onChange={(event) => change(() => setSubject(event.target.value))} className={fieldClass}>
+          {(id) => <select id={id} value={activeSubject} onChange={(event) => change(() => setSubject(event.target.value))} className={fieldClass}>
             {SUBJECTS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>}
         </Field>
@@ -228,7 +243,7 @@ export default function PastQuestions({ onPractice }: { onPractice?: (request: O
             variant="secondary"
             onClick={() =>
               onPractice({
-                subject,
+                subject: activeSubject,
                 range,
                 format,
                 search: search.trim() || undefined,
@@ -301,7 +316,7 @@ export default function PastQuestions({ onPractice }: { onPractice?: (request: O
                           className="mt-3"
                           onClick={() =>
                             onPractice({
-                              subject: subject !== 'All' ? subject : question.subject,
+                              subject: activeSubject !== 'All' ? activeSubject : question.subject,
                               range,
                               format,
                               search: search.trim() || undefined,

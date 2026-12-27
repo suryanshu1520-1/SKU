@@ -1,7 +1,8 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
-import { ArrowRight, Brain, ChevronLeft, ChevronRight, Search, SearchX, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { ArrowRight, ChevronLeft, ChevronRight, Search, SearchX, Telescope, X } from 'lucide-react';
 import type { CandidatePreferences } from '../types';
 import { getOptionalSubject } from '../data/optional-subjects';
+import { getObservatoryUrl, studySubjectToObservatorySubject } from '../lib/observatory-routing';
 import {
   STUDY_SUBJECTS, STUDY_RESOURCES, STUDY_VIEW_LABEL, STUDY_KIND_LABEL,
   resourcesForSubject, searchStudyResources, resolveStudySelection, studySelectionForResource, getStudyUrl,
@@ -9,30 +10,27 @@ import {
 } from '../lib/study-library';
 import { EmptyState } from './shared';
 import StudyResourceContent from './study/StudyResourceContent';
-import { Button, IconButton, PageHeader, Panel, SectionHeading, Segmented, Tabs, fieldClass } from './ui';
+import { Button, IconButton, PageHeader, Panel, SectionHeading, Segmented, Tabs, buttonClass, fieldClass } from './ui';
 
 interface SubjectPillarsProps {
   candidatePreferences?: CandidatePreferences;
   onLaunchPractice?: (subjectCategory: string) => void;
   onNavigateArena?: () => void;
+  onNavigateObservatory?: (url: string) => void;
 }
 
 const VIEWS: StudyView[] = ['notes', 'explore', 'writing'];
-const loadPsyche = () => import('./ExaminerPsycheModal').then((module) => ({ default: module.ExaminerPsycheModal }));
-const ExaminerPsycheModal = lazy(loadPsyche);
 
 const plainClick = (event: MouseEvent<HTMLAnchorElement>) =>
   event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
-export default function SubjectPillars({ candidatePreferences, onLaunchPractice, onNavigateArena }: SubjectPillarsProps) {
+export default function SubjectPillars({ candidatePreferences, onLaunchPractice, onNavigateArena, onNavigateObservatory }: SubjectPillarsProps) {
   const preferredSubjectId = useMemo(() => {
     const focus = candidatePreferences?.focusPillars?.[0]?.toUpperCase();
     return STUDY_SUBJECTS.find((subject) => subject.paper === focus)?.id;
   }, [candidatePreferences?.focusPillars]);
   const [selection, setSelection] = useState<StudySelection>(() => resolveStudySelection(new URLSearchParams(window.location.search), preferredSubjectId));
   const [query, setQuery] = useState('');
-  const [psycheOpen, setPsycheOpen] = useState(false);
-  const [psycheUsed, setPsycheUsed] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   const subject = STUDY_SUBJECTS.find((entry) => entry.id === selection.subjectId)!;
@@ -43,13 +41,14 @@ export default function SubjectPillars({ candidatePreferences, onLaunchPractice,
   const results = useMemo(() => searchStudyResources(query), [query]);
   const optional = candidatePreferences?.optionalSubject ? getOptionalSubject(candidatePreferences.optionalSubject) : null;
   const canPractise = Boolean(onLaunchPractice && subject.paper !== 'GS4');
+  const observatorySubject = studySubjectToObservatorySubject(subject.id);
+  const observatoryUrl = getObservatoryUrl({ subject: observatorySubject });
 
   useEffect(() => {
     const sync = () => {
       if (!window.location.pathname.startsWith('/library')) return;
       setSelection(resolveStudySelection(new URLSearchParams(window.location.search), preferredSubjectId));
       setQuery('');
-      setPsycheOpen(false);
     };
     window.addEventListener('popstate', sync);
     return () => window.removeEventListener('popstate', sync);
@@ -78,7 +77,18 @@ export default function SubjectPillars({ candidatePreferences, onLaunchPractice,
         title="Study Library"
         description="Find a concept, compare the details, then practise it."
         actions={
-          <Button icon={Brain} aria-haspopup="dialog" onPointerEnter={loadPsyche} onClick={() => { setPsycheUsed(true); setPsycheOpen(true); }}>Examiner’s Psyche</Button>
+          <a
+            href={observatoryUrl}
+            onClick={(event) => {
+              if (!plainClick(event) || !onNavigateObservatory) return;
+              event.preventDefault();
+              onNavigateObservatory(observatoryUrl);
+            }}
+            className={buttonClass('secondary', 'md')}
+          >
+            <Telescope className="size-4 shrink-0" />
+            Past-paper analysis
+          </a>
         }
       />
 
@@ -193,17 +203,6 @@ export default function SubjectPillars({ candidatePreferences, onLaunchPractice,
             </section>
           )}
         </>
-      )}
-
-      {psycheUsed && (
-        <Suspense fallback={null}>
-          <ExaminerPsycheModal
-            isOpen={psycheOpen}
-            onClose={() => setPsycheOpen(false)}
-            onLaunchPractice={onLaunchPractice}
-            onNavigateArena={onNavigateArena}
-          />
-        </Suspense>
       )}
     </div>
   );
