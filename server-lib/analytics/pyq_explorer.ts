@@ -28,6 +28,8 @@ export interface PYQItem {
 }
 
 export interface PYQQueryParams {
+  /** For tests: only questions from the cleaned set. Reading pages show the whole bank. */
+  forTests?: boolean;
   q?: string;
   subject?: string;
   era?: string;
@@ -244,7 +246,7 @@ export function getPYQById(id: string): PYQItem | undefined {
 }
 
 export function queryMasterPYQs(params: PYQQueryParams): PYQQueryResult {
-  const corpus = loadCorpus();
+  const corpus = params.forTests ? loadSittingItems() : loadCorpus();
   const searchQ = (params.q || '').trim().toLowerCase();
   const subjectFilter = (params.subject || 'All').trim().toLowerCase();
   const eraFilter = params.year !== undefined && String(params.year).trim() !== '' && String(params.year).trim().toLowerCase() !== 'all'

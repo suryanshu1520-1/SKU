@@ -240,6 +240,7 @@ export default async function handler(req: any, res: any) {
     if (finalQuestions.length < count) {
       try {
         const pyqRes = queryMasterPYQs({
+          forTests: true,
           q: rawTarget || undefined,
           subject: mappedPyqSubject !== 'All' ? mappedPyqSubject : undefined,
           limit: Math.max(count * 2, 20),

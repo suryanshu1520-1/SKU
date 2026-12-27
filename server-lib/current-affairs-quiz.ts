@@ -426,6 +426,7 @@ async function fetchTopicSupplementQuestions(
   if (combined.length < options.count && options.examTrack !== "ssc") {
     try {
       const pyqRes = queryPyqs({
+        forTests: true,
         q: resolution.pyqQuery,
         subject: resolution.pyqSubject,
         limit: Math.max(options.count * 2, 20),
