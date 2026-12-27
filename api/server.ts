@@ -27,7 +27,7 @@ import { analyticsRouter } from "../server-lib/analytics/routes.js";
 import { syllabusRouter, handleUserSyllabusProgress } from "../server-lib/syllabus/routes.js";
 import { seoRouter } from "../server-lib/seo/routes.js";
 import { intelligenceRouter } from "../server-lib/news/routes.js";
-import { getBaseHtml } from "../server-lib/seo/bot-renderer.js";
+import { getNoindexFallbackHtml } from "../server-lib/seo/bot-renderer.js";
 import {
   examCatalogHandler,
   examStartHandler,
@@ -83,14 +83,15 @@ app.use("/api/syllabus", syllabusRouter);
 app.use("/api/intelligence", intelligenceRouter);
 app.get("/api/me/syllabus-progress", handleUserSyllabusProgress);
 
-// Fallback route for SPA pages that were rewritten by vercel.json (e.g. /intelligence, /observatory, etc.)
+// Fallback route for unknown non-API requests rewritten to /api/server
 app.get('*', (req, res) => {
   if (req.path.startsWith('/api/')) {
     return res.status(404).json({ success: false, error: 'Endpoint not found' });
   }
-  const baseHtml = getBaseHtml();
+  const fallbackHtml = getNoindexFallbackHtml();
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  return res.status(200).send(baseHtml);
+  res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300');
+  return res.status(404).send(fallbackHtml);
 });
 
 // Centralized error handling middleware so uncaught exceptions never crash Vercel invocation
@@ -100,9 +101,9 @@ app.use((err: any, req: any, res: any, next: any) => {
   if (req.path.startsWith('/api/')) {
     return res.status(500).json({ success: false, error: 'Internal Server Error', message: err?.message || 'Unknown error' });
   }
-  const baseHtml = getBaseHtml();
+  const fallbackHtml = getNoindexFallbackHtml();
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  return res.status(200).send(baseHtml);
+  return res.status(500).send(fallbackHtml);
 });
 
 export default app;

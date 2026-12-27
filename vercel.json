@@ -7,6 +7,7 @@
     { "source": "/sitemap-news.xml", "destination": "/api/server" },
     { "source": "/intelligence", "destination": "/api/server" },
     { "source": "/intelligence/(.*)", "destination": "/api/server" },
+    { "source": "/current-affairs", "destination": "/api/server" },
     { "source": "/news", "destination": "/api/server" },
     { "source": "/news/(.*)", "destination": "/api/server" },
     { "source": "/prs", "destination": "/api/server" },

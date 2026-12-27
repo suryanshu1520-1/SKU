@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import fs from 'fs';
 import path from 'path';
+import { getSitemapStaticRoutes, canonicalUrlFor } from '../../src/lib/route-manifest.js';
 
 function cleanEnvValue(val: any): string {
   if (typeof val !== 'string') return '';
@@ -95,30 +96,13 @@ export async function generateMainSitemap(): Promise<string> {
   }
 
   const todayStr = new Date().toISOString().split('T')[0];
-  const urls: { loc: string; lastmod: string; changefreq: string; priority: string }[] = [
-    { loc: 'https://www.tark.live/', lastmod: todayStr, changefreq: 'daily', priority: '1.0' },
-    { loc: 'https://www.tark.live/intelligence', lastmod: todayStr, changefreq: 'hourly', priority: '0.95' },
-    { loc: 'https://www.tark.live/daily-edition', lastmod: todayStr, changefreq: 'daily', priority: '0.9' },
-    { loc: 'https://www.tark.live/prs', lastmod: todayStr, changefreq: 'weekly', priority: '0.85' },
-    { loc: 'https://www.tark.live/arena', lastmod: todayStr, changefreq: 'daily', priority: '0.9' },
-    { loc: 'https://www.tark.live/syllabus', lastmod: todayStr, changefreq: 'weekly', priority: '0.85' },
-    { loc: 'https://www.tark.live/thinkers', lastmod: todayStr, changefreq: 'monthly', priority: '0.8' },
-    { loc: 'https://www.tark.live/observatory', lastmod: todayStr, changefreq: 'weekly', priority: '0.8' },
-    { loc: 'https://www.tark.live/globe', lastmod: todayStr, changefreq: 'weekly', priority: '0.85' },
-    { loc: 'https://www.tark.live/manifesto', lastmod: todayStr, changefreq: 'monthly', priority: '0.6' },
-    { loc: 'https://www.tark.live/sources', lastmod: todayStr, changefreq: 'monthly', priority: '0.7' },
-    { loc: 'https://www.tark.live/privacy', lastmod: todayStr, changefreq: 'monthly', priority: '0.6' },
-    { loc: 'https://www.tark.live/terms', lastmod: todayStr, changefreq: 'monthly', priority: '0.6' },
-    { loc: 'https://www.tark.live/refund', lastmod: todayStr, changefreq: 'monthly', priority: '0.6' },
-    { loc: 'https://www.tark.live/intelligence/gs-1', lastmod: todayStr, changefreq: 'daily', priority: '0.9' },
-    { loc: 'https://www.tark.live/intelligence/gs-2', lastmod: todayStr, changefreq: 'daily', priority: '0.9' },
-    { loc: 'https://www.tark.live/intelligence/gs-3', lastmod: todayStr, changefreq: 'daily', priority: '0.9' },
-    { loc: 'https://www.tark.live/intelligence/gs-4', lastmod: todayStr, changefreq: 'daily', priority: '0.9' },
-    { loc: 'https://www.tark.live/intelligence/international', lastmod: todayStr, changefreq: 'daily', priority: '0.9' },
-    { loc: 'https://www.tark.live/humanities', lastmod: todayStr, changefreq: 'monthly', priority: '0.75' },
-    { loc: 'https://www.tark.live/library', lastmod: todayStr, changefreq: 'weekly', priority: '0.85' },
-    { loc: 'https://www.tark.live/leaderboard', lastmod: todayStr, changefreq: 'hourly', priority: '0.7' },
-  ];
+  const urls: { loc: string; lastmod: string; changefreq: string; priority: string }[] =
+    getSitemapStaticRoutes().map((route) => ({
+      loc: canonicalUrlFor(route.path),
+      lastmod: todayStr,
+      changefreq: route.sitemap.changefreq,
+      priority: route.sitemap.priority,
+    }));
 
 
   // 1. Add PRS Vault Dossiers

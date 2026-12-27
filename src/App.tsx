@@ -277,12 +277,12 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (first.route.meta) updateDocumentMeta(first.route.meta);
+    if (first.route.matched && first.route.meta) updateDocumentMeta(first.route.meta);
     const onPopState = () => {
       const route = resolveRoute(window.location.pathname, window.location.search);
       cameFromHistory.current = true;
       currentPath.current = window.location.pathname;
-      if (route.meta) updateDocumentMeta(route.meta);
+      if (route.matched && route.meta) updateDocumentMeta(route.meta);
       const cached = route.view === 'app' && route.tab === 'arena' ? readResults() : null;
       startTransition(() => {
         setTargetPillar(null);

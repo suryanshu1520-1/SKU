@@ -3,6 +3,7 @@ import path from 'path';
 import { createClient } from '@supabase/supabase-js';
 import { slugify, escapeXml, articleCanonicalPath } from './sitemap.js';
 import { selectClassifiedPage } from '../../src/lib/article-feed-selection.js';
+import { getSsrFooterLinks } from '../../src/lib/route-manifest.js';
 
 function cleanEnvValue(val: any): string {
   if (typeof val !== 'string') return '';
@@ -83,6 +84,27 @@ export function getBaseHtml(): string {
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>`;
+}
+
+/**
+ * Fallback shell for timeouts/errors and 404 responses: the homepage HTML
+ * carries a canonical to "/", which — served with 200 at a non-root URL —
+ * teaches crawlers that those URLs are alternate pages of the homepage.
+ * Strip canonical/og:url and enforce `noindex, follow`.
+ */
+export function getNoindexFallbackHtml(): string {
+  let html = getBaseHtml();
+  html = html.replace(/<link\s+rel=["']canonical["']\s+href=["'].*?["']\s*\/?>/i, '');
+  html = html.replace(/<meta\s+property=["']og:url["']\s+content=["'].*?["']\s*\/?>/i, '');
+  if (/<meta\s+name=["']robots["']\s+content=["'].*?["']\s*\/?>/i.test(html)) {
+    html = html.replace(
+      /<meta\s+name=["']robots["']\s+content=["'].*?["']\s*\/?>/i,
+      `<meta name="robots" content="noindex, follow" />`
+    );
+  } else {
+    html = html.replace('</head>', `  <meta name="robots" content="noindex, follow" />\n</head>`);
+  }
+  return html;
 }
 
 export interface McqRecord {
@@ -1961,19 +1983,9 @@ export async function renderHubSeoHtml(section: HubSectionType): Promise<string>
       </header>
       ${semanticBody}
       <footer class="pt-8 mt-8 border-t border-slate-800 text-xs text-slate-400 flex flex-wrap gap-4">
-        <a href="/" class="hover:text-slate-200">Home</a>
-        <a href="/intelligence" class="hover:text-slate-200">Daily Intelligence</a>
-        <a href="/daily-edition" class="hover:text-slate-200">Daily PIB Edition</a>
-        <a href="/prs" class="hover:text-slate-200">PRS Vault</a>
-        <a href="/arena" class="hover:text-slate-200">Practice Arena</a>
-        <a href="/observatory" class="hover:text-slate-200">PYQ Observatory</a>
-        <a href="/syllabus" class="hover:text-slate-200">Syllabus</a>
-        <a href="/thinkers" class="hover:text-slate-200">Thinkers</a>
-        <a href="/manifesto" class="hover:text-slate-200">Manifesto</a>
-        <a href="/sources" class="hover:text-slate-200">Sources</a>
-        <a href="/privacy" class="hover:text-slate-200">Privacy</a>
-        <a href="/terms" class="hover:text-slate-200">Terms</a>
-        <a href="/refund" class="hover:text-slate-200">Refund</a>
+        ${getSsrFooterLinks()
+          .map((link) => `<a href="${escapeXml(link.path)}" class="hover:text-slate-200">${escapeXml(link.label)}</a>`)
+          .join('\n        ')}
       </footer>
     </main>
   `;
