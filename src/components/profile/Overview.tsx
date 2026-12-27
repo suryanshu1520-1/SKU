@@ -9,6 +9,8 @@ import { TestList } from './TestList';
 interface OverviewProps {
   tests: TestRecord[];
   target: number;
+  mistakeCount?: number | null;
+  onOpenMistakes?: () => void;
   onPractise: (subject: string) => void;
   onOpenArena: () => void;
   onOpenScorecard: (attemptId: string) => void;
@@ -112,7 +114,7 @@ function AccuracyChart({ tests }: { tests: TestRecord[] }) {
   );
 }
 
-export function Overview({ tests, target, onPractise, onOpenArena, onOpenScorecard, onSeeAll }: OverviewProps) {
+export function Overview({ tests, target, mistakeCount, onOpenMistakes, onPractise, onOpenArena, onOpenScorecard, onSeeAll }: OverviewProps) {
   const weak = bySubject(tests).filter((subject) => subject.total >= ENOUGH_QUESTIONS && subject.accuracy < 80).slice(0, 4);
 
   return (
@@ -127,6 +129,21 @@ export function Overview({ tests, target, onPractise, onOpenArena, onOpenScoreca
             <section className="min-w-0">
               <SectionHeading title="Work on these next" description="Your weakest subjects so far" />
               <Panel className="divide-y divide-line px-5">
+                {typeof mistakeCount === 'number' && onOpenMistakes && (
+                  <div className="flex items-center justify-between gap-4 py-4">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-ink">Mistake notebook</p>
+                      <p className="mt-0.5 text-xs text-ink-2">
+                        {mistakeCount === 0
+                          ? 'No unresolved mistakes right now.'
+                          : `${mistakeCount} unresolved ${mistakeCount === 1 ? 'mistake' : 'mistakes'} ready to re-practise.`}
+                      </p>
+                    </div>
+                    <Button size="sm" variant={mistakeCount > 0 ? 'primary' : 'quiet'} iconRight={ArrowRight} onClick={onOpenMistakes}>
+                      {mistakeCount > 0 ? `Review ${mistakeCount}` : 'Open'}
+                    </Button>
+                  </div>
+                )}
                 {weak.length ? weak.map((subject) => (
                   <div key={subject.name} className="flex items-center gap-5 py-4">
                     <AccuracyBar className="min-w-0 flex-1" label={subject.name} accuracy={subject.accuracy} correctCount={subject.correct} totalCount={subject.total} />

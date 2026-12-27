@@ -5,6 +5,7 @@ import { accuracyIn, questionsIn, type TestRecord } from '../lib/progress';
 import type { CandidatePreferences } from '../types';
 import CandidateDossierModal from './CandidateDossierModal';
 import { Overview } from './profile/Overview';
+import { Mistakes } from './profile/Mistakes';
 import { Results } from './profile/Results';
 import { Saved } from './profile/Saved';
 import { Settings } from './profile/Settings';
@@ -20,7 +21,9 @@ interface ProfileProps {
   onChangePlan: () => void;
   onLogout: () => void;
   onPractise: (subject: string) => void;
+  onRepracticeMistakes: (questionIds: string[], subject?: string) => void;
   onOpenArena: () => void;
+  onRequestLogin?: () => void;
   onOpenScorecard: (attemptId: string) => void;
   onOpenArticle: (articleId: string) => void;
   onOpenPassage: (thinkerId: string, position: number) => void;
@@ -29,6 +32,7 @@ interface ProfileProps {
 
 const TABS = [
   { id: 'overview', label: 'Overview' },
+  { id: 'mistakes', label: 'Mistakes' },
   { id: 'results', label: 'Results' },
   { id: 'saved', label: 'Saved' },
   { id: 'settings', label: 'Settings' },
@@ -50,7 +54,8 @@ function downloadCsv(tests: TestRecord[]) {
 
 export default function Profile(props: ProfileProps) {
   const { userId, userEmail, userName, candidatePreferences: preferences } = props;
-  const { tests, notes, articles, account, reload, removeNote, removeArticle, setPublic } = useProfileData(userId);
+  const { tests, notes, articles, mistakes, account, reload, removeNote, removeArticle, setPublic } = useProfileData(userId);
+  const mistakeCount = mistakes && mistakes !== 'failed' ? mistakes.totalCount : null;
   const [tab, setTab] = useState<TabId>(tabFromUrl);
   const [showCard, setShowCard] = useState(false);
   const [message, setMessage] = useState('');
@@ -96,8 +101,27 @@ export default function Profile(props: ProfileProps) {
 
       <div key={tab} className="page-enter">
         {tab === 'overview' && loadingOr((loaded) => (
-          <Overview tests={loaded} target={preferences.dailyMcqTarget} onPractise={props.onPractise} onOpenArena={props.onOpenArena} onOpenScorecard={props.onOpenScorecard} onSeeAll={() => openTab('results')} />
+          <Overview
+            tests={loaded}
+            target={preferences.dailyMcqTarget}
+            mistakeCount={mistakeCount}
+            onOpenMistakes={() => openTab('mistakes')}
+            onPractise={props.onPractise}
+            onOpenArena={props.onOpenArena}
+            onOpenScorecard={props.onOpenScorecard}
+            onSeeAll={() => openTab('results')}
+          />
         ))}
+        {tab === 'mistakes' && (
+          <Mistakes
+            userId={userId}
+            mistakes={mistakes}
+            onRetry={reload}
+            onRepractice={props.onRepracticeMistakes}
+            onOpenArena={props.onOpenArena}
+            onRequestLogin={props.onRequestLogin}
+          />
+        )}
         {tab === 'results' && loadingOr((loaded) => (
           <Results tests={loaded} onOpenArena={props.onOpenArena} onOpenScorecard={props.onOpenScorecard} onExport={exportResults} />
         ))}

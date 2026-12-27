@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Calendar, Check, CircleAlert, FileText, Timer } from 'lucide-react';
 import { Badge, Button, Notice, PageHeader, Panel, Segmented, Skeleton, fieldClass } from '../ui';
-import type { ArenaLaunchConfig, CandidatePreferences, PracticeDifficulty, PracticeSource } from '../../types';
+import { fetchWithAuth } from '../../lib/api';
+import type { ArenaLaunchConfig, CandidatePreferences, MistakesResponse, PracticeDifficulty, PracticePool, PracticeSource } from '../../types';
 import type { CachedSession, PacingMode, PyqSessionRequest } from './useArenaSession';
 import type {
   ActiveResponse,
@@ -46,6 +47,8 @@ export interface ArenaLobbyProps {
   setTrainingLength: (length: number) => void;
   practiceSource: PracticeSource;
   setPracticeSource: (source: PracticeSource) => void;
+  practicePool: PracticePool;
+  setPracticePool: (pool: PracticePool) => void;
   yearFrom: number | null;
   setYearFrom: (year: number | null) => void;
   yearTo: number | null;
@@ -108,6 +111,11 @@ const PAPERS: Array<{ code: PaperCode; label: string; note: string }> = [
   { code: 'GS1_FULL', label: 'Full paper', note: '100 questions, 2 hours' },
   { code: 'GS1_HALF', label: 'Half paper', note: '50 questions, 1 hour' },
   { code: 'GS1_SECTION', label: 'Sectional', note: '25 questions on one subject, 30 minutes' },
+];
+
+const PRACTICE_POOLS: Array<{ id: PracticePool; label: string }> = [
+  { id: 'unseen', label: 'New questions' },
+  { id: 'mistakes', label: 'Missed questions' },
 ];
 
 const PRACTICE_SOURCES: Array<{ id: PracticeSource; label: string }> = [
@@ -397,6 +405,8 @@ function DrillSetup({ examTrack, setExamTrack, pacingMode, setPacingMode, target
 
 function PracticeSetup({
   candidatePreferences,
+  isGuest,
+  onRequestLogin,
   allSubjects,
   loadingSubjects,
   selectedSubjects,
@@ -407,6 +417,8 @@ function PracticeSetup({
   setTrainingLength,
   practiceSource,
   setPracticeSource,
+  practicePool,
+  setPracticePool,
   yearFrom,
   setYearFrom,
   yearTo,
@@ -420,17 +432,43 @@ function PracticeSetup({
   onStartPractice,
 }: Pick<
   ArenaLobbyProps,
-  | 'candidatePreferences' | 'allSubjects' | 'loadingSubjects' | 'selectedSubjects' | 'setSelectedSubjects' | 'toggleSubject' | 'loadSubjects'
-  | 'practiceSource' | 'setPracticeSource' | 'yearFrom' | 'setYearFrom' | 'yearTo' | 'setYearTo' | 'difficulty' | 'setDifficulty'
+  | 'candidatePreferences' | 'isGuest' | 'onRequestLogin' | 'allSubjects' | 'loadingSubjects' | 'selectedSubjects' | 'setSelectedSubjects' | 'toggleSubject' | 'loadSubjects'
+  | 'practiceSource' | 'setPracticeSource' | 'practicePool' | 'setPracticePool' | 'yearFrom' | 'setYearFrom' | 'yearTo' | 'setYearTo' | 'difficulty' | 'setDifficulty'
   | 'trainingLength' | 'setTrainingLength' | 'examTrack' | 'setExamTrack' | 'pacingMode' | 'setPacingMode' | 'onStartPractice'
 >) {
   const target = candidatePreferences?.dailyMcqTarget;
   const lengths = Array.from(new Set([trainingLength, target, 10, 25, 35, 50].filter((n): n is number => !!n))).sort((a, b) => a - b);
   const allSelected = allSubjects.length > 0 && selectedSubjects.size === allSubjects.length;
   const [tried, setTried] = useState(false);
+  const [mistakeSummary, setMistakeSummary] = useState<MistakesResponse | null>(null);
+  const [loadingMistakes, setLoadingMistakes] = useState(false);
+
   useEffect(() => {
     if (loadingSubjects) setTried(true);
   }, [loadingSubjects]);
+
+  useEffect(() => {
+    if (practicePool !== 'mistakes' || isGuest) return;
+    let active = true;
+    setLoadingMistakes(true);
+    fetchWithAuth('/api/mistakes')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: MistakesResponse | null) => {
+        if (active && data && typeof data.totalCount === 'number') {
+          setMistakeSummary(data);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoadingMistakes(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [practicePool, isGuest]);
+
+  const isMistakesPool = practicePool === 'mistakes';
+  const hasZeroMistakes = isMistakesPool && !isGuest && !loadingMistakes && mistakeSummary !== null && mistakeSummary.totalCount === 0;
 
   // Only past papers carry a year, so choosing one leaves the other behind.
   const chooseSource = (next: PracticeSource) => {
@@ -454,80 +492,150 @@ function PracticeSetup({
       </p>
       <div className="mt-3 divide-y divide-line">
         <Setting
-          label="Subjects"
+          label="Question pool"
           hint={
-            allSubjects.length > 0 && (
-              <button type="button" onClick={() => setSelectedSubjects(allSelected ? new Set() : new Set(allSubjects))} className="text-ui text-cyan hover:underline cursor-pointer">
-                {allSelected ? 'Clear all' : 'Select all'}
-              </button>
-            )
+            isMistakesPool && !isGuest && mistakeSummary
+              ? `${mistakeSummary.totalCount} unresolved`
+              : undefined
           }
         >
-          {allSubjects.length > 0 ? (
-            <div className="flex flex-wrap gap-2">
-              {allSubjects.map((subject) => {
-                const on = selectedSubjects.has(subject);
-                return (
-                  <button
-                    key={subject}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => toggleSubject(subject)}
-                    className={`inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-ui font-medium transition-colors duration-150 cursor-pointer ${
-                      on ? 'border-gold/60 bg-gold/10 text-ink' : 'border-line text-ink-2 hover:border-line-strong hover:text-ink'
-                    }`}
-                  >
-                    {on && <Check className="size-3.5 text-gold" />}
-                    {subject}
-                  </button>
-                );
-              })}
-            </div>
-          ) : loadingSubjects || !tried ? (
-            <div className="flex flex-wrap gap-2" aria-label="Loading subjects">
-              {[84, 112, 96, 140, 104, 120].map((width) => <span key={width} style={{ width }}><Skeleton className="h-9" /></span>)}
-            </div>
-          ) : (
-            <p className="text-sm text-ink-2">
-              The subject list didn't load.{' '}
-              <button type="button" onClick={loadSubjects} className="text-cyan hover:underline cursor-pointer">Try again</button>
+          <Segmented<PracticePool>
+            label="Question pool"
+            items={PRACTICE_POOLS}
+            value={practicePool}
+            onChange={setPracticePool}
+            className="max-w-full overflow-x-auto no-scrollbar"
+          />
+        </Setting>
+
+        {isMistakesPool && isGuest ? (
+          <div className="py-6">
+            <p className="text-sm font-medium text-ink">Sign in to practise your missed questions</p>
+            <p className="mt-1 text-sm text-ink-2">
+              Tark tracks unresolved mistakes across your drills, practice sets, and exam papers once you sign in.
             </p>
-          )}
-        </Setting>
-        <Setting label="From">
-          <Segmented label="Where the questions come from" items={PRACTICE_SOURCES} value={practiceSource} onChange={chooseSource} className="max-w-full overflow-x-auto no-scrollbar" />
-        </Setting>
-        {practiceSource !== 'practice_only' && (
-          <Setting label="Years">
-            <div className="flex flex-wrap items-center gap-2">
-              <select aria-label="First year" value={yearFrom ?? ''} onChange={(e) => chooseYears(e.target.value ? Number(e.target.value) : null, yearTo, 'from')} className={`${fieldClass} !w-28 cursor-pointer tabular-nums`}>
-                <option value="">Any</option>
-                {PRACTICE_YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
-              </select>
-              <span className="text-sm text-ink-3">to</span>
-              <select aria-label="Last year" value={yearTo ?? ''} onChange={(e) => chooseYears(yearFrom, e.target.value ? Number(e.target.value) : null, 'to')} className={`${fieldClass} !w-28 cursor-pointer tabular-nums`}>
-                <option value="">Any</option>
-                {PRACTICE_YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
-              </select>
+            <div className="mt-4 flex flex-wrap items-center gap-2.5">
+              {onRequestLogin && (
+                <Button variant="primary" size="sm" onClick={onRequestLogin}>
+                  Sign in
+                </Button>
+              )}
+              <Button variant="quiet" size="sm" onClick={() => setPracticePool('unseen')}>
+                Use new questions instead
+              </Button>
             </div>
-          </Setting>
+          </div>
+        ) : hasZeroMistakes ? (
+          <div className="py-6">
+            <p className="text-sm font-medium text-ink">You have no unresolved mistakes right now</p>
+            <p className="mt-1 text-sm text-ink-2">
+              Every missed question you answer right leaves your mistake queue. Start a normal practice set to keep building accuracy.
+            </p>
+            <div className="mt-4">
+              <Button variant="primary" size="sm" onClick={() => setPracticePool('unseen')}>
+                Start normal practice
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <Setting
+              label="Subjects"
+              hint={
+                allSubjects.length > 0 && (
+                  <button type="button" onClick={() => setSelectedSubjects(allSelected ? new Set() : new Set(allSubjects))} className="text-ui text-cyan hover:underline cursor-pointer">
+                    {allSelected ? 'Clear all' : 'Select all'}
+                  </button>
+                )
+              }
+            >
+              {allSubjects.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {allSubjects.map((subject) => {
+                    const on = selectedSubjects.has(subject);
+                    return (
+                      <button
+                        key={subject}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => toggleSubject(subject)}
+                        className={`inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-ui font-medium transition-colors duration-150 cursor-pointer ${
+                          on ? 'border-gold/60 bg-gold/10 text-ink' : 'border-line text-ink-2 hover:border-line-strong hover:text-ink'
+                        }`}
+                      >
+                        {on && <Check className="size-3.5 text-gold" />}
+                        {subject}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : loadingSubjects || !tried ? (
+                <div className="flex flex-wrap gap-2" aria-label="Loading subjects">
+                  {[84, 112, 96, 140, 104, 120].map((width) => <span key={width} style={{ width }}><Skeleton className="h-9" /></span>)}
+                </div>
+              ) : (
+                <p className="text-sm text-ink-2">
+                  The subject list didn't load.{' '}
+                  <button type="button" onClick={loadSubjects} className="text-cyan hover:underline cursor-pointer">Try again</button>
+                </p>
+              )}
+            </Setting>
+            <Setting label="From">
+              <Segmented label="Where the questions come from" items={PRACTICE_SOURCES} value={practiceSource} onChange={chooseSource} className="max-w-full overflow-x-auto no-scrollbar" />
+            </Setting>
+            {practiceSource !== 'practice_only' && (
+              <Setting label="Years">
+                <div className="flex flex-wrap items-center gap-2">
+                  <select aria-label="First year" value={yearFrom ?? ''} onChange={(e) => chooseYears(e.target.value ? Number(e.target.value) : null, yearTo, 'from')} className={`${fieldClass} !w-28 cursor-pointer tabular-nums`}>
+                    <option value="">Any</option>
+                    {PRACTICE_YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
+                  </select>
+                  <span className="text-sm text-ink-3">to</span>
+                  <select aria-label="Last year" value={yearTo ?? ''} onChange={(e) => chooseYears(yearFrom, e.target.value ? Number(e.target.value) : null, 'to')} className={`${fieldClass} !w-28 cursor-pointer tabular-nums`}>
+                    <option value="">Any</option>
+                    {PRACTICE_YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
+                  </select>
+                </div>
+              </Setting>
+            )}
+            <Setting label="Difficulty">
+              <Segmented label="Difficulty" items={PRACTICE_DIFFICULTIES} value={difficulty} onChange={setDifficulty} className="max-w-full overflow-x-auto no-scrollbar" />
+            </Setting>
+            <Setting label="Questions" hint={target ? `Your daily target is ${target}` : undefined}>
+              <Segmented label="How many questions" items={lengths.map((n) => ({ id: String(n), label: String(n) }))} value={String(trainingLength)} onChange={(n) => setTrainingLength(Number(n))} />
+            </Setting>
+            <Setting label="Clock">
+              <Segmented label="Time for each question" items={ALL_PACES} value={pacingMode} onChange={setPacingMode} className="max-w-full overflow-x-auto no-scrollbar" />
+            </Setting>
+            <Setting label="Exam">
+              <Segmented label="Exam" items={TRACKS} value={examTrack} onChange={setExamTrack} />
+            </Setting>
+          </>
         )}
-        <Setting label="Difficulty">
-          <Segmented label="Difficulty" items={PRACTICE_DIFFICULTIES} value={difficulty} onChange={setDifficulty} className="max-w-full overflow-x-auto no-scrollbar" />
-        </Setting>
-        <Setting label="Questions" hint={target ? `Your daily target is ${target}` : undefined}>
-          <Segmented label="How many questions" items={lengths.map((n) => ({ id: String(n), label: String(n) }))} value={String(trainingLength)} onChange={(n) => setTrainingLength(Number(n))} />
-        </Setting>
-        <Setting label="Clock">
-          <Segmented label="Time for each question" items={ALL_PACES} value={pacingMode} onChange={setPacingMode} className="max-w-full overflow-x-auto no-scrollbar" />
-        </Setting>
-        <Setting label="Exam">
-          <Segmented label="Exam" items={TRACKS} value={examTrack} onChange={setExamTrack} />
-        </Setting>
       </div>
-      <StartBar note={selectedSubjects.size === 0 ? 'Pick at least one subject to start.' : `${trainingLength} questions from ${selectedSubjects.size} ${selectedSubjects.size === 1 ? 'subject' : 'subjects'}.`}>
-        <Button variant="primary" size="lg" iconRight={ArrowRight} disabled={selectedSubjects.size === 0} onClick={onStartPractice}>Start practising</Button>
-      </StartBar>
+      {!(isMistakesPool && (isGuest || hasZeroMistakes)) && (
+        <StartBar
+          note={
+            isMistakesPool
+              ? selectedSubjects.size === 0
+                ? `Up to ${trainingLength} unresolved mistakes across all subjects. Unranked.`
+                : `Up to ${trainingLength} unresolved mistakes from ${selectedSubjects.size} ${selectedSubjects.size === 1 ? 'subject' : 'subjects'}. Unranked.`
+              : selectedSubjects.size === 0
+                ? 'Pick at least one subject to start.'
+                : `${trainingLength} questions from ${selectedSubjects.size} ${selectedSubjects.size === 1 ? 'subject' : 'subjects'}.`
+          }
+        >
+          <Button
+            variant="primary"
+            size="lg"
+            iconRight={ArrowRight}
+            disabled={!isMistakesPool && selectedSubjects.size === 0}
+            onClick={onStartPractice}
+          >
+            {isMistakesPool ? 'Re-practice mistakes' : 'Start practising'}
+          </Button>
+        </StartBar>
+      )}
     </>
   );
 }

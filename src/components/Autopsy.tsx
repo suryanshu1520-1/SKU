@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { ArrowRight, Check, Share2 } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ArrowRight, Check, RotateCcw, Share2 } from 'lucide-react';
 import { fetchWithAuth } from '../lib/api';
 import type { ReviewItem, SessionReviewKind, SessionReviewResponse } from '../types';
 import { SessionReviewList } from './review/SessionReviewList';
@@ -15,7 +15,7 @@ interface AutopsyProps {
     incorrect: number;
     unattempted: number;
     totalTimeSeconds?: number;
-    subjectStats?: Record<string, { correct: number; total: number }>;
+    subjectStats?: Record<string, { correct: number; total: number; missedQuestions?: string[] }>;
     isRanked?: boolean;
     contextTag?: string;
     isUnsaved?: boolean;
@@ -30,6 +30,7 @@ interface AutopsyProps {
   onNavigateManifesto?: () => void;
   onReturnToDashboard?: () => void;
   onDeployNext?: () => void;
+  onReattemptWrong?: (questionIds: string[]) => void;
 }
 
 interface Insights {
@@ -72,6 +73,7 @@ export default function Autopsy({
   onNavigateManifesto,
   onReturnToDashboard,
   onDeployNext,
+  onReattemptWrong,
 }: AutopsyProps) {
   const [insights, setInsights] = useState<Insights | null>(null);
   const [loadingInsights, setLoadingInsights] = useState(false);
@@ -157,6 +159,18 @@ export default function Autopsy({
   const withNotes = loadingInsights || Object.keys(insights?.subjectInsights || {}).length > 0;
   const hasReviewSection = Boolean(sessionId) || reviewItems.length > 0;
 
+  const wrongQuestionIds = useMemo(() => {
+    const fromReview = reviewItems
+      .filter((item) => item.verdict === 'wrong' && !item.unavailable)
+      .map((item) => item.questionId);
+    if (fromReview.length > 0) return Array.from(new Set(fromReview));
+
+    const fromStats = Object.values(stats.subjectStats || {}).flatMap(
+      (entry) => entry.missedQuestions ?? []
+    );
+    return Array.from(new Set(fromStats.filter(Boolean)));
+  }, [reviewItems, stats.subjectStats]);
+
   const title = stats.contextTag || (ranked ? 'Timed drill results' : 'Practice results');
 
   const shareResult = async () => {
@@ -184,6 +198,15 @@ export default function Autopsy({
             <Button icon={shared === 'copied' ? Check : Share2} onClick={shareResult}>
               {shared === 'copied' ? 'Copied' : shared === 'failed' ? 'Could not copy' : 'Share'}
             </Button>
+            {incorrect > 0 && onReattemptWrong && (
+              <Button
+                icon={RotateCcw}
+                disabled={wrongQuestionIds.length === 0}
+                onClick={() => onReattemptWrong(wrongQuestionIds)}
+              >
+                Re-attempt wrong questions
+              </Button>
+            )}
             <Button onClick={onReturnToDashboard}>Done</Button>
             <Button variant="primary" iconRight={ArrowRight} onClick={onDeployNext}>Take another test</Button>
           </>

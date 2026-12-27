@@ -42,6 +42,7 @@ export interface ExamHallProps {
   onExit: () => void;
   onSittingChange?: (active: boolean) => void;
   onStartPaper: (paperCode: PaperCode, subject?: SectionSubject) => void;
+  onReattemptWrong?: (questionIds: string[]) => void;
 }
 
 const EMPTY_ITEMS: readonly PaperItem[] = Object.freeze([]);
@@ -637,6 +638,7 @@ export default function ExamHall(props: ExamHallProps): React.ReactElement {
           onSitAnother={() => onStartPaper('GS1_FULL')}
           onPractise={(s) => onStartPaper('GS1_SECTION', s)}
           onBack={onExit}
+          onReattemptWrong={props.onReattemptWrong}
         />
       </div>
     );

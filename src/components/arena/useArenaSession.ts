@@ -28,7 +28,7 @@ import {
   type SessionSource,
   type SubmissionError,
 } from './arenaRecovery';
-import type { Question, CandidatePreferences, ArenaLaunchConfig, ArenaReviewMeta, PracticeDifficulty, PracticeSource } from '../../types';
+import type { Question, CandidatePreferences, ArenaLaunchConfig, ArenaReviewMeta, PracticeDifficulty, PracticePool, PracticeSource } from '../../types';
 
 export {
   ACTIVE_SESSION_KEY,
@@ -153,6 +153,7 @@ export function useArenaSession({
   const [trainingLength, setTrainingLength] = useState<number>(() => candidatePreferences?.dailyMcqTarget || 25);
   const [loadingSubjects, setLoadingSubjects] = useState(false);
   const [practiceSource, setPracticeSource] = useState<PracticeSource>('all');
+  const [practicePool, setPracticePool] = useState<PracticePool>('unseen');
   const [yearFrom, setYearFrom] = useState<number | null>(null);
   const [yearTo, setYearTo] = useState<number | null>(null);
   const [difficulty, setDifficulty] = useState<PracticeDifficulty>('all');
@@ -370,6 +371,62 @@ export function useArenaSession({
       return;
     }
 
+    if (arenaConfig?.mode === 'mistake_drill') {
+      clearSessionCache();
+      beginAttempt();
+      setCachedSessionAvailable(null);
+      setIsRanked(false);
+      setArenaPhase('quiz');
+      setIsLoading(true);
+      setErrorMsg('');
+
+      try {
+        const requestedIds = arenaConfig.questionIds ?? [];
+        const targetCount = requestedIds.length > 0 ? requestedIds.length : arenaConfig.questionCount || 10;
+        const response = await fetchWithAuth('/api/training-questions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            pool: 'mistakes',
+            questionIds: requestedIds.length > 0 ? requestedIds : undefined,
+            subjects: arenaConfig.subjects ?? [],
+            count: targetCount,
+            userId,
+            examTrack,
+          }),
+        });
+        if (!response.ok) throw new Error(`Server returned status code ${response.status}`);
+        const data = await response.json();
+        if (data.error) throw new Error(data.error);
+
+        const questionsList: Question[] = data.questions || [];
+        if (questionsList.length === 0) {
+          setErrorMsg(data.shortPoolMessage || 'No unresolved mistakes are available for this drill.');
+          setArenaPhase('intro');
+          return;
+        }
+
+        if (data.shortPool && requestedIds.length > 0 && questionsList.length < requestedIds.length) {
+          setToastMsg(`Loaded ${questionsList.length} of ${requestedIds.length} missed questions.`);
+        }
+
+        setQuestions(questionsList);
+        setCurrentQuestionIndex(0);
+        setSessionTitle(arenaConfig.title || 'Mistake re-practice');
+        saveActiveSessionMeta({
+          currentQuestionIndex: 0,
+          isRanked: false,
+          mode: 'training',
+        });
+      } catch (error: any) {
+        setErrorMsg(`We couldn't load your missed questions. ${error.message || 'Check your connection and try again.'}`);
+        setArenaPhase('intro');
+      } finally {
+        setIsLoading(false);
+      }
+      return;
+    }
+
     if (!isBriefDrill) {
       clearSessionCache();
     }
@@ -449,11 +506,15 @@ export function useArenaSession({
     }
   };
 
-  // Drills opened from a brief or from the Observatory go straight to question 1
+  // Drills opened from a brief, the Observatory, Profile Mistakes, or post-test Re-attempt go straight to question 1
   useEffect(() => {
-    if (!arenaConfig?.autoStart || !(arenaConfig.articleRef || arenaConfig.pyqFilters)) return;
+    if (!arenaConfig?.autoStart || !(arenaConfig.articleRef || arenaConfig.pyqFilters || arenaConfig.mode === 'mistake_drill')) return;
     if (arenaPhase !== 'intro') return;
-    const launchKey = arenaConfig.pyqFilters ? JSON.stringify(arenaConfig.pyqFilters) : `${arenaConfig.articleRef?.affairUrl || ''}|${arenaConfig.articleRef?.headline || ''}|${arenaConfig.articleRef?.nodeId || ''}|${arenaConfig.articleRef?.hasQuiz ? '1' : '0'}`;
+    const launchKey = arenaConfig.mode === 'mistake_drill'
+      ? `mistake|${arenaConfig.title}|${(arenaConfig.questionIds || []).join(',')}`
+      : arenaConfig.pyqFilters
+        ? JSON.stringify(arenaConfig.pyqFilters)
+        : `${arenaConfig.articleRef?.affairUrl || ''}|${arenaConfig.articleRef?.headline || ''}|${arenaConfig.articleRef?.nodeId || ''}|${arenaConfig.articleRef?.hasQuiz ? '1' : '0'}`;
     if (autoStartedLaunchRef.current === launchKey) return;
     autoStartedLaunchRef.current = launchKey;
     void handleStartTargetedDrill();
@@ -525,7 +586,7 @@ export function useArenaSession({
   };
 
   const startTraining = async () => {
-    if (selectedSubjects.size === 0) return;
+    if (practicePool === 'unseen' && selectedSubjects.size === 0) return;
 
     clearSessionCache();
     beginAttempt();
@@ -545,6 +606,7 @@ export function useArenaSession({
           userId,
           examTrack,
           source: practiceSource,
+          pool: practicePool,
           yearFrom,
           yearTo,
           difficulty,
@@ -557,7 +619,11 @@ export function useArenaSession({
       const questionsList = data.questions || [];
 
       if (data.shortPool && questionsList.length > 0) {
-        setToastMsg(`Only ${questionsList.length} new ${questionsList.length === 1 ? 'question fits' : 'questions fit'} these choices.`);
+        setToastMsg(
+          practicePool === 'mistakes'
+            ? `Only ${questionsList.length} unresolved ${questionsList.length === 1 ? 'mistake matches' : 'mistakes match'} these choices.`
+            : `Only ${questionsList.length} new ${questionsList.length === 1 ? 'question fits' : 'questions fit'} these choices.`
+        );
       } else if (data.isBackfilled) {
         if (!localStorage.getItem('tark_backfill_seen')) {
           localStorage.setItem('tark_backfill_seen', 'true');
@@ -567,9 +633,11 @@ export function useArenaSession({
 
       if (questionsList.length === 0) {
         setErrorMsg(
-          practiceSource !== 'all' || yearFrom !== null || yearTo !== null || difficulty !== 'all'
-            ? 'No new questions fit these choices. Try more years, another difficulty or more subjects.'
-            : 'No questions found for the selected subjects.'
+          practicePool === 'mistakes'
+            ? data.shortPoolMessage || 'No unresolved mistakes match these choices. Try more subjects or switch to New questions.'
+            : practiceSource !== 'all' || yearFrom !== null || yearTo !== null || difficulty !== 'all'
+              ? 'No new questions fit these choices. Try more years, another difficulty or more subjects.'
+              : 'No questions found for the selected subjects.'
         );
         setIsLoading(false);
         setArenaPhase('intro');
@@ -577,6 +645,9 @@ export function useArenaSession({
       }
 
       setQuestions(questionsList);
+      if (practicePool === 'mistakes') {
+        setSessionTitle('Mistake re-practice');
+      }
       saveActiveSessionMeta({
         currentQuestionIndex: 0,
         isRanked: false,
@@ -1351,6 +1422,8 @@ export function useArenaSession({
     setTrainingLength,
     practiceSource,
     setPracticeSource,
+    practicePool,
+    setPracticePool,
     yearFrom,
     setYearFrom,
     yearTo,

@@ -1,10 +1,12 @@
 import React, { useMemo, useState } from 'react';
+import { RotateCcw } from 'lucide-react';
 import type { ItemResult, PaperItem, SubmitResponse } from '../types';
 import { SUBJECT_LABELS } from '../types';
 import { Booklet } from '../Booklet';
 
 export interface ReviewBookletProps {
   response: SubmitResponse;
+  onReattemptWrong?: (questionIds: string[]) => void;
 }
 
 type Filter = 'all' | 'wrong' | 'blank' | 'invalid' | 'circled' | 'revisit';
@@ -20,12 +22,20 @@ const FILTERS: readonly { key: Filter; label: string }[] = [
 
 const EMPTY_SET: ReadonlySet<string> = Object.freeze(new Set<string>());
 
-export const ReviewBooklet: React.FC<ReviewBookletProps> = ({ response }) => {
+export const ReviewBooklet: React.FC<ReviewBookletProps> = ({ response, onReattemptWrong }) => {
   const results = useMemo(() => {
     return Object.fromEntries(
       (response.result.items ?? []).map((item) => [item.qid, item])
     ) as Record<string, ItemResult>;
   }, [response.result.items]);
+
+  const wrongQuestionIds = useMemo(
+    () =>
+      (response.result.items ?? [])
+        .filter((item) => item.verdict === 'wrong')
+        .map((item) => item.qid),
+    [response.result.items]
+  );
 
   const counts: Record<Filter, number> = useMemo(() => {
     let all = 0;
@@ -99,7 +109,19 @@ export const ReviewBooklet: React.FC<ReviewBookletProps> = ({ response }) => {
 
   return (
     <div className="border-t border-border pt-[18px] grid gap-3">
-      <h2 className="text-[15px] font-semibold text-primary m-0">Review your paper</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-[15px] font-semibold text-primary m-0">Review your paper</h2>
+        {wrongQuestionIds.length > 0 && onReattemptWrong && (
+          <button
+            type="button"
+            onClick={() => onReattemptWrong(wrongQuestionIds)}
+            className="no-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[rgba(224,208,171,0.35)] bg-[#071630] hover:bg-[#0a2148] text-[#e0d0ab] text-xs font-sans font-medium transition-colors cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Re-attempt wrong questions ({wrongQuestionIds.length})</span>
+          </button>
+        )}
+      </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div role="group" aria-label="Filter questions" className="flex flex-wrap gap-1.5">
