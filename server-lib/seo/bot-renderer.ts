@@ -547,6 +547,15 @@ function renderMcqHtml(mcq: McqRecord): string {
   `;
 }
 
+/** Some stored quotes carry their own label and quotation marks. The page adds its own. */
+function bareQuote(quote: string): string {
+  return quote
+    .trim()
+    .replace(/^Primary Source Excerpt \([^)]*\):\s*/i, '')
+    .replace(/^["“]+|["”]+$/g, '')
+    .trim();
+}
+
 function renderHistoricalTwinHtml(article: ArticleRecord): string {
   // Only render when the article genuinely has a historical twin; a fabricated
   // default repeated on every page is both false provenance and duplicate content.
@@ -813,7 +822,7 @@ export function renderSeoHtml(article: ArticleRecord, reqUrl: string): string {
             return `
             <li class="leading-relaxed">
               <p class="text-ink">${escapeXml(claim.text!.trim())}</p>
-              ${firstQuote ? `<blockquote class="mt-1 pl-3 border-l border-line-strong text-xs text-ink-3 italic">&ldquo;${escapeXml(firstQuote.trim())}&rdquo;</blockquote>` : ''}
+              ${firstQuote ? `<blockquote class="mt-1 pl-3 border-l border-line-strong text-xs text-ink-3 italic">&ldquo;${escapeXml(bareQuote(firstQuote))}&rdquo;</blockquote>` : ''}
             </li>`;
           }).join('')}
         </ul>
