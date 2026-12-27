@@ -10,6 +10,7 @@ import type { DailyChallengeBrief } from '../lib/dailyChallenge';
 import NewsSignalCard from './NewsSignalCard';
 import { getArticleQuizCompletion, QUIZ_PROGRESS_EVENT } from '../lib/quiz-progress';
 import NewsSignalGrid from './NewsSignalGrid';
+import { DAILY_BRIEF_VIEW_PATH, viewFromBriefLocation } from '../lib/url-tabs';
 import DailyBriefHeader, { DailyBriefFilters, type BriefTimePreset, type BriefTrustFilter, type BriefView } from './DailyBriefHeader';
 import PibDigestDialog from './PibDigestDialog';
 import { EmptyState } from './shared';
@@ -152,14 +153,7 @@ const TOPICS: { id: string; label: string; subjectIds?: string[] }[] = [
   { id: 'Social', label: 'Health, education and welfare', subjectIds: ['health', 'education', 'welfare'] },
 ];
 
-const VIEW_PATH: Record<BriefView, string> = {
-  latest: '/intelligence',
-  track: '/intelligence',
-  saved: '/intelligence',
-  edition: '/daily-edition',
-  international: '/intelligence/international',
-  prs: '/prs',
-};
+const VIEW_PATH: Record<BriefView, string> = DAILY_BRIEF_VIEW_PATH;
 
 const VIEW_META: Record<BriefView, string> = {
   latest: 'tracker', track: 'tracker', saved: 'tracker', edition: 'edition', international: 'international', prs: 'prs',
@@ -170,13 +164,8 @@ const DOCK_TOOL: Record<BriefView, string> = {
   latest: 'signals', track: 'signals', saved: 'saved', edition: 'edition', international: 'international', prs: 'prs',
 };
 
-const VIEW_KEY = 'tark_brief_view_mode';
-
-function viewFromPath(path: string): BriefView | null {
-  if (path.startsWith('/daily-edition')) return 'edition';
-  if (path.startsWith('/prs')) return 'prs';
-  if (/^\/(intelligence|news)\/international/.test(path)) return 'international';
-  return null;
+function viewFromPath(path: string, search = ''): BriefView | null {
+  return viewFromBriefLocation(path, search);
 }
 
 /** The topic and search words behind the paper and ministry landing pages. */
@@ -293,13 +282,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
   const PAGE_SIZE = 45;
 
   const [view, setView] = useState<BriefView>(() => {
-    const fromPath = viewFromPath(window.location.pathname);
-    if (fromPath) return fromPath;
-    try {
-      return window.location.pathname === '/intelligence' && localStorage.getItem(VIEW_KEY) === 'edition' ? 'edition' : 'latest';
-    } catch {
-      return 'latest';
-    }
+    return viewFromPath(window.location.pathname, window.location.search) ?? 'latest';
   });
   const [searchQuery, setSearchQuery] = useState(() => filtersFromPath(window.location.pathname).search ?? '');
   const [topic, setTopic] = useState(() => filtersFromPath(window.location.pathname).topic ?? 'ALL');
@@ -347,13 +330,8 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
     Boolean(operator) &&
     userTelemetry?.worstBleedOperator === operator;
 
-  // Remember whether they prefer the day's edition, and tell the dock which view is showing.
+  // Tell the dock which view is showing.
   useEffect(() => {
-    try {
-      if (view === 'edition' || view === 'latest') localStorage.setItem(VIEW_KEY, view === 'edition' ? 'edition' : 'signals');
-    } catch {
-      /* private browsing */
-    }
     window.dispatchEvent(new CustomEvent('tark:brief-state', { detail: DOCK_TOOL[view] }));
   }, [view]);
   useEffect(() => () => {
@@ -361,7 +339,10 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
   }, []);
 
   const showView = useCallback((next: BriefView) => {
-    if (window.location.pathname !== VIEW_PATH[next]) window.history.pushState(null, '', VIEW_PATH[next]);
+    const targetUrl = VIEW_PATH[next];
+    if (window.location.pathname + window.location.search !== targetUrl) {
+      window.history.pushState(null, '', targetUrl);
+    }
     updateDocumentMeta(ROUTE_META_DEFAULTS[VIEW_META[next]]);
     setSelectedDossier(null);
     setPage(0);
@@ -411,7 +392,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
       const isBrief = params.has('id') || /^\/prs\/./.test(pathname) || /^\/(intelligence|news)\/(?!international|gs-|ministry\/)./.test(pathname);
       if (isBrief) return;
       setSelectedDossier(null);
-      setView(viewFromPath(pathname) ?? 'latest');
+      setView(viewFromPath(pathname, search) ?? 'latest');
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);

@@ -41,6 +41,7 @@ export default function LegalModal({ documentType: initialDocType, onClose, onSe
         label="Legal documents"
         value={currentType}
         onChange={handleTabChange}
+        fadeSurface="panel"
         items={(Object.keys(DOCUMENTS) as LegalDocumentType[]).map((id) => ({ id, label: DOCUMENTS[id].tab }))}
       />
       <div className="pt-8 text-base leading-relaxed text-ink-2">

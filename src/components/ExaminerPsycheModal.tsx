@@ -331,7 +331,7 @@ export function ExaminerPsycheModal({ isOpen, onClose, onLaunchPractice, onNavig
       description="How UPSC frames its questions, and how to prepare for that."
       actions={onNavigateArena && <Button variant="quiet" size="sm" iconRight={ArrowRight} className="max-sm:!hidden" onClick={leaveFor(onNavigateArena)}>Test Arena</Button>}
     >
-      <Tabs<SectionId> label="Sections" value={section} onChange={setSection} items={[...SECTIONS]} className="sticky -top-4 z-10 -mt-4 bg-panel pt-1" />
+      <Tabs<SectionId> label="Sections" value={section} onChange={setSection} items={[...SECTIONS]} fadeSurface="panel" className="sticky -top-4 z-10 -mt-4 bg-panel pt-1" />
       <div ref={contentRef} key={section} className="page-enter pt-5">
         {request.status === 'loading' ? <div className="space-y-4" aria-label="Loading">{[0, 1, 2, 3].map((n) => <Skeleton key={n} className="h-16" />)}</div>
           : request.status === 'error' ? <Failed retry={retry} />

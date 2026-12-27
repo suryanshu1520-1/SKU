@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useUrlTab } from '../lib/useUrlTab';
 import GuessCalculator from './observatory/GuessCalculator';
 import PastQuestions, { type ObservatoryPracticeFilter } from './observatory/PastQuestions';
 import TimeAndMains from './observatory/TimeAndMains';
@@ -12,7 +12,8 @@ interface ObservatoryProps {
 }
 
 // The ids are in shared links, so they stay as they were first published.
-type ObservatoryTab = 'vault' | 'calculator' | 'matrix' | 'traps' | 'pacing';
+const TAB_IDS = ['vault', 'matrix', 'traps', 'calculator', 'pacing'] as const;
+type ObservatoryTab = (typeof TAB_IDS)[number];
 
 const TABS: Array<TabItem<ObservatoryTab>> = [
   { id: 'vault', label: 'Past questions' },
@@ -22,28 +23,13 @@ const TABS: Array<TabItem<ObservatoryTab>> = [
   { id: 'pacing', label: 'Time and Mains' },
 ];
 
-function tabFromUrl(): ObservatoryTab {
-  const tab = new URLSearchParams(window.location.search).get('tab');
-  return TABS.find((item) => item.id === tab)?.id ?? 'vault';
-}
-
 export default function Observatory({ onNavigateArena, onLaunchPractice }: ObservatoryProps) {
-  const [tab, setTab] = useState<ObservatoryTab>(tabFromUrl);
-
-  useEffect(() => {
-    const sync = () => {
-      if (window.location.pathname.startsWith('/observatory')) setTab(tabFromUrl());
-    };
-    window.addEventListener('popstate', sync);
-    return () => window.removeEventListener('popstate', sync);
-  }, []);
-
-  const changeTab = (next: ObservatoryTab) => {
-    setTab(next);
-    const url = new URL(window.location.href);
-    url.searchParams.set('tab', next);
-    window.history.replaceState({}, '', url.toString());
-  };
+  const [tab, changeTab] = useUrlTab<ObservatoryTab>({
+    tabs: TAB_IDS,
+    defaultTab: 'vault',
+    param: 'tab',
+    matchPath: (pathname) => pathname.startsWith('/observatory'),
+  });
 
   return (
     <div className="mx-auto w-full max-w-5xl">
