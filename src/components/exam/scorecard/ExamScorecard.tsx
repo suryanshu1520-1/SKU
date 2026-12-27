@@ -20,6 +20,7 @@ export interface ExamScorecardProps {
   onSitAnother: () => void;
   onPractise: (subject: SectionSubject) => void;
   onBack: () => void;
+  onReattemptWrong?: (questionIds: string[]) => void;
 }
 
 export const ExamScorecard: React.FC<ExamScorecardProps> = ({
@@ -29,6 +30,7 @@ export const ExamScorecard: React.FC<ExamScorecardProps> = ({
   onSitAnother,
   onPractise,
   onBack,
+  onReattemptWrong,
 }) => {
   const result = response.result;
   const paperTitle = `General Studies Paper I · ${PAPER_SHORT_TITLES[result.paperCode] ?? 'Full paper'}`;
@@ -189,7 +191,7 @@ export const ExamScorecard: React.FC<ExamScorecardProps> = ({
       {/* Subject Breakdown */}
       <SubjectTable result={result} />
 
-      <ReviewBooklet response={response} />
+      <ReviewBooklet response={response} onReattemptWrong={onReattemptWrong} />
 
       {/* Next Actions */}
       <div className="border-t border-border pt-[18px] no-print">

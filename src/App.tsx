@@ -320,6 +320,29 @@ export default function App() {
   };
 
   const startDrill = (config: ArenaLaunchConfig, pillar: { id: string; title: string } | null) => openTab('arena', { pillar, config });
+  const launchMistakeDrill = (
+    questionIds: string[],
+    title?: string,
+    originTab?: ArenaLaunchConfig['originTab']
+  ) => {
+    const uniqueIds = Array.from(new Set(questionIds.filter(Boolean)));
+    if (uniqueIds.length === 0) return;
+    startDrill(
+      {
+        mode: 'mistake_drill',
+        title: title || 'Mistake re-practice',
+        subtitle: `${uniqueIds.length} missed ${uniqueIds.length === 1 ? 'question' : 'questions'} · unranked`,
+        questionIds: uniqueIds,
+        questionCount: uniqueIds.length,
+        isRanked: false,
+        timePerQuestionSeconds: 0,
+        autoStart: true,
+        contextTag: title || 'Mistake re-practice',
+        originTab,
+      },
+      null
+    );
+  };
   /** Every practice button around the Daily Brief comes through here. */
   const launchPractice = (request: string | BriefPracticeRequest) => {
     const { config, pillar } = buildCurrentAffairsPracticeLaunch(request);
@@ -571,7 +594,15 @@ export default function App() {
                 { id: subject, title: subject }
               )
             }
+            onRepracticeMistakes={(questionIds, subject) =>
+              launchMistakeDrill(
+                questionIds,
+                subject ? `${subject} mistakes` : 'Mistake re-practice',
+                'profile'
+              )
+            }
             onOpenArena={() => openTab('arena', { pillar: null, config: null })}
+            onRequestLogin={() => openLogin('profile')}
             onOpenScorecard={openScorecard}
             onOpenArticle={(id) => openTab('tracker', undefined, `/intelligence?id=${encodeURIComponent(id)}`)}
             onOpenPassage={(thinker, position) =>
@@ -710,6 +741,13 @@ export default function App() {
               openTab(signedIn ? 'profile' : 'tracker');
             }}
             onDeployNext={() => openTab('arena', { pillar: null, config: null })}
+            onReattemptWrong={(questionIds) =>
+              launchMistakeDrill(
+                questionIds,
+                `${results.stats.contextTag || 'Wrong questions'} re-attempt`,
+                'arena'
+              )
+            }
           />
         ) : (
           <Arena
@@ -737,6 +775,9 @@ export default function App() {
               }
             }}
             onTestStatusChange={reportTest}
+            onReattemptWrong={(questionIds, title) =>
+              launchMistakeDrill(questionIds, title || 'Exam paper wrong questions', 'arena')
+            }
           />
         );
     }

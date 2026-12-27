@@ -173,6 +173,26 @@ export interface CandidateProfile {
 
 export type PracticeSource = 'all' | 'pyq_only' | 'practice_only';
 export type PracticeDifficulty = 'all' | 'easy' | 'medium' | 'hard';
+export type PracticePool = 'unseen' | 'mistakes';
+
+export interface MistakeItem {
+  questionId: string;
+  questionText: string | null;
+  options: Record<string, string>;
+  subject: string;
+  mistakeCount: number;
+  lastMissedAt: string;
+  lastSelectedOption: string | null;
+  correctOption: string | null;
+  explanation: string | null;
+  unavailable?: boolean;
+}
+
+export interface MistakesResponse {
+  totalCount: number;
+  subjects: Array<{ subject: string; count: number }>;
+  mistakes: MistakeItem[];
+}
 
 export interface ArticlePracticeRef {
   affairUrl?: string;
@@ -193,7 +213,7 @@ export interface PyqLaunchFilters {
 }
 
 export interface ArenaLaunchConfig {
-  mode: 'full_mock' | 'daily_brief' | 'topic_drill' | 'subject_drill' | 'pyq_drill' | 'pyq_paper';
+  mode: 'full_mock' | 'daily_brief' | 'topic_drill' | 'subject_drill' | 'pyq_drill' | 'pyq_paper' | 'mistake_drill';
   title: string;
   subtitle?: string;
   targetId?: string;
@@ -206,6 +226,9 @@ export interface ArenaLaunchConfig {
   articleRef?: ArticlePracticeRef;
   editionDate?: string;
   pyqFilters?: PyqLaunchFilters;
+  practicePool?: PracticePool;
+  questionIds?: string[];
+  subjects?: string[];
 }
 
 // ---------------------------------------------------------------------------

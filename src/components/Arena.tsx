@@ -45,6 +45,7 @@ export interface ArenaProps {
   onClearExamLaunch?: () => void;
   /** Tells the page frame that the exam hall is showing, so the frame can give it the layout it was built for. */
   onHallChange?: (open: boolean) => void;
+  onReattemptWrong?: (questionIds: string[], title?: string) => void;
 }
 
 export default function Arena({
@@ -61,6 +62,7 @@ export default function Arena({
   initialExamLaunch,
   onClearExamLaunch,
   onHallChange,
+  onReattemptWrong,
 }: ArenaProps) {
   const session = useArenaSession({
     onComplete,
@@ -108,6 +110,15 @@ export default function Arena({
             setExamLaunch({ kind: 'new', paperCode, subject });
             setExamKey((k) => k + 1);
           }}
+          onReattemptWrong={
+            onReattemptWrong
+              ? (questionIds) => {
+                  setExamLaunch(null);
+                  onClearExamLaunch?.();
+                  onReattemptWrong(questionIds, 'Exam paper wrong questions');
+                }
+              : undefined
+          }
         />
       </React.Suspense>
     );
@@ -136,6 +147,8 @@ export default function Arena({
         setTrainingLength={session.setTrainingLength}
         practiceSource={session.practiceSource}
         setPracticeSource={session.setPracticeSource}
+        practicePool={session.practicePool}
+        setPracticePool={session.setPracticePool}
         yearFrom={session.yearFrom}
         setYearFrom={session.setYearFrom}
         yearTo={session.yearTo}

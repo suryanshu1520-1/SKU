@@ -1,6 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { createClient } from "@supabase/supabase-js";
 import { getPYQById } from "./analytics/pyq_explorer.js";
+import { getPoolItem } from "./exam/pool.js";
 import { generateContentWithRetry } from "./llm.js";
 import * as fs from "fs";
 import * as path from "path";
@@ -142,6 +143,18 @@ export default async function handler(req: any, res: any) {
         }
       } catch (caEx) {
         console.warn("Current affairs explanation fetch error:", caEx);
+      }
+    }
+
+    // Handle Exam Hall pool questions
+    if (questionId && String(questionId).startsWith('db_')) {
+      const poolItem = getPoolItem(String(questionId));
+      if (poolItem) {
+        res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=3600');
+        return res.status(200).json({
+          explanation: poolItem.explanation || 'Official UPSC Prelims answer key and explanation.',
+          correct_option: poolItem.key?.trim().toUpperCase() || 'A',
+        });
       }
     }
 

@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { getPool } from "./exam/pool.js";
+import { fetchUnresolvedMistakesForUser, resolveQuestionsByIds } from "./mistakes.js";
 
 function cleanEnvValue(val: any): string {
   if (typeof val !== 'string') return '';
@@ -40,6 +41,7 @@ function shuffleArray<T>(array: T[]): T[] {
 
 export type TrainingSource = 'all' | 'pyq_only' | 'practice_only';
 export type TrainingDifficulty = 'all' | 'easy' | 'medium' | 'hard';
+export type TrainingPool = 'unseen' | 'mistakes';
 
 export interface TrainingFilters {
   source?: TrainingSource;
@@ -162,7 +164,36 @@ export async function fetchByIds(query: () => any, ids: string[]): Promise<{ dat
   return { data: results.flatMap((r) => r.data || []), error: results.find((r) => r.error)?.error ?? null };
 }
 
-export default async function handler(req: any, res: any) {
+export interface TrainingQuestionsHandlerDeps {
+  getSupabase?: () => any;
+}
+
+function matchesSubjectList(subject: string | null | undefined, subjects: readonly string[]): boolean {
+  if (subjects.length === 0) return true;
+  const normalized = String(subject || '').trim().toLowerCase();
+  if (!normalized) return false;
+  return subjects.some((s) => {
+    const target = s.trim().toLowerCase();
+    if (!target) return false;
+    if (target === 'current_affairs' || target === 'current affairs') {
+      return normalized === 'current affairs' || normalized === 'current_affairs';
+    }
+    return normalized === target;
+  });
+}
+
+function matchesExamTrack(examOriginTag: string | null | undefined, examTrack: string): boolean {
+  const tag = String(examOriginTag || '').trim().toLowerCase();
+  const track = examTrack.toLowerCase();
+  if (track === 'ssc') return tag.startsWith('ssc');
+  if (track === 'upsc') return !tag.startsWith('ssc');
+  return true;
+}
+
+export function createTrainingQuestionsHandler(deps: TrainingQuestionsHandlerDeps = {}) {
+  const getSupabase = deps.getSupabase ?? getSupabaseAnon;
+
+  return async function handler(req: any, res: any) {
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
   }
@@ -173,8 +204,8 @@ export default async function handler(req: any, res: any) {
 
   try {
     const {
-      subjects,
-      count,
+      subjects: rawSubjects,
+      count: rawCount,
       userId,
       examTrack = 'upsc',
       source: rawSource = 'all',
@@ -182,17 +213,35 @@ export default async function handler(req: any, res: any) {
       yearTo: rawYearTo,
       difficulty: rawDifficulty,
       cognitiveType: rawCognitiveType,
+      pool: rawPool = 'unseen',
+      questionIds: rawQuestionIds,
     } = req.body || {};
 
-    if (!subjects || !Array.isArray(subjects) || subjects.length === 0) {
+    const pool: TrainingPool = rawPool === 'mistakes' ? 'mistakes' : 'unseen';
+    const explicitQuestionIds: string[] = Array.isArray(rawQuestionIds)
+      ? Array.from(new Set(rawQuestionIds.map((id: unknown) => String(id || '').trim()).filter(Boolean)))
+      : [];
+    const isMistakeMode = pool === 'mistakes' || explicitQuestionIds.length > 0;
+    const subjects: string[] = Array.isArray(rawSubjects)
+      ? rawSubjects.map((s: unknown) => String(s || '').trim()).filter(Boolean)
+      : [];
+
+    if (!isMistakeMode && subjects.length === 0) {
       return res.status(400).json({ error: "Missing required field: subjects (non-empty array)" });
     }
+
+    const count =
+      typeof rawCount === 'number' && Number.isFinite(rawCount) && rawCount >= 1
+        ? Math.floor(rawCount)
+        : explicitQuestionIds.length > 0
+          ? explicitQuestionIds.length
+          : 0;
 
     if (!count || count < 1) {
       return res.status(400).json({ error: "Missing required field: count (positive integer)" });
     }
 
-    if (!userId) {
+    if (!userId && explicitQuestionIds.length === 0) {
       return res.status(400).json({ error: "Missing required field: userId" });
     }
 
@@ -216,19 +265,84 @@ export default async function handler(req: any, res: any) {
       difficulty,
       cognitiveType,
     };
+
+    const supabase = getSupabase();
+
+    // Wrong-question re-practice mode: never exclude seenIds, never backfill unseen questions,
+    // and never allow shared caching of personalized mistake responses.
+    if (isMistakeMode) {
+      res.setHeader('Cache-Control', 'no-store');
+
+      let candidateIds: string[] = explicitQuestionIds;
+
+      if (candidateIds.length === 0) {
+        const { mistakes, error: mistakeErr } = await fetchUnresolvedMistakesForUser(supabase, userId);
+        if (mistakeErr) {
+          console.warn("[training-questions] Failed to fetch unresolved mistakes:", mistakeErr);
+          return res.status(500).json({ error: "Failed to load unresolved mistakes." });
+        }
+        candidateIds = mistakes.map((m) => m.questionId);
+      }
+
+      if (candidateIds.length === 0) {
+        return res.status(200).json({
+          questions: [],
+          isBackfilled: false,
+          shortPool: true,
+          requestedCount: count,
+          availableCount: 0,
+          shortPoolMessage: 'You have no unresolved mistakes right now.',
+        });
+      }
+
+      const resolved = await resolveQuestionsByIds(supabase, candidateIds);
+      const filtered =
+        explicitQuestionIds.length > 0
+          ? resolved.filter((q) => matchesSubjectList(q.subject_category, subjects))
+          : filterTrainingQuestions(
+              resolved.filter(
+                (q) =>
+                  matchesSubjectList(q.subject_category, subjects) &&
+                  matchesExamTrack(q.exam_origin_tag, examTrack)
+              ),
+              filters
+            );
+
+      const finalQuestions =
+        explicitQuestionIds.length > 0
+          ? filtered.slice(0, count)
+          : shuffleArray(filtered).slice(0, count);
+
+      const shortPool = finalQuestions.length < count;
+      const shortPoolMessage = shortPool
+        ? finalQuestions.length === 0
+          ? 'No unresolved mistakes match these choices.'
+          : `Only ${finalQuestions.length} unresolved ${finalQuestions.length === 1 ? 'mistake matches' : 'mistakes match'} these choices.`
+        : null;
+
+      return res.status(200).json({
+        questions: finalQuestions,
+        isBackfilled: false,
+        shortPool,
+        requestedCount: count,
+        availableCount: finalQuestions.length,
+        shortPoolMessage,
+      });
+    }
+
     const strictPool = shouldSkipBackfill(filters);
     const hasPostFilter = yearFrom !== null || yearTo !== null || difficulty !== null || cognitiveType !== null;
 
     // Fetch previously attempted question IDs to exclude
     let seenIds: string[] = [];
     try {
-      const { data: attemptedQuestions, error: attemptError } = await getSupabaseAnon()
+      const { data: attemptedQuestions, error: attemptError } = await supabase
         .from('question_attempts')
         .select('question_id')
         .eq('user_id', userId);
 
       if (!attemptError && attemptedQuestions && attemptedQuestions.length > 0) {
-        seenIds = [...new Set(attemptedQuestions.map((a: any) => a.question_id))];
+        seenIds = Array.from(new Set<string>(attemptedQuestions.map((a: any) => String(a.question_id))));
       }
     } catch (err) {
       console.warn("[training-questions] Failed to fetch attempt history:", err);
@@ -236,7 +350,7 @@ export default async function handler(req: any, res: any) {
 
     // Single query for all requested subjects
     const buildQuery = () => {
-      let query = getSupabaseAnon()
+      let query = supabase
         .from('static_questions')
         .select('id, exam_origin_tag, subject_category, difficulty_level, question_text, options_matrix, ai_insights, conceptual_explanation, is_generated, created_at')
         .in('subject_category', subjects);
@@ -287,7 +401,7 @@ export default async function handler(req: any, res: any) {
     );
     if (hasCurrentAffairs && !strictPool) {
       try {
-        const { data: caData } = await getSupabaseAnon()
+        const { data: caData } = await supabase
           .from('current_affairs_mcqs')
           .select('id, headline, question, options, explanation, subject, edition_date, created_at')
           .order('created_at', { ascending: false })
@@ -333,7 +447,7 @@ export default async function handler(req: any, res: any) {
     if (finalQuestions.length < count && !strictPool) {
       isBackfilled = true;
       const excludedIds = [...seenIds, ...finalQuestions.map((q: any) => q.id)];
-      let backfillQuery = getSupabaseAnon()
+      let backfillQuery = supabase
         .from('static_questions')
         .select('id, exam_origin_tag, subject_category, difficulty_level, question_text, options_matrix, ai_insights, conceptual_explanation, is_generated, created_at');
 
@@ -381,4 +495,7 @@ export default async function handler(req: any, res: any) {
     console.error("[training-questions] Handler error:", err);
     return res.status(500).json({ error: err.message, stack: err.stack || "An unexpected error occurred." });
   }
+  };
 }
+
+export default createTrainingQuestionsHandler();

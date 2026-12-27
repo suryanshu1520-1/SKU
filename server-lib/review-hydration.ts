@@ -1,5 +1,6 @@
 import { getPYQById } from "./analytics/pyq_explorer.js";
 import { inferExaminerOperator } from "./daily-challenge.js";
+import { getPoolItem } from "./exam/pool.js";
 
 export type ReviewVerdict = "correct" | "wrong" | "blank";
 export type SessionReviewKind = "drill" | "practice";
@@ -258,6 +259,23 @@ export async function hydrateQuestions(
   for (const id of uniqueIds) {
     if (STATIC_FALLBACK_QUESTIONS[id]) {
       questionMap.set(id, STATIC_FALLBACK_QUESTIONS[id]);
+    } else if (id.startsWith("db_")) {
+      const poolItem = getPoolItem(id);
+      if (poolItem) {
+        questionMap.set(id, {
+          questionId: id,
+          questionText: String(poolItem.stem || "").trim(),
+          options: normalizeOptions(poolItem.options),
+          subject: poolItem.subject || "General Studies",
+          correctOption: poolItem.key?.trim().toUpperCase() || "",
+          explanation: normalizeExplanation(poolItem.explanation),
+        });
+      } else {
+        const stripped = id.replace(/^db_/, "");
+        if (UUID_RE.test(stripped)) {
+          staticIds.push(stripped);
+        }
+      }
     } else if (id.startsWith("ca_")) {
       const rawCaId = id.replace(/^ca_/, "");
       if (UUID_RE.test(rawCaId)) {

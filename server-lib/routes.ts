@@ -12,6 +12,7 @@ import sessionReviewHandler from "./session-review.js";
 import { pyqYearsHandler, pyqSessionHandler, pyqRevealHandler } from "./pyq-session.js";
 import syncFeedHandler from "./sync-feed.js";
 import trainingQuestionsHandler from "./training-questions.js";
+import mistakesHandler from "./mistakes.js";
 import registerHandler from "./auth/register.js";
 import scrapeHandler from "./cron/scrape.js";
 import internalWorkerHandler from "./internal/worker.js";
@@ -92,6 +93,7 @@ export function mountApiRoutes(app: Express, options: MountApiRoutesOptions = {}
   app.post("/api/sync-feed", syncFeedHandler);
   app.get("/api/internal/worker", internalWorkerHandler);
   app.post("/api/training-questions", trainingQuestionsHandler);
+  app.get("/api/mistakes", mistakesHandler);
   app.post("/api/auth/register", ...registerMiddleware, registerHandler);
   app.post("/api/create-razorpay-order", createRazorpayOrderHandler);
   app.post("/api/verify-payment", verifyPaymentHandler);

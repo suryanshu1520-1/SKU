@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { fetchWithAuth } from '../../lib/api';
 import { supabase } from '../../lib/supabase';
 import { fromAttempt, fromSession, type TestRecord } from '../../lib/progress';
-import type { QuizSession, SavedInsight } from '../../types';
+import type { MistakesResponse, QuizSession, SavedInsight } from '../../types';
 import type { CurrentAffairsItem } from '../CurrentAffairs';
 import { examApi } from '../exam/lib/examApi';
 
@@ -33,24 +34,32 @@ export function useProfileData(userId: string | undefined) {
   const [exams, setExams] = useState<TestRecord[]>([]);
   const [notes, setNotes] = useState<Loaded<SavedInsight[]>>(null);
   const [articles, setArticles] = useState<Loaded<SavedArticle[]>>(null);
+  const [mistakes, setMistakes] = useState<Loaded<MistakesResponse>>(null);
   const [account, setAccount] = useState<Account | null>(null);
 
   const load = useCallback(async () => {
     if (!userId) return;
     setDrills(null);
+    setMistakes(null);
     const own = (table: string, columns = '*') => supabase.from(table).select(columns).eq('user_id', userId).order('created_at', { ascending: false });
     const sessions = async (table: string, kind: 'drill' | 'practice') => {
       const { data, error } = await own(table);
       if (error) throw error;
       return ((data ?? []) as unknown as QuizSession[]).map((session) => fromSession(session, kind));
     };
+    const fetchMistakes = async (): Promise<MistakesResponse> => {
+      const res = await fetchWithAuth('/api/mistakes');
+      if (!res.ok) throw new Error(`Failed to load mistakes (${res.status})`);
+      return (await res.json()) as MistakesResponse;
+    };
     // Practice and exam papers add to the picture, but the page still works without them.
-    const [practiceRows, examRows, noteRows, articleRows, profile] = await Promise.allSettled([
+    const [practiceRows, examRows, noteRows, articleRows, profile, mistakesResult] = await Promise.allSettled([
       sessions('training_sessions', 'practice'),
       examApi.attempts().then(({ attempts }) => attempts.map(fromAttempt)),
       own('saved_insights'),
       own('saved_articles', 'id, article_id, created_at, current_affairs(*)'),
       supabase.from('user_profiles').select('membership_tier, is_public').eq('user_id', userId).maybeSingle(),
+      fetchMistakes(),
     ]);
     if (practiceRows.status === 'fulfilled') setPractice(practiceRows.value);
     if (examRows.status === 'fulfilled') setExams(examRows.value);
@@ -60,6 +69,7 @@ export function useProfileData(userId: string | undefined) {
         ? (articleRows.value.data as unknown as SavedArticle[]).filter((saved) => saved.current_affairs)
         : 'failed'
     );
+    setMistakes(mistakesResult.status === 'fulfilled' ? mistakesResult.value : 'failed');
     const row = profile.status === 'fulfilled' ? profile.value.data : null;
     setAccount({ isMember: row?.membership_tier === 'pro' || row?.membership_tier === 'premium', isPublic: row?.is_public ?? false });
     try {
@@ -95,5 +105,5 @@ export function useProfileData(userId: string | undefined) {
     setAccount((previous) => previous && { ...previous, isPublic });
   };
 
-  return { tests, notes, articles, account, reload: load, removeNote, removeArticle, setPublic };
+  return { tests, notes, articles, mistakes, account, reload: load, removeNote, removeArticle, setPublic };
 }
