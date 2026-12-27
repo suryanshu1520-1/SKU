@@ -672,6 +672,7 @@ export default function App() {
           <SubjectPillars
             candidatePreferences={preferences}
             onNavigateArena={() => openTab('arena', { pillar: null, config: null })}
+            onNavigateObservatory={(url) => openTab('observatory', undefined, url)}
             onLaunchPractice={(subject) =>
               startDrill(
                 {

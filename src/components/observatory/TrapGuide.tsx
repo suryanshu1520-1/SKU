@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import { TRAP_CASE_STUDIES } from '../../data/observatory';
 import { Panel, SectionHeading, fieldClass } from '../ui';
+import { PsycheEmpty, PsycheFailed, PsycheLoading, type PsycheOverviewState } from './psyche';
 
 const ABSOLUTE = ['under no circumstances', 'always', 'never', 'all', 'every', 'only', 'solely', 'exclusively', 'strictly', 'prohibited'];
 const HEDGED = ['can be', 'may be', 'some', 'certain', 'generally', 'primarily', 'likely', 'potential', 'usually'];
@@ -9,7 +10,7 @@ function find(words: string[], text: string) {
   return words.filter((word) => new RegExp(`\\b${word}\\b`, 'i').test(text));
 }
 
-export default function TrapGuide() {
+export default function TrapGuide({ psyche }: { psyche: PsycheOverviewState }) {
   const id = useId();
   const [statement, setStatement] = useState('All commercial banks in India are strictly prohibited from holding green hydrogen assets under any circumstances.');
   const reading = useMemo(() => {
@@ -21,6 +22,8 @@ export default function TrapGuide() {
     if (hedged.length) return { tone: 'text-good', text: 'Probably true. Careful wording like this is usually right.', words: hedged };
     return { tone: 'text-ink-2', text: 'Nothing in the wording gives it away. Judge it on the facts.', words: [] };
   }, [statement]);
+
+  const { request, retry } = psyche;
 
   return (
     <div className="space-y-10">
@@ -44,6 +47,51 @@ export default function TrapGuide() {
             </Panel>
           ))}
         </div>
+      </section>
+
+      <section>
+        <SectionHeading
+          title="Words that change a statement"
+          description="How often statements with each word turned out true. No word decides an answer on its own."
+        />
+        {request.status === 'loading' ? <PsycheLoading rows={3} />
+          : request.status === 'error' ? <PsycheFailed retry={retry} />
+          : request.data.qualifiers.length === 0 ? <Panel className="px-5"><PsycheEmpty>No samples came back.</PsycheEmpty></Panel>
+          : (
+            <Panel className="p-5 md:p-7">
+              <div className="grid gap-8 md:grid-cols-2">
+                {(['absolute', 'qualified'] as const).map((group) => {
+                  const rows = request.data.qualifiers.filter((row) => row.group === group);
+                  return rows.length > 0 && (
+                    <table key={group} className="w-full self-start text-left text-sm tabular-nums">
+                      <caption className="mb-2 text-left text-base font-semibold text-ink">
+                        {group === 'absolute' ? 'Absolute words' : 'Careful words'}
+                      </caption>
+                      <thead>
+                        <tr className="border-b border-line-strong text-ui text-ink-3">
+                          <th scope="col" className="py-2 font-medium">Word</th>
+                          <th scope="col" className="py-2 text-right font-medium">Statements</th>
+                          <th scope="col" className="py-2 text-right font-medium">True</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rows.map((row) => (
+                          <tr key={row.token} className="border-b border-line">
+                            <th scope="row" className="py-2 font-medium text-ink">{row.token}</th>
+                            <td className="py-2 text-right text-ink-2">{row.sampleSize.toLocaleString('en-IN')}</td>
+                            <td className="py-2 text-right text-ink">{row.truePct === null ? '–' : `${row.truePct}%`}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  );
+                })}
+              </div>
+              <p className="mt-6 max-w-[68ch] text-sm leading-relaxed text-ink-2">
+                “1 only” in an answer option just picks a statement. It does not make the statement itself absolute.
+              </p>
+            </Panel>
+          )}
       </section>
 
       <section>
