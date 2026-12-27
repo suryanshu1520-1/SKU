@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, startTransition, lazy, Suspense } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, startTransition, Suspense } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import Landing from './components/Landing';
 import Dock from './components/shell/Dock';
 import TopBar from './components/shell/TopBar';
 import TabBar from './components/shell/TabBar';
-import { ErrorBoundary } from './components/ErrorBoundary';
+import { ModalErrorBoundary, RouteErrorBoundary } from './components/ErrorBoundary';
 import { Button, Dialog, Skeleton } from './components/ui';
+import { lazyWithRetry } from './lib/lazyWithRetry';
 import { supabase } from './lib/supabase';
 import { NAV_ITEMS, NAV_LETTER_KEYS, runBriefTool, type NavItem, type NavTab } from './lib/navItems';
 import { resolveRoute, type LegalRoute } from './lib/routes';
@@ -30,23 +31,23 @@ const PAGES = {
 };
 const IDLE_PAGES: NavTab[] = ['tracker', 'arena', 'library', 'observatory', 'humanities', 'leaderboard', 'profile'];
 
-const Arena = lazy(PAGES.arena);
-const CurrentAffairs = lazy(PAGES.tracker);
-const SubjectPillars = lazy(PAGES.library);
-const HumanitiesReader = lazy(PAGES.humanities);
-const Observatory = lazy(PAGES.observatory);
-const EarthSystemsGlobe = lazy(PAGES.globe);
-const Leaderboard = lazy(PAGES.leaderboard);
-const Profile = lazy(PAGES.profile);
-const Autopsy = lazy(() => import('./components/Autopsy'));
-const PublicProfile = lazy(() => import('./components/PublicProfile'));
-const Login = lazy(() => import('./components/Login'));
-const Manifesto = lazy(() => import('./components/Manifesto'));
-const PasswordReset = lazy(() => import('./components/PasswordReset'));
-const LegalPage = lazy(() => import('./components/LegalModal'));
-const WebsiteTour = lazy(() => import('./components/WebsiteTour').then((m) => ({ default: m.WebsiteTour })));
-const Onboarding = lazy(() => import('./components/Onboarding'));
-const DailyChallenge = lazy(() => import('./components/conveyor/DailyChallenge'));
+const Arena = lazyWithRetry(PAGES.arena, 'arena');
+const CurrentAffairs = lazyWithRetry(PAGES.tracker, 'tracker');
+const SubjectPillars = lazyWithRetry(PAGES.library, 'library');
+const HumanitiesReader = lazyWithRetry(PAGES.humanities, 'humanities');
+const Observatory = lazyWithRetry(PAGES.observatory, 'observatory');
+const EarthSystemsGlobe = lazyWithRetry(PAGES.globe, 'globe');
+const Leaderboard = lazyWithRetry(PAGES.leaderboard, 'leaderboard');
+const Profile = lazyWithRetry(PAGES.profile, 'profile');
+const Autopsy = lazyWithRetry(() => import('./components/Autopsy'), 'autopsy');
+const PublicProfile = lazyWithRetry(() => import('./components/PublicProfile'), 'public-profile');
+const Login = lazyWithRetry(() => import('./components/Login'), 'login');
+const Manifesto = lazyWithRetry(() => import('./components/Manifesto'), 'manifesto');
+const PasswordReset = lazyWithRetry(() => import('./components/PasswordReset'), 'password-reset');
+const LegalPage = lazyWithRetry(() => import('./components/LegalModal'), 'legal-page');
+const WebsiteTour = lazyWithRetry(() => import('./components/WebsiteTour').then((m) => ({ default: m.WebsiteTour })), 'website-tour');
+const Onboarding = lazyWithRetry(() => import('./components/Onboarding'), 'onboarding');
+const DailyChallenge = lazyWithRetry(() => import('./components/conveyor/DailyChallenge'), 'daily-challenge');
 
 const preloadPage = (tab: NavTab) => void PAGES[tab]().catch(() => {});
 
@@ -794,8 +795,7 @@ export default function App() {
 
       <main ref={mainRef} id="main-content" tabIndex={-1} className={mainClass}>
         {/* The boundary sits outside the keyed page, so the current page stays up until the next one is ready. */}
-        <ErrorBoundary
-          scope="route"
+        <RouteErrorBoundary
           resetKey={pageKey}
           onNavigateArena={() => openTab('arena', { pillar: null, config: null })}
           onNavigateHome={openHome}
@@ -805,99 +805,133 @@ export default function App() {
               {page}
             </div>
           </Suspense>
-        </ErrorBoundary>
+        </RouteErrorBoundary>
       </main>
 
       <AnimatePresence>
         {viewingAnalystId && (
-          <Suspense fallback={null}>
-            <PublicProfile
-              analystId={viewingAnalystId}
-              currentUserId={userId}
-              onClose={() => setViewingAnalystId(null)}
-              onNavigateProfile={() => {
-                setViewingAnalystId(null);
-                navigate('profile');
-              }}
-              onViewScorecard={(attemptId) => {
-                setViewingAnalystId(null);
-                openScorecard(attemptId);
-              }}
-            />
-          </Suspense>
+          <ModalErrorBoundary
+            label="Public profile"
+            resetKey={viewingAnalystId}
+            onDismiss={() => setViewingAnalystId(null)}
+          >
+            <Suspense fallback={null}>
+              <PublicProfile
+                analystId={viewingAnalystId}
+                currentUserId={userId}
+                onClose={() => setViewingAnalystId(null)}
+                onNavigateProfile={() => {
+                  setViewingAnalystId(null);
+                  navigate('profile');
+                }}
+                onViewScorecard={(attemptId) => {
+                  setViewingAnalystId(null);
+                  openScorecard(attemptId);
+                }}
+              />
+            </Suspense>
+          </ModalErrorBoundary>
         )}
       </AnimatePresence>
 
       <AnimatePresence>
         {showPasswordReset && (
-          <Suspense fallback={null}>
-            <PasswordReset
-              onClose={() => {
-                setShowPasswordReset(false);
-                if (signedIn) openHome();
-              }}
-            />
-          </Suspense>
+          <ModalErrorBoundary
+            label="Password reset"
+            onDismiss={() => {
+              setShowPasswordReset(false);
+              if (signedIn) openHome();
+            }}
+          >
+            <Suspense fallback={null}>
+              <PasswordReset
+                onClose={() => {
+                  setShowPasswordReset(false);
+                  if (signedIn) openHome();
+                }}
+              />
+            </Suspense>
+          </ModalErrorBoundary>
         )}
       </AnimatePresence>
 
       <AnimatePresence>
         {showManifesto && (
-          <Suspense fallback={null}>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.16 }}
-              className="fixed inset-0 z-50 overflow-y-auto bg-canvas"
-            >
-              <Manifesto
-                onClose={() => setShowManifesto(false)}
-              />
-            </motion.div>
-          </Suspense>
+          <ModalErrorBoundary
+            label="Manifesto"
+            onDismiss={() => setShowManifesto(false)}
+          >
+            <Suspense fallback={null}>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.16 }}
+                className="fixed inset-0 z-50 overflow-y-auto bg-canvas"
+              >
+                <Manifesto
+                  onClose={() => setShowManifesto(false)}
+                />
+              </motion.div>
+            </Suspense>
+          </ModalErrorBoundary>
         )}
       </AnimatePresence>
 
       {challenge && (
-        <Suspense fallback={null}>
-          <DailyChallenge
-            brief={challenge.brief}
-            userId={userId || undefined}
-            onSignIn={() => {
-              setChallenge(null);
-              openLogin();
-            }}
-            onStartArena={() => {
-              setChallenge(null);
-              launchPractice('CURRENT_AFFAIRS');
-            }}
-            onExit={() => setChallenge(null)}
-          />
-        </Suspense>
+        <ModalErrorBoundary
+          label="Daily challenge"
+          onDismiss={() => setChallenge(null)}
+        >
+          <Suspense fallback={null}>
+            <DailyChallenge
+              brief={challenge.brief}
+              userId={userId || undefined}
+              onSignIn={() => {
+                setChallenge(null);
+                openLogin();
+              }}
+              onStartArena={() => {
+                setChallenge(null);
+                launchPractice('CURRENT_AFFAIRS');
+              }}
+              onExit={() => setChallenge(null)}
+            />
+          </Suspense>
+        </ModalErrorBoundary>
       )}
 
       {showOnboarding && (
-        <Suspense fallback={null}>
-          <Onboarding
-            userName={userName}
-            userEmail={userEmail}
-            userId={userId}
-            initialPreferences={preferences}
-            onComplete={(profile) => {
-              if (profile.name) setUserName(profile.name);
-              if (profile.preferences) setPreferences(profile.preferences);
-              finishOnboarding();
-            }}
-            onSkip={finishOnboarding}
-          />
-        </Suspense>
+        <ModalErrorBoundary
+          label="Track setup"
+          onDismiss={finishOnboarding}
+        >
+          <Suspense fallback={null}>
+            <Onboarding
+              userName={userName}
+              userEmail={userEmail}
+              userId={userId}
+              initialPreferences={preferences}
+              onComplete={(profile) => {
+                if (profile.name) setUserName(profile.name);
+                if (profile.preferences) setPreferences(profile.preferences);
+                finishOnboarding();
+              }}
+              onSkip={finishOnboarding}
+            />
+          </Suspense>
+        </ModalErrorBoundary>
       )}
 
       {showTour && (
-        <Suspense fallback={null}>
-          <WebsiteTour isOpen onClose={() => setShowTour(false)} onNavigateTab={navigate} />
-        </Suspense>
+        <ModalErrorBoundary
+          label="Guided tour"
+          onDismiss={() => setShowTour(false)}
+        >
+          <Suspense fallback={null}>
+            <WebsiteTour isOpen onClose={() => setShowTour(false)} onNavigateTab={navigate} />
+          </Suspense>
+        </ModalErrorBoundary>
       )}
 
       <Dialog

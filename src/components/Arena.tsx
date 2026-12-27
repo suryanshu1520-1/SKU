@@ -5,16 +5,18 @@ import type { CandidatePreferences, ArenaLaunchConfig, ArenaReviewMeta } from '.
 import { useArenaSession } from './arena/useArenaSession';
 import { ArenaLobby } from './arena/ArenaLobby';
 import { DrillLoading, DrillScreen } from './arena/DrillScreen';
+import { ModalErrorBoundary } from './ErrorBoundary';
+import { lazyWithRetry } from '../lib/lazyWithRetry';
 import type { ExamLaunch } from './exam/types';
 
 // The hall has its own typeface, so its fonts travel with it and nowhere else.
-const ExamHall = React.lazy(async () => {
+const ExamHall = lazyWithRetry(async () => {
   const [hall] = await Promise.all([
     import('./exam/ExamHall'),
     import('../styles/exam-hall-fonts.css'),
   ]);
   return hall;
-});
+}, 'exam-hall');
 
 export interface ArenaProps {
   onComplete: (
@@ -91,25 +93,34 @@ export default function Arena({
   }, [hallOpen, onHallChange]);
 
   if (examLaunch) {
+    const exitExamHall = () => {
+      setExamLaunch(null);
+      onClearExamLaunch?.();
+    };
     return (
-      <React.Suspense fallback={<div className="min-h-[50vh] grid place-items-center text-sm text-ink-3">Opening the exam hall…</div>}>
-        <ExamHall
-          key={examKey}
-          launch={examLaunch}
-          userId={userId}
-          candidateName={candidateName ?? null}
-          onRequestLogin={onRequestLogin}
-          onExit={() => {
-            setExamLaunch(null);
-            onClearExamLaunch?.();
-          }}
-          onSittingChange={(active) => onTestStatusChange?.(active, 'exam')}
-          onStartPaper={(paperCode, subject) => {
-            setExamLaunch({ kind: 'new', paperCode, subject });
-            setExamKey((k) => k + 1);
-          }}
-        />
-      </React.Suspense>
+      <ModalErrorBoundary
+        layout="inline"
+        label="Exam hall"
+        resetKey={examKey}
+        dismissLabel="Return to lobby"
+        onDismiss={exitExamHall}
+      >
+        <React.Suspense fallback={<div className="min-h-[50vh] grid place-items-center text-sm text-ink-3">Opening the exam hall…</div>}>
+          <ExamHall
+            key={examKey}
+            launch={examLaunch}
+            userId={userId}
+            candidateName={candidateName ?? null}
+            onRequestLogin={onRequestLogin}
+            onExit={exitExamHall}
+            onSittingChange={(active) => onTestStatusChange?.(active, 'exam')}
+            onStartPaper={(paperCode, subject) => {
+              setExamLaunch({ kind: 'new', paperCode, subject });
+              setExamKey((k) => k + 1);
+            }}
+          />
+        </React.Suspense>
+      </ModalErrorBoundary>
     );
   }
 
