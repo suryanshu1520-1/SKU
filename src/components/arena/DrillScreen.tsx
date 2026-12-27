@@ -47,7 +47,7 @@ function DrillClock({
     const low = !paused && paperTimeLeft <= paperTotal * 0.2;
     return (
       <span className="flex items-center gap-3">
-        {paused && <Badge tone="warn" className="hidden sm:inline-flex">Paused</Badge>}
+        {paused && <span className="hidden sm:block"><Badge tone="warn">Paused</Badge></span>}
         <span className="hidden h-1 w-24 overflow-hidden rounded-full bg-raised sm:block">
           <span
             className={`block h-full origin-left rounded-full transition-transform duration-1000 ease-linear motion-reduce:transition-none ${urgent ? 'bg-bad' : low ? 'bg-warn' : 'bg-gold'}`}
@@ -71,7 +71,7 @@ function DrillClock({
   const low = !paused && timeLeft <= total * 0.2;
   return (
     <span className="flex items-center gap-3">
-      {paused && <Badge tone="warn" className="hidden sm:inline-flex">Paused</Badge>}
+      {paused && <span className="hidden sm:block"><Badge tone="warn">Paused</Badge></span>}
       <span className="hidden h-1 w-24 overflow-hidden rounded-full bg-raised sm:block">
         <span
           className={`block h-full origin-left rounded-full transition-transform duration-1000 ease-linear motion-reduce:transition-none ${urgent ? 'bg-bad' : low ? 'bg-warn' : 'bg-gold'}`}

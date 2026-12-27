@@ -345,8 +345,8 @@ export function buildDailyEditionQuestions(params: {
         id: `pyq_${p.id}`,
         sourceType: "pyq",
         sourceLabel: `UPSC CSE ${p.year} Prelims`,
-        headline: `${subject} · UPSC Prelims ${p.year}`,
-        briefContext: `Verified UPSC CSE ${p.year} Prelims (${subject}) item paired into today's 8-minute daily drill.`,
+        headline: subject,
+        briefContext: "",
         agency: null,
         syllabus: {
           subject,

@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, Check, Share2 } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ArrowRight, Check, Share2 } from 'lucide-react';
 import { fetchWithAuth } from '../lib/api';
 import type { ReviewItem, SessionReviewKind, SessionReviewResponse } from '../types';
 import { SessionReviewList } from './review/SessionReviewList';
@@ -80,7 +80,6 @@ export default function Autopsy({
   const [reviewItems, setReviewItems] = useState<ReviewItem[]>(() => initialReviewItems ?? []);
   const [loadingReview, setLoadingReview] = useState(false);
   const [reviewError, setReviewError] = useState<string | null>(null);
-  const reviewSectionRef = useRef<HTMLElement>(null);
 
   const resolvedKind: SessionReviewKind = sessionKind ?? (stats.isRanked === false ? 'practice' : 'drill');
 
@@ -174,10 +173,6 @@ export default function Autopsy({
     }
   };
 
-  const jumpToReview = () => {
-    reviewSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
   return (
     <div className="mx-auto w-full max-w-5xl">
       <PageHeader
@@ -186,11 +181,6 @@ export default function Autopsy({
         actionsBelow
         actions={
           <>
-            {hasReviewSection && (
-              <Button icon={BookOpen} onClick={jumpToReview}>
-                Review solutions
-              </Button>
-            )}
             <Button icon={shared === 'copied' ? Check : Share2} onClick={shareResult}>
               {shared === 'copied' ? 'Copied' : shared === 'failed' ? 'Could not copy' : 'Share'}
             </Button>
@@ -264,7 +254,7 @@ export default function Autopsy({
       )}
 
       {hasReviewSection && (
-        <section id="session-review" ref={reviewSectionRef} className="mt-12 scroll-mt-20">
+        <section id="session-review" className="mt-12 scroll-mt-20">
           <SectionHeading
             title="Go through your answers"
             description="What you marked, the right answer and why, for every question."

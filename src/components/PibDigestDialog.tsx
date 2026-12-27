@@ -82,9 +82,7 @@ export default function PibDigestDialog({ isOpen, onClose }: { isOpen: boolean; 
         description={digest ? `Press Information Bureau, ${formatDate(digest.date)}. About ${minutes} min to read.` : undefined}
         actions={digest && (
           <div className="flex items-center gap-1">
-            <Button size="sm" variant="quiet" icon={Printer} onClick={handleExportPdf} title="Print or save digest as PDF">
-              Export PDF
-            </Button>
+            <IconButton label="Print or save as PDF" icon={Printer} onClick={handleExportPdf} />
             <IconButton label={light ? 'Read on a dark page' : 'Read on a light page'} icon={light ? Moon : Sun} onClick={() => setLight((v) => !v)} />
           </div>
         )}

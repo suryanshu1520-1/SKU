@@ -564,10 +564,12 @@ export default function DailyChallenge({ onExit, userId, onSignIn, onStartArena,
             <h2 className="mt-1 font-serif text-2xl font-medium leading-snug tracking-tight text-ink">
               {item.headline}
             </h2>
-            <p className="mt-3 text-base leading-relaxed text-ink-2">{item.briefContext}</p>
-            <p className="mt-3 text-ui text-ink-3">
-              {[item.syllabus.paper, item.syllabus.subject].filter(Boolean).join(' · ')}
-            </p>
+            {item.briefContext && <p className="mt-3 text-base leading-relaxed text-ink-2">{item.briefContext}</p>}
+            {item.sourceType === 'current_affairs' && (
+              <p className="mt-3 text-ui text-ink-3">
+                {[item.syllabus.paper, item.syllabus.subject].filter(Boolean).join(' · ')}
+              </p>
+            )}
             {agencyRisk && item.agency && (
               <Notice tone="warn" className="mt-4">
                 You have lost marks on swapped ministries before. Verify the agency here: {item.agency}.
