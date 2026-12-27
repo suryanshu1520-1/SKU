@@ -3,7 +3,7 @@ import path from 'path';
 import { createClient } from '@supabase/supabase-js';
 import { slugify, escapeXml, articleCanonicalPath, normalizeMinistrySlug } from './sitemap.js';
 import { isThinArticleStub } from './thin-stub.js';
-import { selectClassifiedPage } from '../../src/lib/article-feed-selection.js';
+import { INTERNATIONAL_COVERAGE_SCOPES } from '../../src/lib/article-feed-selection.js';
 import { getSsrFooterLinks } from '../../src/lib/route-manifest.js';
 import { ALL_LESSONS } from '../../src/data/earth-systems/lessons/index.js';
 
@@ -1731,19 +1731,25 @@ export type HubSectionType =
   | 'leaderboard'
   | 'library';
 
-export async function renderHubSeoHtml(section: HubSectionType): Promise<string> {
+export async function renderHubSeoHtml(
+  section: HubSectionType,
+  options?: { supabaseClient?: any; bypassCache?: boolean }
+): Promise<string> {
   if (section === 'daily-edition') {
     return renderDailyEditionSeoHtml();
   }
 
   const now = Date.now();
-  const cached = hubCache.get(section);
-  if (cached && (now - cached.timestamp < TTL_2_HOURS)) {
-    return cached.html;
+  const useCache = !options?.bypassCache && !options?.supabaseClient;
+  if (useCache) {
+    const cached = hubCache.get(section);
+    if (cached && (now - cached.timestamp < TTL_2_HOURS)) {
+      return cached.html;
+    }
   }
 
   const baseHtml = getBaseHtml();
-  const supabase = getSupabaseClient();
+  const supabase = options?.supabaseClient ?? getSupabaseClient();
 
   let title = 'Daily UPSC Current Affairs & Policy Intelligence | Tark';
   let description = 'Autonomous policy & governance intelligence distilled directly from official PIB releases, Cabinet decisions, and The Hindu for UPSC CSE and State PSC prep.';
@@ -2134,19 +2140,15 @@ export async function renderHubSeoHtml(section: HubSectionType): Promise<string>
     let itemsHtml = '';
     if (supabase) {
       try {
-        const { items: data } = await selectClassifiedPage<{
-          id: string; headline: string; source: string; ministry: string; summary: { bullets?: string[] };
-        }>({
-          scope: 'international', offset: 0, limit: 50,
-          fetchBatch: async (offset, size) => {
-            const result = await supabase.from('current_affairs')
-              .select('id, headline, source, ministry, summary, node_id, coverage_scope')
-              .neq('source', 'PIB_Digest').order('created_at', { ascending: false }).order('id', { ascending: false })
-              .range(offset, offset + size - 1);
-            if (result.error) throw result.error;
-            return result.data || [];
-          },
-        });
+        const { data, error } = await supabase
+          .from('current_affairs')
+          .select('id, headline, source, ministry')
+          .neq('source', 'PIB_Digest')
+          .in('coverage_scope', [...INTERNATIONAL_COVERAGE_SCOPES])
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: false })
+          .limit(50);
+        if (error) throw error;
 
         if (data && data.length > 0) {
           itemsHtml = data.map((item: any) => {
@@ -2291,7 +2293,9 @@ export async function renderHubSeoHtml(section: HubSectionType): Promise<string>
     /<div\s+id=["']root["']>[\s\S]*?<\/div>/i,
     `<div id="root">${semanticHtml}</div>`
   );
-  setWithLruLimit(hubCache, section, modifiedHtml, 20);
+  if (useCache) {
+    setWithLruLimit(hubCache, section, modifiedHtml, 20);
+  }
   return modifiedHtml;
 }
 

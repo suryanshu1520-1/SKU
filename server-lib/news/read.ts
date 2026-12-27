@@ -10,8 +10,11 @@
  */
 
 import { createClient } from "@supabase/supabase-js";
-import { classificationSummary } from '../../src/lib/article-classification.js';
-import { selectClassifiedPage } from '../../src/lib/article-feed-selection.js';
+import { CLASSIFICATION_VERSION, classificationSummary } from '../../src/lib/article-classification.js';
+import {
+  coverageScopesForFeed,
+  detectStaleClassificationRows,
+} from '../../src/lib/article-feed-selection.js';
 
 function getSupabase() {
   const url = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || "";
@@ -29,6 +32,7 @@ export interface FeedQueryOptions {
   ministry?: string;
   startDate?: string;
   endDate?: string;
+  supabaseClient?: any;
 }
 
 export interface PublicArticleDTO {
@@ -66,66 +70,68 @@ export interface FeedResponse {
  * Queries published intelligence feed with explicit scope and facet filters.
  */
 export async function queryIntelligenceFeed(opts: FeedQueryOptions = {}): Promise<FeedResponse> {
-  const supabase = getSupabase();
+  const supabase = opts.supabaseClient || getSupabase();
   const limit = Math.min(Math.max(opts.limit ?? 45, 1), 100);
   const offset = Math.max(opts.offset ?? 0, 0);
 
-  const makeQuery = () => {
-    let query = supabase
-      .from("current_affairs")
-      .select(
-        "id, headline, summary, url, source, ministry, node_id, published_at, source_published_at, coverage_scope, content_version",
-        { count: "exact" }
-      )
-      .neq("source", "PIB_Digest");
+  let query = supabase
+    .from("current_affairs")
+    .select(
+      "id, headline, summary, url, source, ministry, node_id, published_at, source_published_at, coverage_scope, classification_version, content_version",
+      { count: "exact" }
+    )
+    .neq("source", "PIB_Digest");
 
-    // Source filter
-    if (opts.source && opts.source !== "ALL") {
-      query = query.eq("source", opts.source);
+  // Push down persisted coverage_scope filter directly into PostgreSQL
+  const targetScopes = opts.scope ? coverageScopesForFeed(opts.scope) : null;
+  if (targetScopes) {
+    if (targetScopes.length === 1) {
+      query = query.eq("coverage_scope", targetScopes[0]);
+    } else {
+      query = query.in("coverage_scope", [...targetScopes]);
     }
+  }
 
-    // Ministry filter
-    if (opts.ministry && opts.ministry !== "ALL") {
-      query = query.eq("ministry", opts.ministry);
-    }
+  // Source filter
+  if (opts.source && opts.source !== "ALL") {
+    query = query.eq("source", opts.source);
+  }
 
-    // Date filters
-    if (opts.startDate) {
-      query = query.gte("created_at", opts.startDate);
-    }
-    if (opts.endDate) {
-      const endInclusive = new Date(opts.endDate);
-      endInclusive.setDate(endInclusive.getDate() + 1);
-      query = query.lt("created_at", endInclusive.toISOString().split("T")[0]);
-    }
+  // Ministry filter
+  if (opts.ministry && opts.ministry !== "ALL") {
+    query = query.eq("ministry", opts.ministry);
+  }
 
-    // Search filter
-    if (opts.searchQuery?.trim()) {
-      const q = opts.searchQuery.trim();
-      query = query.or(`headline.ilike.%${q}%,ministry.ilike.%${q}%`);
-    }
+  // Date filters
+  if (opts.startDate) {
+    query = query.gte("created_at", opts.startDate);
+  }
+  if (opts.endDate) {
+    const endInclusive = new Date(opts.endDate);
+    endInclusive.setDate(endInclusive.getDate() + 1);
+    query = query.lt("created_at", endInclusive.toISOString().split("T")[0]);
+  }
 
-    return query.order('created_at', { ascending: false }).order('id', { ascending: false });
-  };
+  // Search filter
+  if (opts.searchQuery?.trim()) {
+    const q = opts.searchQuery.trim();
+    query = query.or(`headline.ilike.%${q}%,ministry.ilike.%${q}%`);
+  }
 
-  let data: Array<PublicArticleDTO & { node_id?: string }>;
-  let total: number;
-  if (opts.scope && opts.scope !== 'all') {
-    const page = await selectClassifiedPage<PublicArticleDTO & { node_id?: string }>({
-      scope: opts.scope, offset, limit, countAll: true,
-      fetchBatch: async (start, size) => {
-        const result = await makeQuery().range(start, start + size - 1);
-        if (result.error) throw result.error;
-        return result.data || [];
-      },
-    });
-    data = page.items;
-    total = page.totalCount ?? 0;
-  } else {
-    const result = await makeQuery().range(offset, offset + limit - 1);
-    if (result.error) throw result.error;
-    data = result.data || [];
-    total = result.count ?? data.length;
+  const result = await query
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
+    .range(offset, offset + limit - 1);
+
+  if (result.error) throw result.error;
+  const data: Array<PublicArticleDTO & { node_id?: string; classification_version?: string | null }> = result.data || [];
+  const total = result.count ?? data.length;
+
+  const staleRows = detectStaleClassificationRows(data);
+  if (staleRows.length > 0) {
+    console.warn(
+      `[news/read] ${staleRows.length} row(s) have stale classification_version (expected ${CLASSIFICATION_VERSION}); run scripts/backfill-coverage-and-tags.ts --apply.`
+    );
   }
 
   const items: PublicArticleDTO[] = data.map(row => {
