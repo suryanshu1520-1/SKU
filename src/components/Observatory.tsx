@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { parseOverview, type PsycheOverview } from '../lib/examiner-psyche-view';
 import { CoverageBadges } from './observatory/CoverageBadges';
 import GuessCalculator from './observatory/GuessCalculator';
-import PastQuestions from './observatory/PastQuestions';
+import PastQuestions, { type ObservatoryPracticeFilter } from './observatory/PastQuestions';
 import TimeAndMains from './observatory/TimeAndMains';
 import TopicList from './observatory/TopicList';
 import TrapGuide from './observatory/TrapGuide';
@@ -15,7 +15,7 @@ export type OverviewRequest =
 
 interface ObservatoryProps {
   onNavigateArena?: () => void;
-  onLaunchPractice?: (subjectCategory: string) => void;
+  onLaunchPractice?: (subjectOrFilter: string | ObservatoryPracticeFilter) => void;
 }
 
 // The ids are in shared links, so they stay as they were first published.

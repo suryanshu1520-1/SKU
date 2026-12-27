@@ -1,5 +1,11 @@
 import { createClient } from "@supabase/supabase-js";
-import { getPYQById } from "./analytics/pyq_explorer.js";
+import {
+  buildReviewItem,
+  hydrateQuestions,
+  type ReviewItem,
+  type ReviewVerdict,
+} from "./review-hydration.js";
+import { visitorKey } from "./visitor-ip.js";
 
 function cleanEnvValue(val: any): string {
   if (typeof val !== 'string') return '';
@@ -13,7 +19,7 @@ function cleanEnvValue(val: any): string {
   return cleaned.trim();
 }
 
-function getSupabase(): any {
+function defaultGetSupabase(): any {
   const rawSupabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
   const rawServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!rawSupabaseUrl || !rawServiceKey) return null;
@@ -43,19 +49,132 @@ interface SubjectStats {
 }
 
 interface SubmitPayload {
-  userId: string;
+  userId?: string;
+  /** One id per attempt. It becomes the session's own id, so sending a test twice cannot record it twice. */
+  clientAttemptId?: string;
   answers: AnswerMap;
-  timeouts: TimeoutMap;
-  timeSpentMap: TimeSpentMap;
+  timeouts?: TimeoutMap;
+  timeSpentMap?: TimeSpentMap;
   questions: QuestionRef[];
-  subjectStats: SubjectStats;
-  totalTimeSeconds: number;
+  subjectStats?: SubjectStats;
+  totalTimeSeconds?: number;
   isRanked?: boolean;
   fiftyFiftyCalls?: Record<string, boolean>;
   eliminatedOptions?: Record<string, string[]>;
 }
 
-export default async function handler(req: any, res: any) {
+const MAX_QUESTIONS_PER_SUBMISSION = 100;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Counts guest submissions per visitor, so nobody can use guest marking to read the answer keys out in bulk. */
+export class GuestRateLimiter {
+  private hits = new Map<string, number[]>();
+
+  constructor(private readonly windowMs = 15 * 60 * 1000, private readonly maxRequests = 10) {}
+
+  check(visitor: string, now = Date.now()): { allowed: boolean; retryAfterSeconds: number } {
+    const cutoff = now - this.windowMs;
+    const recent = (this.hits.get(visitor) || []).filter((at) => at > cutoff);
+    const allowed = recent.length < this.maxRequests;
+    if (allowed) recent.push(now);
+    this.hits.set(visitor, recent);
+
+    // Forget visitors whose window has passed once the list grows long.
+    if (this.hits.size > 2000) {
+      for (const [key, times] of this.hits) {
+        if (times[times.length - 1] <= cutoff) this.hits.delete(key);
+      }
+    }
+
+    return { allowed, retryAfterSeconds: allowed ? 0 : Math.max(1, Math.ceil((recent[0] + this.windowMs - now) / 1000)) };
+  }
+}
+
+interface AttemptRow {
+  question_id: string;
+  selected_option: string | null;
+  is_correct: boolean | null;
+  time_spent_seconds: number;
+  subject_category: string | null;
+}
+
+/** Marks every answer against the stored keys. Nothing the browser says about right or wrong is used. */
+async function gradeSubmission(supabase: any, payload: SubmitPayload) {
+  const questionMap = await hydrateQuestions(
+    supabase,
+    payload.questions.map((q) => q.id),
+    { strictDb: true }
+  );
+
+  const stats = {
+    correct: 0,
+    incorrect: 0,
+    unattempted: 0,
+    totalTimeSeconds: 0,
+    subjectStats: {} as SubjectStats,
+  };
+  const attemptRows: AttemptRow[] = [];
+  const reviewItems: ReviewItem[] = [];
+
+  for (const q of payload.questions) {
+    const qId = String(q.id);
+    const dbQ = questionMap.get(qId);
+    const rawSelected = payload.answers[qId];
+    const selected = rawSelected ? String(rawSelected).trim().toUpperCase() : null;
+    // A past paper runs on one clock, so a single question may take longer than a drill's minute.
+    const longest = qId.startsWith('pyq_') ? 7200 : 60;
+    const timeSpent = Math.min(longest, Math.max(0, Number(payload.timeSpentMap?.[qId]) || 0));
+    const subject = dbQ?.subject || q.subject_category || 'CORE';
+    const correctOpt = dbQ?.correctOption?.trim().toUpperCase() || '';
+
+    const subjectScore = (stats.subjectStats[subject] ??= { correct: 0, total: 0 });
+    subjectScore.total += 1;
+    stats.totalTimeSeconds += timeSpent;
+
+    let verdict: ReviewVerdict = 'blank';
+    if (!selected) {
+      stats.unattempted += 1;
+    } else if (selected === correctOpt) {
+      stats.correct += 1;
+      subjectScore.correct += 1;
+      verdict = 'correct';
+    } else {
+      stats.incorrect += 1;
+      verdict = 'wrong';
+    }
+
+    attemptRows.push({
+      question_id: qId,
+      selected_option: selected,
+      is_correct: verdict === 'blank' ? null : verdict === 'correct',
+      time_spent_seconds: timeSpent,
+      subject_category: subject,
+    });
+    reviewItems.push(
+      buildReviewItem({
+        questionId: qId,
+        hydrated: dbQ,
+        selectedOption: selected,
+        verdict,
+        timeSpentSeconds: timeSpent,
+        fallbackSubject: subject,
+      })
+    );
+  }
+
+  return { stats, attemptRows, reviewItems, questionMap };
+}
+
+export interface SubmitQuizHandlerDeps {
+  getSupabase?: () => any;
+  guestRateLimiter?: GuestRateLimiter;
+}
+
+export function createSubmitQuizHandler(deps: SubmitQuizHandlerDeps = {}) {
+  const getSupabase = deps.getSupabase ?? defaultGetSupabase;
+  const guestRateLimiter = deps.guestRateLimiter ?? new GuestRateLimiter();
+
+  return async function handler(req: any, res: any) {
   // Handle preflight
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
@@ -65,309 +184,178 @@ export default async function handler(req: any, res: any) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const authHeader = req.headers['authorization'] || '';
-  const token = authHeader.replace(/^Bearer\s+/, '').trim();
-  
-  if (!token) {
-    return res.status(401).json({ error: "UNAUTHORIZED", message: "Missing authorization token." });
-  }
+  const token = String(req.headers['authorization'] || '').replace(/^Bearer\s+/i, '').trim();
 
   const supabase = getSupabase();
   if (!supabase) {
     return res.status(503).json({ error: "SERVICE_UNAVAILABLE", message: "Evaluation service database unavailable." });
   }
-  
+
+  const payload: SubmitPayload = req.body || {};
+  const invalid = () => {
+    if (!Array.isArray(payload.questions) || payload.questions.length === 0 || !payload.answers) {
+      return { error: "Missing required fields: questions, answers" };
+    }
+    if (payload.questions.length > MAX_QUESTIONS_PER_SUBMISSION) {
+      return { error: `Too many questions in one test (the most is ${MAX_QUESTIONS_PER_SUBMISSION}).` };
+    }
+    return null;
+  };
+
+  // A guest's test is marked but never saved. They get totals only, not the answer keys.
+  if (!token) {
+    const rate = guestRateLimiter.check(visitorKey(req));
+    if (!rate.allowed) {
+      res.setHeader('Retry-After', String(rate.retryAfterSeconds));
+      return res.status(429).json({
+        error: "RATE_LIMITED",
+        message: "That is a lot of tests in a short time. Wait a few minutes, or sign in to carry on.",
+        retryAfterSeconds: rate.retryAfterSeconds,
+      });
+    }
+    const problem = invalid();
+    if (problem) return res.status(400).json(problem);
+
+    try {
+      const { stats } = await gradeSubmission(supabase, payload);
+      return res.status(200).json({ sessionId: null, guest: true, percentile: 0, stats });
+    } catch (err) {
+      console.error("GUEST GRADING ERROR:", err);
+      return res.status(500).json({ error: "Failed to verify questions against database." });
+    }
+  }
+
   const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-  
+
   if (authError || !user) {
     return res.status(401).json({ error: "UNAUTHORIZED", message: "Invalid or expired token." });
   }
 
   try {
-    const payload: SubmitPayload = req.body;
-    // Override payload.userId with the securely resolved user.id
-    payload.userId = user.id;
+    const problem = invalid();
+    if (problem) return res.status(400).json(problem);
 
-    if (!payload.userId || !payload.questions || !payload.answers) {
-      return res.status(400).json({ error: "Missing required fields: userId, questions, answers" });
-    }
-
+    // The signed-in user, never the one named in the request.
+    const userId: string = user.id;
     const isRanked = payload.isRanked !== undefined ? payload.isRanked : true;
+    const kind = isRanked ? 'drill' : 'practice';
+    const table = isRanked ? 'quiz_sessions' : 'training_sessions';
 
-    // 1. Compute session-level stats from the payload
-    const totalQuestions = payload.questions.length;
-    let correctCount = 0;
-    let incorrectCount = 0;
-    let unattemptedCount = 0;
-    let computedTotalTime = 0;
-    const computedSubjectStats: Record<string, { correct: number; total: number }> = {};
-
-    const questionAttemptRows: Array<{
-      session_id: string;
-      user_id: string;
-      question_id: string;
-      selected_option: string | null;
-      is_correct: boolean | null;
-      time_spent_seconds: number;
-      subject_category: string | null;
-    }> = [];
-
-    // 0. Fetch correct answers from DB to prevent client spoofing
-    const staticQuestionIds = payload.questions
-      .map(q => String(q.id))
-      .filter(id => !id.startsWith('ca_') && !id.startsWith('static_') && !id.startsWith('pyq_'));
-
-    const caQuestionIds = payload.questions
-      .map(q => String(q.id))
-      .filter(id => id.startsWith('ca_'))
-      .map(id => id.replace(/^ca_/, ''));
-
-    const pyqQuestionIds = payload.questions
-      .map(q => String(q.id))
-      .filter(id => id.startsWith('pyq_'))
-      .map(id => id.replace(/^pyq_/, ''));
-
-    let dbQuestions: any[] = [];
-    if (staticQuestionIds.length > 0) {
-      const { data: sData, error: dbError } = await supabase
-        .from('static_questions')
-        .select('id, correct_option, subject_category, primary_operator')
-        .in('id', staticQuestionIds);
-
-      if (dbError) {
-        console.error("DB Error fetching static questions:", dbError);
-        return res.status(500).json({ error: "Failed to verify questions against database." });
-      }
-      dbQuestions = sData || [];
+    let graded: Awaited<ReturnType<typeof gradeSubmission>>;
+    try {
+      graded = await gradeSubmission(supabase, payload);
+    } catch (hydrateErr) {
+      console.error("DB Error hydrating questions:", hydrateErr);
+      return res.status(500).json({ error: "Failed to verify questions against database." });
     }
+    const { stats, attemptRows, reviewItems, questionMap } = graded;
 
-    let caQuestions: any[] = [];
-    if (caQuestionIds.length > 0) {
-      const { data: cData, error: caError } = await supabase
-        .from('current_affairs_mcqs')
-        .select('id, correct_index, subject')
-        .in('id', caQuestionIds);
-
-      if (caError) {
-        console.error("DB Error fetching current affairs mcqs:", caError);
-        return res.status(500).json({ error: "Failed to verify current affairs questions against database." });
-      }
-      caQuestions = cData || [];
-    }
-
-    const questionMap = new Map<string, { correct_option: string; subject_category: string; primary_operator?: string }>();
-
-    for (const q of dbQuestions) {
-      questionMap.set(String(q.id), {
-        correct_option: q.correct_option?.trim() || '',
-        subject_category: q.subject_category || 'CORE',
-        primary_operator: q.primary_operator || undefined,
-      });
-    }
-
-    const optionKeys = ['A', 'B', 'C', 'D'];
-    for (const q of caQuestions) {
-      const correctOpt = optionKeys[q.correct_index] || 'A';
-      questionMap.set(`ca_${q.id}`, {
-        correct_option: correctOpt,
-        subject_category: q.subject || 'Current Affairs'
-      });
-      questionMap.set(String(q.id), {
-        correct_option: correctOpt,
-        subject_category: q.subject || 'Current Affairs'
-      });
-    }
-
-    for (const rawPyqId of pyqQuestionIds) {
-      const pyq = getPYQById(rawPyqId);
-      if (pyq) {
-        questionMap.set(`pyq_${rawPyqId}`, {
-          correct_option: pyq.correctKey?.trim().toUpperCase() || 'C',
-          subject_category: pyq.subject || 'General Studies'
-        });
-        questionMap.set(rawPyqId, {
-          correct_option: pyq.correctKey?.trim().toUpperCase() || 'C',
-          subject_category: pyq.subject || 'General Studies'
-        });
-      }
-    }
-
-    // Static fallback questions
-    const STATIC_FALLBACK_ANSWERS: Record<string, string> = {
-      static_1: 'B', static_2: 'B', static_3: 'C', static_4: 'A', static_5: 'B',
-      static_6: 'B', static_7: 'B', static_8: 'B', static_9: 'B'
-    };
-    for (const [sId, cOpt] of Object.entries(STATIC_FALLBACK_ANSWERS)) {
-      questionMap.set(sId, {
-        correct_option: cOpt,
-        subject_category: 'General Studies'
-      });
-    }
-
-    for (const q of payload.questions) {
-      const qId = String(q.id);
-      const dbQ = questionMap.get(qId);
-      
-      const selected = payload.answers[q.id] || payload.answers[String(q.id)] || null;
-      const isTimeout = !!payload.timeouts[q.id] || !!payload.timeouts[String(q.id)];
-      const timeSpent = Math.min(60, Math.max(0, payload.timeSpentMap[q.id] || payload.timeSpentMap[String(q.id)] || 0));
-      
-      // Use DB subject_category or fallback
-      const subject = dbQ?.subject_category || q.subject_category || 'CORE';
-
-      if (!computedSubjectStats[subject]) {
-        computedSubjectStats[subject] = { correct: 0, total: 0 };
-      }
-      computedSubjectStats[subject].total += 1;
-      computedTotalTime += timeSpent;
-      
-      // Securely grab correct_option from DB
-      const correctOpt = dbQ?.correct_option?.trim() || '';
-
-      let isCorrect: boolean | null = null;
-
-      if (!selected && !isTimeout) {
-        unattemptedCount += 1;
-        isCorrect = null;
-      } else if (selected === correctOpt) {
-        correctCount += 1;
-        computedSubjectStats[subject].correct += 1;
-        isCorrect = true;
-      } else if (selected && selected !== correctOpt) {
-        incorrectCount += 1;
-        isCorrect = false;
-      } else if (isTimeout && !selected) {
-        unattemptedCount += 1;
-        isCorrect = null;
-      } else {
-        unattemptedCount += 1;
-      }
-
-      questionAttemptRows.push({
-        session_id: '', // will be filled after session insert
-        user_id: payload.userId,
-        question_id: qId,
-        selected_option: selected,
-        is_correct: isCorrect,
-        time_spent_seconds: timeSpent,
-        subject_category: subject,
-      });
-    }
-
-    // Ensure totals add up
-    if (correctCount + incorrectCount + unattemptedCount !== totalQuestions) {
-      const accounted = correctCount + incorrectCount + unattemptedCount;
-      const diff = totalQuestions - accounted;
-      if (diff > 0) {
-        unattemptedCount += diff;
-      }
-    }
-
-    // 2. Compute percentile BEFORE inserting the session (ONLY IF RANKED)
-    let computedPercentile: number = 0;
+    // Percentile comes before the insert, so this session is not compared with itself.
+    let percentile = 0;
     if (isRanked) {
       const { data: pData, error: pError } = await supabase.rpc('get_user_percentile', {
-        target_score: correctCount,
+        target_score: stats.correct,
       });
       if (!pError && pData !== null) {
-        computedPercentile = Number(pData);
+        percentile = Number(pData);
       } else {
         console.warn("Percentile fetch warning (expected on first session):", pError);
       }
     }
 
-    // 3. Insert into the appropriate session table
-    let sessionId = '';
-    if (isRanked) {
-      const { data: session, error: sessionError } = await supabase
-        .from('quiz_sessions')
-        .insert({
-          user_id: payload.userId,
-          correct_count: correctCount,
-          incorrect_count: incorrectCount,
-          unattempted_count: unattemptedCount,
-          total_time_seconds: computedTotalTime,
-          subject_stats: computedSubjectStats,
-          percentile: computedPercentile,
-          is_ranked: true,
-        })
-        .select('id')
-        .single();
+    const attemptId = UUID_RE.test(String(payload.clientAttemptId || '')) ? String(payload.clientAttemptId).toLowerCase() : null;
+    const { data: session, error: sessionError } = await supabase
+      .from(table)
+      .insert({
+        ...(attemptId ? { id: attemptId } : {}),
+        user_id: userId,
+        correct_count: stats.correct,
+        incorrect_count: stats.incorrect,
+        unattempted_count: stats.unattempted,
+        total_time_seconds: stats.totalTimeSeconds,
+        subject_stats: stats.subjectStats,
+        ...(isRanked ? { percentile, is_ranked: true } : {}),
+      })
+      .select('id')
+      .single();
 
-      if (sessionError) {
-        console.error("CRITICAL SUBMISSION DB ERROR:", sessionError);
-        return res.status(500).json({ error: "Database error", details: sessionError.message });
-      }
-      sessionId = session.id;
-    } else {
-      const { data: session, error: sessionError } = await supabase
-        .from('training_sessions')
-        .insert({
-          user_id: payload.userId,
-          correct_count: correctCount,
-          incorrect_count: incorrectCount,
-          unattempted_count: unattemptedCount,
-          total_time_seconds: computedTotalTime,
-          subject_stats: computedSubjectStats,
-        })
-        .select('id')
-        .single();
+    const saveAttempts = (sessionId: string) =>
+      supabase.from('question_attempts').insert(attemptRows.map((row) => ({ session_id: sessionId, user_id: userId, ...row })));
 
-      if (sessionError) {
-        console.error("CRITICAL SUBMISSION DB ERROR:", sessionError);
-        return res.status(500).json({ error: "Database error", details: sessionError.message });
+    if (sessionError) {
+      // 23505: this attempt is already saved, so the browser is sending it again. Answer with what was saved.
+      if (sessionError.code === '23505' && attemptId) {
+        const { data: saved } = await supabase.from(table).select('*').eq('id', attemptId).eq('user_id', userId).maybeSingle();
+        if (saved) {
+          // The first try may have stopped between the session and its answers. Fill them in once.
+          const { data: savedAttempts, error: lookupError } = await supabase
+            .from('question_attempts')
+            .select('id')
+            .eq('session_id', attemptId)
+            .eq('user_id', userId)
+            .limit(1);
+          if (!lookupError && (savedAttempts || []).length === 0) {
+            const { error: attemptsError } = await saveAttempts(attemptId);
+            if (attemptsError) console.error("CRITICAL SUBMISSION DB ERROR:", attemptsError);
+          }
+          return res.status(200).json({
+            sessionId: attemptId,
+            kind,
+            alreadySaved: true,
+            percentile: isRanked ? Number(saved.percentile || 0) : 0,
+            stats: {
+              correct: Number(saved.correct_count || 0),
+              incorrect: Number(saved.incorrect_count || 0),
+              unattempted: Number(saved.unattempted_count || 0),
+              totalTimeSeconds: Number(saved.total_time_seconds || 0),
+              subjectStats: saved.subject_stats || {},
+            },
+          });
+        }
       }
-      sessionId = session.id;
+      console.error("CRITICAL SUBMISSION DB ERROR:", sessionError);
+      return res.status(500).json({ error: "Database error", details: sessionError.message });
     }
+    const sessionId: string = session.id;
 
-    // 4. Batch insert question_attempts with the session_id
-    const attemptRowsWithSession = questionAttemptRows.map(row => ({
-      ...row,
-      session_id: sessionId,
-    }));
-
-    // Question attempts aren't strictly linked via foreign key to training_sessions in the schema yet,
-    // but the session_id will correspond to a training_sessions UUID.
-    const { error: attemptsError } = await supabase
-      .from('question_attempts')
-      .insert(attemptRowsWithSession);
-
+    // The answers belong to quiz_sessions or training_sessions, so there is no foreign key between them.
+    const { error: attemptsError } = await saveAttempts(sessionId);
     if (attemptsError) {
       console.error("CRITICAL SUBMISSION DB ERROR:", attemptsError);
       return res.status(500).json({ error: "Database error", details: attemptsError.message });
     }
 
-    // 4.5 If Vanguard (ranked), count it against the user's profile
+    // Count a ranked drill against the user's profile
     if (isRanked) {
       const { error: rpcError } = await supabase.rpc('increment_vanguard_count', {
-        user_id_param: payload.userId,
+        user_id_param: userId,
       });
       if (rpcError) {
         console.error("Failed to increment vanguard limit, but saving quiz anyway:", rpcError);
       }
     }
 
-    // 4.6 Record Examiner Psyche Telemetry & 50:50 calls into user_psyche_telemetry
+    // Record Examiner Psyche Telemetry & 50:50 calls into user_psyche_telemetry
     try {
       const psycheRows: any[] = [];
       for (const q of payload.questions) {
         const qId = String(q.id);
         const dbQ = questionMap.get(qId);
         const selected = payload.answers[q.id] || payload.answers[String(q.id)] || null;
-        if (!selected || !dbQ?.primary_operator) continue;
+        if (!selected || !dbQ?.primaryOperator) continue;
 
-        const correctOpt = dbQ.correct_option?.trim() || '';
+        const correctOpt = dbQ.correctOption?.trim() || '';
         const isCorrect = selected.toUpperCase() === correctOpt.toUpperCase();
         const marksDelta = isCorrect ? 2.0 : -0.66;
         const eliminated = payload.eliminatedOptions?.[qId] || payload.eliminatedOptions?.[String(q.id)] || [];
         const is5050 = !!payload.fiftyFiftyCalls?.[qId] || eliminated.length === 2;
-        const timeSpent = Math.min(60, Math.max(0, payload.timeSpentMap[q.id] || payload.timeSpentMap[String(q.id)] || 0));
+        const timeSpent = Math.min(60, Math.max(0, payload.timeSpentMap?.[q.id] || payload.timeSpentMap?.[String(q.id)] || 0));
 
         psycheRows.push({
-          user_id: payload.userId,
+          user_id: userId,
           question_id: qId,
-          node_id: 'NODE-GS2-001',
-          operator_tested: dbQ.primary_operator,
+          node_id: dbQ.nodeId || 'NODE-GS2-001',
+          operator_tested: dbQ.primaryOperator,
           selected_option: selected.toLowerCase(),
           official_key: correctOpt.toLowerCase() || 'a',
           is_correct: isCorrect,
@@ -390,20 +378,12 @@ export default async function handler(req: any, res: any) {
       console.warn('Non-fatal exception recording psyche telemetry:', psycheCatch);
     }
 
-    // 5. Return success
-    return res.status(200).json({
-      sessionId,
-      percentile: computedPercentile,
-      stats: {
-        correct: correctCount,
-        incorrect: incorrectCount,
-        unattempted: unattemptedCount,
-        totalTimeSeconds: computedTotalTime,
-        subjectStats: computedSubjectStats,
-      },
-    });
+    return res.status(200).json({ sessionId, kind, percentile, stats, reviewItems });
   } catch (err: any) {
     console.error("CRITICAL SUBMISSION DB ERROR:", err);
     return res.status(500).json({ error: err.message || "An unexpected error occurred." });
   }
+  };
 }
+
+export default createSubmitQuizHandler();

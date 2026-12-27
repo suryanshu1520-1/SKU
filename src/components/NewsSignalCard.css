@@ -240,6 +240,14 @@
   margin: 0;
 }
 
+.news-signal__story {
+  margin-bottom: 20px;
+}
+
+.news-signal__story:empty {
+  display: none;
+}
+
 .news-signal__footer {
   margin-top: 0;
   display: flex;

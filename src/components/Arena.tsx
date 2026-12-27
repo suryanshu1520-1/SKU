@@ -1,7 +1,7 @@
 import React from 'react';
 import { CircleAlert } from 'lucide-react';
 import { Button } from './ui';
-import type { CandidatePreferences, ArenaLaunchConfig } from '../types';
+import type { CandidatePreferences, ArenaLaunchConfig, ArenaReviewMeta } from '../types';
 import { useArenaSession } from './arena/useArenaSession';
 import { ArenaLobby } from './arena/ArenaLobby';
 import { DrillLoading, DrillScreen } from './arena/DrillScreen';
@@ -26,8 +26,11 @@ export interface ArenaProps {
       subjectStats: Record<string, { correct: number; total: number; missedQuestions?: string[] }>;
       isRanked?: boolean;
       contextTag?: string;
+      isUnsaved?: boolean;
+      uncheckedCount?: number;
     },
-    percentile: number
+    percentile: number,
+    reviewMeta?: ArenaReviewMeta
   ) => void;
   userId: string;
   candidateName?: string | null;
@@ -131,6 +134,14 @@ export default function Arena({
         loadSubjects={session.loadSubjects}
         trainingLength={session.trainingLength}
         setTrainingLength={session.setTrainingLength}
+        practiceSource={session.practiceSource}
+        setPracticeSource={session.setPracticeSource}
+        yearFrom={session.yearFrom}
+        setYearFrom={session.setYearFrom}
+        yearTo={session.yearTo}
+        setYearTo={session.setYearTo}
+        difficulty={session.difficulty}
+        setDifficulty={session.setDifficulty}
         onOpenExam={(launch) => {
           if (isGuest && launch.kind !== 'result') {
             onRequestLogin?.();
@@ -146,6 +157,7 @@ export default function Arena({
         onStartTargetedDrill={session.handleStartTargetedDrill}
         onStartTimedDrill={session.startTimedDrill}
         onStartPractice={session.startTraining}
+        onStartPyqSession={session.startPyqSession}
       />
     );
   }
@@ -169,8 +181,8 @@ export default function Arena({
     );
   }
 
-  if (session.isLoading || !session.currentQuestion) return <DrillLoading marking={session.quizSubmitted} />;
+  if (session.isLoading || !session.currentQuestion) return <DrillLoading marking={session.isSubmitting || session.quizSubmitted} />;
 
-  const title = arenaConfig?.title || targetPillar?.title || (session.isRanked ? 'Timed drill' : 'Practice');
-  return <DrillScreen session={session} title={title} />;
+  const title = session.sessionTitle || arenaConfig?.title || targetPillar?.title || (session.isRanked ? 'Timed drill' : 'Practice');
+  return <DrillScreen session={session} title={title} onRequestLogin={onRequestLogin} />;
 }

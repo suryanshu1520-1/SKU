@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { ArrowUpRight, History } from 'lucide-react';
-import type { PolicyFile, PolicySource } from '../../data/policy-files';
+import { ArrowLeft, ArrowUpRight, ChevronRight, History } from 'lucide-react';
+import { POLICY_FILES, type PolicyFile, type PolicySource } from '../../data/policy-files';
 import { formatStepDate, howManyCorrect, policyFileFor } from '../../lib/policy-files';
 import { Button, Dialog } from '../ui';
 import './PolicyStory.css';
@@ -88,6 +88,51 @@ export function PolicyStoryLink({ item }: { item: Parameters<typeof policyFileFo
       <Button size="sm" icon={History} aria-haspopup="dialog" onClick={() => setOpen(true)}>The story so far</Button>
       <Dialog isOpen={open} onClose={() => setOpen(false)} title={file.name} description="The story so far" size="lg">
         <PolicyStory file={file} titled={false} />
+      </Dialog>
+    </>
+  );
+}
+
+const latestStep = (file: PolicyFile) => file.steps[file.steps.length - 1];
+const BY_LATEST = [...POLICY_FILES].sort((a, b) => latestStep(b).date.localeCompare(latestStep(a).date));
+
+/** Every policy history in one place, the most recently changed first. */
+export function PolicyStoryIndex() {
+  const [open, setOpen] = useState(false);
+  const [file, setFile] = useState<PolicyFile | null>(null);
+  const show = () => { setFile(null); setOpen(true); };
+
+  return (
+    <>
+      <Button icon={History} className="max-md:px-2 max-md:text-ui max-md:[&>svg]:hidden" aria-haspopup="dialog" onClick={show}>Policy stories</Button>
+      <Dialog
+        isOpen={open}
+        onClose={() => setOpen(false)}
+        title={file ? file.name : 'Policy stories'}
+        description={file ? 'The story so far' : `The story so far on ${POLICY_FILES.length} policies: what happened, in order, with a source for each step.`}
+        size="lg"
+        scrollKey={file?.id ?? 'all'}
+      >
+        {file ? (
+          <>
+            <Button size="sm" variant="quiet" icon={ArrowLeft} className="-ml-3 mb-3" onClick={() => setFile(null)}>All policies</Button>
+            <PolicyStory file={file} titled={false} />
+          </>
+        ) : (
+          <ul className="story-index">
+            {BY_LATEST.map((entry) => (
+              <li key={entry.id}>
+                <button type="button" onClick={() => setFile(entry)}>
+                  <span>
+                    <strong>{entry.name}</strong>
+                    <span>{formatStepDate(latestStep(entry).date)}: {latestStep(entry).text}</span>
+                  </span>
+                  <ChevronRight size={16} aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </Dialog>
     </>
   );

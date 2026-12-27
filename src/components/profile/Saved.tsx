@@ -1,9 +1,19 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, Bookmark, ChevronDown, CircleAlert, Quote, Search, Trash2 } from 'lucide-react';
+import { BookOpen, Bookmark, ChevronDown, CircleAlert, Printer, Quote, Search, Trash2 } from 'lucide-react';
 import type { SavedInsight } from '../../types';
 import type { Passage } from '../../types/humanities';
+import type { CurrentAffairsItem } from '../CurrentAffairs';
+import { articleIssuerLabel } from '../../lib/article-classification';
 import { ConceptInsightRenderer, EmptyState } from '../shared';
-import { IconButton, Notice, Segmented, Skeleton, fieldClass } from '../ui';
+import { Button, IconButton, Notice, Segmented, Skeleton, fieldClass } from '../ui';
+import {
+  PrintSheet,
+  formatFilenameDate,
+  formatPrintDate,
+  formatPrintFilename,
+  usePrintSheet,
+} from '../print';
+import { BriefPrintContent } from '../print/BriefPrintContent';
 import { longDate } from './format';
 import type { Loaded, SavedArticle } from './useProfileData';
 
@@ -38,6 +48,7 @@ export function Saved({ notes, articles, onRemoveNote, onRemoveArticle, onOpenAr
   const [removing, setRemoving] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [passages, setPassages] = useState<Loaded<SavedPassage[]>>(null);
+  const { isPrinting, triggerPrint } = usePrintSheet();
 
   // The passages live with the thinkers' texts, which are too large to load with the profile.
   useEffect(() => {
@@ -60,6 +71,19 @@ export function Saved({ notes, articles, onRemoveNote, onRemoveArticle, onOpenAr
   const wanted = query.trim().toLowerCase();
   const matches = (...texts: Array<string | undefined>) => !wanted || texts.some((text) => text?.toLowerCase().includes(wanted));
   const list = { notes, articles, passages }[shelf];
+  const filteredArticles = Array.isArray(articles)
+    ? articles.filter(({ current_affairs: story }) => matches(story.headline, story.ministry, story.source))
+    : [];
+
+  const handleExportSavedStories = () => {
+    if (filteredArticles.length === 0) return;
+    const filename = formatPrintFilename([
+      'Tark Saved Stories',
+      query.trim() ? `Filter ${query.trim()}` : null,
+      formatFilenameDate(new Date()),
+    ]);
+    triggerPrint(filename);
+  };
 
   const rows = !Array.isArray(list) ? [] : shelf === 'notes'
     ? (notes as SavedInsight[]).filter((note) => matches(note.question_text, note.insight_text)).map((note) => {
@@ -81,7 +105,7 @@ export function Saved({ notes, articles, onRemoveNote, onRemoveArticle, onOpenAr
         );
       })
     : shelf === 'articles'
-      ? (articles as SavedArticle[]).filter(({ current_affairs: story }) => matches(story.headline, story.ministry, story.source)).map((saved) => (
+      ? filteredArticles.map((saved) => (
           <li key={saved.id} className="flex items-start gap-1 py-2">
             <button type="button" onClick={() => onOpenArticle(saved.current_affairs.id)} className="group min-w-0 flex-1 cursor-pointer rounded-md py-1.5 text-left">
               <span className="block text-base font-medium leading-snug text-ink group-hover:text-gold">{saved.current_affairs.headline}</span>
@@ -122,13 +146,26 @@ export function Saved({ notes, articles, onRemoveNote, onRemoveArticle, onOpenAr
           }}
           items={[{ id: 'notes', label: 'Notes', count: countOf(notes) }, { id: 'articles', label: 'Stories', count: countOf(articles) }, { id: 'passages', label: 'Passages', count: countOf(passages) }]}
         />
-        {(countOf(list) ?? 0) > 5 && (
-          <label className="relative block sm:w-64">
-            <span className="sr-only">Search what you saved</span>
-            <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" />
-            <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search" className={`${fieldClass} pl-9`} />
-          </label>
-        )}
+        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+          {(countOf(list) ?? 0) > 5 && (
+            <label className="relative block flex-1 sm:w-64 sm:flex-none">
+              <span className="sr-only">Search what you saved</span>
+              <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" />
+              <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search" className={`${fieldClass} pl-9`} />
+            </label>
+          )}
+          {shelf === 'articles' && filteredArticles.length > 0 && (
+            <Button
+              size="sm"
+              variant="secondary"
+              icon={Printer}
+              onClick={handleExportSavedStories}
+              title="Print these saved stories or save them as a PDF"
+            >
+              Export PDF
+            </Button>
+          )}
+        </div>
       </div>
       {failed && <Notice tone="bad" icon={CircleAlert} role="alert" className="mt-4">That was not removed. Please try again.</Notice>}
       <div className="mt-5" key={shelf}>
@@ -144,6 +181,40 @@ export function Saved({ notes, articles, onRemoveNote, onRemoveArticle, onOpenAr
           <ul className="page-enter divide-y divide-line border-y border-line">{rows}</ul>
         )}
       </div>
+      <PrintSheet
+        active={isPrinting}
+        kind="Saved stories"
+        title="Saved stories"
+        subtitle={`${filteredArticles.length} saved ${filteredArticles.length === 1 ? 'story' : 'stories'}${query.trim() ? ` matching “${query.trim()}”` : ''}`}
+        meta={[`Compiled ${formatPrintDate(new Date())}`]}
+      >
+        {filteredArticles.map((saved, index) => {
+          const story = saved.current_affairs;
+          const briefItem: CurrentAffairsItem = {
+            ...story,
+            summary: story.summary ?? { bullets: [] },
+          };
+          const issuer = articleIssuerLabel(briefItem);
+          return (
+            <article key={saved.id} className="tark-print-story tark-print-story--page-break">
+              <header className="tark-print-story-header">
+                <div className="tark-print-story-kicker">
+                  {[
+                    `Story ${index + 1} of ${filteredArticles.length}`,
+                    story.source,
+                    issuer,
+                    formatPrintDate(story.created_at),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </div>
+                <h2 className="tark-print-story-title">{story.headline}</h2>
+              </header>
+              <BriefPrintContent item={briefItem} />
+            </article>
+          );
+        })}
+      </PrintSheet>
     </div>
   );
 }

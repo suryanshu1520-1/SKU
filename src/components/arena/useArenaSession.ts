@@ -1,113 +1,58 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { fetchWithAuth } from '../../lib/api';
 import { supabase } from '../../lib/supabase';
 import staticQuestionsData from '../../data/static-subject-questions.json';
 import { formatInsightToText } from '../shared';
-import type { Question, CandidatePreferences, ArenaLaunchConfig } from '../../types';
+import { recordArticleQuizCompletion, recordEditionQuizCompletion } from '../../lib/quiz-progress';
+import {
+  ACTIVE_SESSION_KEY,
+  ExplanationRequestError,
+  RESULTS_STORAGE_KEY,
+  SESSION_STORAGE_KEY,
+  clearSessionCache,
+  computeLocalArenaStats,
+  createAttemptId,
+  describeSubmitFailure,
+  isSignedInId,
+  loadActiveSessionMeta,
+  loadCachedResults,
+  loadSessionFromCache,
+  requestQuestionExplanation,
+  saveActiveSessionMeta,
+  saveSessionToCache,
+  shouldFetchExplanation,
+  submitArenaQuiz,
+  type CachedResults,
+  type CachedSession,
+  type PacingMode,
+  type SessionSource,
+  type SubmissionError,
+} from './arenaRecovery';
+import type { Question, CandidatePreferences, ArenaLaunchConfig, ArenaReviewMeta, PracticeDifficulty, PracticeSource } from '../../types';
 
-export const SESSION_STORAGE_KEY = 'tark_arena_session';
-export const ACTIVE_SESSION_KEY = 'tark_active_session';
-export const RESULTS_STORAGE_KEY = 'tark_arena_results';
+export {
+  ACTIVE_SESSION_KEY,
+  RESULTS_STORAGE_KEY,
+  SESSION_STORAGE_KEY,
+  clearSessionCache,
+  loadActiveSessionMeta,
+  loadCachedResults,
+  loadSessionFromCache,
+  saveActiveSessionMeta,
+  saveSessionToCache,
+} from './arenaRecovery';
+export type { ActiveSessionMeta, CachedResults, CachedSession, PacingMode } from './arenaRecovery';
 
-export interface CachedSession {
-  questions: Question[];
-  currentQuestionIndex: number;
-  userAnswers: Record<string, string>;
-  timeouts: Record<string, boolean>;
-  timeLeftMap: Record<string, number>;
-  timeSpentMap: Record<string, number>;
-  quizSubmitted: boolean;
-  explanationCache: Record<string, string>;
-  revealedAnswers?: Record<string, string>;
-  loadingExplanationMap: Record<string, boolean>;
-  savedInsightIds: string[];
-  userId: string;
-  isRanked: boolean;
-  pendingAnswersMap: Record<string, string>;
-  lockedMap: Record<string, boolean>;
-  markedForReviewMap?: Record<string, boolean>;
-  eliminatedOptionsMap?: Record<string, string[]>;
+export interface PyqSessionRequest {
+  mode: 'drill' | 'paper';
+  subject?: string;
+  year?: number | string;
+  era?: string;
+  cognitiveType?: string;
+  q?: string;
+  count?: number;
   pacingMode?: PacingMode;
-}
-
-export type PacingMode = 'standard' | 'blitz' | 'untimed';
-
-export interface ActiveSessionMeta {
-  currentQuestionIndex: number;
-  isRanked: boolean;
-  mode: 'vanguard' | 'training';
-}
-
-export interface CachedResults {
-  status: 'reviewing';
-  resultsData: {
-    correct: number;
-    incorrect: number;
-    unattempted: number;
-    totalTimeSeconds: number;
-    subjectStats: Record<string, { correct: number; total: number; missedQuestions?: string[] }>;
-    isRanked?: boolean;
-    contextTag?: string;
-  };
-  percentile: number;
-}
-
-export function saveSessionToCache(data: Partial<CachedSession>) {
-  try {
-    const existing = loadSessionFromCache() || {};
-    const merged = { ...existing, ...data };
-    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(merged));
-  } catch (e) {
-    console.warn("Failed to save arena session cache:", e);
-  }
-}
-
-export function loadSessionFromCache(): CachedSession | null {
-  try {
-    const raw = localStorage.getItem(SESSION_STORAGE_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw) as CachedSession;
-  } catch (e) {
-    console.warn("Failed to load arena session cache:", e);
-    return null;
-  }
-}
-
-export function clearSessionCache() {
-  try {
-    localStorage.removeItem(SESSION_STORAGE_KEY);
-    localStorage.removeItem(ACTIVE_SESSION_KEY);
-  } catch (e) {
-    console.warn("Failed to clear arena session cache:", e);
-  }
-}
-
-export function saveActiveSessionMeta(meta: ActiveSessionMeta) {
-  try {
-    localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(meta));
-  } catch (e) {
-    console.warn("Failed to save active session meta:", e);
-  }
-}
-
-export function loadActiveSessionMeta(): ActiveSessionMeta | null {
-  try {
-    const raw = localStorage.getItem(ACTIVE_SESSION_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw) as ActiveSessionMeta;
-  } catch {
-    return null;
-  }
-}
-
-export function loadCachedResults(): CachedResults | null {
-  try {
-    const raw = localStorage.getItem(RESULTS_STORAGE_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw) as CachedResults;
-  } catch {
-    return null;
-  }
+  title?: string;
 }
 
 interface UseArenaSessionProps {
@@ -120,8 +65,11 @@ interface UseArenaSessionProps {
       subjectStats: Record<string, { correct: number; total: number; missedQuestions?: string[] }>;
       isRanked?: boolean;
       contextTag?: string;
+      isUnsaved?: boolean;
+      uncheckedCount?: number;
     },
-    percentile: number
+    percentile: number,
+    reviewMeta?: ArenaReviewMeta
   ) => void;
   userId: string;
   targetPillar?: { id: string; title: string } | null;
@@ -165,6 +113,17 @@ export function useArenaSession({
   const [timeSpentMap, setTimeSpentMap] = useState<Record<string, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
 
+  // Submitting: one attempt id per test, one request in flight, and answers kept until the server has them.
+  const [clientAttemptId, setClientAttemptId] = useState(createAttemptId);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<SubmissionError | null>(null);
+  const [pendingSubmit, setPendingSubmit] = useState(false);
+  const [pendingSubmitReady, setPendingSubmitReady] = useState(false);
+  const [isOffline, setIsOffline] = useState(() => typeof navigator !== 'undefined' && navigator.onLine === false);
+  const submitInFlightRef = useRef(false);
+  const submitWhenOnlineRef = useRef(false);
+  const explanationInFlightRef = useRef(new Set<string>());
+
   // Two-Step Lock State
   const [pendingAnswersMap, setPendingAnswersMap] = useState<Record<string, string>>({});
   const [lockedMap, setLockedMap] = useState<Record<string, boolean>>({});
@@ -175,6 +134,12 @@ export function useArenaSession({
   const [explanationCache, setExplanationCache] = useState<Record<string, any>>({});
   const [revealedAnswers, setRevealedAnswers] = useState<Record<string, string>>({});
   const [loadingExplanationMap, setLoadingExplanationMap] = useState<Record<string, boolean>>({});
+  const [explanationErrorMap, setExplanationErrorMap] = useState<Record<string, string>>({});
+  const [explanationAuthRequiredMap, setExplanationAuthRequiredMap] = useState<Record<string, boolean>>({});
+
+  // Brief/edition drills stay isolated from cached ranked `vanguard` drills in localStorage
+  const isBriefDrill = Boolean(arenaConfig?.articleRef || arenaConfig?.editionDate);
+  const autoStartedLaunchRef = useRef<string | null>(null);
 
   // Bookmark states
   const [savedInsightIds, setSavedInsightIds] = useState<Set<string>>(new Set());
@@ -187,6 +152,43 @@ export function useArenaSession({
   const [selectedSubjects, setSelectedSubjects] = useState<Set<string>>(new Set());
   const [trainingLength, setTrainingLength] = useState<number>(() => candidatePreferences?.dailyMcqTarget || 25);
   const [loadingSubjects, setLoadingSubjects] = useState(false);
+  const [practiceSource, setPracticeSource] = useState<PracticeSource>('all');
+  const [yearFrom, setYearFrom] = useState<number | null>(null);
+  const [yearTo, setYearTo] = useState<number | null>(null);
+  const [difficulty, setDifficulty] = useState<PracticeDifficulty>('all');
+
+  // Past papers and drills. A timed paper has one clock instead of one for each question.
+  const [paperTimeLeft, setPaperTimeLeft] = useState<number | null>(null);
+  const [paperTotalSeconds, setPaperTotalSeconds] = useState<number | null>(null);
+  const [sessionTitle, setSessionTitle] = useState<string | null>(null);
+  const [sessionSource, setSessionSource] = useState<SessionSource>('default');
+
+  // The countdown stops while the browser is offline and carries on when it is back.
+  useEffect(() => {
+    const goOnline = () => setIsOffline(false);
+    const goOffline = () => setIsOffline(true);
+    window.addEventListener('online', goOnline);
+    window.addEventListener('offline', goOffline);
+    return () => {
+      window.removeEventListener('online', goOnline);
+      window.removeEventListener('offline', goOffline);
+    };
+  }, []);
+
+  /** Clears everything about the last submission and gives the next test its own attempt id. */
+  const beginAttempt = () => {
+    setClientAttemptId(createAttemptId());
+    setSubmitError(null);
+    setPendingSubmit(false);
+    setPendingSubmitReady(false);
+    submitWhenOnlineRef.current = false;
+    setExplanationErrorMap({});
+    setExplanationAuthRequiredMap({});
+    setPaperTimeLeft(null);
+    setPaperTotalSeconds(null);
+    setSessionTitle(null);
+    setSessionSource('default');
+  };
 
   // Fetch user limits on mount if in intro
   useEffect(() => {
@@ -202,6 +204,40 @@ export function useArenaSession({
     }
   }, [arenaPhase, userId]);
 
+  const restoreSession = (cached: CachedSession) => {
+    setQuestions(cached.questions);
+    setCurrentQuestionIndex(cached.currentQuestionIndex);
+    setUserAnswers(cached.userAnswers);
+    setTimeouts(cached.timeouts);
+    setTimeLeftMap(cached.timeLeftMap);
+    setTimeSpentMap(cached.timeSpentMap);
+    setQuizSubmitted(cached.quizSubmitted);
+    setExplanationCache(cached.explanationCache || {});
+    if (cached.revealedAnswers) setRevealedAnswers(cached.revealedAnswers);
+    setLoadingExplanationMap({});
+    setExplanationErrorMap({});
+    setExplanationAuthRequiredMap({});
+    setClientAttemptId(cached.clientAttemptId || createAttemptId());
+    setSubmitError(null);
+    setPendingSubmit(Boolean(cached.pendingSubmit));
+    setPendingSubmitReady(Boolean(cached.pendingSubmit));
+    setSavedInsightIds(new Set(cached.savedInsightIds || []));
+    setIsRanked(cached.isRanked);
+    if (cached.pendingAnswersMap) setPendingAnswersMap(cached.pendingAnswersMap);
+    if (cached.lockedMap) setLockedMap(cached.lockedMap);
+    if (cached.markedForReviewMap) setMarkedForReviewMap(cached.markedForReviewMap);
+    if (cached.eliminatedOptionsMap) setEliminatedOptionsMap(cached.eliminatedOptionsMap);
+    if (cached.pacingMode) setPacingMode(cached.pacingMode);
+    setPaperTimeLeft(cached.paperTimeLeft ?? null);
+    setPaperTotalSeconds(cached.paperTotalSeconds ?? null);
+    setSessionTitle(cached.sessionTitle ?? null);
+    setSessionSource(cached.sessionSource ?? 'default');
+    setErrorMsg('');
+    setIsLoading(false);
+    setArenaPhase('quiz');
+    setCachedSessionAvailable(null);
+  };
+
   // Check for cached results or active session on mount
   useEffect(() => {
     const cached = loadCachedResults();
@@ -214,8 +250,12 @@ export function useArenaSession({
           totalTimeSeconds: cached.resultsData.totalTimeSeconds,
           subjectStats: cached.resultsData.subjectStats,
           isRanked: cached.resultsData.isRanked,
+          contextTag: cached.resultsData.contextTag,
+          isUnsaved: cached.resultsData.isUnsaved,
+          uncheckedCount: cached.resultsData.uncheckedCount,
         },
-        cached.percentile
+        cached.percentile,
+        { sessionId: cached.sessionId, sessionKind: cached.sessionKind, reviewItems: cached.reviewItems }
       );
       return;
     }
@@ -223,41 +263,29 @@ export function useArenaSession({
     const activeMeta = loadActiveSessionMeta();
     if (activeMeta) {
       const fullCached = loadSessionFromCache();
-      if (fullCached && fullCached.userId === userId && fullCached.questions.length > 0 && !fullCached.quizSubmitted) {
-        if (arenaConfig?.autoStart || (targetPillar && targetPillar.id)) {
-          clearSessionCache();
+      // Answers given before signing in belong to whoever signs in on this device next.
+      const theirs = fullCached && (fullCached.userId === userId || !isSignedInId(fullCached.userId));
+      if (fullCached && theirs && fullCached.questions.length > 0 && !fullCached.quizSubmitted) {
+        if (isBriefDrill) {
+          // Never clobber an in-progress ranked vanguard drill when launching a brief/edition drill
           setCachedSessionAvailable(null);
+        } else if (arenaConfig?.autoStart || (targetPillar && targetPillar.id)) {
+          if (activeMeta.mode !== 'vanguard' && !fullCached.isRanked) {
+            clearSessionCache();
+          }
+          setCachedSessionAvailable(null);
+        } else if (fullCached.pendingSubmit && isSignedInId(userId)) {
+          restoreSession(fullCached);
         } else {
           setCachedSessionAvailable(fullCached);
         }
         return;
       }
     }
-  }, [userId, onComplete, arenaConfig?.autoStart, targetPillar]);
+  }, [userId, onComplete, arenaConfig?.autoStart, targetPillar, isBriefDrill]);
 
   const handleResumeSavedSession = () => {
-    if (!cachedSessionAvailable) return;
-    setQuestions(cachedSessionAvailable.questions);
-    setCurrentQuestionIndex(cachedSessionAvailable.currentQuestionIndex);
-    setUserAnswers(cachedSessionAvailable.userAnswers);
-    setTimeouts(cachedSessionAvailable.timeouts);
-    setTimeLeftMap(cachedSessionAvailable.timeLeftMap);
-    setTimeSpentMap(cachedSessionAvailable.timeSpentMap);
-    setQuizSubmitted(cachedSessionAvailable.quizSubmitted);
-    setExplanationCache(cachedSessionAvailable.explanationCache || {});
-    if (cachedSessionAvailable.revealedAnswers) setRevealedAnswers(cachedSessionAvailable.revealedAnswers);
-    setLoadingExplanationMap(cachedSessionAvailable.loadingExplanationMap || {});
-    setSavedInsightIds(new Set(cachedSessionAvailable.savedInsightIds || []));
-    setIsRanked(cachedSessionAvailable.isRanked);
-    if (cachedSessionAvailable.pendingAnswersMap) setPendingAnswersMap(cachedSessionAvailable.pendingAnswersMap);
-    if (cachedSessionAvailable.lockedMap) setLockedMap(cachedSessionAvailable.lockedMap);
-    if (cachedSessionAvailable.markedForReviewMap) setMarkedForReviewMap(cachedSessionAvailable.markedForReviewMap);
-    if (cachedSessionAvailable.eliminatedOptionsMap) setEliminatedOptionsMap(cachedSessionAvailable.eliminatedOptionsMap);
-    if (cachedSessionAvailable.pacingMode) setPacingMode(cachedSessionAvailable.pacingMode);
-    setErrorMsg('');
-    setIsLoading(false);
-    setArenaPhase('quiz');
-    setCachedSessionAvailable(null);
+    if (cachedSessionAvailable) restoreSession(cachedSessionAvailable);
   };
 
   const handleDiscardSavedSession = () => {
@@ -273,6 +301,7 @@ export function useArenaSession({
   /** 25 mixed questions that count towards the leaderboard. */
   const startTimedDrill = () => {
     clearSessionCache();
+    beginAttempt();
     setCachedSessionAvailable(null);
     setErrorMsg('');
     setIsRanked(true);
@@ -280,8 +309,71 @@ export function useArenaSession({
     setArenaPhase('quiz');
   };
 
-  const handleStartTargetedDrill = async () => {
+  /** Past UPSC questions: a filtered drill, or one year's paper from start to finish. */
+  const startPyqSession = async (request: PyqSessionRequest) => {
     clearSessionCache();
+    beginAttempt();
+    setCachedSessionAvailable(null);
+    setErrorMsg('');
+    setIsRanked(false);
+    const pace = request.pacingMode ?? pacingMode;
+    setPacingMode(pace);
+    setArenaPhase('quiz');
+    setIsLoading(true);
+
+    try {
+      const response = await fetchWithAuth('/api/pyq-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode: request.mode,
+          subject: request.subject || 'All',
+          year: request.year,
+          era: request.era,
+          cognitiveType: request.cognitiveType || 'All',
+          q: request.q,
+          count: request.count,
+        }),
+      });
+      if (!response.ok) throw new Error(`Server returned status code ${response.status}`);
+      const data = await response.json();
+      if (data.error) throw new Error(data.error);
+
+      const questionsList: Question[] = data.questions || [];
+      if (questionsList.length === 0) {
+        setErrorMsg('No past questions match these choices. Try a wider range of years or another question type.');
+        setArenaPhase('intro');
+        return;
+      }
+
+      const isPaper = request.mode === 'paper';
+      const clock = isPaper && pace !== 'untimed' && typeof data.timeLimitSeconds === 'number' ? data.timeLimitSeconds : null;
+      setQuestions(questionsList);
+      setCurrentQuestionIndex(0);
+      setSessionTitle(request.title || (isPaper ? `Prelims ${request.year} paper` : 'Past questions'));
+      setSessionSource(isPaper ? 'pyq_paper' : 'pyq_drill');
+      setPaperTimeLeft(clock);
+      setPaperTotalSeconds(clock);
+      saveActiveSessionMeta({ currentQuestionIndex: 0, isRanked: false, mode: 'training' });
+    } catch (error: any) {
+      setErrorMsg(`We couldn't load these past questions. ${error.message || 'Check your connection and try again.'}`);
+      setArenaPhase('intro');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleStartTargetedDrill = async () => {
+    if (arenaConfig?.pyqFilters) {
+      const { sessionType, ...filters } = arenaConfig.pyqFilters;
+      await startPyqSession({ ...filters, mode: sessionType ?? 'drill', count: arenaConfig.questionCount, title: arenaConfig.title });
+      return;
+    }
+
+    if (!isBriefDrill) {
+      clearSessionCache();
+    }
+    beginAttempt();
     setCachedSessionAvailable(null);
     const drillIsRanked = arenaConfig?.isRanked ?? false;
     setIsRanked(drillIsRanked);
@@ -294,14 +386,41 @@ export function useArenaSession({
       const targetTitle = arenaConfig?.title || targetPillar?.title || targetId;
       const targetCount = arenaConfig?.questionCount || 10;
 
-      const queryParams = new URLSearchParams();
-      if (userId) queryParams.append('userId', userId);
-      queryParams.append('examTrack', examTrack);
-      if (targetId) queryParams.append('pillar', targetId);
-      if (targetTitle) queryParams.append('subject', targetTitle);
-      queryParams.append('count', targetCount.toString());
+      let url = '';
+      if (arenaConfig?.articleRef || arenaConfig?.editionDate) {
+        const queryParams = new URLSearchParams();
+        queryParams.append('examTrack', examTrack);
+        queryParams.append('count', targetCount.toString());
 
-      const url = `/api/questions?${queryParams.toString()}`;
+        if (arenaConfig.editionDate) {
+          queryParams.append('edition_date', arenaConfig.editionDate);
+          queryParams.append('mode', 'edition');
+        } else if (arenaConfig.articleRef) {
+          const ref = arenaConfig.articleRef;
+          const resolvedNodeId = ref.nodeId || targetId || 'CURRENT_AFFAIRS';
+          queryParams.append('nodeId', resolvedNodeId);
+          if (ref.topicLabel || targetTitle) {
+            queryParams.append('subject', ref.topicLabel || targetTitle);
+          }
+          if (ref.hasQuiz) {
+            queryParams.append('mode', 'article_first');
+            if (ref.affairUrl) queryParams.append('affair_url', ref.affairUrl);
+            if (ref.headline) queryParams.append('headline', ref.headline);
+          } else {
+            queryParams.append('mode', 'topic');
+          }
+        }
+        url = `/api/current-affairs-quiz?${queryParams.toString()}`;
+      } else {
+        const queryParams = new URLSearchParams();
+        if (userId) queryParams.append('userId', userId);
+        queryParams.append('examTrack', examTrack);
+        if (targetId) queryParams.append('pillar', targetId);
+        if (targetTitle) queryParams.append('subject', targetTitle);
+        queryParams.append('count', targetCount.toString());
+        url = `/api/questions?${queryParams.toString()}`;
+      }
+
       const response = await fetchWithAuth(url);
       if (!response.ok) throw new Error(`Server returned status code ${response.status}`);
       const data = await response.json();
@@ -314,11 +433,14 @@ export function useArenaSession({
       }
 
       setQuestions(questionsList);
-      saveActiveSessionMeta({
-        currentQuestionIndex: 0,
-        isRanked: drillIsRanked,
-        mode: drillIsRanked ? 'vanguard' : 'training',
-      });
+      setCurrentQuestionIndex(0);
+      if (!isBriefDrill) {
+        saveActiveSessionMeta({
+          currentQuestionIndex: 0,
+          isRanked: drillIsRanked,
+          mode: drillIsRanked ? 'vanguard' : 'training',
+        });
+      }
     } catch (error: any) {
       setErrorMsg(`We couldn't load this drill. ${error.message || 'Check your connection and try again.'}`);
       setArenaPhase('intro');
@@ -326,6 +448,16 @@ export function useArenaSession({
       setIsLoading(false);
     }
   };
+
+  // Drills opened from a brief or from the Observatory go straight to question 1
+  useEffect(() => {
+    if (!arenaConfig?.autoStart || !(arenaConfig.articleRef || arenaConfig.pyqFilters)) return;
+    if (arenaPhase !== 'intro') return;
+    const launchKey = arenaConfig.pyqFilters ? JSON.stringify(arenaConfig.pyqFilters) : `${arenaConfig.articleRef?.affairUrl || ''}|${arenaConfig.articleRef?.headline || ''}|${arenaConfig.articleRef?.nodeId || ''}|${arenaConfig.articleRef?.hasQuiz ? '1' : '0'}`;
+    if (autoStartedLaunchRef.current === launchKey) return;
+    autoStartedLaunchRef.current = launchKey;
+    void handleStartTargetedDrill();
+  }, [arenaConfig, arenaPhase]);
 
   /** Fills the subject list and picks the candidate's focus areas, once. */
   const loadSubjects = async () => {
@@ -396,6 +528,7 @@ export function useArenaSession({
     if (selectedSubjects.size === 0) return;
 
     clearSessionCache();
+    beginAttempt();
     setCachedSessionAvailable(null);
     setErrorMsg('');
     setIsRanked(false);
@@ -411,6 +544,10 @@ export function useArenaSession({
           count: trainingLength,
           userId,
           examTrack,
+          source: practiceSource,
+          yearFrom,
+          yearTo,
+          difficulty,
         }),
       });
 
@@ -419,7 +556,9 @@ export function useArenaSession({
       const data = await response.json();
       const questionsList = data.questions || [];
 
-      if (data.isBackfilled) {
+      if (data.shortPool && questionsList.length > 0) {
+        setToastMsg(`Only ${questionsList.length} new ${questionsList.length === 1 ? 'question fits' : 'questions fit'} these choices.`);
+      } else if (data.isBackfilled) {
         if (!localStorage.getItem('tark_backfill_seen')) {
           localStorage.setItem('tark_backfill_seen', 'true');
           setToastMsg('Your subjects ran short, so we added a few from nearby topics.');
@@ -427,7 +566,11 @@ export function useArenaSession({
       }
 
       if (questionsList.length === 0) {
-        setErrorMsg('No questions found for the selected subjects.');
+        setErrorMsg(
+          practiceSource !== 'all' || yearFrom !== null || yearTo !== null || difficulty !== 'all'
+            ? 'No new questions fit these choices. Try more years, another difficulty or more subjects.'
+            : 'No questions found for the selected subjects.'
+        );
         setIsLoading(false);
         setArenaPhase('intro');
         return;
@@ -530,10 +673,12 @@ export function useArenaSession({
     fetchQuestions();
   }, [arenaPhase, userId, isRanked, questions.length]);
 
-  // Persist session to cache
+  // Persist session to cache (skip for brief/edition drills so ranked vanguard sessions are never overwritten)
   useEffect(() => {
+    if (isBriefDrill) return;
     if (arenaPhase !== 'quiz') return;
     if (questions.length === 0) return;
+    if (quizSubmitted) return;
     saveSessionToCache({
       questions,
       currentQuestionIndex,
@@ -553,6 +698,12 @@ export function useArenaSession({
       markedForReviewMap,
       eliminatedOptionsMap,
       pacingMode,
+      clientAttemptId,
+      pendingSubmit,
+      paperTimeLeft,
+      paperTotalSeconds,
+      sessionTitle,
+      sessionSource,
     });
     saveActiveSessionMeta({
       currentQuestionIndex,
@@ -579,6 +730,12 @@ export function useArenaSession({
     markedForReviewMap,
     eliminatedOptionsMap,
     pacingMode,
+    clientAttemptId,
+    pendingSubmit,
+    paperTimeLeft,
+    paperTotalSeconds,
+    sessionTitle,
+    sessionSource,
   ]);
 
   useEffect(() => {
@@ -601,9 +758,23 @@ export function useArenaSession({
   const defaultTimeForQuestion =
     pacingMode === 'blitz' ? 20 : pacingMode === 'standard' ? (arenaConfig?.timePerQuestionSeconds || 60) : 999999;
 
-  // Timer interval loop
+  // Timer interval loop. It stops while offline, while sending, and while a failed submission is on screen.
+  const timerPaused = isOffline || isSubmitting || pendingSubmit;
   useEffect(() => {
-    if (arenaPhase !== 'quiz' || isLoading || errorMsg || questions.length === 0 || !currentQuestionId || quizSubmitted) return;
+    if (arenaPhase !== 'quiz' || isLoading || errorMsg || questions.length === 0 || !currentQuestionId || quizSubmitted || timerPaused) return;
+
+    // One clock for a whole past paper. It keeps running while an answer is being read, as it would in the hall.
+    if (paperTimeLeft !== null) {
+      if (paperTimeLeft <= 0) {
+        void finishArena();
+        return;
+      }
+      const clock = setInterval(() => {
+        setPaperTimeLeft((prev) => (prev === null ? null : Math.max(0, prev - 1)));
+        setTimeSpentMap((prev) => ({ ...prev, [currentQuestionId]: (prev[currentQuestionId] || 0) + 1 }));
+      }, 1000);
+      return () => clearInterval(clock);
+    }
 
     const isCurrentlyLocked = !!lockedMap[currentQuestionId];
     if (isCurrentlyLocked) return;
@@ -638,55 +809,73 @@ export function useArenaSession({
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [arenaPhase, currentQuestionId, timeLeftMap, lockedMap, isLoading, errorMsg, questions, quizSubmitted, pacingMode, defaultTimeForQuestion]);
+  }, [arenaPhase, currentQuestionId, timeLeftMap, lockedMap, isLoading, errorMsg, questions, quizSubmitted, timerPaused, paperTimeLeft, pacingMode, defaultTimeForQuestion]);
 
-  // AI Conceptual Insights loop
+  const loadExplanation = async (question: Question) => {
+    const id = question.id;
+    if (explanationInFlightRef.current.has(id)) return;
+    explanationInFlightRef.current.add(id);
+    setLoadingExplanationMap((prev) => ({ ...prev, [id]: true }));
+    setExplanationErrorMap((prev) => {
+      if (!(id in prev)) return prev;
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+
+    try {
+      const result = await requestQuestionExplanation(fetchWithAuth, { question: question.question_text, questionId: id, userId });
+      if (result.correctOption) setRevealedAnswers((prev) => ({ ...prev, [id]: result.correctOption! }));
+      setExplanationCache((prev) => ({ ...prev, [id]: result.explanation }));
+      setQuestions((prevQ) => prevQ.map((q) => (q.id === id ? { ...q, ai_insights: result.explanation, is_generated: q.is_generated ?? true } : q)));
+    } catch (err) {
+      if (err instanceof ExplanationRequestError) {
+        if (err.correctOption) setRevealedAnswers((prev) => ({ ...prev, [id]: err.correctOption! }));
+        if (err.status === 401) {
+          setExplanationAuthRequiredMap((prev) => ({ ...prev, [id]: true }));
+          return;
+        }
+      }
+      console.error('Insight fetch failure:', err);
+      const message = err instanceof ExplanationRequestError ? err.message : 'Check your connection and try again.';
+      setExplanationErrorMap((prev) => ({ ...prev, [id]: message }));
+    } finally {
+      explanationInFlightRef.current.delete(id);
+      setLoadingExplanationMap((prev) => ({ ...prev, [id]: false }));
+    }
+  };
+
+  const retryExplanation = (questionId?: string) => {
+    const target = questions.find((q) => q.id === (questionId || currentQuestionId));
+    if (target) void loadExplanation(target);
+  };
+
+  // Loads the marked answer and its explanation once a question is locked. A failure waits for Retry.
   useEffect(() => {
     if (arenaPhase !== 'quiz') return;
-    if (!currentQuestionId || quizSubmitted) return;
+    if (!currentQuestionId || !currentQuestion || quizSubmitted) return;
 
     const questionIsLocked = !!lockedMap[currentQuestionId] || !!timeouts[currentQuestionId];
+    const revealed = Boolean(revealedAnswers[currentQuestionId]);
 
-    if (questionIsLocked) {
-      if (currentQuestion?.ai_insights) {
-        const insights = currentQuestion.ai_insights;
-        // Hand back the same object when nothing changed, or this effect sets itself off again forever.
-        setExplanationCache((prev) => (prev[currentQuestionId] === insights ? prev : { ...prev, [currentQuestionId]: insights }));
-        return;
-      }
-
-      if (explanationCache[currentQuestionId] || loadingExplanationMap[currentQuestionId]) return;
-
-      setLoadingExplanationMap((prev) => ({ ...prev, [currentQuestionId]: true }));
-
-      fetchWithAuth('/api/explanation', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          question: currentQuestion.question_text,
-          questionId: currentQuestionId,
-          userId,
-        }),
-      })
-        .then((res) => res.json())
-        .then((data) => {
-          if (!data) return;
-          if (data.correct_option) {
-            setRevealedAnswers((prev) => ({ ...prev, [currentQuestionId]: data.correct_option }));
-          }
-          if (data.explanation) {
-            setExplanationCache((prev) => ({ ...prev, [currentQuestionId]: data.explanation }));
-            setQuestions((prevQ) =>
-              prevQ.map((q) => (q.id === currentQuestionId ? { ...q, ai_insights: data.explanation, is_generated: true } : q))
-            );
-          }
-        })
-        .catch((err) => console.error('Insight fetch failure:', err))
-        .finally(() => {
-          setLoadingExplanationMap((prev) => ({ ...prev, [currentQuestionId]: false }));
-        });
+    if (questionIsLocked && currentQuestion.ai_insights && revealed) {
+      const insights = currentQuestion.ai_insights;
+      // Hand back the same object when nothing changed, or this effect sets itself off again forever.
+      setExplanationCache((prev) => (prev[currentQuestionId] === insights ? prev : { ...prev, [currentQuestionId]: insights }));
+      return;
     }
-  }, [arenaPhase, currentQuestionId, lockedMap, timeouts, quizSubmitted, currentQuestion, explanationCache, loadingExplanationMap, userId]);
+
+    if (
+      shouldFetchExplanation({
+        questionIsLocked,
+        hasAiInsights: Boolean(currentQuestion.ai_insights) && revealed,
+        hasCachedExplanation: Boolean(explanationCache[currentQuestionId]) && revealed,
+        hasError: Boolean(explanationErrorMap[currentQuestionId] || explanationAuthRequiredMap[currentQuestionId]),
+      })
+    ) {
+      void loadExplanation(currentQuestion);
+    }
+  }, [arenaPhase, currentQuestionId, lockedMap, timeouts, quizSubmitted, currentQuestion, explanationCache, revealedAnswers, explanationErrorMap, explanationAuthRequiredMap, userId]);
 
   const handleSelect = (key: string) => {
     if (!currentQuestionId) return;
@@ -702,11 +891,13 @@ export function useArenaSession({
 
     setUserAnswers((prev) => ({ ...prev, [currentQuestionId]: pending }));
     setLockedMap((prev) => ({ ...prev, [currentQuestionId]: true }));
-    saveActiveSessionMeta({
-      currentQuestionIndex,
-      isRanked,
-      mode: isRanked ? 'vanguard' : 'training',
-    });
+    if (!isBriefDrill) {
+      saveActiveSessionMeta({
+        currentQuestionIndex,
+        isRanked,
+        mode: isRanked ? 'vanguard' : 'training',
+      });
+    }
   };
 
   const handleToggleStrike = (optionKey: string) => {
@@ -730,11 +921,13 @@ export function useArenaSession({
   const handlePrevious = () => {
     if (currentQuestionIndex <= 0) return;
     setCurrentQuestionIndex((prev) => prev - 1);
-    saveActiveSessionMeta({
-      currentQuestionIndex: currentQuestionIndex - 1,
-      isRanked,
-      mode: isRanked ? 'vanguard' : 'training',
-    });
+    if (!isBriefDrill) {
+      saveActiveSessionMeta({
+        currentQuestionIndex: currentQuestionIndex - 1,
+        isRanked,
+        mode: isRanked ? 'vanguard' : 'training',
+      });
+    }
   };
 
   const handleNext = () => {
@@ -747,11 +940,13 @@ export function useArenaSession({
 
     if (currentQuestionIndex < questions.length - 1) {
       setCurrentQuestionIndex((prev) => prev + 1);
-      saveActiveSessionMeta({
-        currentQuestionIndex: currentQuestionIndex + 1,
-        isRanked,
-        mode: isRanked ? 'vanguard' : 'training',
-      });
+      if (!isBriefDrill) {
+        saveActiveSessionMeta({
+          currentQuestionIndex: currentQuestionIndex + 1,
+          isRanked,
+          mode: isRanked ? 'vanguard' : 'training',
+        });
+      }
     } else {
       finishArena();
     }
@@ -769,23 +964,27 @@ export function useArenaSession({
   const handleSkip = () => {
     if (currentQuestionIndex < questions.length - 1) {
       setCurrentQuestionIndex((prev) => prev + 1);
-      saveActiveSessionMeta({
-        currentQuestionIndex: currentQuestionIndex + 1,
-        isRanked,
-        mode: isRanked ? 'vanguard' : 'training',
-      });
+      if (!isBriefDrill) {
+        saveActiveSessionMeta({
+          currentQuestionIndex: currentQuestionIndex + 1,
+          isRanked,
+          mode: isRanked ? 'vanguard' : 'training',
+        });
+      }
     }
   };
 
   const handleConfirmAbandon = () => {
     setShowAbandonModal(false);
-    clearSessionCache();
+    if (!isBriefDrill) {
+      clearSessionCache();
+      try {
+        localStorage.removeItem(SESSION_STORAGE_KEY);
+        localStorage.removeItem(ACTIVE_SESSION_KEY);
+        localStorage.removeItem(RESULTS_STORAGE_KEY);
+      } catch {}
+    }
     setCachedSessionAvailable(null);
-    try {
-      localStorage.removeItem(SESSION_STORAGE_KEY);
-      localStorage.removeItem(ACTIVE_SESSION_KEY);
-      localStorage.removeItem(RESULTS_STORAGE_KEY);
-    } catch {}
     setArenaPhase('intro');
     setQuestions([]);
     setCurrentQuestionIndex(0);
@@ -795,7 +994,9 @@ export function useArenaSession({
     setTimeSpentMap({});
     setQuizSubmitted(false);
     setExplanationCache({});
+    setRevealedAnswers({});
     setLoadingExplanationMap({});
+    beginAttempt();
     setSavedInsightIds(new Set());
     setPendingAnswersMap({});
     setLockedMap({});
@@ -819,11 +1020,12 @@ export function useArenaSession({
 
     try {
       if (isSaved) {
-        await fetchWithAuth('/api/bookmark', {
+        const res = await fetchWithAuth('/api/bookmark', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ userId, questionId: currentQuestionId, action: 'delete' }),
         });
+        if (!res.ok) throw new Error(`Bookmark delete failed (${res.status})`);
         setSavedInsightIds((prev) => {
           const next = new Set(prev);
           next.delete(qId);
@@ -831,7 +1033,7 @@ export function useArenaSession({
         });
         setToastMsg('Removed from your saved notes.');
       } else {
-        await fetchWithAuth('/api/bookmark', {
+        const res = await fetchWithAuth('/api/bookmark', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -842,145 +1044,173 @@ export function useArenaSession({
             action: 'save',
           }),
         });
+        if (!res.ok) throw new Error(`Bookmark save failed (${res.status})`);
         setSavedInsightIds((prev) => new Set(prev).add(qId));
         setToastMsg('Saved to your profile.');
       }
     } catch (err) {
       console.error('Bookmark toggle fail:', err);
+      setToastMsg(isSaved ? 'Could not remove bookmark. Please try again.' : 'Could not save note. Please try again.');
     } finally {
       setBookmarkToggling((prev) => ({ ...prev, [qId]: false }));
     }
   };
 
+  const resolvedContextTag =
+    sessionTitle || arenaConfig?.contextTag || arenaConfig?.title || (targetPillar ? `${targetPillar.title} Review` : undefined);
+
+  const localStats = () =>
+    computeLocalArenaStats({
+      questions,
+      currentQuestionId,
+      pendingAnswersMap,
+      userAnswers,
+      timeouts,
+      revealedAnswers,
+      timeSpentMap,
+      eliminatedOptionsMap,
+    });
+
   const finishArena = async () => {
-    setIsLoading(true);
-    setQuizSubmitted(true);
+    if (submitInFlightRef.current) return;
 
-    let correctCount = 0;
-    let incorrectCount = 0;
-    let unattemptedCount = 0;
-    let totalTime = 0;
-    const finalSubjectStats: Record<string, { correct: number; total: number; missedQuestions: string[] }> = {};
-
-    // An answer picked on the last question counts even if it was never checked.
-    const pendingHere = currentQuestionId ? pendingAnswersMap[currentQuestionId] : undefined;
-    const answers = currentQuestionId && pendingHere && !userAnswers[currentQuestionId] && !timeouts[currentQuestionId]
-      ? { ...userAnswers, [currentQuestionId]: pendingHere }
-      : userAnswers;
-
-    questions.forEach((q) => {
-      const selected = answers[q.id];
-      const revealedKey = revealedAnswers[q.id]?.trim();
-      const isCorrect = selected && revealedKey ? selected === revealedKey : false;
-      const subj = q.subject_category || 'CORE';
-
-      if (!finalSubjectStats[subj]) {
-        finalSubjectStats[subj] = { correct: 0, total: 0, missedQuestions: [] };
-      }
-      finalSubjectStats[subj].total += 1;
-
-      if (!selected) {
-        unattemptedCount += 1;
-        if (q.question_text) finalSubjectStats[subj].missedQuestions.push(q.question_text);
-      } else if (isCorrect) {
-        correctCount += 1;
-        finalSubjectStats[subj].correct += 1;
-      } else {
-        incorrectCount += 1;
-        if (q.question_text) finalSubjectStats[subj].missedQuestions.push(q.question_text);
-      }
-
-      totalTime += timeSpentMap[q.id] || 0;
-    });
-
-    const fiftyFiftyCalls: Record<string, boolean> = {};
-    Object.entries(eliminatedOptionsMap).forEach(([qId, list]) => {
-      if (list.length === 2) {
-        fiftyFiftyCalls[qId] = true;
-      }
-    });
-
-    try {
-      const response = await fetchWithAuth('/api/submit-quiz', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userId,
-          answers,
-          timeouts,
-          timeSpentMap,
-          questions: questions.map((q) => ({
-            id: q.id,
-            subject_category: q.subject_category,
-          })),
-          subjectStats: finalSubjectStats,
-          totalTimeSeconds: totalTime,
-          isRanked,
-          eliminatedOptions: eliminatedOptionsMap,
-          fiftyFiftyCalls,
-        }),
-      });
-
-      if (!response.ok) {
-        const errData = await response.json().catch(() => ({ error: 'Server non-JSON response' }));
-        throw new Error(errData.error || `Server responded with ${response.status}`);
-      }
-
-      const result = await response.json();
-      clearSessionCache();
-
-      const resolvedContextTag = arenaConfig?.contextTag || arenaConfig?.title || (targetPillar ? `${targetPillar.title} Review` : undefined);
-
-      const resultsToCache: CachedResults = {
-        status: 'reviewing',
-        resultsData: {
-          correct: result.stats.correct,
-          incorrect: result.stats.incorrect,
-          unattempted: result.stats.unattempted,
-          totalTimeSeconds: result.stats.totalTimeSeconds,
-          subjectStats: result.stats.subjectStats,
-          isRanked,
-          contextTag: resolvedContextTag,
-        },
-        percentile: result.percentile,
-      };
-
-      try {
-        localStorage.setItem(RESULTS_STORAGE_KEY, JSON.stringify(resultsToCache));
-      } catch {}
-
-      onComplete(
-        {
-          correct: result.stats.correct,
-          incorrect: result.stats.incorrect,
-          unattempted: result.stats.unattempted,
-          totalTimeSeconds: result.stats.totalTimeSeconds,
-          subjectStats: result.stats.subjectStats,
-          isRanked,
-          contextTag: resolvedContextTag,
-        },
-        result.percentile
-      );
-    } catch (err: any) {
-      console.error(err);
-      clearSessionCache();
-
-      const fallbackContextTag = arenaConfig?.contextTag || arenaConfig?.title || (targetPillar ? `${targetPillar.title} Review` : undefined);
-
-      onComplete(
-        {
-          correct: correctCount,
-          incorrect: incorrectCount,
-          unattempted: unattemptedCount,
-          totalTimeSeconds: totalTime,
-          subjectStats: finalSubjectStats,
-          isRanked,
-          contextTag: fallbackContextTag,
-        },
-        0
-      );
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      submitWhenOnlineRef.current = true;
+      setPendingSubmit(true);
+      setSubmitError({ kind: 'network', message: 'You are offline. Your test will be sent as soon as you are back online.' });
+      return;
     }
+
+    const { answers, totalTime, finalSubjectStats, fiftyFiftyCalls } = localStats();
+
+    await submitArenaQuiz({
+      submitInFlightRef,
+      fetcher: fetchWithAuth,
+      payload: {
+        userId,
+        clientAttemptId,
+        answers,
+        timeouts,
+        timeSpentMap,
+        questions: questions.map((q) => ({ id: q.id, subject_category: q.subject_category })),
+        subjectStats: finalSubjectStats,
+        totalTimeSeconds: totalTime,
+        isRanked,
+        eliminatedOptions: eliminatedOptionsMap,
+        fiftyFiftyCalls,
+      },
+      onStart: () => {
+        submitWhenOnlineRef.current = false;
+        setSubmitError(null);
+        setIsSubmitting(true);
+        setIsLoading(true);
+      },
+      onSuccess: (result) => {
+        setIsSubmitting(false);
+        setPendingSubmit(false);
+        setPendingSubmitReady(false);
+        setQuizSubmitted(true);
+        if (!isBriefDrill) clearSessionCache();
+
+        if (arenaConfig?.articleRef?.affairUrl) {
+          const articleQ = questions.find((q) => q.source_kind === 'article_mcq');
+          const articleSelected = articleQ ? answers[articleQ.id] : undefined;
+          const articleRevealed = articleQ ? revealedAnswers[articleQ.id]?.trim() : undefined;
+          recordArticleQuizCompletion({
+            affairUrl: arenaConfig.articleRef.affairUrl,
+            questionId: articleQ?.id,
+            correct: result.stats.correct,
+            total: questions.length,
+            articleCorrect: articleSelected && articleRevealed ? articleSelected === articleRevealed : undefined,
+          });
+        }
+        if (arenaConfig?.editionDate) {
+          recordEditionQuizCompletion({
+            editionDate: arenaConfig.editionDate,
+            correct: result.stats.correct,
+            total: questions.length,
+          });
+        }
+
+        const resultsData: CachedResults['resultsData'] = {
+          correct: result.stats.correct,
+          incorrect: result.stats.incorrect,
+          unattempted: result.stats.unattempted,
+          totalTimeSeconds: result.stats.totalTimeSeconds,
+          subjectStats: result.stats.subjectStats,
+          isRanked,
+          contextTag: resolvedContextTag,
+          // A guest's test is marked but not kept.
+          isUnsaved: result.guest === true || undefined,
+        };
+
+        const reviewMeta: ArenaReviewMeta = {
+          sessionId: result.sessionId || undefined,
+          sessionKind: isRanked ? 'drill' : 'practice',
+          reviewItems: Array.isArray(result.reviewItems) ? result.reviewItems : undefined,
+        };
+
+        const toCache: CachedResults = { status: 'reviewing', resultsData, percentile: result.percentile, ...reviewMeta };
+        try {
+          localStorage.setItem(RESULTS_STORAGE_KEY, JSON.stringify(toCache));
+        } catch {
+          // Too big for this browser: keep the session id and load the solutions from the server instead.
+          try {
+            localStorage.setItem(RESULTS_STORAGE_KEY, JSON.stringify({ ...toCache, reviewItems: undefined }));
+          } catch {}
+        }
+
+        onComplete(resultsData, result.percentile, reviewMeta);
+      },
+      onFailure: (_message, err) => {
+        console.error('Test submission failed; the answers are kept:', err);
+        const failure = describeSubmitFailure(err);
+        submitWhenOnlineRef.current = failure.kind === 'network';
+        setIsSubmitting(false);
+        setIsLoading(false);
+        setPendingSubmit(true);
+        setPendingSubmitReady(false);
+        setSubmitError(failure);
+      },
+    });
   };
+
+  // A test that failed because the connection dropped goes out once when it is back. The attempt id makes that safe.
+  useEffect(() => {
+    if (!isOffline && submitWhenOnlineRef.current && arenaPhase === 'quiz' && questions.length > 0) {
+      submitWhenOnlineRef.current = false;
+      void finishArena();
+    }
+  }, [isOffline]);
+
+  /** Goes back to the questions with every answer kept, and lets the countdown run again. */
+  const dismissSubmitError = () => {
+    submitWhenOnlineRef.current = false;
+    setSubmitError(null);
+    setPendingSubmit(false);
+    setPendingSubmitReady(false);
+  };
+
+  /** Results from the answers this device could check. Nothing is saved and the test can still be sent later. */
+  const viewLocalPreview = () => {
+    const stats = localStats();
+    setSubmitError(null);
+    onComplete(
+      {
+        correct: stats.correctCount,
+        incorrect: stats.incorrectCount,
+        unattempted: stats.unattemptedCount,
+        totalTimeSeconds: stats.totalTime,
+        subjectStats: stats.finalSubjectStats,
+        isRanked,
+        contextTag: resolvedContextTag,
+        isUnsaved: true,
+        uncheckedCount: stats.uncheckedCount,
+      },
+      0
+    );
+  };
+  const canPreviewLocally = questions.some((q) => revealedAnswers[q.id]);
 
   // Keyboard Shortcuts during Arena Quiz
   useEffect(() => {
@@ -1098,6 +1328,18 @@ export function useArenaSession({
     explanationCache,
     revealedAnswers,
     loadingExplanationMap,
+    explanationAuthRequiredMap,
+    explanationErrorMap,
+    retryExplanation,
+    isOffline,
+    isSubmitting,
+    timerPaused,
+    submitError,
+    pendingSubmitReady,
+    dismissSubmitError,
+    viewLocalPreview,
+    canPreviewLocally,
+    answersKeptOnDevice: !isBriefDrill,
     savedInsightIds,
     bookmarkToggling,
     toastMsg,
@@ -1107,6 +1349,14 @@ export function useArenaSession({
     setSelectedSubjects,
     trainingLength,
     setTrainingLength,
+    practiceSource,
+    setPracticeSource,
+    yearFrom,
+    setYearFrom,
+    yearTo,
+    setYearTo,
+    difficulty,
+    setDifficulty,
     loadingSubjects,
     currentQuestion,
     currentQuestionId,
@@ -1117,6 +1367,10 @@ export function useArenaSession({
     toggleSubject,
     startTraining,
     startTimedDrill,
+    startPyqSession,
+    paperTimeLeft,
+    paperTotalSeconds,
+    sessionTitle,
     loadSubjects,
     finishTest: finishArena,
     handleSelect,

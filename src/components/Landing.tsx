@@ -12,6 +12,7 @@ interface LandingProps {
   onNavigateLibrary?: () => void;
   onNavigateHumanities?: () => void;
   onNavigateObservatory?: () => void;
+  onNavigateGlobe?: () => void;
   onNavigateLeaderboard?: () => void;
   onNavigateManifesto?: () => void;
   onNavigateLegal?: (type: 'privacy' | 'terms' | 'refund') => void;
@@ -33,12 +34,13 @@ const heading = 'font-serif text-4xl font-medium leading-tight tracking-tight te
 const copy = 'text-base leading-relaxed text-ink-2 md:text-lg md:leading-relaxed';
 
 export default function Landing({
-  onNavigateArena, onNavigateTracker, onNavigateLibrary, onNavigateHumanities, onNavigateObservatory, onNavigateManifesto, onNavigateLegal, onLaunchConveyor,
+  onNavigateArena, onNavigateTracker, onNavigateLibrary, onNavigateHumanities, onNavigateObservatory, onNavigateGlobe, onNavigateManifesto, onNavigateLegal, onLaunchConveyor,
 }: LandingProps) {
   const places = [
     { href: '/intelligence', go: onNavigateTracker, title: 'Daily Brief', text: 'The day’s news from official sources, cut down to what matters for the exam and tied to the syllabus.' },
     { href: '/library', go: onNavigateLibrary, title: 'Study Library', text: 'Notes, comparison tables and answer outlines for every paper, with a way to test yourself on each.' },
     { href: '/observatory', go: onNavigateObservatory, title: 'Observatory', text: 'Past papers since 2000, the topics that keep coming back, and the traps behind the wrong options.' },
+    { href: '/globe', go: onNavigateGlobe, title: 'Earth Systems', text: 'Rivers, monsoons, cyclones and borders on an Earth you can turn, with ten short lessons.' },
     { href: '/humanities', go: onNavigateHumanities, title: 'Primary Thinkers', text: 'Ambedkar, Gandhi, Kant and seven others in their own words, for ethics answers and essays.' },
   ];
   return (

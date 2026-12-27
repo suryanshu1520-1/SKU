@@ -170,6 +170,19 @@
 .brief-themes > h4 { margin-bottom: 20px; }
 .brief-themes .brief-note h4 { color: var(--text-primary); }
 .brief-secondary { color: var(--text-secondary); }
+.brief-mcq { display: flex; flex-direction: column; gap: 18px; }
+.brief-section .brief-mcq-question { margin: 0; white-space: pre-line; font-family: var(--font-serif); font-size: 18px; line-height: 1.55; color: var(--text-primary); }
+.brief-mcq-options { display: flex; flex-direction: column; gap: 10px; }
+.brief-mcq-feedback { margin-top: 4px; padding-top: 18px; border-top: 1px solid var(--border-subtle); }
+.brief-section .brief-mcq-status { margin: 0; font-family: var(--font-sans); font-size: 14px; line-height: 1.6; color: var(--text-secondary); }
+.brief-section .brief-mcq-verdict { margin: 0 0 12px; font-family: var(--font-sans); font-size: 14px; font-weight: 600; line-height: 1.5; }
+.brief-mcq-verdict.is-right { color: var(--success); }
+.brief-mcq-verdict.is-wrong { color: var(--color-bad); }
+.brief-mcq-explanation { font-family: var(--font-sans); }
+.brief-mcq-explanation p { font-family: var(--font-sans); font-size: 14px; line-height: 1.65; }
+.brief-mcq-error { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.brief-mcq-retry { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text-primary); font-family: var(--font-sans); font-size: 13px; font-weight: 600; transition: background 160ms, border-color 160ms; }
+.brief-mcq-retry:hover { background: var(--surface-elevated); border-color: var(--border-hover); }
 .brief-evidence-intro { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 .brief-evidence-intro .brief-section-context { margin: 0; }
 .brief-verified { color: var(--success); font-size: 13px; }
@@ -200,6 +213,9 @@
 .brief-practice:hover { background: var(--text-primary); }
 .brief-practice--secondary { background: transparent; color: var(--accent); border: 1px solid var(--border); }
 .brief-practice--secondary:hover { background: var(--surface); }
+.brief-quiz-badge, .brief-practiced-badge { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 500; }
+.brief-quiz-badge { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent); }
+.brief-practiced-badge { color: var(--success); background: color-mix(in srgb, var(--success) 12%, transparent); border: 1px solid color-mix(in srgb, var(--success) 32%, transparent); }
 
 @media (max-width: 600px) {
   .brief-toolbar { padding: 8px 16px; }
@@ -240,3 +256,144 @@
   .policy-brief *, .policy-brief *::before, .policy-brief *::after { transition: none !important; }
 }
 
+@media print {
+  .brief-backdrop {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    background: var(--color-canvas) !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .policy-brief {
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    display: block !important;
+    overflow: visible !important;
+    background: var(--color-canvas) !important;
+    color: var(--color-ink) !important;
+    box-shadow: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .brief-reader {
+    overflow: visible !important;
+    height: auto !important;
+    flex: none !important;
+  }
+
+  .brief-toolbar,
+  .brief-navigation,
+  .brief-footer,
+  .brief-evidence-access,
+  .brief-share-links,
+  .brief-fact-source,
+  .brief-disclosure summary > svg,
+  .brief-evidence-list button[aria-label^="Verified source"],
+  .policy-brief .story-question button {
+    display: none !important;
+  }
+
+  .brief-header,
+  .brief-content {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  .brief-header {
+    padding-top: 0 !important;
+    padding-bottom: 14px !important;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .brief-header h2,
+  .brief-section h3,
+  .brief-note h4,
+  .brief-pitfall h4,
+  .brief-themes > h4,
+  .brief-historical-example h5 {
+    color: var(--color-ink) !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .brief-header h2 {
+    font-size: 22pt;
+    margin-top: 10px;
+  }
+
+  .brief-section {
+    padding: 18px 0;
+    border-bottom-color: var(--color-line);
+  }
+
+  .brief-section h3 {
+    font-size: 15pt;
+    margin-bottom: 12px;
+  }
+
+  .brief-section p,
+  .brief-takeaways li,
+  .brief-facts dd {
+    font-size: 10.5pt;
+    line-height: 1.55;
+    color: var(--color-ink) !important;
+  }
+
+  .brief-byline,
+  .brief-source,
+  .brief-ministry,
+  .brief-relevance dt,
+  .brief-disclosure-preview,
+  .brief-syllabus-full,
+  .brief-connection-list dt,
+  .brief-connection-list dd,
+  .brief-facts dt,
+  .brief-source-record,
+  .brief-section-context,
+  .brief-secondary {
+    color: var(--color-ink-2) !important;
+  }
+
+  .brief-relevance dd,
+  .brief-disclosure-label,
+  .brief-connection-list dd strong,
+  .brief-insights-list li strong,
+  .brief-source-record dd,
+  .brief-source-link {
+    color: var(--color-ink) !important;
+  }
+
+  .brief-disclosure {
+    border-top-color: var(--color-line);
+  }
+
+  .brief-disclosure summary {
+    min-height: 0;
+    padding: 8px 0 4px;
+  }
+
+  .brief-note,
+  .brief-facts > div,
+  .brief-connection-list > div,
+  .brief-pitfall,
+  .brief-distinction-note,
+  .brief-source-record,
+  .policy-brief .story-question {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .brief-pitfall,
+  .brief-distinction-note,
+  .policy-brief .story-question {
+    background: var(--color-panel) !important;
+    border: 1px solid var(--color-line) !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

@@ -38,6 +38,7 @@ import ConceptPanel from './globe/ConceptPanel';
 import { getConcept, setPlateNames, storyConcepts } from './globe/globeConcepts';
 import LessonReasoningDrawer from './globe/LessonReasoningDrawer';
 import { ALL_LESSONS, LESSON_BY_ID } from '../data/earth-systems/lessons';
+import { ROUTE_META_DEFAULTS, updateDocumentMeta } from '../lib/seo';
 import { selectHistoricalEvidenceForYear } from '../data/earth-systems/historicalEvidence';
 import { LGM_LAND_BRIDGES, loadMasteryLedger, recordMasteryResult, type MasteryLedger } from './globe/reasoningEngine';
 import { buildRiverLabels, loadRivers, riverRings, type RiverData } from './globe/globeRivers';
@@ -86,6 +87,21 @@ interface EarthSystemsGlobeProps {
   navOrientation?: 'horizontal' | 'vertical';
 }
 
+const LIVE_LESSON_IDS = new Set(ALL_LESSONS.map((l) => l.id));
+
+function lessonIdFromPathname(): string | null {
+  if (typeof window === 'undefined') return null;
+  const match = window.location.pathname.match(/^\/(?:globe|earth-systems)\/([^/?#]+)/i);
+  if (!match?.[1]) return null;
+  try {
+    const id = decodeURIComponent(match[1]).trim();
+    return LIVE_LESSON_IDS.has(id) ? id : null;
+  } catch {
+    const id = match[1].trim();
+    return LIVE_LESSON_IDS.has(id) ? id : null;
+  }
+}
+
 // Panels a student opens on demand load on demand, so the globe's first paint stays light
 const PhenomenaPanel = React.lazy(() => import('./globe/PhenomenaPanel'));
 const TodayPanel = React.lazy(() => import('./globe/TodayPanel'));
@@ -100,7 +116,7 @@ const BRIDGE_NAMES: Record<string, string> = { lgm_palk_bridge: 'India joined to
 const urlParam = (k: string) => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : null);
 
 /** Someone sent here by a link came to see that thing, not to be asked a question. */
-const cameByLink = () => ['feature', 'country', 'atlas', 'view'].some((k) => urlParam(k));
+const cameByLink = () => Boolean(lessonIdFromPathname()) || ['feature', 'country', 'atlas', 'view'].some((k) => urlParam(k));
 
 const nowUtc = () => {
   const d = new Date();
@@ -154,7 +170,7 @@ export default function EarthSystemsGlobe({ navOrientation = 'vertical' }: Earth
   const [meshCount, setMeshCount] = useState(0);
   const [webGLError, setWebGLError] = useState<string | null>(null);
   const [isCurriculumOpen, setIsCurriculumOpen] = useState(false);
-  const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
+  const [activeLessonId, setActiveLessonId] = useState<string | null>(() => lessonIdFromPathname());
   const [lessonSceneIdx, setLessonSceneIdx] = useState(0);
   const lessonPromptKind = activeLessonId ? LESSON_BY_ID[activeLessonId]?.scenes[lessonSceneIdx]?.prompt?.kind : undefined;
   const [brokenNodeIds, setBrokenNodeIds] = useState<string[]>([]);
@@ -587,9 +603,67 @@ export default function EarthSystemsGlobe({ navOrientation = 'vertical' }: Earth
       setWelcome(false);
       setActiveLessonId(lessonId);
       showScene(lessonId, scene);
+      if (typeof window !== 'undefined' && LIVE_LESSON_IDS.has(lessonId)) {
+        const target = `/globe/${encodeURIComponent(lessonId)}`;
+        if (window.location.pathname !== target) {
+          window.history.pushState(null, '', target + window.location.search);
+        }
+      }
     },
     [closeReading, stopMeasure, showScene]
   );
+
+  // If opened directly on /globe/:lessonId, initialize scene 0 camera & overlays once.
+  const initialLessonBooted = useRef(false);
+  useEffect(() => {
+    if (initialLessonBooted.current) return;
+    initialLessonBooted.current = true;
+    const initialId = lessonIdFromPathname();
+    if (initialId) {
+      showScene(initialId, 0);
+    }
+  }, [showScene]);
+
+  // Sync browser back/forward navigation between /globe and /globe/:lessonId
+  useEffect(() => {
+    const onPop = () => {
+      const id = lessonIdFromPathname();
+      if (id) {
+        setActiveLessonId(id);
+        showScene(id, 0);
+      } else {
+        setActiveLessonId(null);
+      }
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [showScene]);
+
+  // Mirror SSR title, description, canonical URL, and pathname for live /globe/:lessonId routes
+  useEffect(() => {
+    const liveLesson = activeLessonId && LIVE_LESSON_IDS.has(activeLessonId)
+      ? ALL_LESSONS.find((l) => l.id === activeLessonId) ?? null
+      : null;
+
+    if (liveLesson) {
+      updateDocumentMeta({
+        title: `${liveLesson.title}: a lesson on the globe | Tark`,
+        description: `${liveLesson.subtitle} ${liveLesson.region}. A short geography lesson for UPSC, told on the globe.`,
+        canonicalPath: `/globe/${encodeURIComponent(liveLesson.id)}`,
+      });
+      if (typeof window !== 'undefined') {
+        const target = `/globe/${encodeURIComponent(liveLesson.id)}`;
+        if (window.location.pathname !== target) {
+          window.history.replaceState(null, '', target + window.location.search);
+        }
+      }
+    } else {
+      updateDocumentMeta(ROUTE_META_DEFAULTS.globe);
+      if (typeof window !== 'undefined' && /^\/(?:globe|earth-systems)\/.+/i.test(window.location.pathname)) {
+        window.history.replaceState(null, '', '/globe' + window.location.search);
+      }
+    }
+  }, [activeLessonId]);
 
   const closeLesson = () => {
     // A story read to its end has nothing to carry on with
