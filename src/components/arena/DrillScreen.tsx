@@ -47,14 +47,14 @@ function DrillClock({
     const low = !paused && paperTimeLeft <= paperTotal * 0.2;
     return (
       <span className="flex items-center gap-3">
-        {paused && <Badge tone="warn">Paused</Badge>}
+        {paused && <Badge tone="warn" className="hidden sm:inline-flex">Paused</Badge>}
         <span className="hidden h-1 w-24 overflow-hidden rounded-full bg-raised sm:block">
           <span
             className={`block h-full origin-left rounded-full transition-transform duration-1000 ease-linear motion-reduce:transition-none ${urgent ? 'bg-bad' : low ? 'bg-warn' : 'bg-gold'}`}
             style={{ transform: `scaleX(${Math.max(0, Math.min(1, paperTimeLeft / paperTotal))})` }}
           />
         </span>
-        <span className={`text-lg font-semibold leading-none tabular-nums ${urgent ? 'text-bad' : low ? 'text-warn' : 'text-ink'}`} role="timer">
+        <span className={`text-lg font-semibold leading-none tabular-nums ${paused ? 'text-warn' : urgent ? 'text-bad' : low ? 'text-warn' : 'text-ink'}`} role="timer" aria-label={paused ? `Paused at ${clockText(paperTimeLeft)}` : undefined}>
           {clockText(paperTimeLeft)}
         </span>
       </span>
@@ -71,14 +71,14 @@ function DrillClock({
   const low = !paused && timeLeft <= total * 0.2;
   return (
     <span className="flex items-center gap-3">
-      {paused && <Badge tone="warn">Paused</Badge>}
+      {paused && <Badge tone="warn" className="hidden sm:inline-flex">Paused</Badge>}
       <span className="hidden h-1 w-24 overflow-hidden rounded-full bg-raised sm:block">
         <span
           className={`block h-full origin-left rounded-full transition-transform duration-1000 ease-linear motion-reduce:transition-none ${urgent ? 'bg-bad' : low ? 'bg-warn' : 'bg-gold'}`}
           style={{ transform: `scaleX(${Math.max(0, Math.min(1, timeLeft / total))})` }}
         />
       </span>
-      <span className={`text-lg font-semibold leading-none tabular-nums ${urgent ? 'text-bad' : low ? 'text-warn' : 'text-ink'}`} role="timer">
+      <span className={`text-lg font-semibold leading-none tabular-nums ${paused ? 'text-warn' : urgent ? 'text-bad' : low ? 'text-warn' : 'text-ink'}`} role="timer" aria-label={paused ? `Paused at ${clockText(timeLeft)}` : undefined}>
         {clockText(timeLeft)}
       </span>
       <span className="sr-only" aria-live="polite">{urgent && timeLeft === 5 ? '5 seconds left' : ''}</span>

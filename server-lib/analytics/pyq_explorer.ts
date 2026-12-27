@@ -5,6 +5,7 @@
  */
 
 import fs from 'fs';
+import { getPoolItem } from '../exam/pool.js';
 import path from 'path';
 
 export interface PYQItem {
@@ -98,6 +99,21 @@ export interface PYQSessionSelection {
 
 let cachedCorpus: PYQItem[] | null = null;
 let cachedYearPapers: PrelimsYearPaper[] | null = null;
+let cachedSittingItems: PYQItem[] | null = null;
+
+/**
+ * Past questions fit to sit. The full bank also holds scanning errors, and its 2020, 2024 and 2025
+ * rows mix in questions UPSC never asked, so tests draw only on the cleaned set the exam hall uses.
+ */
+export function loadSittingItems(): PYQItem[] {
+  if (!cachedSittingItems) {
+    cachedSittingItems = loadCorpus().flatMap((item) => {
+      const clean = getPoolItem(item.id);
+      return clean && isVerifiedPYQ(item) ? [{ ...item, stem: clean.stem, options: [...clean.options] }] : [];
+    });
+  }
+  return cachedSittingItems;
+}
 
 const PLACEHOLDER_OPTION_RE = /^(\(?[a-d]\)?[\s.:-]*)?option\s*[a-d]?$/i;
 
@@ -318,14 +334,12 @@ export function queryMasterPYQs(params: PYQQueryParams): PYQQueryResult {
   };
 }
 
-export function getPrelimsYearPapers(minYear = 2011, maxYear = 2025): PrelimsYearPaper[] {
+export function getPrelimsYearPapers(minYear = 2011, maxYear = 2023): PrelimsYearPaper[] {
   if (!cachedYearPapers) {
-    const corpus = loadCorpus();
+    const corpus = loadSittingItems();
     const byYear = new Map<number, { verifiedCount: number; gs1Count: number; subjects: Record<string, number> }>();
 
     for (const item of corpus) {
-      if ((item.stage || '').toLowerCase() !== 'prelims') continue;
-      if (!isVerifiedPYQ(item)) continue;
       const yr = Number(item.year);
       if (!Number.isFinite(yr)) continue;
 
@@ -366,7 +380,7 @@ function shuffleItems<T>(list: T[]): T[] {
 }
 
 export function selectPYQSessionItems(params: PYQSessionParams): PYQSessionSelection {
-  const corpus = loadCorpus();
+  const corpus = loadSittingItems();
   const mode = params.mode === 'paper' ? 'paper' : 'drill';
   const subjectFilter = (params.subject || 'All').trim().toLowerCase();
   const eraFilter = params.year !== undefined && String(params.year).trim() !== '' && String(params.year).trim().toLowerCase() !== 'all'
@@ -377,8 +391,6 @@ export function selectPYQSessionItems(params: PYQSessionParams): PYQSessionSelec
   const requestedCount = Math.min(100, Math.max(1, Number(params.count) || (mode === 'paper' ? 100 : 10)));
 
   let matching = corpus.filter((item) => {
-    if ((item.stage || '').toLowerCase() !== 'prelims') return false;
-    if (!isVerifiedPYQ(item)) return false;
     if (!matchesSubjectFilter(item.subject, subjectFilter)) return false;
     if (!matchesEraOrYear(item, eraFilter)) return false;
     if (!matchesCognitiveType(item.cognitiveType, cognitiveFilter)) return false;

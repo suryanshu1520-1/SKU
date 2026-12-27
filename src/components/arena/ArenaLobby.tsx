@@ -65,7 +65,7 @@ export interface ArenaLobbyProps {
 
 const MODES: Array<{ id: ArenaMode; label: string; note: string; icon: typeof FileText }> = [
   { id: 'exam', label: 'Exam hall', note: 'A full UPSC paper on one clock', icon: FileText },
-  { id: 'pyq', label: 'Past year papers', note: 'Prelims, 2011 to 2025', icon: Calendar },
+  { id: 'pyq', label: 'Past questions', note: 'Prelims, 2011 to 2023', icon: Calendar },
   { id: 'drill', label: 'Timed drill', note: '25 mixed questions, ranked', icon: Timer },
   { id: 'practice', label: 'Practice', note: 'Your subjects, your pace', icon: BookOpen },
 ];
@@ -82,9 +82,9 @@ const PYQ_SUBJECTS = [
 ] as const;
 
 const PYQ_ERAS = [
-  ['2011-2025', '2011 to 2025'],
-  ['2020-2025', '2020 to 2025'],
-  ['2015-2019', '2015 to 2019'],
+  ['2011-2023', '2011 to 2023'],
+  ['2019-2023', '2019 to 2023'],
+  ['2015-2018', '2015 to 2018'],
   ['2011-2014', '2011 to 2014'],
 ] as const;
 
@@ -97,8 +97,8 @@ const PYQ_FORMATS = [
 ] as const;
 
 const PYQ_COUNTS = [10, 20, 30, 50] as const;
-const FALLBACK_PYQ_YEARS: PyqYearEntry[] = Array.from({ length: 15 }, (_, idx) => ({
-  year: 2025 - idx,
+const FALLBACK_PYQ_YEARS: PyqYearEntry[] = [2023, 2022, 2021, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011].map((year) => ({
+  year,
   verifiedCount: 0,
   gs1Count: 0,
   paperCount: 100,
@@ -123,7 +123,8 @@ const PRACTICE_DIFFICULTIES: Array<{ id: PracticeDifficulty; label: string }> = 
   { id: 'hard', label: 'Hard' },
 ];
 
-const PRACTICE_YEARS = Array.from({ length: 15 }, (_, i) => 2025 - i);
+/** The years Tark holds clean past questions for. */
+const PRACTICE_YEARS = [2023, 2022, 2021, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011];
 
 const TIMED_PACES: Array<{ id: PacingMode; label: string }> = [
   { id: 'standard', label: '60 seconds' },
@@ -539,11 +540,11 @@ function PyqSetup({
   const [subMode, setSubMode] = useState<'paper' | 'drill'>('paper');
   const [years, setYears] = useState<PyqYearEntry[]>([]);
   const [loadingYears, setLoadingYears] = useState(true);
-  const [selectedYear, setSelectedYear] = useState<number>(2025);
+  const [selectedYear, setSelectedYear] = useState<number>(2023);
   const [paperTimed, setPaperTimed] = useState<'timed' | 'untimed'>('timed');
 
   const [subject, setSubject] = useState('All');
-  const [era, setEra] = useState('2011-2025');
+  const [era, setEra] = useState('2011-2023');
   const [format, setFormat] = useState('All');
   const [drillCount, setDrillCount] = useState<number>(10);
 
@@ -579,18 +580,18 @@ function PyqSetup({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h2 className="font-serif text-2xl font-medium leading-snug text-ink">
-            {subMode === 'paper' ? 'Sit a past Prelims paper' : 'Practise past questions'}
+            {subMode === 'paper' ? 'Practise one year' : 'Practise one topic'}
           </h2>
           <p className="mt-1.5 max-w-[60ch] text-sm leading-relaxed text-ink-2">
             {subMode === 'paper'
-              ? 'Pick a year from 2011 to 2025. A question is left out if its options or answer key are incomplete, so some years run short of 100.'
-              : 'Choose a subject, the years and the kind of question. Every one was asked in a real Prelims paper.'}
+              ? 'Real Prelims questions, one year at a time on one clock. Tark holds about half of each paper, and the count is under the year.'
+              : 'Choose a subject, the years and the kind of question. Every one is from a real Prelims paper.'}
           </p>
         </div>
         <Segmented<'paper' | 'drill'>
-          label="Past papers or past questions"
+          label="By year or by topic"
           items={[
-            { id: 'paper', label: 'Full paper' },
+            { id: 'paper', label: 'By year' },
             { id: 'drill', label: 'By topic' },
           ]}
           value={subMode}
@@ -612,7 +613,7 @@ function PyqSetup({
             </div>
             {loadingYears ? (
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-5" aria-label="Loading available years">
-                {Array.from({ length: 15 }).map((_, idx) => (
+                {Array.from({ length: 12 }).map((_, idx) => (
                   <Skeleton key={idx} className="h-14 rounded-md" />
                 ))}
               </div>
@@ -647,7 +648,7 @@ function PyqSetup({
           <div className="mt-4 divide-y divide-line border-t border-line">
             <Setting label="Clock">
               <Segmented<'timed' | 'untimed'>
-                label="Paper clock"
+                label="Clock"
                 items={[
                   { id: 'timed', label: `${paperMinutes} minutes` },
                   { id: 'untimed', label: 'No clock' },
@@ -660,7 +661,7 @@ function PyqSetup({
 
           <Facts
             items={[
-              'One clock for the whole paper, as in the hall',
+              'One clock for the whole set, 72 seconds a question',
               '2 marks for a right answer, 0.66 off for a wrong one',
               'The answer and a short note after each question',
             ]}
@@ -669,8 +670,8 @@ function PyqSetup({
           <StartBar
             note={
               paperTimed === 'timed'
-                ? `${activePaper?.paperCount || 100} questions in ${paperMinutes} minutes. Your rank is not affected.`
-                : `${activePaper?.paperCount || 100} questions, no clock. Your rank is not affected.`
+                ? `${activePaper?.paperCount || 50} questions in ${paperMinutes} minutes. Your rank is not affected.`
+                : `${activePaper?.paperCount || 50} questions, no clock. Your rank is not affected.`
             }
           >
             <Button
@@ -684,11 +685,11 @@ function PyqSetup({
                   year: selectedYear,
                   count: activePaper?.paperCount || 100,
                   pacingMode: paperTimed === 'timed' ? 'standard' : 'untimed',
-                  title: `Prelims ${selectedYear} paper`,
+                  title: `Prelims ${selectedYear}`,
                 })
               }
             >
-              Start the {selectedYear} paper
+              Start {selectedYear}
             </Button>
           </StartBar>
         </>
@@ -853,7 +854,7 @@ export const ArenaLobby: React.FC<ArenaLobbyProps> = (props) => {
             </>
           }
         >
-          You left a {cachedSessionAvailable.sessionSource === 'pyq_paper' ? 'past year paper' : cachedSessionAvailable.sessionSource === 'pyq_drill' ? 'set of past questions' : cachedSessionAvailable.isRanked ? 'timed drill' : 'practice set'} at question {cachedSessionAvailable.currentQuestionIndex + 1} of {cachedSessionAvailable.questions.length}.
+          You left a {cachedSessionAvailable.sessionSource === 'pyq_paper' ? 'past paper' : cachedSessionAvailable.sessionSource === 'pyq_drill' ? 'set of past questions' : cachedSessionAvailable.isRanked ? 'timed drill' : 'practice set'} at question {cachedSessionAvailable.currentQuestionIndex + 1} of {cachedSessionAvailable.questions.length}.
         </Resume>
       )}
     </div>

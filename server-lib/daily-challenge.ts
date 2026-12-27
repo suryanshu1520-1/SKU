@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { getPYQById, loadCorpus, type PYQItem } from "./analytics/pyq_explorer.js";
+import { getPYQById, loadSittingItems, type PYQItem } from "./analytics/pyq_explorer.js";
 
 export const DAILY_CHALLENGE_COUNT = 8;
 export const DAILY_CHALLENGE_SECONDS = 60;
@@ -323,7 +323,7 @@ export function buildDailyEditionQuestions(params: {
   let selectedPyqs: DailyChallengeQuestion[] = [];
 
   if (remaining > 0) {
-    const corpus = params.pyqPool ?? loadCorpus();
+    const corpus = params.pyqPool ?? loadSittingItems();
     const verifiedPyqs = corpus.filter((p) => {
       if (!p || !p.id || !p.stem?.trim()) return false;
       if (p.stage && p.stage.toLowerCase() !== "prelims") return false;

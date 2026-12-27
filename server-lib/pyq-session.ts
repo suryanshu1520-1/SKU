@@ -54,10 +54,10 @@ export async function pyqYearsHandler(req: any, res: any) {
 
   try {
     const minYear = req.query?.minYear ? parseInt(String(req.query.minYear), 10) : 2011;
-    const maxYear = req.query?.maxYear ? parseInt(String(req.query.maxYear), 10) : 2025;
+    const maxYear = req.query?.maxYear ? parseInt(String(req.query.maxYear), 10) : 2023;
     const years = getPrelimsYearPapers(
       Number.isFinite(minYear) ? minYear : 2011,
-      Number.isFinite(maxYear) ? maxYear : 2025
+      Number.isFinite(maxYear) ? maxYear : 2023
     );
     return res.status(200).json({ success: true, years });
   } catch (err: any) {
@@ -77,7 +77,7 @@ export async function pyqSessionHandler(req: any, res: any) {
     const mode: 'drill' | 'paper' = src.mode === 'paper' ? 'paper' : 'drill';
     const subject = typeof src.subject === 'string' ? src.subject : 'All';
     const year = src.year !== undefined && src.year !== '' ? src.year : undefined;
-    const era = typeof src.era === 'string' && src.era ? src.era : (year ? String(year) : '2011-2025');
+    const era = typeof src.era === 'string' && src.era ? src.era : (year ? String(year) : '2011-2023');
     const cognitiveType = typeof src.cognitiveType === 'string' ? src.cognitiveType : 'All';
     const q = typeof src.q === 'string' ? src.q : undefined;
     const defaultCount = mode === 'paper' ? 100 : 10;

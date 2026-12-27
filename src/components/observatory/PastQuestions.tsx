@@ -29,6 +29,8 @@ const RANGES = [
   ['2011-2025', '2011 to 2025'], ['2020-2025', '2020 to 2025'], ['2015-2019', '2015 to 2019'], ['2011-2014', '2011 to 2014'], ['All', 'Every year since 2000'],
 ];
 const YEARS = Array.from({ length: 15 }, (_, i) => String(2025 - i));
+/** Years with no cleaned questions to sit, so the practise buttons stay away. */
+const READ_ONLY_YEARS = ['2025', '2024', '2020'];
 const FORMATS = [
   ['All', 'All types'], ['Direct', 'One fact'], ['Pair-Matching', 'How many are correct'], ['Multi-Statement', 'Statements 1 and 2'], ['Assumption', 'CSAT assumption'],
 ];
@@ -220,7 +222,7 @@ export default function PastQuestions({ onPractice }: { onPractice?: (request: O
             </span>
           )}
         </p>
-        {onPractice && !loading && !onlySaved && (result?.total ?? 0) > 0 && (
+        {onPractice && !READ_ONLY_YEARS.includes(range) && !loading && !onlySaved && (result?.total ?? 0) > 0 && (
           <Button
             size="sm"
             variant="secondary"
@@ -293,7 +295,7 @@ export default function PastQuestions({ onPractice }: { onPractice?: (request: O
                     <div role="status" className="mt-4 border-t border-line pt-4">
                       <p className={`text-sm font-semibold ${answer === key ? 'text-good' : 'text-bad'}`}>{answer === key ? 'Right.' : `Not this one. The answer is ${key}.`}</p>
                       {question.trapAnalysis && <p className="mt-1 max-w-[70ch] whitespace-pre-line text-base leading-relaxed text-ink-2">{question.trapAnalysis}</p>}
-                      {onPractice && (
+                      {onPractice && !READ_ONLY_YEARS.includes(range) && (
                         <Button
                           size="sm"
                           className="mt-3"

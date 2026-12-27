@@ -317,7 +317,7 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, practic
               {hasArticleQuiz && (
                 <span className="brief-quiz-badge" data-testid="brief-quiz-ready-badge">
                   <Sparkles size={13} strokeWidth={1.8} aria-hidden="true" />
-                  <span>Article MCQ ready</span>
+                  <span>Question on this story</span>
                 </span>
               )}
               {practiced && (

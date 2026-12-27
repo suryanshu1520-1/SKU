@@ -384,7 +384,8 @@ test('an answer that could not be checked is left out, never counted as wrong', 
 
 test('a failed submission says what the person can do about it', () => {
   assert.equal(describeSubmitFailure(new SubmitRequestError('UNAUTHORIZED', 401)).kind, 'auth');
-  assert.equal(describeSubmitFailure(new SubmitRequestError('Database timeout', 500)).message, 'Database timeout');
+  assert.equal(describeSubmitFailure(new SubmitRequestError('Too many questions', 400)).message, 'Too many questions');
+  assert.doesNotMatch(describeSubmitFailure(new SubmitRequestError('Database timeout', 500)).message, /Database/);
   assert.equal(describeSubmitFailure(new TypeError('Failed to fetch')).kind, 'network');
   assert.match(createAttemptId(), /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
 });

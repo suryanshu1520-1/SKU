@@ -639,7 +639,7 @@ export default function App() {
               }
 
               const subject = subjectOrFilter.subject || 'All';
-              const range = subjectOrFilter.range || '2011-2025';
+              const range = subjectOrFilter.range || '2011-2023';
               const format = subjectOrFilter.format || 'All';
               const count = subjectOrFilter.count || 10;
               const isSingleYear = /^\d{4}$/.test(range);

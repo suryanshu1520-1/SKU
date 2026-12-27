@@ -6,6 +6,7 @@ import {
   matchesCognitiveType,
   filterTrainingQuestions,
   shouldSkipBackfill,
+  fetchByIds,
 } from '../../server-lib/training-questions.js';
 
 const SAMPLE_ROWS = [
@@ -114,4 +115,20 @@ test('shouldSkipBackfill is true for pyq_only, explicit year, or cognitiveType f
   assert.strictEqual(shouldSkipBackfill({ yearFrom: 2020 }), true);
   assert.strictEqual(shouldSkipBackfill({ yearTo: 2025 }), true);
   assert.strictEqual(shouldSkipBackfill({ cognitiveType: 'Pair-Matching' }), true);
+});
+
+test('fetchByIds asks for long id lists in pieces and joins the answers', async () => {
+  const asked: number[] = [];
+  const query = () => ({
+    in: async (_column: string, ids: string[]) => {
+      asked.push(ids.length);
+      return { data: ids.map((id) => ({ id })), error: null };
+    },
+  });
+  const ids = Array.from({ length: 320 }, (_, i) => `q${i}`);
+  const { data, error } = await fetchByIds(query, ids);
+  assert.deepStrictEqual(asked, [150, 150, 20]);
+  assert.strictEqual(error, null);
+  assert.strictEqual(data.length, 320);
+  assert.deepStrictEqual(await fetchByIds(query, []), { data: [], error: null });
 });

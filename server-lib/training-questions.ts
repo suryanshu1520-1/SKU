@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { getPool } from "./exam/pool.js";
 
 function cleanEnvValue(val: any): string {
   if (typeof val !== 'string') return '';
@@ -153,6 +154,14 @@ function parseOptionalYear(val: unknown): number | null {
   return num;
 }
 
+/** Runs the same query over a long list of ids in short pieces, so the address never grows too long. */
+export async function fetchByIds(query: () => any, ids: string[]): Promise<{ data: any[]; error: any }> {
+  const pieces: string[][] = [];
+  for (let i = 0; i < ids.length; i += 150) pieces.push(ids.slice(i, i + 150));
+  const results = await Promise.all(pieces.map((piece) => query().in('id', piece)));
+  return { data: results.flatMap((r) => r.data || []), error: results.find((r) => r.error)?.error ?? null };
+}
+
 export default async function handler(req: any, res: any) {
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
@@ -226,30 +235,44 @@ export default async function handler(req: any, res: any) {
     }
 
     // Single query for all requested subjects
-    let query = getSupabaseAnon()
-      .from('static_questions')
-      .select('id, exam_origin_tag, subject_category, difficulty_level, question_text, options_matrix, ai_insights, conceptual_explanation, is_generated, created_at')
-      .in('subject_category', subjects);
+    const buildQuery = () => {
+      let query = getSupabaseAnon()
+        .from('static_questions')
+        .select('id, exam_origin_tag, subject_category, difficulty_level, question_text, options_matrix, ai_insights, conceptual_explanation, is_generated, created_at')
+        .in('subject_category', subjects);
 
-    if (examTrack.toLowerCase() === 'ssc') {
-      query = query.ilike('exam_origin_tag', 'SSC%');
-    } else if (examTrack.toLowerCase() === 'upsc') {
-      query = query.not('exam_origin_tag', 'ilike', 'SSC%');
-    }
+      if (examTrack.toLowerCase() === 'ssc') {
+        query = query.ilike('exam_origin_tag', 'SSC%');
+      } else if (examTrack.toLowerCase() === 'upsc') {
+        query = query.not('exam_origin_tag', 'ilike', 'SSC%');
+      }
 
-    if (source === 'pyq_only') {
-      query = query.eq('is_generated', false);
-    } else if (source === 'practice_only') {
-      query = query.eq('is_generated', true);
-    }
+      if (source === 'pyq_only') {
+        query = query.eq('is_generated', false);
+      } else if (source === 'practice_only') {
+        query = query.eq('is_generated', true);
+      }
 
-    if (seenIds.length > 0) {
-      query = query.not('id', 'in', `(${seenIds.join(',')})`);
-    }
+      if (seenIds.length > 0) {
+        query = query.not('id', 'in', `(${seenIds.join(',')})`);
+      }
+      return query;
+    };
+
+    // Real past questions come only from the cleaned set the exam hall uses.
+    const fromPapers =
+      source !== 'practice_only' &&
+      examTrack.toLowerCase() !== 'ssc' &&
+      (source === 'pyq_only' || yearFrom !== null || yearTo !== null);
+    const paperIds = fromPapers
+      ? getPool()
+          .filter((item) => (yearFrom === null || item.year >= yearFrom) && (yearTo === null || item.year <= yearTo))
+          .map((item) => item.id.replace(/^db_/, ''))
+      : [];
 
     // Fetch a larger pool when post-filtering by year, normalized difficulty, or cognitiveType
     const fetchLimit = hasPostFilter ? Math.min(1000, Math.max(count * 12, 250)) : count * 3 + 10;
-    const { data, error } = await query.limit(fetchLimit);
+    const { data, error } = fromPapers ? await fetchByIds(buildQuery, paperIds) : await buildQuery().limit(fetchLimit);
 
     if (error) {
       console.warn(`[training-questions] Error fetching subjects:`, error);
@@ -340,8 +363,8 @@ export default async function handler(req: any, res: any) {
     const shortPool = strictPool && finalQuestions.length < count;
     const shortPoolMessage = shortPool
       ? finalQuestions.length === 0
-        ? 'No unseen official PYQs match these filters.'
-        : `Only ${finalQuestions.length} unseen matching ${finalQuestions.length === 1 ? 'PYQ was' : 'PYQs were'} found (requested ${count}).`
+        ? 'No past questions you have not seen match this choice.'
+        : `Only ${finalQuestions.length} of the ${count} questions you asked for ${finalQuestions.length === 1 ? 'is' : 'are'} new to you and match this choice.`
       : null;
 
     res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=600');

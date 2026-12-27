@@ -349,7 +349,8 @@ export class SubmitRequestError extends Error {
 export function describeSubmitFailure(err: unknown): SubmissionError {
   if (err instanceof SubmitRequestError) {
     if (err.status === 401) return { kind: 'auth', message: 'Your sign in has expired. Sign in again to send your answers.' };
-    return { kind: 'server', message: err.message };
+    // Below 500 the server's words are for the person. Above it they are about the server.
+    return { kind: 'server', message: err.status < 500 ? err.message : 'Tark could not mark your test just now. Try again in a minute.' };
   }
   return { kind: 'network', message: 'We could not reach Tark. Check your connection and try again.' };
 }
