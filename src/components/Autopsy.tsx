@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowRight, BookOpen } from 'lucide-react';
 import { fetchWithAuth } from '../lib/api';
+import type { ReviewItem, SessionReviewKind, SessionReviewResponse } from '../types';
+import { SessionReviewList } from './review/SessionReviewList';
 import { AccuracyBar, ConceptInsightRenderer, OutcomeBar } from './shared';
 import { Button, PageHeader, Panel, SectionHeading, Skeleton } from './ui';
 import { SUPPORT_OPEN } from '../lib/support';
@@ -19,6 +21,11 @@ interface AutopsyProps {
     uncheckedCount?: number;
   };
   percentile: number;
+  sessionId?: string;
+  sessionKind?: SessionReviewKind;
+  initialReviewItems?: ReviewItem[];
+  /** True when restored from RESULTS_STORAGE_KEY on page refresh so server-backed review is rehydrated. */
+  shouldRefreshReview?: boolean;
   onNavigateManifesto?: () => void;
   onReturnToDashboard?: () => void;
   onDeployNext?: () => void;
@@ -54,9 +61,64 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-export default function Autopsy({ stats, percentile, onNavigateManifesto, onReturnToDashboard, onDeployNext }: AutopsyProps) {
+export default function Autopsy({
+  stats,
+  percentile,
+  sessionId,
+  sessionKind,
+  initialReviewItems,
+  shouldRefreshReview = false,
+  onNavigateManifesto,
+  onReturnToDashboard,
+  onDeployNext,
+}: AutopsyProps) {
   const [insights, setInsights] = useState<Insights | null>(null);
   const [loadingInsights, setLoadingInsights] = useState(false);
+
+  const [reviewItems, setReviewItems] = useState<ReviewItem[]>(() => initialReviewItems ?? []);
+  const [loadingReview, setLoadingReview] = useState(false);
+  const [reviewError, setReviewError] = useState<string | null>(null);
+  const reviewSectionRef = useRef<HTMLElement>(null);
+
+  const resolvedKind: SessionReviewKind = sessionKind ?? (stats.isRanked === false ? 'practice' : 'drill');
+
+  const fetchSessionReview = useCallback(async () => {
+    if (!sessionId) return;
+    setLoadingReview(true);
+    setReviewError(null);
+    try {
+      const params = new URLSearchParams({
+        sessionId,
+        kind: resolvedKind,
+      });
+      const res = await fetchWithAuth(`/api/session-review?${params.toString()}`);
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.message || body.error || `Could not load solutions (${res.status}).`);
+      }
+      const data = (await res.json()) as SessionReviewResponse;
+      if (Array.isArray(data.reviewItems)) {
+        setReviewItems(data.reviewItems);
+      }
+    } catch (err: any) {
+      setReviewError(err?.message || 'Could not load question solutions.');
+    } finally {
+      setLoadingReview(false);
+    }
+  }, [sessionId, resolvedKind]);
+
+  useEffect(() => {
+    if (initialReviewItems && initialReviewItems.length > 0) {
+      setReviewItems(initialReviewItems);
+    }
+  }, [initialReviewItems]);
+
+  useEffect(() => {
+    if (!sessionId) return;
+    const needsFetch = shouldRefreshReview || !initialReviewItems || initialReviewItems.length === 0;
+    if (!needsFetch) return;
+    void fetchSessionReview();
+  }, [sessionId, shouldRefreshReview, initialReviewItems, fetchSessionReview]);
 
   useEffect(() => {
     if (Object.keys(stats.subjectStats || {}).length === 0) return;
@@ -92,6 +154,11 @@ export default function Autopsy({ stats, percentile, onNavigateManifesto, onRetu
     .sort((a, b) => a.accuracy - b.accuracy || b.total - a.total);
 
   const withNotes = loadingInsights || Object.keys(insights?.subjectInsights || {}).length > 0;
+  const hasReviewSection = Boolean(sessionId) || reviewItems.length > 0;
+
+  const jumpToReview = () => {
+    reviewSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
     <div className="mx-auto w-full max-w-5xl">
@@ -101,6 +168,11 @@ export default function Autopsy({ stats, percentile, onNavigateManifesto, onRetu
         actionsBelow
         actions={
           <>
+            {hasReviewSection && (
+              <Button icon={BookOpen} onClick={jumpToReview}>
+                Review solutions
+              </Button>
+            )}
             <Button onClick={onReturnToDashboard}>Done</Button>
             <Button variant="primary" iconRight={ArrowRight} onClick={onDeployNext}>Take another test</Button>
           </>
@@ -167,6 +239,21 @@ export default function Autopsy({ stats, percentile, onNavigateManifesto, onRetu
           ) : (
             <ConceptInsightRenderer content={insights?.overallInsights} showBadges />
           )}
+        </section>
+      )}
+
+      {hasReviewSection && (
+        <section id="session-review" ref={reviewSectionRef} className="mt-12 scroll-mt-20">
+          <SectionHeading
+            title="Question review"
+            description="Check your answers, correct keys, and explanations for every question."
+          />
+          <SessionReviewList
+            items={reviewItems}
+            loading={loadingReview}
+            error={reviewError}
+            onRetry={sessionId ? () => void fetchSessionReview() : undefined}
+          />
         </section>
       )}
 

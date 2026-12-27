@@ -8,6 +8,7 @@ import questionsHandler from "./questions.js";
 import { checkDailyChallengeAnswerHandler } from "./daily-challenge.js";
 import currentAffairsQuizHandler from "./current-affairs-quiz.js";
 import submitQuizHandler from "./submit-quiz.js";
+import sessionReviewHandler from "./session-review.js";
 import syncFeedHandler from "./sync-feed.js";
 import trainingQuestionsHandler from "./training-questions.js";
 import registerHandler from "./auth/register.js";
@@ -86,6 +87,7 @@ export function mountApiRoutes(app: Express, options: MountApiRoutesOptions = {}
   app.get("/api/current-affairs-quiz", currentAffairsQuizHandler);
   app.post("/api/daily-challenge/check", checkDailyChallengeAnswerHandler);
   app.post("/api/submit-quiz", submitQuizHandler);
+  app.get("/api/session-review", sessionReviewHandler);
   app.post("/api/sync-feed", syncFeedHandler);
   app.get("/api/internal/worker", internalWorkerHandler);
   app.post("/api/training-questions", trainingQuestionsHandler);

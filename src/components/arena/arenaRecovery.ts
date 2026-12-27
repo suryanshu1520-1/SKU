@@ -1,4 +1,4 @@
-import type { Question } from '../../types';
+import type { Question, ReviewItem, SessionReviewKind } from '../../types';
 
 export const SESSION_STORAGE_KEY = 'tark_arena_session';
 export const ACTIVE_SESSION_KEY = 'tark_active_session';
@@ -39,6 +39,9 @@ export interface ActiveSessionMeta {
 
 export interface CachedResults {
   status: 'reviewing';
+  sessionId?: string;
+  sessionKind?: SessionReviewKind;
+  reviewItems?: ReviewItem[];
   resultsData: {
     correct: number;
     incorrect: number;

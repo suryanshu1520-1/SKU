@@ -27,7 +27,7 @@ import {
   type PacingMode,
   type SubmissionError,
 } from './arenaRecovery';
-import type { Question, CandidatePreferences, ArenaLaunchConfig } from '../../types';
+import type { Question, CandidatePreferences, ArenaLaunchConfig, ArenaReviewMeta } from '../../types';
 
 export {
   ACTIVE_SESSION_KEY,
@@ -55,7 +55,8 @@ interface UseArenaSessionProps {
       isUnsaved?: boolean;
       uncheckedCount?: number;
     },
-    percentile: number
+    percentile: number,
+    reviewMeta?: ArenaReviewMeta
   ) => void;
   userId: string;
   targetPillar?: { id: string; title: string } | null;
@@ -222,7 +223,8 @@ export function useArenaSession({
           isUnsaved: cached.resultsData.isUnsaved,
           uncheckedCount: cached.resultsData.uncheckedCount,
         },
-        cached.percentile
+        cached.percentile,
+        { sessionId: cached.sessionId, sessionKind: cached.sessionKind, reviewItems: cached.reviewItems }
       );
       return;
     }
@@ -1020,11 +1022,23 @@ export function useArenaSession({
           isUnsaved: result.guest === true || undefined,
         };
 
-        try {
-          localStorage.setItem(RESULTS_STORAGE_KEY, JSON.stringify({ status: 'reviewing', resultsData, percentile: result.percentile }));
-        } catch {}
+        const reviewMeta: ArenaReviewMeta = {
+          sessionId: result.sessionId || undefined,
+          sessionKind: isRanked ? 'drill' : 'practice',
+          reviewItems: Array.isArray(result.reviewItems) ? result.reviewItems : undefined,
+        };
 
-        onComplete(resultsData, result.percentile);
+        const toCache: CachedResults = { status: 'reviewing', resultsData, percentile: result.percentile, ...reviewMeta };
+        try {
+          localStorage.setItem(RESULTS_STORAGE_KEY, JSON.stringify(toCache));
+        } catch {
+          // Too big for this browser: keep the session id and load the solutions from the server instead.
+          try {
+            localStorage.setItem(RESULTS_STORAGE_KEY, JSON.stringify({ ...toCache, reviewItems: undefined }));
+          } catch {}
+        }
+
+        onComplete(resultsData, result.percentile, reviewMeta);
       },
       onFailure: (_message, err) => {
         console.error('Test submission failed; the answers are kept:', err);

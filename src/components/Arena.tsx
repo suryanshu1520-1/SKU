@@ -1,7 +1,7 @@
 import React from 'react';
 import { CircleAlert } from 'lucide-react';
 import { Button } from './ui';
-import type { CandidatePreferences, ArenaLaunchConfig } from '../types';
+import type { CandidatePreferences, ArenaLaunchConfig, ArenaReviewMeta } from '../types';
 import { useArenaSession } from './arena/useArenaSession';
 import { ArenaLobby } from './arena/ArenaLobby';
 import { DrillLoading, DrillScreen } from './arena/DrillScreen';
@@ -29,7 +29,8 @@ export interface ArenaProps {
       isUnsaved?: boolean;
       uncheckedCount?: number;
     },
-    percentile: number
+    percentile: number,
+    reviewMeta?: ArenaReviewMeta
   ) => void;
   userId: string;
   candidateName?: string | null;
