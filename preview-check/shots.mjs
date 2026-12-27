@@ -55,14 +55,7 @@ const sheet = async (n) => { // the page as it would print
   await page.evaluate(() => window.dispatchEvent(new Event('afterprint'))); await page.emulateMedia({ media: null }); await wait(300); };
 const see = async (sel, n, block = 'center') => { const ok = await page.evaluate(([q, b]) => { const e = document.querySelector(q); e?.scrollIntoView({ block: b }); return !!e; }, [sel, block]); await wait(400); if (ok) await shot(n); else console.log('NOSEE', n); };
 
-await step('brief', async () => { await go('/intelligence', 4000); await shot('brief'); await click(/Policy stories/); await wait(800); await shot('stories'); await page.keyboard.press('Escape'); await click(/PIB digest/); await wait(1200); await shot('digest'); });
-await step('drill8', async () => { await go('/', 3000); await click(/8-minute/); await wait(14000); await shot('daily-drill'); });
-if (after) {
-await step('papers', async () => { await go('/arena'); await click(/Past questions/, 'tab') || await click(/Past questions/); await wait(1800); await shot('papers'); await click(/By topic/, 'radio') || await click(/By topic/); await shot('papers-topic'); await click(/By year/, 'radio'); });
-  await step('sit', async () => { await click(/^Start 20/); await wait(2500); await shot('paper-q1'); await page.locator('[role=radiogroup][aria-label=Answers] [role=radio]').first().click(); mark = true; await click(/Check answer/); await wait(1500); await shot('paper-checked');
-    if (phone) await click(/All questions/); await click(/Finish now/); await click(/Finish and see results/); await wait(2000); await shot('send-failed');
-    submit = 'guest'; await click(/Send again|Send my answers/); await wait(2500); await shot('results'); await see('#session-review', 'review', 'start'); });
-}
+{ const c2 = await browser.newContext({ viewport: page.viewportSize(), javaScriptEnabled: false }); const p2 = await c2.newPage(); await p2.goto(base + '/ssr-sample.html'); await p2.waitForTimeout(1500); const b = (await p2.screenshot({ type: 'jpeg', quality: 45, fullPage: true })).toString('base64'); for (let i = 0; i < b.length; i += 3000) console.log('IMG', `${kind}-${part}-ssrbrief`, b.slice(i, i + 3000)); }
 const fonts = await page.evaluate(() => [...new Set([...document.querySelectorAll('body *')].map((e) => getComputedStyle(e).fontFamily.split(',')[0]))]);
 console.log('TEXT fonts', fonts.join(' | '));
 console.log('ERRORS', errs.length); [...new Set(errs)].forEach((e) => console.log(e));
