@@ -463,14 +463,15 @@ export async function runExaminerPsycheBackfill(opts?: { dryRun?: boolean; seedO
         .eq('node_id', node.id);
 
       const opCounts: Record<string, number> = {};
-      let totalOnNode = 0;
+      let taggedOnNode = 0;
       let extremeQualifierFalseCount = 0;
       let extremeQualifierTotal = 0;
 
       if (nodeQuestions && nodeQuestions.length > 0) {
         for (const q of nodeQuestions) {
-          totalOnNode++;
-          const op = q.primary_operator || 'PSY_01_INST_SWAP';
+          if (!q.primary_operator) continue;
+          taggedOnNode++;
+          const op = q.primary_operator as ExaminerOperatorType;
           opCounts[op] = (opCounts[op] || 0) + 1;
 
           const pre = preTagStructuralOperators({ stem: '', statements: q.statements, options: [] });
@@ -484,23 +485,27 @@ export async function runExaminerPsycheBackfill(opts?: { dryRun?: boolean; seedO
         }
       }
 
-      // Calculate distribution
+      // Calculate distribution strictly from tagged rows; never default untagged nodes to PSY_01_INST_SWAP
       const distribution: Record<string, number> = {};
-      let dominantOp: ExaminerOperatorType = 'PSY_01_INST_SWAP';
-      let maxCount = -1;
+      let dominantOp: ExaminerOperatorType | null = null;
+      let maxCount = 0;
 
-      for (const op of EXAMINER_OPERATORS) {
-        const count = opCounts[op] || 0;
-        distribution[op] = totalOnNode > 0 ? Number((count / totalOnNode).toFixed(2)) : 0.14;
-        if (count > maxCount) {
-          maxCount = count;
-          dominantOp = op;
+      if (taggedOnNode > 0) {
+        for (const op of EXAMINER_OPERATORS) {
+          const count = opCounts[op] || 0;
+          if (count > 0) {
+            distribution[op] = Number((count / taggedOnNode).toFixed(3));
+          }
+          if (count > maxCount) {
+            maxCount = count;
+            dominantOp = op;
+          }
         }
       }
 
       const falseRate = extremeQualifierTotal > 0
-        ? Number((extremeQualifierFalseCount / extremeQualifierTotal).toFixed(2))
-        : 0.78;
+        ? Number((extremeQualifierFalseCount / extremeQualifierTotal).toFixed(3))
+        : 0;
 
       if (!opts?.dryRun) {
         await supabase

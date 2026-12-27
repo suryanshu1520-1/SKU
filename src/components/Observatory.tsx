@@ -1,10 +1,17 @@
 import { useEffect, useState } from 'react';
+import { parseOverview, type PsycheOverview } from '../lib/examiner-psyche-view';
+import { CoverageBadges } from './observatory/CoverageBadges';
 import GuessCalculator from './observatory/GuessCalculator';
 import PastQuestions, { type ObservatoryPracticeFilter } from './observatory/PastQuestions';
 import TimeAndMains from './observatory/TimeAndMains';
 import TopicList from './observatory/TopicList';
 import TrapGuide from './observatory/TrapGuide';
 import { Button, PageHeader, Tabs, type TabItem } from './ui';
+
+export type OverviewRequest =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'ready'; data: PsycheOverview };
 
 interface ObservatoryProps {
   onNavigateArena?: () => void;
@@ -29,6 +36,8 @@ function tabFromUrl(): ObservatoryTab {
 
 export default function Observatory({ onNavigateArena, onLaunchPractice }: ObservatoryProps) {
   const [tab, setTab] = useState<ObservatoryTab>(tabFromUrl);
+  const [overview, setOverview] = useState<OverviewRequest>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const sync = () => {
@@ -37,6 +46,29 @@ export default function Observatory({ onNavigateArena, onLaunchPractice }: Obser
     window.addEventListener('popstate', sync);
     return () => window.removeEventListener('popstate', sync);
   }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setOverview({ status: 'loading' });
+    fetch('/api/analytics/examiner-psyche/overview', { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .then((payload) => {
+        if (!controller.signal.aborted) {
+          setOverview({ status: 'ready', data: parseOverview(payload) });
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setOverview({ status: 'error' });
+        }
+      });
+    return () => controller.abort();
+  }, [attempt]);
+
+  const retryOverview = () => setAttempt((n) => n + 1);
 
   const changeTab = (next: ObservatoryTab) => {
     setTab(next);
@@ -53,11 +85,14 @@ export default function Observatory({ onNavigateArena, onLaunchPractice }: Obser
         description="What UPSC has asked since 2000, and how it tries to catch you out."
         actions={onNavigateArena && <Button variant="primary" onClick={onNavigateArena}>Take a test</Button>}
       />
+      {overview.status === 'ready' && (
+        <CoverageBadges audit={overview.data.integrityAudit} className="mb-4" />
+      )}
       <Tabs label="Observatory sections" value={tab} onChange={changeTab} items={TABS} />
       <div key={tab} className="page-enter pt-6">
         {tab === 'vault' && <PastQuestions onPractice={onLaunchPractice} />}
-        {tab === 'matrix' && <TopicList onPractice={onLaunchPractice} />}
-        {tab === 'traps' && <TrapGuide />}
+        {tab === 'matrix' && <TopicList overview={overview} onRetry={retryOverview} onPractice={onLaunchPractice} />}
+        {tab === 'traps' && <TrapGuide overview={overview} onRetry={retryOverview} />}
         {tab === 'calculator' && <GuessCalculator />}
         {tab === 'pacing' && <TimeAndMains />}
       </div>

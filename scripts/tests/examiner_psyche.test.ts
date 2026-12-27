@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { computeCalibrated5050EV } from '../../server-lib/analytics/examiner_psyche.js';
+import {
+  computeCalibrated5050EV,
+  getDirectiveVerbScoringMatrix,
+  getGs4AndEssayDialecticalAxes,
+  mapSyllabusNodeToSubject,
+} from '../../server-lib/analytics/examiner_psyche.js';
 import { computeCalibrated5050EV as computeCalibratedClient } from '../../src/lib/examiner_psyche.ts';
 
 test('50:50 EV Mathematical Precision - Server & Client Match', () => {
@@ -44,4 +49,63 @@ test('50:50 EV Mathematical Precision - Server & Client Match', () => {
   const ev40 = computeCalibrated5050EV('PSY_05_SCOPE_MUTATE', 4, 10);
   assert.strictEqual(ev40.protocol, 'SELECTIVE_CAUTION');
   assert.strictEqual(ev40.calibratedEvPerCall, 0.404);
+});
+
+test('mapSyllabusNodeToSubject maps canonical syllabus_nodes metadata without substring heuristics', () => {
+  assert.strictEqual(
+    mapSyllabusNodeToSubject({
+      id: 'GS2.POL.CONSTITUTION',
+      paper: 'GS2',
+      parent: 'GS2.POL',
+      path: ['Polity', 'Constitution'],
+      gloss: 'Indian Constitution',
+    }),
+    'Indian Polity & Constitutional Governance',
+  );
+  assert.strictEqual(
+    mapSyllabusNodeToSubject({
+      id: 'GS3.ENV.BIO',
+      paper: 'GS3',
+      parent: 'GS3.ENV',
+      path: ['Environment', 'Biodiversity'],
+      gloss: 'Biodiversity',
+    }),
+    'Environment, Biodiversity & Climate',
+  );
+  assert.strictEqual(
+    mapSyllabusNodeToSubject({
+      id: 'GS3.SCI.SPACE',
+      paper: 'GS3',
+      parent: 'GS3.SCI',
+      path: ['Science & Technology', 'Space'],
+      gloss: 'Space',
+    }),
+    'Science, Technology & Space Missions',
+  );
+  assert.strictEqual(
+    mapSyllabusNodeToSubject({
+      id: 'CSAT.QUAN',
+      paper: 'CSAT',
+      parent: 'CSAT',
+      path: ['CSAT', 'Quantitative Aptitude'],
+      gloss: 'Quant',
+    }),
+    'CSAT Paper-2 & General Mental Ability',
+  );
+});
+
+test('qualitative editorial frameworks are explicitly marked as non-empirical editorial rubrics', async () => {
+  const axes = await getGs4AndEssayDialecticalAxes();
+  assert.ok(axes.length > 0);
+  for (const axis of axes) {
+    assert.strictEqual(axis.sourceType, 'editorial_rubric');
+    assert.strictEqual(axis.isEmpirical, false);
+  }
+
+  const directives = await getDirectiveVerbScoringMatrix();
+  assert.ok(directives.length > 0);
+  for (const rubric of directives) {
+    assert.strictEqual(rubric.sourceType, 'editorial_rubric');
+    assert.strictEqual(rubric.isEmpirical, false);
+  }
 });

@@ -5,10 +5,11 @@ import remarkGfm from 'remark-gfm';
 import rehypeSanitize from 'rehype-sanitize';
 import { normalizeStemMarkdown } from './exam/lib/itemLayout';
 import {
-  normalizeArchiveTableMarkdown, parseArchive, parseOverview, practicePaper,
+  formatOperatorLabel, normalizeArchiveTableMarkdown, parseNodeDetail, parseOverview, practicePaper,
   type ArchiveQuestion, type PracticePaper, type PsycheOverview, type TopicRow,
 } from '../lib/examiner-psyche-view';
-import { Button, Dialog, Field, Notice, SectionHeading, Segmented, Skeleton, Tabs, fieldClass } from './ui';
+import { CoverageBadges } from './observatory/CoverageBadges';
+import { Badge, Button, Dialog, Field, Notice, SectionHeading, Segmented, Skeleton, Tabs, fieldClass } from './ui';
 
 interface ExaminerPsycheModalProps {
   isOpen: boolean;
@@ -70,7 +71,11 @@ function Question({ question }: { question: ArchiveQuestion }) {
   const about = [question.stage === 'prelims' ? 'Prelims' : 'Mains', question.year?.toString(), question.paper, question.marks !== null ? `${question.marks} marks` : ''].filter(Boolean).join(', ');
   return (
     <article className="border-t border-line py-5" aria-label={about}>
-      <p className="text-ui tabular-nums text-ink-3">{about}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-ui tabular-nums text-ink-3">{about}</p>
+        {question.primaryOperator && <Badge tone="warn">{formatOperatorLabel(question.primaryOperator)}</Badge>}
+        {question.statutoryAnchor && <Badge tone="neutral">{question.statutoryAnchor}</Badge>}
+      </div>
       <div className="mt-2 max-w-[68ch] space-y-3 font-serif text-lg leading-relaxed text-ink [&_ol]:list-decimal [&_ol]:pl-6 [&_td]:border [&_td]:border-line [&_td]:px-3 [&_td]:py-1.5 [&_th]:border [&_th]:border-line [&_th]:px-3 [&_th]:py-1.5">
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
@@ -107,18 +112,29 @@ function Question({ question }: { question: ArchiveQuestion }) {
 }
 
 function RelatedQuestions({ nodeId }: { nodeId: string }) {
-  const [request, retry] = useRequest(`/api/analytics/examiner-psyche/node/${encodeURIComponent(nodeId)}`, parseArchive);
+  const [request, retry] = useRequest(`/api/analytics/examiner-psyche/node/${encodeURIComponent(nodeId)}`, parseNodeDetail);
   const [stage, setStage] = useState('');
   const [year, setYear] = useState('');
   if (request.status === 'loading') return <div className="space-y-3 pt-3" aria-label="Loading questions"><Skeleton className="h-24" /><Skeleton className="h-24" /></div>;
   if (request.status === 'error') return <div className="pt-3"><Failed retry={retry} /></div>;
-  const questions = request.data;
-  if (questions.length === 0) return <Nothing>No past questions on this topic yet.</Nothing>;
+  const detail = request.data;
+  const questions = detail.questions;
+  const operatorHeader = (
+    <div className="mb-3 flex flex-wrap items-center gap-2">
+      {detail.dominantOperator ? (
+        <Badge tone="gold">Dominant trap: {formatOperatorLabel(detail.dominantOperator)}</Badge>
+      ) : (
+        <Badge tone="neutral">Trap operator: Unverified (insufficient tagged sample)</Badge>
+      )}
+    </div>
+  );
+  if (questions.length === 0) return <div className="pt-3">{operatorHeader}<Nothing>No past questions on this topic yet.</Nothing></div>;
   const years = [...new Set(questions.flatMap((question) => question.year ?? []))].sort((a, b) => b - a);
   const shown = questions.filter((question) => (!stage || question.stage === stage) && (!year || String(question.year) === year));
   return (
     <div className="pt-3">
-      <p className="text-ui text-ink-3">Matched to this topic by software, so a few may be off the mark.</p>
+      {operatorHeader}
+      <p className="text-ui text-ink-3">Matched to this topic by deterministic syllabus rules; unverified items are staged for key review.</p>
       <div className="my-3 grid grid-cols-2 gap-3 sm:max-w-sm">
         <Field label="Stage">{(id) => <select id={id} value={stage} onChange={(event) => setStage(event.target.value)} className={fieldClass}><option value="">Both</option><option value="prelims">Prelims</option><option value="mains">Mains</option></select>}</Field>
         <Field label="Year">{(id) => <select id={id} value={year} onChange={(event) => setYear(event.target.value)} className={fieldClass}><option value="">Any year</option>{years.map((item) => <option key={item}>{item}</option>)}</select>}</Field>
@@ -264,7 +280,16 @@ function BothSides({ data }: { data: PsycheOverview }) {
   const guide = data.perspectives[index];
   return (
     <>
-      <SectionHeading title="Argue both sides" description="Read two views, then build an answer that meets both." actions={guide && <Pick label="Question" titles={data.perspectives.map((item) => item.title)} value={index} onChange={setIndex} />} />
+      <SectionHeading
+        title="Argue both sides"
+        description="Qualitative editorial framework: read two views, then build an answer that meets both."
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone="neutral">Editorial rubric</Badge>
+            {guide && <Pick label="Question" titles={data.perspectives.map((item) => item.title)} value={index} onChange={setIndex} />}
+          </div>
+        }
+      />
       {!guide ? <Nothing>Nothing came back.</Nothing> : (
         <article key={guide.title} className="page-enter">
           <h3 className="font-serif text-2xl font-medium leading-snug text-ink">{guide.title}</h3>
@@ -285,7 +310,16 @@ function Directives({ data }: { data: PsycheOverview }) {
   const guide = data.directives[index];
   return (
     <>
-      <SectionHeading title="Directive words" description="Let the first word of a Mains question shape the answer." actions={guide && <Pick label="Directive" titles={data.directives.map((item) => item.title)} value={index} onChange={setIndex} />} />
+      <SectionHeading
+        title="Directive words"
+        description="Qualitative editorial rubric: let the first word of a Mains question shape the answer."
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone="neutral">Editorial rubric</Badge>
+            {guide && <Pick label="Directive" titles={data.directives.map((item) => item.title)} value={index} onChange={setIndex} />}
+          </div>
+        }
+      />
       {!guide ? <Nothing>Nothing came back.</Nothing> : (
         <article key={guide.title} className="page-enter">
           <h3 className="font-serif text-2xl font-medium leading-snug text-ink">{guide.title}</h3>
@@ -335,7 +369,12 @@ export function ExaminerPsycheModal({ isOpen, onClose, onLaunchPractice, onNavig
       <div ref={contentRef} key={section} className="page-enter pt-5">
         {request.status === 'loading' ? <div className="space-y-4" aria-label="Loading">{[0, 1, 2, 3].map((n) => <Skeleton key={n} className="h-16" />)}</div>
           : request.status === 'error' ? <Failed retry={retry} />
-          : render(request.data)}
+          : (
+            <>
+              <CoverageBadges audit={request.data.integrityAudit} className="mb-5" />
+              {render(request.data)}
+            </>
+          )}
       </div>
     </Dialog>
   );

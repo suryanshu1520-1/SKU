@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeArchiveTableMarkdown, parseArchive, parseOverview, practicePaper } from './examiner-psyche-view';
+import { formatOperatorLabel, normalizeArchiveTableMarkdown, parseArchive, parseNodeDetail, parseOverview, practicePaper } from './examiner-psyche-view';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import Markdown from 'react-markdown';
@@ -81,4 +81,77 @@ test('table formatting leaves ordinary prose, incomplete tables and existing mar
   for (const prompt of ['A | B is notation, not a table.', 'Intro | A | B | |---|---| no rows supplied', '| A | B |\n|---|---|\n| X | Y |']) {
     assert.equal(normalizeArchiveTableMarkdown(prompt), prompt);
   }
+});
+
+test('overview parses live integrityAudit coverage percentages when present', () => {
+  const result = parseOverview({
+    success: true,
+    data: {
+      meta: {
+        integrityAudit: {
+          totalRows: 2890,
+          nodeIdCoveragePct: 100,
+          primaryOperatorCoveragePct: 3.5,
+          statutoryAnchorCoveragePct: 3.5,
+          statementDissectionCoveragePct: 0,
+          qualifiersCoveragePct: 24.1,
+          summary: 'Live coverage across 2,890 Prelims rows',
+        },
+      },
+      bankTrends: { subjectDistribution: [] },
+    },
+  });
+  assert.deepEqual(result.integrityAudit, {
+    totalRows: 2890,
+    nodeIdCoveragePct: 100,
+    primaryOperatorCoveragePct: 3.5,
+    statutoryAnchorCoveragePct: 3.5,
+    statementDissectionCoveragePct: 0,
+    qualifiersCoveragePct: 24.1,
+    summary: 'Live coverage across 2,890 Prelims rows',
+  });
+});
+
+test('parseNodeDetail withholds fabricated dominantOperator when no tagged operators exist', () => {
+  const untagged = parseNodeDetail({
+    success: true,
+    data: {
+      node: { id: 'GS3.ENV.BIO', gloss: 'Biodiversity', paper: 'GS3' },
+      analytics: {
+        total_prelims_count: 14,
+        total_mains_count: 3,
+        last_tested_year: 2024,
+        dominant_operator: 'PSY_01_INST_SWAP',
+        operator_distribution: {},
+      },
+      prelimsQuestions: [
+        { id: 'q1', year: 2024, paper: 'GS3', stem: 'Sample biodiversity question', options: { A: 'One', B: 'Two' }, official_key: 'A', primary_operator: null },
+      ],
+      mainsQuestions: [],
+    },
+  });
+  assert.equal(untagged.dominantOperator, null);
+  assert.equal(untagged.taggedQuestionCount, 0);
+  assert.equal(formatOperatorLabel(untagged.dominantOperator), 'Unverified (insufficient tagged sample)');
+
+  const tagged = parseNodeDetail({
+    success: true,
+    data: {
+      node: { id: 'GS2.POL.PARLIAMENT', gloss: 'Parliament', paper: 'GS2' },
+      analytics: {
+        total_prelims_count: 25,
+        total_mains_count: 8,
+        last_tested_year: 2025,
+        dominant_operator: 'PSY_03_LEGAL_TIER',
+        operator_distribution: { PSY_03_LEGAL_TIER: 4 },
+      },
+      prelimsQuestions: [
+        { id: 'q2', year: 2025, paper: 'GS2', stem: 'Money Bill question', options: { A: 'One', B: 'Two' }, official_key: 'A', primary_operator: 'PSY_03_LEGAL_TIER', statutory_anchor: 'Article 110' },
+      ],
+      mainsQuestions: [],
+    },
+  });
+  assert.equal(tagged.dominantOperator, 'PSY_03_LEGAL_TIER');
+  assert.equal(tagged.taggedQuestionCount, 1);
+  assert.equal(tagged.questions[0].statutoryAnchor, 'Article 110');
 });

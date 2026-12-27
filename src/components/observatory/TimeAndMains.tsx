@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { MAINS_DIRECTIVES } from '../../data/observatory';
-import { Panel, SectionHeading, Tabs } from '../ui';
+import { Badge, Panel, SectionHeading, Tabs } from '../ui';
 
 const PAPER_WORDS = 7380;
 const PAPER_MINUTES = 120;
@@ -38,7 +38,11 @@ export default function TimeAndMains() {
       </section>
 
       <section>
-        <SectionHeading title="What a Mains question is asking for" description="The first word of the question decides how the answer should be built." />
+        <SectionHeading
+          title="What a Mains question is asking for"
+          description="Qualitative editorial rubric: the first word of the question decides how the answer should be built."
+          actions={<Badge tone="neutral">Editorial rubric</Badge>}
+        />
         <Panel className="px-5 pb-6 pt-1 md:px-7 md:pb-7">
           <Tabs label="Directive words" value={directive} onChange={setDirective} items={MAINS_DIRECTIVES.map((entry) => ({ id: entry.directive, label: entry.directive }))} />
           <p className="mt-5 max-w-[60ch] font-serif text-xl leading-relaxed text-ink">{rubric.coreTone}</p>
