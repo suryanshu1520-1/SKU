@@ -9,8 +9,14 @@ import {
   renderDailyEditionSeoHtml,
   renderLegalSeoHtml,
   getBaseHtml,
+  getNoindexFallbackHtml,
 } from './bot-renderer.js';
 import { INDEXNOW_KEY, submitToIndexNow } from './indexnow.js';
+import {
+  resolveLegacyRedirect,
+  buildSitemapSkeletonXml,
+  getCanonicalHubRoutes,
+} from '../../src/lib/route-manifest.js';
 
 export const seoRouter = Router();
 
@@ -32,17 +38,12 @@ function passThroughOrBaseHtml(req: Request, res: Response, next: NextFunction):
   return true;
 }
 
-// 0. Legacy alias trees: /news/* and /current-affairs duplicated /intelligence/*
-// content 1:1 (same body, same canonical) — a duplicate-content tree Google had
-// to crawl and discard. Consolidate with permanent redirects.
+// 0. Legacy and duplicate hub aliases consolidated with permanent 301 redirects
+// from the shared route manifest (preserving safe query strings).
 seoRouter.use((req: Request, res: Response, next: NextFunction) => {
-  if (req.path === '/current-affairs' || req.path === '/news' || req.path.startsWith('/news/')) {
-    const target = req.path === '/current-affairs'
-      ? '/intelligence'
-      : req.path.replace(/^\/news/, '/intelligence');
-    const qIdx = req.url.indexOf('?');
-    const qs = qIdx >= 0 ? req.url.slice(qIdx) : '';
-    return res.redirect(301, target + qs);
+  const redirectTarget = resolveLegacyRedirect(req.path, req.url);
+  if (redirectTarget) {
+    return res.redirect(301, redirectTarget);
   }
   return next();
 });
@@ -77,17 +78,7 @@ seoRouter.post('/api/seo/indexnow', async (req: Request, res: Response) => {
 
 // Static-page skeleton served if the database is unreachable: a sitemap must
 // never answer 5xx (Google demotes the whole sitemap on repeated errors).
-const SITEMAP_SKELETON_XML = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://www.tark.live/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
-  <url><loc>https://www.tark.live/intelligence</loc><changefreq>hourly</changefreq><priority>0.95</priority></url>
-  <url><loc>https://www.tark.live/daily-edition</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
-  <url><loc>https://www.tark.live/prs</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://www.tark.live/arena</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
-  <url><loc>https://www.tark.live/syllabus</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://www.tark.live/observatory</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.tark.live/globe</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
-</urlset>`;
+const SITEMAP_SKELETON_XML = buildSitemapSkeletonXml();
 
 // 3. Dynamic Main XML Sitemap
 seoRouter.get(['/sitemap.xml', '/api/sitemap.xml'], async (_req: Request, res: Response) => {
@@ -116,23 +107,6 @@ seoRouter.get(['/sitemap-news.xml', '/api/sitemap-news.xml'], async (_req: Reque
     return res.status(200).send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"></urlset>`);
   }
 });
-
-/**
- * Fallback shell for timeouts/errors: the homepage HTML carries a canonical to
- * "/", which — served with 200 at an article URL — taught Google that article
- * URLs were "alternate pages" of the homepage. Strip canonical/og:url and mark
- * noindex so a transient failure never miscanonicalizes a page.
- */
-function getNoindexFallbackHtml(): string {
-  let html = getBaseHtml();
-  html = html.replace(/<link\s+rel=["']canonical["']\s+href=["'].*?["']\s*\/?>/i, '');
-  html = html.replace(/<meta\s+property=["']og:url["']\s+content=["'].*?["']\s*\/?>/i, '');
-  html = html.replace(
-    /<meta\s+name=["']robots["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta name="robots" content="noindex, follow" />`
-  );
-  return html;
-}
 
 /** 404 response that still boots the SPA for humans but tells crawlers the truth. */
 function sendNotFound(res: Response): Response | void {
@@ -173,7 +147,7 @@ seoRouter.get(
     const paper = req.params.paper || '1';
     const html = await safeRender(
       () => renderGsHubSeoHtml(`gs-${paper}`),
-      getBaseHtml()
+      getNoindexFallbackHtml()
     );
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
@@ -194,7 +168,7 @@ seoRouter.get(
 
     const html = await safeRender(
       () => renderMinistryHubSeoHtml(rawSlug),
-      getBaseHtml()
+      getNoindexFallbackHtml()
     );
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
@@ -208,7 +182,7 @@ seoRouter.get('/daily-edition/:date', async (req: Request, res: Response, next: 
   const dateStr = req.params.date;
   const html = await safeRender(
     () => renderDailyEditionSeoHtml(dateStr),
-    getBaseHtml()
+    getNoindexFallbackHtml()
   );
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
@@ -219,7 +193,7 @@ seoRouter.get('/daily-edition', async (req: Request, res: Response, next: NextFu
   if (passThroughOrBaseHtml(req, res, next)) return;
   const html = await safeRender(
     () => renderDailyEditionSeoHtml(),
-    getBaseHtml()
+    getNoindexFallbackHtml()
   );
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
@@ -330,7 +304,7 @@ seoRouter.get(
     if (passThroughOrBaseHtml(req, res, next)) return;
     const html = await safeRender(
       () => renderHubSeoHtml('international'),
-      getBaseHtml()
+      getNoindexFallbackHtml()
     );
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
@@ -358,33 +332,24 @@ seoRouter.get(
   }
 );
 
-// 11. Core Platform Hub Routes (Self-Referencing Canonical Hubs)
-const HUB_ROUTES: Record<string, Parameters<typeof renderHubSeoHtml>[0]> = {
-  '/observatory': 'observatory',
-  '/globe': 'globe',
-  '/earth-systems': 'globe',
-  '/syllabus': 'syllabus',
-  '/arena': 'arena',
-  '/thinkers': 'thinkers',
-  '/humanities': 'humanities',
-  '/manifesto': 'manifesto',
-  '/sources': 'sources',
-  '/leaderboard': 'leaderboard',
-  '/library': 'library',
-};
-
-for (const [routePath, section] of Object.entries(HUB_ROUTES)) {
-  seoRouter.get([routePath, `${routePath}/:sub*`], async (req: Request, res: Response, next: NextFunction) => {
+// 11. Core Platform Hub Routes (Exact Self-Referencing Canonical Hubs from Shared Manifest)
+for (const { path: routePath, hubSection } of getCanonicalHubRoutes()) {
+  seoRouter.get(routePath, async (req: Request, res: Response, next: NextFunction) => {
     if (passThroughOrBaseHtml(req, res, next)) return;
     try {
-      const html = await renderHubSeoHtml(section);
+      const html = await renderHubSeoHtml(hubSection);
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
       return res.status(200).send(html);
     } catch (err) {
-      console.warn(`[seo-router] Error rendering hub ${section}:`, err);
+      console.warn(`[seo-router] Error rendering hub ${hubSection}:`, err);
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      return res.status(200).send(getBaseHtml());
+      return res.status(200).send(getNoindexFallbackHtml());
     }
+  });
+
+  // Unknown hub subpaths must return strict HTTP 404 with noindex, follow (never 200 soft-404)
+  seoRouter.get(`${routePath}/:sub*`, (_req: Request, res: Response) => {
+    return sendNotFound(res);
   });
 }

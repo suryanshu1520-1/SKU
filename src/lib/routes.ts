@@ -1,5 +1,12 @@
 import type { NavTab } from './navItems';
 import { ROUTE_META_DEFAULTS, type RouteMetaConfig } from './seo';
+import {
+  CANONICAL_ROUTES,
+  CLIENT_ONLY_ROUTES,
+  normalizePathname,
+  resolveLegacyRedirect,
+  type CanonicalRouteEntry,
+} from './route-manifest';
 
 export type LegalRoute = 'privacy' | 'terms' | 'refund';
 
@@ -16,72 +23,73 @@ export interface ResolvedRoute {
   meta: RouteMetaConfig | null;
 }
 
-/** The home page, its file name, and two old sections that still open it. */
-const HOME_PATHS = ['/', '/index.html', '/syllabus', '/sources'];
+const EXACT_CANONICAL_MAP = new Map<string, CanonicalRouteEntry>(
+  CANONICAL_ROUTES.map((entry) => [entry.path, entry])
+);
 
-const BRIEF_PATHS = ['/intelligence', '/news', '/tracker', '/brief', '/daily-edition', '/prs'];
+const SUBPATH_CANONICAL_ROUTES = CANONICAL_ROUTES.filter((entry) => entry.client.allowSubpaths);
 
-const TAB_PATHS: Array<[NavTab, string[]]> = [
-  ['arena', ['/arena']],
-  ['observatory', ['/observatory']],
-  ['globe', ['/globe', '/earth-systems']],
-  ['humanities', ['/humanities', '/thinkers']],
-  ['library', ['/library', '/pillars']],
-  ['leaderboard', ['/leaderboard']],
-  ['profile', ['/profile']],
-];
-
-const BRIEF_SECTIONS = ['gs-', 'ministry/', 'international'];
-
-function isSingleBrief(path: string, params: URLSearchParams): boolean {
-  if (params.has('id') || path.includes('/daily-edition/') || path.includes('/prs/')) return true;
-  return ['/intelligence/', '/news/'].some(
-    (prefix) => path.startsWith(prefix) && !BRIEF_SECTIONS.some((section) => path.startsWith(prefix + section))
-  );
-}
-
-function briefMeta(path: string): RouteMetaConfig {
-  if (path.startsWith('/daily-edition')) return ROUTE_META_DEFAULTS.edition;
-  if (path.startsWith('/prs')) return ROUTE_META_DEFAULTS.prs;
-  if (/^\/(intelligence|news)\/international/.test(path)) return ROUTE_META_DEFAULTS.international;
-  const paper = path.match(/^\/intelligence\/gs-([1-4])/)?.[1];
-  return paper ? ROUTE_META_DEFAULTS[`gs${paper}`] : ROUTE_META_DEFAULTS.tracker;
-}
-
-function matchesPrefix(path: string, prefix: string): boolean {
-  return path === prefix || path.startsWith(`${prefix}/`);
-}
+const CLIENT_ONLY_MAP = new Map(CLIENT_ONLY_ROUTES.map((entry) => [entry.path, entry]));
 
 /** Turns an address into the screen it shows. First load and the Back button both use this. */
 export function resolveRoute(pathname: string, search = ''): ResolvedRoute {
-  const trimmed = (pathname || '/').toLowerCase().replace(/\/+$/, '');
-  const path = trimmed || '/';
+  const normalized = pathname.toLowerCase() === '/index.html' ? '/' : normalizePathname(pathname);
+  const path = resolveLegacyRedirect(normalized) ?? normalized;
   const params = new URLSearchParams(search);
-  const route: ResolvedRoute = {
+  const scorecardId = params.get('scorecard') || params.get('attemptId');
+
+  const page: ResolvedRoute = {
     view: 'landing',
     tab: 'arena',
     legal: null,
     manifesto: false,
     notFound: false,
-    scorecardId: params.get('scorecard') || params.get('attemptId'),
-    meta: ROUTE_META_DEFAULTS.home,
+    scorecardId,
+    meta: null,
   };
 
-  if (route.scorecardId) return { ...route, view: 'app', meta: ROUTE_META_DEFAULTS.arena };
-
-  if (HOME_PATHS.includes(path)) return route;
-
-  if (BRIEF_PATHS.some((prefix) => matchesPrefix(path, prefix))) {
-    return { ...route, view: 'app', tab: 'tracker', meta: isSingleBrief(path, params) ? null : briefMeta(path) };
+  if (scorecardId) {
+    return { ...page, view: 'app', meta: ROUTE_META_DEFAULTS.arena };
   }
-  for (const [tab, prefixes] of TAB_PATHS) {
-    if (prefixes.some((prefix) => matchesPrefix(path, prefix))) {
-      return { ...route, view: 'app', tab, meta: ROUTE_META_DEFAULTS[tab] };
+
+  const exactCanonical = EXACT_CANONICAL_MAP.get(path);
+  if (exactCanonical) {
+    const isQueryBrief =
+      (exactCanonical.path === '/intelligence' || exactCanonical.path === '/prs' || exactCanonical.path === '/daily-edition') &&
+      params.has('id');
+    return {
+      ...page,
+      view: exactCanonical.client.view,
+      tab: exactCanonical.client.tab ?? 'arena',
+      legal: exactCanonical.client.legal ?? null,
+      manifesto: Boolean(exactCanonical.client.manifesto),
+      meta: isQueryBrief ? null : (ROUTE_META_DEFAULTS[exactCanonical.client.metaKey] ?? null),
+    };
+  }
+
+  const clientOnly = CLIENT_ONLY_MAP.get(path);
+  if (clientOnly) {
+    return {
+      ...page,
+      view: 'app',
+      tab: clientOnly.tab,
+      meta: ROUTE_META_DEFAULTS[clientOnly.metaKey] ?? null,
+    };
+  }
+
+  for (const parent of SUBPATH_CANONICAL_ROUTES) {
+    if (path.startsWith(`${parent.path}/`)) {
+      // Dynamic subroutes (/intelligence/:slug, /intelligence/ministry/:slug,
+      // /daily-edition/:date, /prs/:id) preserve their SSR canonical & title
+      // until the component updates them explicitly.
+      return {
+        ...page,
+        view: parent.client.view,
+        tab: parent.client.tab ?? 'tracker',
+        meta: null,
+      };
     }
   }
-  if (matchesPrefix(path, '/manifesto')) return { ...route, manifesto: true, meta: ROUTE_META_DEFAULTS.manifesto };
-  for (const legal of ['privacy', 'terms', 'refund'] as const) {
-    if (matchesPrefix(path, `/${legal}`)) return { ...route, legal, meta: ROUTE_META_DEFAULTS[legal] };
-  }
-  return { ...route, notFound: true, meta: ROUTE_META_DEFAULTS.notFound };
+
+  return { ...page, notFound: true, meta: ROUTE_META_DEFAULTS.notFound };
 }
