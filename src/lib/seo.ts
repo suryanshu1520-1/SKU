@@ -104,6 +104,11 @@ export const ROUTE_META_DEFAULTS: Record<string, RouteMetaConfig> = {
     description: 'Explore two and a half decades of UPSC Civil Services Prelims questions categorized by subject, theme, and examiner cognitive depth.',
     canonicalPath: '/observatory',
   },
+  syllabus: {
+    title: 'UPSC Civil Services Complete Syllabus Matrix & High-Yield Hierarchy | Tark',
+    description: 'Interactive UPSC Civil Services GS Papers 1 to 4 and CSAT syllabus matrix with micro-topic classification and past question distributions.',
+    canonicalPath: '/syllabus',
+  },
   globe: {
     title: 'Unified Earth-Systems 3D Globe & Causal Geography | Tark',
     description: 'Interactive 3D Earth-systems machine uniting plate tectonics, Coriolis wind belts, ENSO ocean currents, orographic rain shadows, river basins, and historical chokepoints.',

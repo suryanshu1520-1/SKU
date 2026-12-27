@@ -1,6 +1,7 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import fs from 'fs';
 import path from 'path';
+import { fetchVerifiedSitemapEntries } from './pyq-data.js';
 
 function cleanEnvValue(val: any): string {
   if (typeof val !== 'string') return '';
@@ -88,9 +89,14 @@ let newsSitemapCache: { xml: string; timestamp: number } | null = null;
 const CACHE_DURATION_MS = 60 * 60 * 1000; // 1 hour for full sitemap
 const NEWS_CACHE_DURATION_MS = 15 * 60 * 1000; // 15 mins for fast-moving Google News
 
-export async function generateMainSitemap(): Promise<string> {
+export function clearSitemapCache(): void {
+  mainSitemapCache = null;
+  newsSitemapCache = null;
+}
+
+export async function generateMainSitemap(supabaseOverride?: SupabaseClient | null): Promise<string> {
   const now = Date.now();
-  if (mainSitemapCache && (now - mainSitemapCache.timestamp < CACHE_DURATION_MS)) {
+  if (!supabaseOverride && mainSitemapCache && (now - mainSitemapCache.timestamp < CACHE_DURATION_MS)) {
     return mainSitemapCache.xml;
   }
 
@@ -145,7 +151,7 @@ export async function generateMainSitemap(): Promise<string> {
   }
 
   // 2. Query Supabase for Dynamic Current Affairs & Policy Briefs
-  const supabase = getSupabaseClient();
+  const supabase = supabaseOverride !== undefined ? supabaseOverride : getSupabaseClient();
   if (supabase) {
     try {
       const { data: articles, error } = await supabase
@@ -218,6 +224,40 @@ export async function generateMainSitemap(): Promise<string> {
     } catch (err) {
       console.warn('[sitemap] Supabase pib_digests query error:', err);
     }
+
+    // 4. Emit verified /syllabus/:nodeId hubs (non-empty nodes only) and verified /observatory/pyq/:canonicalId pages
+    try {
+      const verified = await fetchVerifiedSitemapEntries(supabase);
+
+      for (const nodeId of verified.activeSyllabusNodeIds) {
+        urls.push({
+          loc: `https://www.tark.live/syllabus/${encodeURIComponent(nodeId)}`,
+          lastmod: todayStr,
+          changefreq: 'weekly',
+          priority: '0.8',
+        });
+      }
+
+      for (const canonicalId of verified.prelimsCanonicalIds) {
+        urls.push({
+          loc: `https://www.tark.live/observatory/pyq/${encodeURIComponent(canonicalId)}`,
+          lastmod: todayStr,
+          changefreq: 'monthly',
+          priority: '0.75',
+        });
+      }
+
+      for (const canonicalId of verified.mainsCanonicalIds) {
+        urls.push({
+          loc: `https://www.tark.live/observatory/pyq/${encodeURIComponent(canonicalId)}`,
+          lastmod: todayStr,
+          changefreq: 'monthly',
+          priority: '0.75',
+        });
+      }
+    } catch (err) {
+      console.warn('[sitemap] Failed to load verified PYQ/syllabus URLs:', err);
+    }
   }
 
   const seenLocs = new Set<string>();
@@ -241,7 +281,9 @@ export async function generateMainSitemap(): Promise<string> {
   }
   xml += `</urlset>\n`;
 
-  mainSitemapCache = { xml, timestamp: now };
+  if (!supabaseOverride) {
+    mainSitemapCache = { xml, timestamp: now };
+  }
   return xml;
 }
 

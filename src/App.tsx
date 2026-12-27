@@ -127,6 +127,8 @@ export default function App() {
   const [tab, setTab] = useState<NavTab>(first.route.tab);
   const [legal, setLegal] = useState<LegalRoute | null>(first.route.legal);
   const [showManifesto, setShowManifesto] = useState(first.route.manifesto);
+  const [syllabusNodeId, setSyllabusNodeId] = useState<string | null>(first.route.syllabusNodeId);
+  const [pyqCanonicalId, setPyqCanonicalId] = useState<string | null>(first.route.pyqCanonicalId);
   /** Highlights the dock the moment it is clicked, while the next page gets ready behind the current one. */
   const [headingTo, setHeadingTo] = useState<NavItem['id'] | null>(null);
   const afterLogin = useRef<{ screen: Screen; tab: NavTab }>({ screen: 'landing', tab: 'arena' });
@@ -200,6 +202,8 @@ export default function App() {
         setArenaConfig(launch?.config ?? null);
         if (cached) setResults(cached);
         setLegal(null);
+        setSyllabusNodeId(null);
+        setPyqCanonicalId(null);
         setTab(next);
         setScreen(cached ? 'results' : 'app');
       });
@@ -216,6 +220,8 @@ export default function App() {
       setTargetPillar(null);
       setArenaConfig(null);
       setLegal(null);
+      setSyllabusNodeId(null);
+      setPyqCanonicalId(null);
       setTab('arena');
       setScreen('landing');
     });
@@ -290,6 +296,8 @@ export default function App() {
         if (cached) setResults(cached);
         setLegal(route.legal);
         setShowManifesto(route.manifesto);
+        setSyllabusNodeId(route.syllabusNodeId);
+        setPyqCanonicalId(route.pyqCanonicalId);
         setTab(route.tab);
         setScreen(cached ? 'results' : route.view);
       });
@@ -530,6 +538,37 @@ export default function App() {
       case 'observatory':
         return (
           <Observatory
+            syllabusNodeId={syllabusNodeId}
+            pyqCanonicalId={pyqCanonicalId}
+            onOpenSyllabusNode={(nodeId) => {
+              pushPath(`/syllabus/${encodeURIComponent(nodeId)}`);
+              startTransition(() => {
+                setPyqCanonicalId(null);
+                setSyllabusNodeId(nodeId);
+                setTab('observatory');
+                setScreen('app');
+              });
+            }}
+            onOpenPyq={(canonicalId) => {
+              pushPath(`/observatory/pyq/${encodeURIComponent(canonicalId)}`);
+              startTransition(() => {
+                setSyllabusNodeId(null);
+                setPyqCanonicalId(canonicalId);
+                setTab('observatory');
+                setScreen('app');
+              });
+            }}
+            onBackToObservatory={(obsTab) => {
+              const targetPath = obsTab ? `/observatory?tab=${obsTab}` : '/observatory';
+              updateDocumentMeta(ROUTE_META_DEFAULTS.observatory);
+              pushPath(targetPath);
+              startTransition(() => {
+                setSyllabusNodeId(null);
+                setPyqCanonicalId(null);
+                setTab('observatory');
+                setScreen('app');
+              });
+            }}
             onNavigateArena={() =>
               startDrill(
                 {
@@ -634,7 +673,7 @@ export default function App() {
         );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [legal, screen, tab, signedIn, userEmail, userId, userName, preferences, results, targetPillar, arenaConfig, examLaunch, navOnTop, activeTest]);
+  }, [legal, screen, tab, signedIn, userEmail, userId, userName, preferences, results, targetPillar, arenaConfig, examLaunch, navOnTop, activeTest, syllabusNodeId, pyqCanonicalId]);
 
   return (
     <div className="relative min-h-dvh font-sans text-ink selection:bg-gold selection:text-[#072e63]">

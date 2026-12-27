@@ -10,7 +10,11 @@ export interface ResolvedRoute {
   manifesto: boolean;
   /** An exam hall scorecard opened from a link. */
   scorecardId: string | null;
-  /** Null when the page sets its own title, such as a single brief. */
+  /** Deep-linked canonical syllabus micro-theme hub (`/syllabus/:nodeId`). */
+  syllabusNodeId: string | null;
+  /** Deep-linked verified PYQ detail page (`/observatory/pyq/:canonicalId`). */
+  pyqCanonicalId: string | null;
+  /** Null when the page sets its own title, such as a single brief, syllabus node, or PYQ page. */
   meta: RouteMetaConfig | null;
 }
 
@@ -27,6 +31,14 @@ const TAB_PATHS: Array<[NavTab, string[]]> = [
 ];
 
 const BRIEF_SECTIONS = ['gs-', 'ministry/', 'international'];
+
+function safeDecodeSegment(seg: string): string {
+  try {
+    return decodeURIComponent(seg).trim();
+  } catch {
+    return seg.trim();
+  }
+}
 
 function isSingleBrief(path: string, params: URLSearchParams): boolean {
   if (params.has('id') || path.includes('/daily-edition/') || path.includes('/prs/')) return true;
@@ -45,7 +57,8 @@ function briefMeta(path: string): RouteMetaConfig {
 
 /** Turns an address into the screen it shows. First load and the Back button both use this. */
 export function resolveRoute(pathname: string, search = ''): ResolvedRoute {
-  const path = pathname.toLowerCase();
+  const trimmedPathname = pathname.replace(/\/+$/, '') || '/';
+  const path = trimmedPathname.toLowerCase();
   const params = new URLSearchParams(search);
   const route: ResolvedRoute = {
     view: 'landing',
@@ -53,10 +66,44 @@ export function resolveRoute(pathname: string, search = ''): ResolvedRoute {
     legal: null,
     manifesto: false,
     scorecardId: params.get('scorecard') || params.get('attemptId'),
+    syllabusNodeId: null,
+    pyqCanonicalId: null,
     meta: ROUTE_META_DEFAULTS.home,
   };
 
   if (route.scorecardId) return { ...route, view: 'app', meta: ROUTE_META_DEFAULTS.arena };
+
+  // Programmatic Syllabus Micro-Theme Hubs: /syllabus/:nodeId (and bare /syllabus)
+  const syllabusMatch = trimmedPathname.match(/^\/syllabus\/([^/]+)$/i);
+  if (syllabusMatch) {
+    return {
+      ...route,
+      view: 'app',
+      tab: 'observatory',
+      syllabusNodeId: safeDecodeSegment(syllabusMatch[1]),
+      meta: null,
+    };
+  }
+  if (path === '/syllabus') {
+    return {
+      ...route,
+      view: 'app',
+      tab: 'observatory',
+      meta: ROUTE_META_DEFAULTS.syllabus,
+    };
+  }
+
+  // Verified Individual PYQ Pages: /observatory/pyq/:canonicalId
+  const pyqMatch = trimmedPathname.match(/^\/observatory\/pyq\/([^/]+)$/i);
+  if (pyqMatch) {
+    return {
+      ...route,
+      view: 'app',
+      tab: 'observatory',
+      pyqCanonicalId: safeDecodeSegment(pyqMatch[1]),
+      meta: null,
+    };
+  }
 
   if (BRIEF_PATHS.some((prefix) => path.startsWith(prefix))) {
     return { ...route, view: 'app', tab: 'tracker', meta: isSingleBrief(path, params) ? null : briefMeta(path) };
