@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Landmark, Search, SlidersHorizontal, X } from 'lucide-react';
+import { PolicyStoryIndex } from './policy-story/PolicyStory';
 import { hasPersonalMinistrySwapRisk, type TrapVulnerabilityMetrics } from '../lib/vulnerabilityIndex';
 import { Button, Field, IconButton, PageHeader, Panel, Tabs, fieldClass } from './ui';
 
@@ -61,6 +62,7 @@ export default function DailyBriefHeader({ view, showTrack, metrics, onView, onI
         )}
         actions={(
           <>
+            <PolicyStoryIndex />
             <Button icon={Landmark} onClick={onOpenPib}>PIB digest</Button>
             <Button aria-expanded={toolsOpen} aria-controls="daily-brief-tools" onClick={() => setToolsOpen(!toolsOpen)}>
               Practice
