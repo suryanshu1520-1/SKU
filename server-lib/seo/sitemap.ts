@@ -88,9 +88,19 @@ let newsSitemapCache: { xml: string; timestamp: number } | null = null;
 const CACHE_DURATION_MS = 60 * 60 * 1000; // 1 hour for full sitemap
 const NEWS_CACHE_DURATION_MS = 15 * 60 * 1000; // 15 mins for fast-moving Google News
 
-export async function generateMainSitemap(): Promise<string> {
+export const CURRENT_AFFAIRS_PAGE_SIZE = 1000;
+export const PIB_DIGESTS_PAGE_SIZE = 1000;
+export const MAX_SITEMAP_URLS = 45000;
+
+export interface GenerateMainSitemapOptions {
+  supabase?: any;
+  bypassCache?: boolean;
+}
+
+export async function generateMainSitemap(options?: GenerateMainSitemapOptions): Promise<string> {
   const now = Date.now();
-  if (mainSitemapCache && (now - mainSitemapCache.timestamp < CACHE_DURATION_MS)) {
+  const useCache = !options?.bypassCache && !options?.supabase;
+  if (useCache && mainSitemapCache && (now - mainSitemapCache.timestamp < CACHE_DURATION_MS)) {
     return mainSitemapCache.xml;
   }
 
@@ -144,19 +154,29 @@ export async function generateMainSitemap(): Promise<string> {
     console.warn('[sitemap] Failed to load PRS vault dossiers:', err);
   }
 
-  // 2. Query Supabase for Dynamic Current Affairs & Policy Briefs
-  const supabase = getSupabaseClient();
+  // 2. Query Supabase for Dynamic Current Affairs & Policy Briefs (paginated)
+  const supabase = options?.supabase ?? getSupabaseClient();
   if (supabase) {
+    const ministrySet = new Set<string>();
     try {
-      const { data: articles, error } = await supabase
-        .from('current_affairs')
-        .select('id, headline, published_at, created_at, source, ministry')
-        .neq('source', 'PIB_Digest')
-        .order('created_at', { ascending: false })
-        .limit(2000);
+      let offset = 0;
+      while (urls.length < MAX_SITEMAP_URLS) {
+        const { data: articles, error } = await supabase
+          .from('current_affairs')
+          .select('id, headline, published_at, created_at, source, ministry')
+          .neq('source', 'PIB_Digest')
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: false })
+          .range(offset, offset + CURRENT_AFFAIRS_PAGE_SIZE - 1);
 
-      if (!error && articles) {
-        const ministrySet = new Set<string>();
+        if (error) {
+          console.warn('[sitemap] Supabase current_affairs page error:', error);
+          break;
+        }
+
+        if (!articles || articles.length === 0) {
+          break;
+        }
 
         for (const art of articles) {
           if (art.ministry && art.ministry.trim().length > 3 && !['GENERAL', 'General Policy'].includes(art.ministry.trim())) {
@@ -164,6 +184,7 @@ export async function generateMainSitemap(): Promise<string> {
           }
 
           if (art.id && art.headline) {
+            if (urls.length >= MAX_SITEMAP_URLS) break;
             const dateStr = formatDate(art.published_at || art.created_at);
             urls.push({
               loc: `https://www.tark.live${articleCanonicalPath(art)}`,
@@ -174,37 +195,55 @@ export async function generateMainSitemap(): Promise<string> {
           }
         }
 
-        // Programmatic Ministry Hubs (deduplicated by canonical slug)
-        const seenMinistries = new Set<string>();
-        for (const min of ministrySet) {
-          const mSlug = normalizeMinistrySlug(min);
-          if (mSlug && mSlug.length > 3 && !seenMinistries.has(mSlug)) {
-            seenMinistries.add(mSlug);
-            urls.push({
-              loc: `https://www.tark.live/intelligence/ministry/${mSlug}`,
-              lastmod: todayStr,
-              changefreq: 'daily',
-              priority: '0.85',
-            });
-          }
+        if (articles.length < CURRENT_AFFAIRS_PAGE_SIZE) {
+          break;
         }
+        offset += CURRENT_AFFAIRS_PAGE_SIZE;
       }
     } catch (err) {
       console.warn('[sitemap] Supabase current affairs query error:', err);
     }
 
-    // 3. Query PIB Digests for daily edition archives (strictly deduplicated by date)
-    try {
-      const { data: digests, error } = await supabase
-        .from('pib_digests')
-        .select('date, created_at')
-        .order('date', { ascending: false })
-        .limit(120);
+    // Programmatic Ministry Hubs (deduplicated by canonical slug)
+    const seenMinistries = new Set<string>();
+    for (const min of ministrySet) {
+      if (urls.length >= MAX_SITEMAP_URLS) break;
+      const mSlug = normalizeMinistrySlug(min);
+      if (mSlug && mSlug.length > 3 && !seenMinistries.has(mSlug)) {
+        seenMinistries.add(mSlug);
+        urls.push({
+          loc: `https://www.tark.live/intelligence/ministry/${mSlug}`,
+          lastmod: todayStr,
+          changefreq: 'daily',
+          priority: '0.85',
+        });
+      }
+    }
 
-      if (!error && digests) {
-        const seenDates = new Set<string>();
+    // 3. Query PIB Digests for daily edition archives (paginated and strictly deduplicated by date)
+    try {
+      const seenDates = new Set<string>();
+      let offset = 0;
+      while (urls.length < MAX_SITEMAP_URLS) {
+        const { data: digests, error } = await supabase
+          .from('pib_digests')
+          .select('date, created_at')
+          .order('date', { ascending: false })
+          .order('created_at', { ascending: false })
+          .range(offset, offset + PIB_DIGESTS_PAGE_SIZE - 1);
+
+        if (error) {
+          console.warn('[sitemap] Supabase pib_digests page error:', error);
+          break;
+        }
+
+        if (!digests || digests.length === 0) {
+          break;
+        }
+
         for (const dig of digests) {
           if (dig.date && !seenDates.has(dig.date)) {
+            if (urls.length >= MAX_SITEMAP_URLS) break;
             seenDates.add(dig.date);
             urls.push({
               loc: `https://www.tark.live/daily-edition/${encodeURIComponent(dig.date)}`,
@@ -214,6 +253,11 @@ export async function generateMainSitemap(): Promise<string> {
             });
           }
         }
+
+        if (digests.length < PIB_DIGESTS_PAGE_SIZE) {
+          break;
+        }
+        offset += PIB_DIGESTS_PAGE_SIZE;
       }
     } catch (err) {
       console.warn('[sitemap] Supabase pib_digests query error:', err);
@@ -223,6 +267,7 @@ export async function generateMainSitemap(): Promise<string> {
   const seenLocs = new Set<string>();
   const uniqueUrls: typeof urls = [];
   for (const u of urls) {
+    if (uniqueUrls.length >= MAX_SITEMAP_URLS) break;
     if (!seenLocs.has(u.loc)) {
       seenLocs.add(u.loc);
       uniqueUrls.push(u);
@@ -241,7 +286,9 @@ export async function generateMainSitemap(): Promise<string> {
   }
   xml += `</urlset>\n`;
 
-  mainSitemapCache = { xml, timestamp: now };
+  if (useCache) {
+    mainSitemapCache = { xml, timestamp: now };
+  }
   return xml;
 }
 
