@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { createClient } from '@supabase/supabase-js';
-import { slugify, escapeXml, articleCanonicalPath } from './sitemap.js';
+import { slugify, escapeXml, articleCanonicalPath, normalizeMinistrySlug } from './sitemap.js';
 import { selectClassifiedPage } from '../../src/lib/article-feed-selection.js';
 
 function cleanEnvValue(val: any): string {
@@ -85,6 +85,139 @@ export function getBaseHtml(): string {
 </html>`;
 }
 
+export const PUBLISHER_LOGO_URL = 'https://www.tark.live/logos/tark-publisher-logo.png';
+export const DEFAULT_OG_IMAGE_URL = 'https://www.tark.live/og-image.png';
+
+export interface SeoHeadMeta {
+  title: string;
+  description: string;
+  canonicalUrl: string;
+  ogType?: string;
+}
+
+/**
+ * Replaces primary SEO, canonical, Open Graph, and Twitter head tags on baseHtml.
+ * Uses callback replacers so `$` sequences in titles or descriptions cannot corrupt output.
+ */
+export function applySeoHeadTags(baseHtml: string, meta: SeoHeadMeta): string {
+  const escapedTitle = escapeXml(meta.title);
+  const escapedDesc = escapeXml(meta.description);
+  const escapedUrl = escapeXml(meta.canonicalUrl);
+  const escapedOgType = escapeXml(meta.ogType || 'website');
+
+  let modifiedHtml = baseHtml;
+
+  modifiedHtml = modifiedHtml.replace(/<title>.*?<\/title>/i, () => `<title>${escapedTitle}</title>`);
+  modifiedHtml = modifiedHtml.replace(
+    /<meta\s+name=["']title["']\s+content=["'].*?["']\s*\/?>/i,
+    () => `<meta name="title" content="${escapedTitle}" />`
+  );
+  modifiedHtml = modifiedHtml.replace(
+    /<meta\s+name=["']description["']\s+content=["'].*?["']\s*\/?>/i,
+    () => `<meta name="description" content="${escapedDesc}" />`
+  );
+
+  if (/<link\s+rel=["']canonical["']\s+href=["'].*?["']\s*\/?>/i.test(modifiedHtml)) {
+    modifiedHtml = modifiedHtml.replace(
+      /<link\s+rel=["']canonical["']\s+href=["'].*?["']\s*\/?>/i,
+      () => `<link rel="canonical" href="${escapedUrl}" />`
+    );
+  } else {
+    modifiedHtml = modifiedHtml.replace(
+      '</head>',
+      () => `  <link rel="canonical" href="${escapedUrl}" />\n</head>`
+    );
+  }
+
+  modifiedHtml = modifiedHtml.replace(
+    /<meta\s+property=["']og:title["']\s+content=["'].*?["']\s*\/?>/i,
+    () => `<meta property="og:title" content="${escapedTitle}" />`
+  );
+  modifiedHtml = modifiedHtml.replace(
+    /<meta\s+property=["']og:description["']\s+content=["'].*?["']\s*\/?>/i,
+    () => `<meta property="og:description" content="${escapedDesc}" />`
+  );
+  modifiedHtml = modifiedHtml.replace(
+    /<meta\s+property=["']og:url["']\s+content=["'].*?["']\s*\/?>/i,
+    () => `<meta property="og:url" content="${escapedUrl}" />`
+  );
+  modifiedHtml = modifiedHtml.replace(
+    /<meta\s+property=["']og:type["']\s+content=["'].*?["']\s*\/?>/i,
+    () => `<meta property="og:type" content="${escapedOgType}" />`
+  );
+
+  modifiedHtml = modifiedHtml.replace(
+    /<meta\s+property=["']twitter:title["']\s+content=["'].*?["']\s*\/?>/i,
+    () => `<meta property="twitter:title" content="${escapedTitle}" />`
+  );
+  modifiedHtml = modifiedHtml.replace(
+    /<meta\s+property=["']twitter:description["']\s+content=["'].*?["']\s*\/?>/i,
+    () => `<meta property="twitter:description" content="${escapedDesc}" />`
+  );
+  modifiedHtml = modifiedHtml.replace(
+    /<meta\s+property=["']twitter:url["']\s+content=["'].*?["']\s*\/?>/i,
+    () => `<meta property="twitter:url" content="${escapedUrl}" />`
+  );
+
+  return modifiedHtml;
+}
+
+/**
+ * Validates a YYYY-MM-DD calendar date and returns half-open UTC ISO timestamp bounds [dayStart, nextDayStart).
+ */
+export function getUtcDayBounds(dateStr: string): { dayStart: string; nextDayStart: string } | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec((dateStr || '').trim());
+  if (!match) return null;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+
+  const start = new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0));
+  if (
+    Number.isNaN(start.getTime()) ||
+    start.getUTCFullYear() !== year ||
+    start.getUTCMonth() !== month - 1 ||
+    start.getUTCDate() !== day
+  ) {
+    return null;
+  }
+
+  const next = new Date(Date.UTC(year, month - 1, day + 1, 0, 0, 0, 0));
+  return {
+    dayStart: start.toISOString(),
+    nextDayStart: next.toISOString(),
+  };
+}
+
+/**
+ * Builds a PostgREST `.or(...)` filter matching `created_at` or `published_at` within a UTC day.
+ */
+export function buildDailyEditionDateFilter(dateStr: string): string | null {
+  const bounds = getUtcDayBounds(dateStr);
+  if (!bounds) return null;
+  const { dayStart, nextDayStart } = bounds;
+  return `and(created_at.gte.${dayStart},created_at.lt.${nextDayStart}),and(published_at.gte.${dayStart},published_at.lt.${nextDayStart})`;
+}
+
+/**
+ * Renders article.ministry as a canonical ministry hub link when specific, or plain text otherwise.
+ */
+export function renderMinistryBadgeHtml(ministry?: string | null): string {
+  const trimmed = (ministry || '').trim();
+  const lower = trimmed.toLowerCase();
+  if (!trimmed || trimmed.length < 4 || lower === 'general' || lower === 'general policy') {
+    return `<span>${escapeXml(trimmed || 'General Policy')}</span>`;
+  }
+
+  const slug = normalizeMinistrySlug(trimmed);
+  if (!slug) {
+    return `<span>${escapeXml(trimmed)}</span>`;
+  }
+
+  return `<a href="/intelligence/ministry/${escapeXml(slug)}" class="hover:underline">${escapeXml(trimmed)}</a>`;
+}
+
 export interface McqRecord {
   id?: string;
   affair_url?: string;
@@ -112,6 +245,37 @@ export interface ArticleRecord {
     tags?: string[];
     grounding?: number;
     static_linkages?: { concept: string; textbook_context: string }[];
+    mains_analysis?: {
+      context?: string;
+      core_implications?: string;
+      way_forward?: string;
+    };
+    prelims_trap_radar?: string;
+    revision_targets?: {
+      data_metric?: string;
+      nodal_body?: string;
+      statutory_legal?: string;
+    };
+    claims?: Array<{
+      text?: string;
+      quotes?: string[];
+      source?: string;
+      url?: string;
+      verified?: boolean;
+    }>;
+    exam_insights?: {
+      status?: 'ready' | 'insufficient_evidence' | string;
+      facts?: Array<{
+        id?: string;
+        kind?: string;
+        label?: string;
+        statement?: string;
+        evidence?: Array<{ quote?: string; source_url?: string }>;
+      }>;
+      distinction?: {
+        statement?: string;
+      };
+    };
   };
   mcq?: McqRecord | null;
   primary_operator?: string;
@@ -436,6 +600,7 @@ export function renderSeoHtml(article: ArticleRecord, reqUrl: string): string {
       },
       'headline': article.headline,
       'description': cleanDesc,
+      'image': DEFAULT_OG_IMAGE_URL,
       'datePublished': publishedIso,
       'dateModified': modifiedIso,
       'mainEntityOfPage': canonicalUrl,
@@ -453,7 +618,9 @@ export function renderSeoHtml(article: ArticleRecord, reqUrl: string): string {
         'url': 'https://www.tark.live/',
         'logo': {
           '@type': 'ImageObject',
-          'url': 'https://www.tark.live/favicon.svg'
+          'url': PUBLISHER_LOGO_URL,
+          'width': 512,
+          'height': 512
         }
       },
       'keywords': [
@@ -502,6 +669,35 @@ export function renderSeoHtml(article: ArticleRecord, reqUrl: string): string {
     '@graph': graphElements
   };
 
+  const mainsAnalysis = article.summary?.mains_analysis;
+  const hasMainsAnalysis = Boolean(
+    mainsAnalysis &&
+      (mainsAnalysis.context?.trim() ||
+        mainsAnalysis.core_implications?.trim() ||
+        mainsAnalysis.way_forward?.trim())
+  );
+
+  const trapRadar = article.summary?.prelims_trap_radar?.trim() || '';
+
+  const revisionTargets = article.summary?.revision_targets;
+  const revisionItems = [
+    { label: 'Key Data & Metrics', value: revisionTargets?.data_metric?.trim() },
+    { label: 'Nodal Ministry / Agency', value: revisionTargets?.nodal_body?.trim() },
+    { label: 'Statutory & Legal Basis', value: revisionTargets?.statutory_legal?.trim() },
+  ].filter((item): item is { label: string; value: string } => Boolean(item.value));
+
+  const verifiedClaims = Array.isArray(article.summary?.claims)
+    ? article.summary.claims.filter(
+        (c) => c && c.verified !== false && typeof c.text === 'string' && c.text.trim().length > 0
+      )
+    : [];
+
+  const examInsights = article.summary?.exam_insights;
+  const readyExamFacts =
+    examInsights?.status === 'ready' && Array.isArray(examInsights.facts)
+      ? examInsights.facts.filter((f) => f && typeof f.statement === 'string' && f.statement.trim().length > 0)
+      : [];
+
   // Pre-rendered Semantic HTML Body
   const semanticArticleHtml = `
     <article class="max-w-4xl mx-auto px-4 py-8 text-neutral-100 font-sans" data-ssr="true">
@@ -509,7 +705,7 @@ export function renderSeoHtml(article: ArticleRecord, reqUrl: string): string {
         <div class="flex items-center gap-2 text-xs text-[#e0d0ab] mb-2">
           <span>${escapeXml(article.source || 'WIRE')}</span>
           <span>·</span>
-          <span>${escapeXml(article.ministry || 'General Policy')}</span>
+          ${renderMinistryBadgeHtml(article.ministry)}
           <span>·</span>
           <time datetime="${publishedIso}">${publishedIso.split('T')[0]}</time>
         </div>
@@ -533,12 +729,94 @@ export function renderSeoHtml(article: ArticleRecord, reqUrl: string): string {
         <p class="text-sm text-slate-300 leading-relaxed">${escapeXml(article.summary.prelims)}</p>
       </section>` : ''}
 
+      ${trapRadar ? `
+      <section class="prelims-trap-radar bg-slate-900/80 border border-amber-500/40 rounded p-4 sm:p-5 mb-6">
+        <h2 class="text-xs text-amber-300 font-bold mb-2">
+          ⚠️ Prelims Trap Radar
+        </h2>
+        <p class="text-sm text-slate-300 leading-relaxed">${escapeXml(trapRadar)}</p>
+      </section>` : ''}
+
+      ${revisionItems.length > 0 ? `
+      <section class="revision-targets bg-slate-900/70 border border-slate-800 rounded p-4 sm:p-5 mb-6">
+        <h2 class="text-xs text-[#e0d0ab] font-bold mb-3">
+          📌 Revision Targets
+        </h2>
+        <dl class="space-y-2 text-xs sm:text-sm text-slate-300">
+          ${revisionItems.map((item) => `
+            <div>
+              <dt class="inline font-semibold text-white">${escapeXml(item.label)}:</dt>
+              <dd class="inline ml-1">${escapeXml(item.value)}</dd>
+            </div>
+          `).join('')}
+        </dl>
+      </section>` : ''}
+
       ${article.summary?.mains ? `
       <section class="mains-hook bg-slate-900/80 border border-slate-700/80 rounded p-4 sm:p-5 mb-6">
         <h2 class="text-xs text-cyan-300 font-bold mb-2">
           ⚖️ Mains Analytical & Syllabus Linkages
         </h2>
         <p class="text-sm text-slate-300 leading-relaxed">${escapeXml(article.summary.mains)}</p>
+      </section>` : ''}
+
+      ${hasMainsAnalysis ? `
+      <section class="mains-analysis bg-slate-900/80 border border-cyan-500/30 rounded p-4 sm:p-5 mb-6 space-y-3">
+        <h2 class="text-xs text-cyan-300 font-bold">
+          📝 Mains Deep Analysis
+        </h2>
+        ${mainsAnalysis?.context?.trim() ? `
+        <div>
+          <h3 class="text-xs font-semibold text-white mb-1">Context &amp; Background</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">${escapeXml(mainsAnalysis.context.trim())}</p>
+        </div>` : ''}
+        ${mainsAnalysis?.core_implications?.trim() ? `
+        <div>
+          <h3 class="text-xs font-semibold text-white mb-1">Core Policy Implications</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">${escapeXml(mainsAnalysis.core_implications.trim())}</p>
+        </div>` : ''}
+        ${mainsAnalysis?.way_forward?.trim() ? `
+        <div>
+          <h3 class="text-xs font-semibold text-white mb-1">Way Forward</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">${escapeXml(mainsAnalysis.way_forward.trim())}</p>
+        </div>` : ''}
+      </section>` : ''}
+
+      ${readyExamFacts.length > 0 ? `
+      <section class="exam-insights bg-slate-900/80 border border-emerald-500/30 rounded p-4 sm:p-5 mb-6">
+        <h2 class="text-xs text-emerald-300 font-bold mb-3">
+          🔬 Grounded Exam Insights
+        </h2>
+        <ul class="space-y-2.5 text-sm text-slate-300">
+          ${readyExamFacts.map((fact) => `
+            <li class="leading-relaxed">
+              ${fact.label?.trim() ? `<strong class="text-white">${escapeXml(fact.label.trim())}:</strong> ` : ''}${escapeXml(fact.statement!.trim())}
+            </li>
+          `).join('')}
+        </ul>
+        ${examInsights?.distinction?.statement?.trim() ? `
+        <p class="mt-3 pt-3 border-t border-slate-800 text-xs sm:text-sm text-amber-200 leading-relaxed">
+          <strong class="text-amber-300">Key Distinction:</strong> ${escapeXml(examInsights.distinction.statement.trim())}
+        </p>` : ''}
+      </section>` : ''}
+
+      ${verifiedClaims.length > 0 ? `
+      <section class="verified-claims bg-slate-900/60 border border-slate-800 rounded p-4 sm:p-5 mb-6">
+        <h2 class="text-xs text-emerald-300 font-bold mb-3">
+          ✓ Source-Anchored Verified Claims
+        </h2>
+        <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300">
+          ${verifiedClaims.map((claim) => {
+            const firstQuote = Array.isArray(claim.quotes)
+              ? claim.quotes.find((q) => typeof q === 'string' && q.trim().length > 0)
+              : undefined;
+            return `
+            <li class="leading-relaxed">
+              <p class="text-slate-200">${escapeXml(claim.text!.trim())}</p>
+              ${firstQuote ? `<blockquote class="mt-1 pl-3 border-l-2 border-slate-700 text-xs text-slate-400 italic">&ldquo;${escapeXml(firstQuote.trim())}&rdquo;</blockquote>` : ''}
+            </li>`;
+          }).join('')}
+        </ul>
       </section>` : ''}
 
       ${article.mcq ? renderMcqHtml(article.mcq) : ''}
@@ -580,68 +858,12 @@ export function renderSeoHtml(article: ArticleRecord, reqUrl: string): string {
   `;
 
   // Inject meta tags and replace title
-  let modifiedHtml = baseHtml;
-
-  // 1. Title and meta name=title
-  modifiedHtml = modifiedHtml.replace(
-    /<title>.*?<\/title>/i,
-    `<title>${escapeXml(pageTitle)}</title>`
-  );
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+name=["']title["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta name="title" content="${escapeXml(pageTitle)}" />`
-  );
-
-  // 2. Meta description
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+name=["']description["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta name="description" content="${escapeXml(cleanDesc)}" />`
-  );
-
-  // 3. Canonical Link
-  if (modifiedHtml.includes('<link rel="canonical"')) {
-    modifiedHtml = modifiedHtml.replace(
-      /<link\s+rel=["']canonical["']\s+href=["'].*?["']\s*\/?>/i,
-      `<link rel="canonical" href="${escapeXml(canonicalUrl)}" />`
-    );
-  } else {
-    modifiedHtml = modifiedHtml.replace(
-      '</head>',
-      `  <link rel="canonical" href="${escapeXml(canonicalUrl)}" />\n</head>`
-    );
-  }
-
-  // 4. Open Graph tags
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+property=["']og:title["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta property="og:title" content="${escapeXml(pageTitle)}" />`
-  );
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+property=["']og:description["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta property="og:description" content="${escapeXml(cleanDesc)}" />`
-  );
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+property=["']og:url["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta property="og:url" content="${escapeXml(canonicalUrl)}" />`
-  );
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+property=["']og:type["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta property="og:type" content="article" />`
-  );
-
-  // 5. Twitter card tags
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+property=["']twitter:title["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta property="twitter:title" content="${escapeXml(pageTitle)}" />`
-  );
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+property=["']twitter:description["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta property="twitter:description" content="${escapeXml(cleanDesc)}" />`
-  );
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+property=["']twitter:url["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta property="twitter:url" content="${escapeXml(canonicalUrl)}" />`
-  );
+  let modifiedHtml = applySeoHeadTags(baseHtml, {
+    title: pageTitle,
+    description: cleanDesc,
+    canonicalUrl,
+    ogType: 'article',
+  });
 
   const extraHead = `
     <meta property="article:published_time" content="${publishedIso}" />
@@ -951,21 +1173,12 @@ export async function renderGsHubSeoHtml(rawPaper: string): Promise<string> {
     </main>
   `;
 
-  let modifiedHtml = baseHtml;
-  modifiedHtml = modifiedHtml.replace(/<title>.*?<\/title>/i, `<title>${escapeXml(meta.title)}</title>`);
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+name=["']description["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta name="description" content="${escapeXml(meta.description)}" />`
-  );
-
-  if (modifiedHtml.includes('<link rel="canonical"')) {
-    modifiedHtml = modifiedHtml.replace(
-      /<link\s+rel=["']canonical["']\s+href=["'].*?["']\s*\/?>/i,
-      `<link rel="canonical" href="${escapeXml(canonicalUrl)}" />`
-    );
-  } else {
-    modifiedHtml = modifiedHtml.replace('</head>', `  <link rel="canonical" href="${escapeXml(canonicalUrl)}" />\n</head>`);
-  }
+  let modifiedHtml = applySeoHeadTags(baseHtml, {
+    title: meta.title,
+    description: meta.description,
+    canonicalUrl,
+    ogType: 'website',
+  });
 
   const extraHead = `
     <script type="application/ld+json">
@@ -1158,21 +1371,12 @@ export async function renderMinistryHubSeoHtml(slug: string): Promise<string> {
     </main>
   `;
 
-  let modifiedHtml = baseHtml;
-  modifiedHtml = modifiedHtml.replace(/<title>.*?<\/title>/i, `<title>${escapeXml(title)}</title>`);
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+name=["']description["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta name="description" content="${escapeXml(description)}" />`
-  );
-
-  if (modifiedHtml.includes('<link rel="canonical"')) {
-    modifiedHtml = modifiedHtml.replace(
-      /<link\s+rel=["']canonical["']\s+href=["'].*?["']\s*\/?>/i,
-      `<link rel="canonical" href="${escapeXml(canonicalUrl)}" />`
-    );
-  } else {
-    modifiedHtml = modifiedHtml.replace('</head>', `  <link rel="canonical" href="${escapeXml(canonicalUrl)}" />\n</head>`);
-  }
+  let modifiedHtml = applySeoHeadTags(baseHtml, {
+    title,
+    description,
+    canonicalUrl,
+    ogType: 'website',
+  });
 
   const extraHead = `
     <script type="application/ld+json">
@@ -1244,33 +1448,44 @@ export async function renderDailyEditionSeoHtml(dateStr?: string): Promise<strin
         }
       }
 
-      if (targetDate) {
-        // Query articles matching that date
-        const { data: aData } = await supabase
+      const dateFilter = targetDate ? buildDailyEditionDateFilter(targetDate) : null;
+      if (targetDate && dateFilter) {
+        // Query articles matching that UTC day using timestamptz range bounds
+        const { data: aData, error: aError } = await supabase
           .from('current_affairs')
           .select('id, headline, source, ministry, summary, created_at, published_at')
-          .or(`created_at.like.${targetDate}%,published_at.like.${targetDate}%`)
+          .or(dateFilter)
           .order('created_at', { ascending: false })
           .limit(20);
-        if (aData && aData.length > 0) articles = aData;
+        if (aError) {
+          console.warn('[bot-renderer] Failed to fetch daily edition articles:', aError);
+        } else if (aData && aData.length > 0) {
+          articles = aData;
+        }
 
         // Query MCQs for that edition
-        const { data: mData } = await supabase
+        const { data: mData, error: mError } = await supabase
           .from('current_affairs_mcqs')
           .select('*')
           .eq('edition_date', targetDate)
           .limit(3);
-        if (mData && mData.length > 0) mcqs = mData as McqRecord[];
+        if (mError) {
+          console.warn('[bot-renderer] Failed to fetch daily edition MCQs:', mError);
+        } else if (mData && mData.length > 0) {
+          mcqs = mData as McqRecord[];
+        }
       }
 
       // Query past editions for crawlable archive links
       try {
-        const { data: pastDigests } = await supabase
+        const { data: pastDigests, error: pastError } = await supabase
           .from('pib_digests')
           .select('date')
           .order('date', { ascending: false })
-          .limit(30);
-        if (pastDigests) {
+          .limit(200);
+        if (pastError) {
+          console.warn('[bot-renderer] Failed to fetch past daily editions:', pastError);
+        } else if (pastDigests) {
           const uniqueDates = new Set<string>();
           for (const d of pastDigests) {
             if (d.date && !uniqueDates.has(d.date)) {
@@ -1279,8 +1494,8 @@ export async function renderDailyEditionSeoHtml(dateStr?: string): Promise<strin
           }
           pastEditions = Array.from(uniqueDates).slice(0, 14);
         }
-      } catch {
-        // ignore
+      } catch (pastErr) {
+        console.warn('[bot-renderer] Past daily editions lookup error:', pastErr);
       }
     } catch (err) {
       console.warn('[bot-renderer] Failed to fetch daily edition data:', err);
@@ -1290,6 +1505,9 @@ export async function renderDailyEditionSeoHtml(dateStr?: string): Promise<strin
   const titleDate = requestedDate || targetDate || 'Today';
   const title = `PIB Daily Edition & UPSC Policy Digest (${titleDate}) | Tark`;
   const description = `Autonomous verified briefing of government policy notifications, Cabinet decisions, and high-yield Prelims MCQs for ${titleDate}.`;
+  const validTargetBounds = targetDate ? getUtcDayBounds(targetDate) : null;
+  const editionPublishedIso = validTargetBounds ? `${targetDate}T06:00:00Z` : new Date().toISOString();
+  const editionModifiedIso = digest?.updated_at || digest?.created_at || editionPublishedIso;
 
   const graphElements: any[] = [
     {
@@ -1297,13 +1515,26 @@ export async function renderDailyEditionSeoHtml(dateStr?: string): Promise<strin
       '@id': `${canonicalUrl}#edition`,
       'headline': title,
       'description': description,
-      'datePublished': targetDate ? `${targetDate}T06:00:00Z` : new Date().toISOString(),
+      'image': DEFAULT_OG_IMAGE_URL,
+      'datePublished': editionPublishedIso,
+      'dateModified': editionModifiedIso,
       'mainEntityOfPage': canonicalUrl,
       'url': canonicalUrl,
-      'publisher': {
+      'author': {
         '@type': 'Organization',
         'name': 'Tark Intelligence Bureau',
         'url': 'https://www.tark.live/'
+      },
+      'publisher': {
+        '@type': 'Organization',
+        'name': 'Tark Intelligence Bureau',
+        'url': 'https://www.tark.live/',
+        'logo': {
+          '@type': 'ImageObject',
+          'url': PUBLISHER_LOGO_URL,
+          'width': 512,
+          'height': 512
+        }
       }
     },
     {
@@ -1389,50 +1620,12 @@ export async function renderDailyEditionSeoHtml(dateStr?: string): Promise<strin
     </main>
   `;
 
-  let modifiedHtml = baseHtml;
-  modifiedHtml = modifiedHtml.replace(/<title>.*?<\/title>/i, `<title>${escapeXml(title)}</title>`);
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+name=["']title["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta name="title" content="${escapeXml(title)}" />`
-  );
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+name=["']description["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta name="description" content="${escapeXml(description)}" />`
-  );
-
-  if (modifiedHtml.includes('<link rel="canonical"')) {
-    modifiedHtml = modifiedHtml.replace(
-      /<link\s+rel=["']canonical["']\s+href=["'].*?["']\s*\/?>/i,
-      `<link rel="canonical" href="${escapeXml(canonicalUrl)}" />`
-    );
-  } else {
-    modifiedHtml = modifiedHtml.replace('</head>', `  <link rel="canonical" href="${escapeXml(canonicalUrl)}" />\n</head>`);
-  }
-
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+property=["']og:title["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta property="og:title" content="${escapeXml(title)}" />`
-  );
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+property=["']og:description["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta property="og:description" content="${escapeXml(description)}" />`
-  );
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+property=["']og:url["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta property="og:url" content="${escapeXml(canonicalUrl)}" />`
-  );
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+property=["']twitter:title["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta property="twitter:title" content="${escapeXml(title)}" />`
-  );
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+property=["']twitter:description["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta property="twitter:description" content="${escapeXml(description)}" />`
-  );
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+property=["']twitter:url["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta property="twitter:url" content="${escapeXml(canonicalUrl)}" />`
-  );
+  let modifiedHtml = applySeoHeadTags(baseHtml, {
+    title,
+    description,
+    canonicalUrl,
+    ogType: 'article',
+  });
 
   const extraHead = `
     <script type="application/ld+json">
@@ -1978,50 +2171,12 @@ export async function renderHubSeoHtml(section: HubSectionType): Promise<string>
     </main>
   `;
 
-  let modifiedHtml = baseHtml;
-  modifiedHtml = modifiedHtml.replace(/<title>.*?<\/title>/i, `<title>${escapeXml(title)}</title>`);
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+name=["']title["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta name="title" content="${escapeXml(title)}" />`
-  );
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+name=["']description["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta name="description" content="${escapeXml(description)}" />`
-  );
-
-  if (modifiedHtml.includes('<link rel="canonical"')) {
-    modifiedHtml = modifiedHtml.replace(
-      /<link\s+rel=["']canonical["']\s+href=["'].*?["']\s*\/?>/i,
-      `<link rel="canonical" href="${escapeXml(canonicalUrl)}" />`
-    );
-  } else {
-    modifiedHtml = modifiedHtml.replace('</head>', `  <link rel="canonical" href="${escapeXml(canonicalUrl)}" />\n</head>`);
-  }
-
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+property=["']og:title["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta property="og:title" content="${escapeXml(title)}" />`
-  );
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+property=["']og:description["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta property="og:description" content="${escapeXml(description)}" />`
-  );
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+property=["']og:url["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta property="og:url" content="${escapeXml(canonicalUrl)}" />`
-  );
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+property=["']twitter:title["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta property="twitter:title" content="${escapeXml(title)}" />`
-  );
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+property=["']twitter:description["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta property="twitter:description" content="${escapeXml(description)}" />`
-  );
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+property=["']twitter:url["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta property="twitter:url" content="${escapeXml(canonicalUrl)}" />`
-  );
+  let modifiedHtml = applySeoHeadTags(baseHtml, {
+    title,
+    description,
+    canonicalUrl,
+    ogType: 'website',
+  });
 
   const extraHead = `
     <script type="application/ld+json">
@@ -2346,20 +2501,12 @@ export function renderLegalSeoHtml(type: 'privacy' | 'terms' | 'refund'): string
     `;
   }
 
-  let modifiedHtml = baseHtml;
-  modifiedHtml = modifiedHtml.replace(/<title>.*?<\/title>/i, `<title>${escapeXml(title)}</title>`);
-  modifiedHtml = modifiedHtml.replace(
-    /<meta\s+name=["']description["']\s+content=["'].*?["']\s*\/?>/i,
-    `<meta name="description" content="${escapeXml(description)}" />`
-  );
-  if (modifiedHtml.includes('<link rel="canonical"')) {
-    modifiedHtml = modifiedHtml.replace(
-      /<link\s+rel=["']canonical["']\s+href=["'].*?["']\s*\/?>/i,
-      `<link rel="canonical" href="${escapeXml(canonicalUrl)}" />`
-    );
-  } else {
-    modifiedHtml = modifiedHtml.replace('</head>', `  <link rel="canonical" href="${escapeXml(canonicalUrl)}" />\n</head>`);
-  }
+  let modifiedHtml = applySeoHeadTags(baseHtml, {
+    title,
+    description,
+    canonicalUrl,
+    ogType: 'website',
+  });
 
   modifiedHtml = modifiedHtml.replace(
     /<div\s+id=["']root["']>[\s\S]*?<\/div>/i,
