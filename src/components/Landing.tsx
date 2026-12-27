@@ -16,6 +16,7 @@ interface LandingProps {
   onNavigateLeaderboard?: () => void;
   onNavigateManifesto?: () => void;
   onNavigateLegal?: (type: 'privacy' | 'terms' | 'refund') => void;
+  onOpenHelp?: () => void;
   onLaunchConveyor?: () => void;
   candidatePreferences?: CandidatePreferences;
 }
@@ -34,7 +35,7 @@ const heading = 'font-serif text-4xl font-medium leading-tight tracking-tight te
 const copy = 'text-base leading-relaxed text-ink-2 md:text-lg md:leading-relaxed';
 
 export default function Landing({
-  onNavigateArena, onNavigateTracker, onNavigateLibrary, onNavigateHumanities, onNavigateObservatory, onNavigateGlobe, onNavigateManifesto, onNavigateLegal, onLaunchConveyor,
+  onNavigateArena, onNavigateTracker, onNavigateLibrary, onNavigateHumanities, onNavigateObservatory, onNavigateGlobe, onNavigateManifesto, onNavigateLegal, onOpenHelp, onLaunchConveyor,
 }: LandingProps) {
   const places = [
     { href: '/intelligence', go: onNavigateTracker, title: 'Daily Brief', text: 'The day’s news from official sources, cut down to what matters for the exam and tied to the syllabus.' },
@@ -104,6 +105,7 @@ export default function Landing({
           <img src="/logos/tark-wordmark-gold.svg" alt="Tark" width="82" height="28" loading="lazy" />
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6 text-sm text-ink-2">
             <a href="/manifesto" onClick={local(onNavigateManifesto)} className="py-2.5 hover:text-ink hover:underline">Why Tark</a>
+            <button type="button" onClick={() => onOpenHelp?.()} className="py-2.5 hover:text-ink hover:underline cursor-pointer">Help &amp; support</button>
             {(['privacy', 'terms', 'refund'] as const).map((type) => (
               <a key={type} href={`/${type}`} onClick={local(onNavigateLegal && (() => onNavigateLegal(type)))} className="py-2.5 capitalize hover:text-ink hover:underline">{type}</a>
             ))}

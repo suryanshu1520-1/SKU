@@ -12,7 +12,8 @@ function cleanEnvValue(val: any): string {
   return cleaned.trim();
 }
 
-export const supabase = createClient(
-  cleanEnvValue(import.meta.env.VITE_SUPABASE_URL),
-  cleanEnvValue(import.meta.env.VITE_SUPABASE_ANON_KEY)
-);
+const env = (import.meta as { env?: Record<string, unknown> }).env;
+const supabaseUrl = cleanEnvValue(env?.VITE_SUPABASE_URL) || (!env ? 'https://unit-test.invalid' : '');
+const supabaseAnonKey = cleanEnvValue(env?.VITE_SUPABASE_ANON_KEY) || (!env ? 'unit-test-anon-key' : '');
+
+export const supabase = createClient(supabaseUrl, supabaseAnonKey);

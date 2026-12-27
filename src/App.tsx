@@ -4,6 +4,7 @@ import Landing from './components/Landing';
 import Dock from './components/shell/Dock';
 import TopBar from './components/shell/TopBar';
 import TabBar from './components/shell/TabBar';
+import HelpDialog from './components/HelpDialog';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Button, Dialog, Skeleton } from './components/ui';
 import { supabase } from './lib/supabase';
@@ -208,6 +209,7 @@ export default function App() {
   const [showPasswordReset, setShowPasswordReset] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [showTour, setShowTour] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
   const [challenge, setChallenge] = useState<{ brief: DailyChallengeBrief | null } | null>(null);
   const openChallenge = useCallback((brief?: DailyChallengeBrief) => setChallenge({ brief: brief ?? null }), []);
 
@@ -535,6 +537,7 @@ export default function App() {
           onNavigateLeaderboard={() => navigate('leaderboard')}
           onNavigateManifesto={() => setShowManifesto(true)}
           onNavigateLegal={openLegal}
+          onOpenHelp={() => setShowHelp(true)}
           onLaunchConveyor={() => openChallenge()}
           candidatePreferences={preferences}
         />
@@ -578,6 +581,7 @@ export default function App() {
               openTab('humanities', undefined, `/humanities/${encodeURIComponent(thinker)}${position > 1 ? `?passage=${position}` : ''}`)
             }
             onSupport={() => setShowManifesto(true)}
+            onOpenHelp={() => setShowHelp(true)}
           />
         );
       case 'leaderboard':
@@ -766,6 +770,7 @@ export default function App() {
           onUseTopBar={() => moveNav(true)}
           onEditTrack={() => setShowOnboarding(true)}
           onStartTour={() => setShowTour(true)}
+          onOpenHelp={() => setShowHelp(true)}
         />
       )}
       <TopBar
@@ -780,6 +785,7 @@ export default function App() {
         onUseDock={() => moveNav(false)}
         onEditTrack={() => setShowOnboarding(true)}
         onStartTour={() => setShowTour(true)}
+        onOpenHelp={() => setShowHelp(true)}
       />
       {/* A drill puts its own controls at the bottom of a phone screen. */}
       {!inHall && activeTest === null && (
@@ -789,6 +795,7 @@ export default function App() {
           onNavigate={navigate}
           onSignIn={() => guard(() => openLogin())}
           onStartTour={() => setShowTour(true)}
+          onOpenHelp={() => setShowHelp(true)}
         />
       )}
 
@@ -899,6 +906,15 @@ export default function App() {
           <WebsiteTour isOpen onClose={() => setShowTour(false)} onNavigateTab={navigate} />
         </Suspense>
       )}
+
+      <HelpDialog
+        isOpen={showHelp}
+        onClose={() => setShowHelp(false)}
+        onOpenRefunds={() => {
+          setShowHelp(false);
+          guard(() => openLegal('refund'));
+        }}
+      />
 
       <Dialog
         isOpen={pendingLeave !== null}

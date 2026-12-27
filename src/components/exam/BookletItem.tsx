@@ -3,6 +3,7 @@ import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeSanitize from 'rehype-sanitize';
 import { Strikethrough, Flag } from 'lucide-react';
+import { QuestionReportControl } from '../QuestionReportControl';
 import type { PaperItem, ItemResult, OptionKey, Confidence, RulesPreset } from './types';
 import { OPTIONS, SUBJECT_LABELS } from './types';
 import { normalizeStemMarkdown, optionLayout } from './lib/itemLayout';
@@ -102,6 +103,13 @@ export const BookletItem = memo(function BookletItem({
                 ? ` · ${formatDuration(result.dwellSeconds)} on this question`
                 : ''}
             </span>
+            <QuestionReportControl
+              variant="exam"
+              questionId={item.qid}
+              subjectCategory={SUBJECT_LABELS[result.subject] ?? result.subject}
+              examOriginTag={`UPSC ${result.year}`}
+              className="ml-auto"
+            />
           </div>
         )}
 
@@ -285,6 +293,8 @@ export const BookletItem = memo(function BookletItem({
                 <Flag className="w-3 h-3" aria-hidden="true" />
                 <span>Revisit</span>
               </button>
+
+              <QuestionReportControl variant="exam" questionId={item.qid} />
 
               <span id={`q-${item.n}-state`} className="ml-auto inline-flex items-center gap-2">
                 {bubbled.length >= 2 ? (

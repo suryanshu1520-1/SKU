@@ -25,6 +25,7 @@ interface ProfileProps {
   onOpenArticle: (articleId: string) => void;
   onOpenPassage: (thinkerId: string, position: number) => void;
   onSupport: () => void;
+  onOpenHelp?: () => void;
 }
 
 const TABS = [
@@ -115,6 +116,7 @@ export default function Profile(props: ProfileProps) {
             onSetPublic={setPublic}
             onSeeCard={() => setShowCard(true)}
             onSupport={props.onSupport}
+            onOpenHelp={props.onOpenHelp}
             onSignOut={props.onLogout}
           />
         )}

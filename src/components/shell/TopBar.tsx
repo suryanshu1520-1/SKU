@@ -1,5 +1,5 @@
 import React from 'react';
-import { CircleQuestionMark, LogIn, PanelLeft } from 'lucide-react';
+import { CircleQuestionMark, LifeBuoy, LogIn, PanelLeft } from 'lucide-react';
 import BrandLogo from '../BrandLogo';
 import { Button, IconButton } from '../ui';
 import { NAV_ITEMS, type NavItem, type NavTab } from '../../lib/navItems';
@@ -20,6 +20,7 @@ interface TopBarProps {
   onUseDock: () => void;
   onEditTrack: () => void;
   onStartTour: () => void;
+  onOpenHelp?: () => void;
 }
 
 export default function TopBar({
@@ -34,6 +35,7 @@ export default function TopBar({
   onUseDock,
   onEditTrack,
   onStartTour,
+  onOpenHelp,
 }: TopBarProps) {
   const countdown = calculateExamCountdown(preferences.targetYear);
   const items = NAV_ITEMS.filter((item) => signedIn || !item.requiresAuth);
@@ -98,6 +100,7 @@ export default function TopBar({
           <span className="hidden lg:inline"> to {countdown.label}</span>
         </button>
         <IconButton icon={CircleQuestionMark} label="Take the tour" onClick={onStartTour} />
+        <IconButton icon={LifeBuoy} label="Help & support" onClick={() => onOpenHelp?.()} />
         <IconButton icon={PanelLeft} label="Move to the side (Alt [)" onClick={onUseDock} />
         {!signedIn && <Button size="sm" variant="primary" icon={LogIn} className="ml-1 h-9" onClick={onSignIn}>Sign in</Button>}
       </div>

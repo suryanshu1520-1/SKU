@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { CircleQuestionMark, LogIn, PanelTop, Pin, PinOff } from 'lucide-react';
+import { CircleQuestionMark, LifeBuoy, LogIn, PanelTop, Pin, PinOff } from 'lucide-react';
 import { TarkSigil, TarkWordmark } from '../BrandLogo';
 import { BRIEF_TOOLS, NAV_GROUPS, runBriefTool, type NavItem, type NavTab } from '../../lib/navItems';
 import { calculateExamCountdown } from '../../lib/candidatePreferences';
@@ -32,6 +32,7 @@ interface DockProps {
   onUseTopBar: () => void;
   onEditTrack: () => void;
   onStartTour: () => void;
+  onOpenHelp?: () => void;
 }
 
 type RowIcon = React.ComponentType<{ className?: string; strokeWidth?: number }>;
@@ -104,6 +105,7 @@ export default function Dock({
   onUseTopBar,
   onEditTrack,
   onStartTour,
+  onOpenHelp,
 }: DockProps) {
   const [peek, setPeek] = useState(false);
   const [briefTool, setBriefTool] = useState<string | null>(null);
@@ -261,6 +263,7 @@ export default function Dock({
       <div className="shrink-0 space-y-0.5 border-t border-line p-2">
         {!signedIn && <Row icon={LogIn} label="Sign in" open={open} tone="primary" className="mb-1.5" onClick={() => { closeNow(); onSignIn(); }} />}
         <Row icon={CircleQuestionMark} label="Take the tour" open={open} tone="tool" onClick={() => { closeNow(); onStartTour(); }} />
+        <Row icon={LifeBuoy} label="Help & support" open={open} tone="tool" onClick={() => { closeNow(); onOpenHelp?.(); }} />
         <Row icon={PanelTop} label="Move to the top" open={open} tone="tool" hint="Alt [" onClick={onUseTopBar} />
         {!quiet && (
           <Row
