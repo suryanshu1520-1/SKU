@@ -508,28 +508,19 @@ function renderMcqHtml(mcq: McqRecord): string {
   const optionsList = options.map((opt, idx) => {
     const letter = letters[idx] || String(idx + 1);
     return `
-      <li class="flex items-start gap-2.5 p-2 rounded bg-slate-900/60 border border-slate-800 text-slate-200">
-        <span class="text-xs font-bold text-amber-300 w-5 text-right">[${letter}]</span>
+      <li class="flex items-start gap-2.5 p-2 rounded-md border border-line-strong text-ink">
+        <span class="text-sm font-semibold text-ink-3">${letter}.</span>
         <span class="text-xs sm:text-sm">${escapeXml(opt)}</span>
       </li>
     `;
   }).join('');
 
   return `
-    <section class="upsc-mcq-drill bg-slate-900/90 border border-amber-500/40 rounded-lg p-4 sm:p-5 mb-8 shadow-lg">
-      <div class="flex items-center justify-between mb-3 border-b border-slate-800 pb-2">
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <h2 class="text-xs text-amber-300 font-bold">
-            🎯 UPSC Prelims Practice Drill
-          </h2>
-        </div>
-        <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
-          ${escapeXml(mcq.subject || 'General Studies')}
-        </span>
-      </div>
+    <section class="upsc-mcq-drill bg-panel border border-line rounded-lg p-4 sm:p-5 mb-6">
+      <h2 class="text-base font-semibold text-ink mb-2">Practice question</h2>
+      <p class="text-xs text-ink-3 mb-3">${escapeXml(mcq.subject || 'General Studies')}</p>
 
-      <p class="text-sm sm:text-base font-serif text-slate-100 font-medium leading-relaxed mb-4">
+      <p class="text-base font-serif text-ink leading-relaxed mb-4">
         ${escapeXml(mcq.question)}
       </p>
 
@@ -537,26 +528,21 @@ function renderMcqHtml(mcq: McqRecord): string {
         ${optionsList}
       </ul>
 
-      <details class="bg-slate-950/90 border border-slate-800 rounded p-3 mb-4 text-xs text-slate-300">
-        <summary class="cursor-pointer text-amber-300 font-semibold select-none hover:text-amber-200">
-          ▶ Reveal Official Answer & Analytical Explanation
+      <details class="border-t border-line pt-3 mb-4 text-sm text-ink-2">
+        <summary class="cursor-pointer text-gold font-semibold select-none">
+          See the answer
         </summary>
-        <div class="mt-3 pt-3 border-t border-slate-800/80 leading-relaxed text-slate-200">
-          <div class="text-xs text-emerald-400 font-bold mb-1">
-            ✓ Correct Option: [${letters[correctIdx] || 'A'}] ${escapeXml(options[correctIdx] || '')}
+        <div class="mt-3 leading-relaxed">
+          <div class="text-sm text-good font-semibold mb-1">
+            ${letters[correctIdx] || 'A'}. ${escapeXml(options[correctIdx] || '')}
           </div>
-          <p class="text-slate-300 text-xs sm:text-sm mt-1 leading-relaxed">
+          <p class="text-ink-2 text-sm mt-1 leading-relaxed">
             ${escapeXml(mcq.explanation || '')}
           </p>
         </div>
       </details>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/60 text-xs">
-        <span class="text-slate-400">Tark High-Yield Question Bank</span>
-        <a href="/arena" class="inline-flex items-center gap-1 px-3 py-1.5 bg-amber-500/10 border border-amber-500/40 text-amber-300 rounded hover:bg-amber-500/20 hover:text-amber-200 transition-colors">
-          ⚡ Practice Full Test in Testing Arena ↗
-        </a>
-      </div>
+      <a href="/arena" class="text-sm text-gold hover:underline">Take a full test in the arena</a>
     </section>
   `;
 }
@@ -568,26 +554,16 @@ function renderHistoricalTwinHtml(article: ArticleRecord): string {
   if (!twin) return '';
 
   return `
-    <section class="historical-twin-pyq bg-slate-900/90 border border-cyan-500/40 rounded-lg p-4 sm:p-5 mb-8 shadow-lg">
-      <div class="flex items-center justify-between mb-3 border-b border-slate-800 pb-2">
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
-          <h2 class="text-xs text-cyan-300 font-bold">
-            🏛️ Historical Twin PYQ Anchor (${twin.year})
-          </h2>
-        </div>
-        <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">
-          UPSC Prelims ${twin.year}
-        </span>
-      </div>
+    <section class="historical-twin-pyq bg-panel border border-line rounded-lg p-4 sm:p-5 mb-6">
+      <h2 class="text-base font-semibold text-ink mb-2">Asked like this in UPSC Prelims ${twin.year}</h2>
 
-      <p class="text-sm font-serif text-slate-100 font-medium leading-relaxed mb-3">
+      <p class="text-base font-serif text-ink leading-relaxed mb-3">
         ${escapeXml(twin.stem)}
       </p>
 
-      <div class="bg-slate-950/80 border border-slate-800/80 rounded p-3 text-xs text-slate-300 space-y-1.5">
-        <div><strong class="text-amber-300">Forensic Anchor:</strong> ${escapeXml(twin.anchor)}</div>
-        <div><strong class="text-emerald-400">Examiner Trap Takeaway:</strong> ${escapeXml(twin.takeaway)}</div>
+      <div class="text-sm text-ink-2 space-y-1.5">
+        <div><strong class="text-ink">Based on:</strong> ${escapeXml(twin.anchor)}</div>
+        <div><strong class="text-ink">What to watch for:</strong> ${escapeXml(twin.takeaway)}</div>
       </div>
     </section>
   `;
@@ -724,33 +700,33 @@ export function renderSeoHtml(article: ArticleRecord, reqUrl: string): string {
 
   // Pre-rendered Semantic HTML Body
   const semanticArticleHtml = `
-    <article class="max-w-4xl mx-auto px-4 py-8 text-neutral-100 font-sans" data-ssr="true">
-      <header class="border-b border-slate-800 pb-5 mb-6">
-        <div class="flex items-center gap-2 text-xs text-[#e0d0ab] mb-2">
-          <span>${escapeXml(article.source || 'WIRE')}</span>
+    <article class="max-w-4xl mx-auto px-4 py-8 text-ink font-sans" data-ssr="true">
+      <header class="border-b border-line pb-5 mb-6">
+        <div class="flex items-center gap-2 text-xs text-ink-3 mb-2">
+          <span>${escapeXml(article.source || 'Tark')}</span>
           <span>·</span>
           ${renderMinistryBadgeHtml(article.ministry)}
           <span>·</span>
           <time datetime="${publishedIso}">${publishedIso.split('T')[0]}</time>
         </div>
-        <h1 class="text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-white leading-tight">
+        <h1 class="text-2xl sm:text-3xl md:text-4xl font-serif font-medium text-ink leading-tight">
           ${escapeXml(article.headline)}
         </h1>
       </header>
 
       <section class="summary mb-8">
-        <h2 class="text-sm text-slate-400 mb-3">Distilled Policy Brief</h2>
-        <ul class="space-y-2.5 text-sm sm:text-base text-slate-200 leading-relaxed list-disc list-inside">
+        <h2 class="text-base font-semibold text-ink mb-2">What happened</h2>
+        <ul class="space-y-2.5 text-sm sm:text-base text-ink-2 leading-relaxed list-disc list-inside">
           ${bullets.map((b) => `<li>${escapeXml(b)}</li>`).join('\n')}
         </ul>
       </section>
 
       ${article.summary?.prelims ? `
-      <section class="prelims-hook bg-slate-900/80 border border-slate-700/80 rounded p-4 sm:p-5 mb-6">
-        <h2 class="text-xs text-amber-300 font-bold mb-2">
-          🎯 Prelims High-Yield Examination Points
+      <section class="prelims-hook bg-panel border border-line rounded-lg p-4 sm:p-5 mb-6">
+        <h2 class="text-base font-semibold text-ink mb-2">
+          For Prelims
         </h2>
-        <p class="text-sm text-slate-300 leading-relaxed">${escapeXml(article.summary.prelims)}</p>
+        <p class="text-sm text-ink-2 leading-relaxed">${escapeXml(article.summary.prelims)}</p>
       </section>` : ''}
 
       ${trapRadar ? `
@@ -777,11 +753,11 @@ export function renderSeoHtml(article: ArticleRecord, reqUrl: string): string {
       </section>` : ''}
 
       ${article.summary?.mains ? `
-      <section class="mains-hook bg-slate-900/80 border border-slate-700/80 rounded p-4 sm:p-5 mb-6">
-        <h2 class="text-xs text-cyan-300 font-bold mb-2">
-          ⚖️ Mains Analytical & Syllabus Linkages
+      <section class="mains-hook bg-panel border border-line rounded-lg p-4 sm:p-5 mb-6">
+        <h2 class="text-base font-semibold text-ink mb-2">
+          For Mains
         </h2>
-        <p class="text-sm text-slate-300 leading-relaxed">${escapeXml(article.summary.mains)}</p>
+        <p class="text-sm text-ink-2 leading-relaxed">${escapeXml(article.summary.mains)}</p>
       </section>` : ''}
 
       ${hasMainsAnalysis ? `
@@ -848,35 +824,35 @@ export function renderSeoHtml(article: ArticleRecord, reqUrl: string): string {
       ${renderHistoricalTwinHtml(article)}
 
       ${article.summary?.static_linkages && article.summary.static_linkages.length > 0 ? `
-      <section class="static-linkages bg-slate-900/60 border border-slate-800 rounded p-4 mb-6">
-        <h2 class="text-xs text-purple-300 font-bold mb-2">
-          📚 Static Syllabus & Constitutional Linkages
+      <section class="static-linkages bg-panel border border-line rounded-lg p-4 sm:p-5 mb-6">
+        <h2 class="text-base font-semibold text-ink mb-2">
+          Connections
         </h2>
         <div class="space-y-2">
           ${article.summary.static_linkages.map((sl) => `
-            <div class="text-xs text-slate-300">
-              <span class="font-bold text-[#e0d0ab]">${escapeXml(sl.concept)}:</span> ${escapeXml(sl.textbook_context)}
+            <div class="text-sm text-ink-2">
+              <span class="font-semibold text-ink">${escapeXml(sl.concept)}:</span> ${escapeXml(sl.textbook_context)}
             </div>
           `).join('')}
         </div>
       </section>` : ''}
 
-      <footer class="pt-4 border-t border-slate-800 text-xs text-slate-500 flex items-center justify-between">
-        <span>Verified by Tark Intelligence Bureau</span>
-        <a href="${escapeXml(article.url || 'https://www.tark.live')}" rel="nofollow noopener" target="_blank" class="text-[#e0d0ab] hover:underline">
-          Original Wire Source ↗
+      <footer class="pt-4 border-t border-line text-xs text-ink-3 flex items-center justify-between">
+        <span>From Tark</span>
+        <a href="${escapeXml(article.url || 'https://www.tark.live')}" rel="nofollow noopener" target="_blank" class="text-gold hover:underline">
+          Original source
         </a>
       </footer>
 
-      <nav class="pt-4 mt-4 border-t border-slate-800/60 text-xs text-slate-400 flex flex-wrap gap-4">
-        <a href="/intelligence" class="text-[#e0d0ab] hover:underline">← All Policy Signals</a>
-        <a href="/intelligence/gs-1" class="hover:text-slate-200 hover:underline">GS-1 Hub</a>
-        <a href="/intelligence/gs-2" class="hover:text-slate-200 hover:underline">GS-2 Hub</a>
-        <a href="/intelligence/gs-3" class="hover:text-slate-200 hover:underline">GS-3 Hub</a>
-        <a href="/intelligence/gs-4" class="hover:text-slate-200 hover:underline">GS-4 Hub</a>
-        <a href="/daily-edition" class="hover:text-slate-200 hover:underline">Daily PIB Edition</a>
-        <a href="/prs" class="hover:text-slate-200 hover:underline">PRS Legislative Vault</a>
-        <a href="/arena" class="hover:text-slate-200 hover:underline">Practice Test Arena</a>
+      <nav class="pt-4 mt-4 border-t border-line text-xs text-ink-3 flex flex-wrap gap-4">
+        <a href="/intelligence" class="text-gold hover:underline">All briefs</a>
+        <a href="/intelligence/gs-1" class="hover:text-ink hover:underline">GS-1</a>
+        <a href="/intelligence/gs-2" class="hover:text-ink hover:underline">GS-2</a>
+        <a href="/intelligence/gs-3" class="hover:text-ink hover:underline">GS-3</a>
+        <a href="/intelligence/gs-4" class="hover:text-ink hover:underline">GS-4</a>
+        <a href="/daily-edition" class="hover:text-ink hover:underline">Daily Edition</a>
+        <a href="/prs" class="hover:text-ink hover:underline">Bills and Acts</a>
+        <a href="/arena" class="hover:text-ink hover:underline">Test Arena</a>
       </nav>
     </article>
   `;
