@@ -276,6 +276,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
   const [items, setItems] = useState<CurrentAffairsItem[]>([]);
   const vulnerabilityIndex = useMemo(() => getStoredVulnerabilityIndex(), []);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
   const [page, setPage] = useState(0);
@@ -310,7 +311,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
 
   // Load candidate psyche autopsy for personal trap radar
   useEffect(() => {
-    if (userId && userId !== '00000000-0000-0000-0000-000000000000') {
+    if (userId && userId !== 'guest' && userId !== '00000000-0000-0000-0000-000000000000') {
       fetchWithAuth(`/api/analytics/examiner-psyche/user-autopsy/${userId}`)
         .then((res) => res.json())
         .then((json) => {
@@ -590,7 +591,12 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
     filterSource = 'ALL'
   ) => {
     const request = ++latestRequest.current;
-    if (showSkeleton && pageIndex === 0) setLoading(true);
+    if (pageIndex === 0) {
+      setLoadingMore(false);
+      if (showSkeleton) setLoading(true);
+    } else {
+      setLoadingMore(true);
+    }
     setErrorMsg('');
     try {
       const makeQuery = () => {
@@ -685,7 +691,10 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
       console.error('Error fetching current affairs:', err);
       if (request === latestRequest.current) setErrorMsg('The briefs did not load. Check your connection and try again.');
     } finally {
-      if (request === latestRequest.current && (pageIndex === 0 || showSkeleton)) setLoading(false);
+      if (request === latestRequest.current) {
+        if (pageIndex === 0 || showSkeleton) setLoading(false);
+        setLoadingMore(false);
+      }
     }
   };
 
@@ -722,15 +731,17 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
 
     try {
       if (isSaved) {
-        await supabase
+        const { error } = await supabase
           .from('saved_articles')
           .delete()
           .eq('user_id', resolvedUserId)
           .eq('article_id', articleId);
+        if (error) throw error;
       } else {
-        await supabase
+        const { error } = await supabase
           .from('saved_articles')
           .insert({ user_id: resolvedUserId, article_id: articleId });
+        if (error) throw error;
         setToastMsg('Saved. Find it in your profile.');
       }
     } catch (err) {
@@ -741,6 +752,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
         else next.delete(articleId);
         return next;
       });
+      setToastMsg(isSaved ? 'Could not remove bookmark. Please try again.' : 'Could not save brief. Please try again.');
     } finally {
       setSavingArticleIds((prev) => {
         const next = new Set(prev);
@@ -979,7 +991,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
             <Notice tone="bad" icon={AlertCircle} role="alert" className="mb-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 {errorMsg}
-                <Button size="sm" onClick={() => fetchPolicyData(true, startDate || undefined, endDate || undefined, 0, selectedMinistry, selectedSource)}>Try again</Button>
+                <Button size="sm" onClick={() => fetchPolicyData(true, startDate || undefined, endDate || undefined, page, selectedMinistry, selectedSource)}>Try again</Button>
               </div>
             </Notice>
           )}
@@ -1019,7 +1031,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
               )}
               {hasMore && (
                 <div className="flex justify-center pt-4">
-                  <Button onClick={() => setPage((prev) => prev + 1)}>Show older briefs</Button>
+                  <Button loading={loadingMore} onClick={() => setPage((prev) => prev + 1)}>Show older briefs</Button>
                 </div>
               )}
             </div>

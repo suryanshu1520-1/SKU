@@ -819,11 +819,12 @@ export function useArenaSession({
 
     try {
       if (isSaved) {
-        await fetchWithAuth('/api/bookmark', {
+        const res = await fetchWithAuth('/api/bookmark', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ userId, questionId: currentQuestionId, action: 'delete' }),
         });
+        if (!res.ok) throw new Error(`Bookmark delete failed (${res.status})`);
         setSavedInsightIds((prev) => {
           const next = new Set(prev);
           next.delete(qId);
@@ -831,7 +832,7 @@ export function useArenaSession({
         });
         setToastMsg('Removed from your saved notes.');
       } else {
-        await fetchWithAuth('/api/bookmark', {
+        const res = await fetchWithAuth('/api/bookmark', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -842,11 +843,13 @@ export function useArenaSession({
             action: 'save',
           }),
         });
+        if (!res.ok) throw new Error(`Bookmark save failed (${res.status})`);
         setSavedInsightIds((prev) => new Set(prev).add(qId));
         setToastMsg('Saved to your profile.');
       }
     } catch (err) {
       console.error('Bookmark toggle fail:', err);
+      setToastMsg(isSaved ? 'Could not remove bookmark. Please try again.' : 'Could not save note. Please try again.');
     } finally {
       setBookmarkToggling((prev) => ({ ...prev, [qId]: false }));
     }
