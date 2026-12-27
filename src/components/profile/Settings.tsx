@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { LogOut } from 'lucide-react';
+import { LifeBuoy, LogOut } from 'lucide-react';
 import { GS_PILLARS_CONFIG, getOptionalSubject } from '../../data/optional-subjects';
 import { calculateExamCountdown } from '../../lib/candidatePreferences';
-import { supabase } from '../../lib/supabase';
 import type { CandidatePreferences } from '../../types';
 import { Badge, Button, Field, Panel, fieldClass } from '../ui';
 import { SUPPORT_OPEN } from '../../lib/support';
@@ -21,6 +20,7 @@ interface SettingsProps {
   onSetPublic: (isPublic: boolean) => Promise<void>;
   onSeeCard: () => void;
   onSupport: () => void;
+  onOpenHelp?: () => void;
   onSignOut: () => void;
 }
 
@@ -46,7 +46,7 @@ function PlanRow({ label, value, note }: { label: string; value: string; note?: 
   );
 }
 
-export function Settings({ name, email, preferences, account, onRename, onChangePlan, onSetPublic, onSeeCard, onSupport, onSignOut }: SettingsProps) {
+export function Settings({ name, email, preferences, account, onRename, onChangePlan, onSetPublic, onSeeCard, onSupport, onOpenHelp, onSignOut }: SettingsProps) {
   const [draft, setDraft] = useState(name);
   const [saving, setSaving] = useState<'name' | 'card' | null>(null);
   const [problem, setProblem] = useState<'name' | 'card' | null>(null);
@@ -69,6 +69,7 @@ export function Settings({ name, email, preferences, account, onRename, onChange
     const next = draft.trim();
     if (!next || next === name) return;
     void save('name', async () => {
+      const { supabase } = await import('../../lib/supabase');
       const { error } = await supabase.auth.updateUser({ data: { name: next } });
       if (error) throw error;
       onRename(next);
@@ -131,6 +132,10 @@ export function Settings({ name, email, preferences, account, onRename, onChange
       <Group title={SUPPORT_OPEN ? 'Support Tark' : 'Membership'}>
         {account?.isMember && <p className="mb-3 flex flex-wrap items-center gap-2.5 text-sm text-ink-2"><Badge tone="gold">Founders Seat</Badge> Thank you for backing Tark early.</p>}
         <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-ink-2">Everything on Tark is free for everyone.</p>{SUPPORT_OPEN && <Button onClick={onSupport}>Support Tark</Button>}</div>
+      </Group>
+
+      <Group title="Help & support" description="FAQs, direct email support, and refund policy details.">
+        <Button icon={LifeBuoy} className="w-full sm:w-auto" onClick={() => onOpenHelp?.()}>Help &amp; support</Button>
       </Group>
 
       <Group title="Sign out" description="You will need your email to come back in on this device.">

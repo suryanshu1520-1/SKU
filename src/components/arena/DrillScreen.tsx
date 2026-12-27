@@ -5,6 +5,7 @@ import rehypeSanitize from 'rehype-sanitize';
 import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, CircleAlert, Flag, LayoutGrid, Loader2, LogIn, RotateCcw, WifiOff } from 'lucide-react';
 import { Badge, Button, Dialog, IconButton, Notice, Skeleton } from '../ui';
 import { ConceptInsightRenderer } from '../shared/ConceptInsightRenderer';
+import { QuestionReportControl } from '../QuestionReportControl';
 import { AnswerOption } from './AnswerOption';
 import { QuestionNavigator } from './QuestionNavigator';
 import type { useArenaSession, PacingMode } from './useArenaSession';
@@ -230,14 +231,21 @@ export function DrillScreen({
       <div className="grid items-start gap-12 pt-6 md:pt-8 lg:grid-cols-[minmax(0,1fr)_15.5rem]">
         <div className="min-w-0 max-w-3xl">
           <article key={id} className="page-enter">
-            <div className="flex flex-wrap items-center gap-2 text-ui text-ink-3">
-              <p>
-                <span className="hidden font-medium text-ink-2 lg:inline">Question {index + 1} of {total}. </span>
-                {[question.subject_category, question.exam_origin_tag].filter(Boolean).join(', ')}
-              </p>
-              {question.source_kind === 'article_mcq' && (
-                <Badge tone="gold" data-testid="article-mcq-badge">From this brief</Badge>
-              )}
+            <div className="flex flex-wrap items-center justify-between gap-2 text-ui text-ink-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <p>
+                  <span className="hidden font-medium text-ink-2 lg:inline">Question {index + 1} of {total}. </span>
+                  {[question.subject_category, question.exam_origin_tag].filter(Boolean).join(', ')}
+                </p>
+                {question.source_kind === 'article_mcq' && (
+                  <Badge tone="gold" data-testid="article-mcq-badge">From this brief</Badge>
+                )}
+              </div>
+              <QuestionReportControl
+                questionId={id}
+                subjectCategory={question.subject_category}
+                examOriginTag={question.exam_origin_tag}
+              />
             </div>
             <div className="prose prose-invert mt-3 max-w-none font-serif text-xl leading-relaxed text-ink prose-p:my-3 prose-p:text-ink prose-li:text-ink">
               <Markdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]}>{question.question_text}</Markdown>

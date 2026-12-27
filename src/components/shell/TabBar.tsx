@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronRight, CircleQuestionMark, Ellipsis, LogIn } from 'lucide-react';
+import { ChevronRight, CircleQuestionMark, Ellipsis, LifeBuoy, LogIn } from 'lucide-react';
 import { Dialog } from '../ui';
 import { BRIEF_TOOLS, NAV_ITEMS, runBriefTool, type NavItem } from '../../lib/navItems';
 
@@ -13,6 +13,7 @@ interface TabBarProps {
   onNavigate: (id: NavItem['id']) => void;
   onSignIn: () => void;
   onStartTour: () => void;
+  onOpenHelp?: () => void;
 }
 
 function SheetRow({ icon: Icon, label, active, onClick }: { icon: NavItem['icon']; label: string; active?: boolean; onClick: () => void }) {
@@ -30,7 +31,7 @@ function SheetRow({ icon: Icon, label, active, onClick }: { icon: NavItem['icon'
   );
 }
 
-export default function TabBar({ activeId, signedIn, onNavigate, onSignIn, onStartTour }: TabBarProps) {
+export default function TabBar({ activeId, signedIn, onNavigate, onSignIn, onStartTour, onOpenHelp }: TabBarProps) {
   const [open, setOpen] = useState(false);
   const visible = NAV_ITEMS.filter((item) => signedIn || !item.requiresAuth);
   const primary = PRIMARY.map((id) => visible.find((item) => item.id === id)!);
@@ -72,6 +73,7 @@ export default function TabBar({ activeId, signedIn, onNavigate, onSignIn, onSta
           ))}
           {!signedIn && <SheetRow icon={LogIn} label="Sign in" onClick={run(onSignIn)} />}
           <SheetRow icon={CircleQuestionMark} label="Take the tour" onClick={run(onStartTour)} />
+          <SheetRow icon={LifeBuoy} label="Help & support" onClick={run(() => onOpenHelp?.())} />
           {activeId === 'tracker' && (
             <>
               <p className="px-3 pb-1 pt-4 text-ui text-ink-3">In the Daily Brief</p>
