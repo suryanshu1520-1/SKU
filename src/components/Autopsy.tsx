@@ -266,8 +266,8 @@ export default function Autopsy({
       {hasReviewSection && (
         <section id="session-review" ref={reviewSectionRef} className="mt-12 scroll-mt-20">
           <SectionHeading
-            title="Question review"
-            description="Check your answers, correct keys, and explanations for every question."
+            title="Go through your answers"
+            description="What you marked, the right answer and why, for every question."
           />
           <SessionReviewList
             items={reviewItems}

@@ -229,6 +229,7 @@ test('generateMainSitemap keeps collected URLs when a later Supabase page errors
     created_at: '2026-04-01T00:00:00Z',
     source: 'PIB',
     ministry: 'Ministry of Defence',
+    summary: { prelims: 'A prelims note keeps the article out of the short list.' },
   }));
 
   const mock = createMockSupabase({
@@ -253,6 +254,7 @@ test('generateMainSitemap enforces the 45,000-URL cap', async () => {
     created_at: '2026-04-01T00:00:00Z',
     source: 'PIB',
     ministry: null,
+    summary: { prelims: 'A prelims note keeps the article out of the short list.' },
   }));
 
   const mock = createMockSupabase({

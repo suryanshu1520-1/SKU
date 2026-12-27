@@ -160,7 +160,7 @@ export function Saved({ notes, articles, onRemoveNote, onRemoveArticle, onOpenAr
               variant="secondary"
               icon={Printer}
               onClick={handleExportSavedStories}
-              title="Compile visible saved stories into a printable PDF revision booklet"
+              title="Print these saved stories or save them as a PDF"
             >
               Export PDF
             </Button>
@@ -183,8 +183,8 @@ export function Saved({ notes, articles, onRemoveNote, onRemoveArticle, onOpenAr
       </div>
       <PrintSheet
         active={isPrinting}
-        kind="Saved Stories Booklet"
-        title="Saved Stories Revision Booklet"
+        kind="Saved stories"
+        title="Saved stories"
         subtitle={`${filteredArticles.length} saved ${filteredArticles.length === 1 ? 'story' : 'stories'}${query.trim() ? ` matching “${query.trim()}”` : ''}`}
         meta={[`Compiled ${formatPrintDate(new Date())}`]}
       >

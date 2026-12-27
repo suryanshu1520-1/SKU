@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Check, CircleAlert, Clock, Minus, Sparkles, X } from 'lucide-react';
+import { Check, CircleAlert, Clock, Minus, X } from 'lucide-react';
 import { fetchWithAuth } from '../../lib/api';
 import type { ReviewItem, ReviewVerdict } from '../../types';
 import { ConceptInsightRenderer } from '../shared';
-import { Badge, Button, Notice, Panel, Skeleton, fieldClass } from '../ui';
+import { Badge, Button, Notice, Panel, Segmented, Skeleton, fieldClass } from '../ui';
 
 type FilterId = 'all' | ReviewVerdict;
 
@@ -175,32 +175,12 @@ export function SessionReviewList({
     <div className="space-y-5">
       {/* Filter bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div role="group" aria-label="Filter questions by outcome" className="flex flex-wrap gap-1.5">
-          {FILTERS.map((f) => {
-            const count = counts[f.id];
-            const active = filter === f.id;
-            const disabled = f.id !== 'all' && count === 0;
-            return (
-              <button
-                key={f.id}
-                type="button"
-                aria-pressed={active}
-                disabled={disabled}
-                onClick={() => setFilter(f.id)}
-                className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-ui font-medium transition-colors duration-150 ${
-                  active
-                    ? 'border-gold/60 bg-gold/10 text-gold'
-                    : disabled
-                      ? 'cursor-not-allowed border-line bg-well/40 text-ink-3 opacity-45'
-                      : 'cursor-pointer border-line bg-well text-ink-2 hover:border-line-strong hover:text-ink'
-                }`}
-              >
-                <span>{f.label}</span>
-                <span className="tabular-nums text-xs opacity-80">{count}</span>
-              </button>
-            );
-          })}
-        </div>
+        <Segmented
+          label="Filter questions by outcome"
+          value={filter}
+          onChange={setFilter}
+          items={FILTERS.filter((f) => f.id === 'all' || counts[f.id] > 0).map((f) => ({ ...f, count: counts[f.id] }))}
+        />
 
         {subjects.length > 0 && (
           <div className="w-full sm:w-60">
@@ -240,7 +220,7 @@ export function SessionReviewList({
           </button>
         </Panel>
       ) : (
-        <ol className="space-y-4">
+        <ol className="divide-y divide-line border-y border-line">
           {visibleItems.map(({ item, number }) => {
             const meta = verdictMeta(item.verdict);
             const VerdictIcon = meta.icon;
@@ -259,11 +239,11 @@ export function SessionReviewList({
 
             return (
               <li key={`${item.questionId}-${number}`}>
-                <Panel className="p-5 md:p-6">
+                <div className="py-6">
                   {/* Card header */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-semibold tabular-nums text-ink">Q{number}</span>
+                      <span className="text-sm font-semibold tabular-nums text-ink">Question {number}</span>
                       <span className="text-ink-3" aria-hidden="true">·</span>
                       <span className="text-ui text-ink-2">{item.subject || 'General Studies'}</span>
                     </div>
@@ -282,7 +262,7 @@ export function SessionReviewList({
                   {item.unavailable ? (
                     <div className="mt-4 space-y-2">
                       <Notice tone="neutral" icon={CircleAlert}>
-                        This question is no longer available in the question bank.
+                        This question has since been taken out of Tark.
                         {item.selectedOption ? ` Your recorded answer was option ${item.selectedOption}.` : ' You left this question blank.'}
                       </Notice>
                     </div>
@@ -344,20 +324,19 @@ export function SessionReviewList({
                       )}
 
                       {/* Explanation */}
-                      <div className="mt-4 border-t border-line pt-4">
+                      <div className="mt-5">
                         {explanationText ? (
                           <div>
-                            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-ink-3">
+                            <p className="mb-1.5 text-sm font-semibold text-ink">
                               Explanation
                             </p>
                             <ConceptInsightRenderer content={explanationText} />
                           </div>
                         ) : (
                           <div className="flex flex-wrap items-center justify-between gap-3">
-                            <p className="text-sm text-ink-3">No stored explanation for this question yet.</p>
+                            <p className="text-sm text-ink-3">No explanation for this question yet.</p>
                             <Button
                               size="sm"
-                              icon={Sparkles}
                               loading={isLoadingExp}
                               onClick={() => requestExplanation(item)}
                             >
@@ -373,7 +352,7 @@ export function SessionReviewList({
                       </div>
                     </>
                   )}
-                </Panel>
+                </div>
               </li>
             );
           })}

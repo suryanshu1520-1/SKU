@@ -359,7 +359,7 @@ html:has(.exam-hall) {
   }
 }
 
-/* ── Print-to-PDF global light-mode tokens & page setup ── */
+/* ── Print: the light theme's ink and gold, on white paper ── */
 @page {
   size: A4;
   margin: 14mm 16mm;
@@ -367,45 +367,48 @@ html:has(.exam-hall) {
 
 @media print {
   :root {
-    --surface: #f8fafc;
-    --surface-elevated: #f1f5f9;
+    --surface: #f9f5ee;
+    --surface-elevated: #f5f0e8;
     --surface-shell: #ffffff;
     --bg-base: #ffffff;
-    --bg-surface: #f8fafc;
-    --bg-elevated: #f1f5f9;
+    --bg-surface: #f9f5ee;
+    --bg-elevated: #f5f0e8;
     --bg-overlay: transparent;
-    --text-primary: #111827;
-    --text-secondary: #374151;
-    --text-muted: #4b5563;
-    --text-accent: #111827;
-    --text-accent-muted: #374151;
-    --accent: #111827;
+    --text-primary: #1a2130;
+    --text-secondary: #3a4252;
+    --text-muted: #5b6474;
+    --text-accent: #6f5418;
+    --text-accent-muted: #6f5418;
+    --accent: #6f5418;
     --accent-foreground: #ffffff;
-    --border: #cbd5e1;
-    --border-subtle: #e2e8f0;
-    --border-hover: #94a3b8;
-    --border-active: #64748b;
+    --border: rgba(26, 33, 48, 0.14);
+    --border-subtle: rgba(26, 33, 48, 0.14);
+    --border-hover: rgba(26, 33, 48, 0.3);
+    --border-active: rgba(26, 33, 48, 0.3);
     --success: #047857;
-    --warning: #92400e;
+    --warning: #92500a;
     --danger: #b91c1c;
-    --color-ink: #111827;
-    --color-ink-2: #374151;
-    --color-ink-3: #4b5563;
-    --color-gold: #111827;
+    --color-ink: #1a2130;
+    --color-ink-2: #3a4252;
+    --color-ink-3: #5b6474;
+    --color-gold: #6f5418;
     --color-on-gold: #ffffff;
     --color-canvas: #ffffff;
     --color-well: #ffffff;
-    --color-panel: #ffffff;
-    --color-raised: #f8fafc;
-    --color-line: #cbd5e1;
-    --color-line-strong: #94a3b8;
+    --color-panel: #f9f5ee;
+    --color-raised: #f5f0e8;
+    --color-good: #047857;
+    --color-bad: #b91c1c;
+    --color-warn: #92500a;
+    --color-line: rgba(26, 33, 48, 0.14);
+    --color-line-strong: rgba(26, 33, 48, 0.3);
   }
 
   html,
   body {
     background: #ffffff !important;
     background-color: #ffffff !important;
-    color: #111827 !important;
+    color: #1a2130 !important;
     color-scheme: light !important;
     height: auto !important;
     overflow: visible !important;
@@ -424,4 +427,3 @@ html:has(.exam-hall) {
     display: none !important;
   }
 }
-

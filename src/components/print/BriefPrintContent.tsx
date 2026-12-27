@@ -239,7 +239,6 @@ export function BriefPrintContent({
         <section className="tark-print-section">
           <h3 className="tark-print-section-title">
             Evidence
-            {typeof summary?.grounding === 'number' ? ` (${summary.grounding}% grounded)` : ''}
           </h3>
 
           {summary?.bullets?.length ? (
@@ -257,7 +256,7 @@ export function BriefPrintContent({
                     <p>{bullet}</p>
                     {hasVerifiedQuote && (
                       <blockquote className="tark-print-quote">
-                        “{claim.quotes[0]}” — {claim.source}
+                        “{claim.quotes[0]}” {claim.source}
                       </blockquote>
                     )}
                   </li>
@@ -269,12 +268,12 @@ export function BriefPrintContent({
           {summary?.contested && (
             <div className="tark-print-callout">
               <h4 className="tark-print-callout-title">
-                Contested figure: {summary.contested.entity} — {summary.contested.metric} ({summary.contested.period})
+                Sources disagree on {summary.contested.entity}: {summary.contested.metric} ({summary.contested.period})
               </h4>
               <ul className="tark-print-list">
                 {summary.contested.sides.map((side, idx) => (
                   <li key={idx}>
-                    <strong>{side.source}:</strong> {side.value} — “{side.quote}”
+                    <strong>{side.source}:</strong> {side.value}. “{side.quote}”
                   </li>
                 ))}
               </ul>

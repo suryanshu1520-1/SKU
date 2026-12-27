@@ -1,6 +1,6 @@
 import React from 'react';
-import { CircleAlert, Home, RotateCcw, Swords } from 'lucide-react';
-import { Badge, Button, Panel } from './ui';
+import { RotateCcw } from 'lucide-react';
+import { Button, Panel } from './ui';
 
 export interface ErrorBoundaryProps {
   children: React.ReactNode;
@@ -87,13 +87,13 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
     const scope = this.props.scope ?? 'route';
     const chunkFailure = isChunkLoadError(this.state.error);
     const title = chunkFailure
-      ? 'This page could not be downloaded'
+      ? 'This page did not load'
       : scope === 'root'
         ? 'Something went wrong'
-        : 'This screen ran into an error';
+        : 'Something broke on this page';
     const description = chunkFailure
-      ? 'A required app module failed to load. Check your connection or reload to fetch the latest version.'
-      : 'Your saved quiz progress remains stored locally in this browser. You can retry or switch to another screen.';
+      ? 'Check your connection, then load it again.'
+      : 'Any test you had open is still saved in this browser. Try again, or go somewhere else.';
 
     const wrapperClass =
       scope === 'root'
@@ -103,40 +103,31 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
     return (
       <div className={wrapperClass}>
         <Panel role="alert" aria-live="assertive" className="w-full max-w-lg p-6 md:p-8">
-          <div className="flex items-center gap-2.5">
-            <CircleAlert className="size-5 shrink-0 text-bad" aria-hidden="true" />
-            <Badge tone="bad">{chunkFailure ? 'Load error' : 'Recovery'}</Badge>
-          </div>
-          <h1 className="mt-4 font-serif text-2xl font-medium tracking-tight text-ink">{title}</h1>
+          <h1 className="font-serif text-2xl font-medium tracking-tight text-ink">{title}</h1>
           <p className="mt-2 text-sm leading-relaxed text-ink-2">{description}</p>
-          {this.state.error?.message && (
-            <p className="mt-3 rounded-md border border-line bg-well px-3 py-2 text-xs text-ink-3 break-words">
-              {this.state.error.message}
-            </p>
-          )}
           <div className="mt-6 flex flex-wrap items-center gap-2.5">
             {scope === 'root' ? (
               <>
                 <Button variant="primary" icon={RotateCcw} onClick={this.handleRetry}>
-                  Reload
+                  Load again
                 </Button>
-                <Button variant="secondary" icon={Home} onClick={this.handleGoHome}>
-                  Go Home
+                <Button variant="secondary" onClick={this.handleGoHome}>
+                  Go home
                 </Button>
               </>
             ) : (
               <>
                 <Button variant="primary" icon={RotateCcw} onClick={this.handleRetry}>
-                  {chunkFailure ? 'Reload' : 'Retry'}
+                  {chunkFailure ? 'Load again' : 'Try again'}
                 </Button>
                 {this.props.onNavigateArena && (
-                  <Button variant="secondary" icon={Swords} onClick={this.handleReturnToArena}>
-                    Return to Arena
+                  <Button variant="secondary" onClick={this.handleReturnToArena}>
+                    Go to the arena
                   </Button>
                 )}
                 {this.props.onNavigateHome && (
-                  <Button variant="quiet" icon={Home} onClick={this.handleGoHome}>
-                    Go Home
+                  <Button variant="quiet" onClick={this.handleGoHome}>
+                    Go home
                   </Button>
                 )}
               </>

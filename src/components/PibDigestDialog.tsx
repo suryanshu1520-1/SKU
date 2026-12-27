@@ -113,10 +113,9 @@ export default function PibDigestDialog({ isOpen, onClose }: { isOpen: boolean; 
       {digest && (
         <PrintSheet
           active={isPrinting}
-          kind="PIB Digest"
+          kind="PIB digest"
           title={digest.title || 'PIB Digest'}
-          subtitle={`Press Information Bureau · ${formatDate(digest.date)} · About ${minutes} min read`}
-          meta={[`Digest date: ${formatFilenameDate(digest.date) || digest.date}`]}
+          subtitle={`Press Information Bureau, ${formatDate(digest.date)}. About ${minutes} minutes to read.`}
         >
           <div className="tark-print-markdown">
             <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]}>

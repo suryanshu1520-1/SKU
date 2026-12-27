@@ -705,9 +705,9 @@ export function renderSeoHtml(article: ArticleRecord, reqUrl: string): string {
 
   const revisionTargets = article.summary?.revision_targets;
   const revisionItems = [
-    { label: 'Key Data & Metrics', value: revisionTargets?.data_metric?.trim() },
-    { label: 'Nodal Ministry / Agency', value: revisionTargets?.nodal_body?.trim() },
-    { label: 'Statutory & Legal Basis', value: revisionTargets?.statutory_legal?.trim() },
+    { label: 'Key figure', value: revisionTargets?.data_metric?.trim() },
+    { label: 'Ministry or agency', value: revisionTargets?.nodal_body?.trim() },
+    { label: 'Law or rule', value: revisionTargets?.statutory_legal?.trim() },
   ].filter((item): item is { label: string; value: string } => Boolean(item.value));
 
   const verifiedClaims = Array.isArray(article.summary?.claims)
@@ -754,22 +754,22 @@ export function renderSeoHtml(article: ArticleRecord, reqUrl: string): string {
       </section>` : ''}
 
       ${trapRadar ? `
-      <section class="prelims-trap-radar bg-slate-900/80 border border-amber-500/40 rounded p-4 sm:p-5 mb-6">
-        <h2 class="text-xs text-amber-300 font-bold mb-2">
-          ⚠️ Prelims Trap Radar
+      <section class="prelims-trap-radar bg-panel border border-line rounded-lg p-4 sm:p-5 mb-6">
+        <h2 class="text-base font-semibold text-ink mb-2">
+          Where the examiner could catch you
         </h2>
-        <p class="text-sm text-slate-300 leading-relaxed">${escapeXml(trapRadar)}</p>
+        <p class="text-sm text-ink-2 leading-relaxed">${escapeXml(trapRadar)}</p>
       </section>` : ''}
 
       ${revisionItems.length > 0 ? `
-      <section class="revision-targets bg-slate-900/70 border border-slate-800 rounded p-4 sm:p-5 mb-6">
-        <h2 class="text-xs text-[#e0d0ab] font-bold mb-3">
-          📌 Revision Targets
+      <section class="revision-targets bg-panel border border-line rounded-lg p-4 sm:p-5 mb-6">
+        <h2 class="text-base font-semibold text-ink mb-2">
+          Facts to remember
         </h2>
-        <dl class="space-y-2 text-xs sm:text-sm text-slate-300">
+        <dl class="space-y-2 text-xs sm:text-sm text-ink-2">
           ${revisionItems.map((item) => `
             <div>
-              <dt class="inline font-semibold text-white">${escapeXml(item.label)}:</dt>
+              <dt class="inline font-semibold text-ink">${escapeXml(item.label)}:</dt>
               <dd class="inline ml-1">${escapeXml(item.value)}</dd>
             </div>
           `).join('')}
@@ -785,59 +785,59 @@ export function renderSeoHtml(article: ArticleRecord, reqUrl: string): string {
       </section>` : ''}
 
       ${hasMainsAnalysis ? `
-      <section class="mains-analysis bg-slate-900/80 border border-cyan-500/30 rounded p-4 sm:p-5 mb-6 space-y-3">
-        <h2 class="text-xs text-cyan-300 font-bold">
-          📝 Mains Deep Analysis
+      <section class="mains-analysis bg-panel border border-line rounded-lg p-4 sm:p-5 mb-6 space-y-3">
+        <h2 class="text-base font-semibold text-ink mb-2">
+          Mains analysis
         </h2>
         ${mainsAnalysis?.context?.trim() ? `
         <div>
-          <h3 class="text-xs font-semibold text-white mb-1">Context &amp; Background</h3>
-          <p class="text-sm text-slate-300 leading-relaxed">${escapeXml(mainsAnalysis.context.trim())}</p>
+          <h3 class="text-sm font-semibold text-ink mb-1">Background</h3>
+          <p class="text-sm text-ink-2 leading-relaxed">${escapeXml(mainsAnalysis.context.trim())}</p>
         </div>` : ''}
         ${mainsAnalysis?.core_implications?.trim() ? `
         <div>
-          <h3 class="text-xs font-semibold text-white mb-1">Core Policy Implications</h3>
-          <p class="text-sm text-slate-300 leading-relaxed">${escapeXml(mainsAnalysis.core_implications.trim())}</p>
+          <h3 class="text-sm font-semibold text-ink mb-1">What it changes</h3>
+          <p class="text-sm text-ink-2 leading-relaxed">${escapeXml(mainsAnalysis.core_implications.trim())}</p>
         </div>` : ''}
         ${mainsAnalysis?.way_forward?.trim() ? `
         <div>
-          <h3 class="text-xs font-semibold text-white mb-1">Way Forward</h3>
-          <p class="text-sm text-slate-300 leading-relaxed">${escapeXml(mainsAnalysis.way_forward.trim())}</p>
+          <h3 class="text-sm font-semibold text-ink mb-1">Way forward</h3>
+          <p class="text-sm text-ink-2 leading-relaxed">${escapeXml(mainsAnalysis.way_forward.trim())}</p>
         </div>` : ''}
       </section>` : ''}
 
       ${readyExamFacts.length > 0 ? `
-      <section class="exam-insights bg-slate-900/80 border border-emerald-500/30 rounded p-4 sm:p-5 mb-6">
-        <h2 class="text-xs text-emerald-300 font-bold mb-3">
-          🔬 Grounded Exam Insights
+      <section class="exam-insights bg-panel border border-line rounded-lg p-4 sm:p-5 mb-6">
+        <h2 class="text-base font-semibold text-ink mb-2">
+          Study notes
         </h2>
-        <ul class="space-y-2.5 text-sm text-slate-300">
+        <ul class="space-y-2.5 text-sm text-ink-2">
           ${readyExamFacts.map((fact) => `
             <li class="leading-relaxed">
-              ${fact.label?.trim() ? `<strong class="text-white">${escapeXml(fact.label.trim())}:</strong> ` : ''}${escapeXml(fact.statement!.trim())}
+              ${fact.label?.trim() ? `<strong class="text-ink">${escapeXml(fact.label.trim())}:</strong> ` : ''}${escapeXml(fact.statement!.trim())}
             </li>
           `).join('')}
         </ul>
         ${examInsights?.distinction?.statement?.trim() ? `
-        <p class="mt-3 pt-3 border-t border-slate-800 text-xs sm:text-sm text-amber-200 leading-relaxed">
-          <strong class="text-amber-300">Key Distinction:</strong> ${escapeXml(examInsights.distinction.statement.trim())}
+        <p class="mt-3 pt-3 border-t border-line text-xs sm:text-sm text-ink-2 leading-relaxed">
+          <strong class="text-ink">Read carefully:</strong> ${escapeXml(examInsights.distinction.statement.trim())}
         </p>` : ''}
       </section>` : ''}
 
       ${verifiedClaims.length > 0 ? `
-      <section class="verified-claims bg-slate-900/60 border border-slate-800 rounded p-4 sm:p-5 mb-6">
-        <h2 class="text-xs text-emerald-300 font-bold mb-3">
-          ✓ Source-Anchored Verified Claims
+      <section class="verified-claims bg-panel border border-line rounded-lg p-4 sm:p-5 mb-6">
+        <h2 class="text-base font-semibold text-ink mb-2">
+          Evidence
         </h2>
-        <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300">
+        <ul class="space-y-2.5 text-xs sm:text-sm text-ink-2">
           ${verifiedClaims.map((claim) => {
             const firstQuote = Array.isArray(claim.quotes)
               ? claim.quotes.find((q) => typeof q === 'string' && q.trim().length > 0)
               : undefined;
             return `
             <li class="leading-relaxed">
-              <p class="text-slate-200">${escapeXml(claim.text!.trim())}</p>
-              ${firstQuote ? `<blockquote class="mt-1 pl-3 border-l-2 border-slate-700 text-xs text-slate-400 italic">&ldquo;${escapeXml(firstQuote.trim())}&rdquo;</blockquote>` : ''}
+              <p class="text-ink">${escapeXml(claim.text!.trim())}</p>
+              ${firstQuote ? `<blockquote class="mt-1 pl-3 border-l border-line-strong text-xs text-ink-3 italic">&ldquo;${escapeXml(firstQuote.trim())}&rdquo;</blockquote>` : ''}
             </li>`;
           }).join('')}
         </ul>

@@ -1,4 +1,5 @@
-/* Print-only sheet mounted into document.body via PrintSheet portal. */
+/* Print-only sheet mounted into document.body via PrintSheet portal.
+   Colours come from the light tokens that src/index.css sets for print. */
 .tark-print-sheet {
   display: none;
 }
@@ -14,8 +15,8 @@
     max-width: none;
     margin: 0;
     padding: 0;
-    background: #ffffff !important;
-    color: #111827 !important;
+    background: var(--color-canvas) !important;
+    color: var(--color-ink) !important;
     font-family: var(--font-sans);
     font-size: 11pt;
     line-height: 1.55;
@@ -34,22 +35,22 @@
     gap: 12px;
     padding-bottom: 8px;
     margin-bottom: 14px;
-    border-bottom: 1.5px solid #111827;
+    border-bottom: 1px solid var(--color-line-strong);
     font-size: 9pt;
-    color: #374151;
+    color: var(--color-ink-2);
   }
 
   .tark-print-brand {
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: #111827;
+    font-family: var(--font-serif);
+    font-size: 12pt;
+    font-weight: 600;
+    color: var(--color-ink);
   }
 
   .tark-print-doc-header {
     margin-bottom: 18px;
     padding-bottom: 12px;
-    border-bottom: 1px solid #d1d5db;
+    border-bottom: 1px solid var(--color-line);
     break-after: avoid;
     page-break-after: avoid;
   }
@@ -60,7 +61,7 @@
     font-size: 20pt;
     font-weight: 600;
     line-height: 1.2;
-    color: #111827;
+    color: var(--color-ink);
     break-after: avoid;
     page-break-after: avoid;
   }
@@ -68,7 +69,7 @@
   .tark-print-doc-subtitle {
     margin: 0;
     font-size: 10pt;
-    color: #374151;
+    color: var(--color-ink-2);
     line-height: 1.45;
   }
 
@@ -78,7 +79,7 @@
     gap: 6px 18px;
     margin-top: 8px;
     font-size: 9.5pt;
-    color: #4b5563;
+    color: var(--color-ink-3);
   }
 
   .tark-print-sheet h1,
@@ -86,7 +87,7 @@
   .tark-print-sheet h3,
   .tark-print-sheet h4,
   .tark-print-sheet h5 {
-    color: #111827;
+    color: var(--color-ink);
     break-after: avoid;
     page-break-after: avoid;
   }
@@ -94,7 +95,7 @@
   .tark-print-section {
     margin-top: 18px;
     padding-top: 14px;
-    border-top: 1px solid #d1d5db;
+    border-top: 1px solid var(--color-line);
   }
 
   .tark-print-section:first-child {
@@ -108,7 +109,7 @@
     font-family: var(--font-serif);
     font-size: 14pt;
     font-weight: 600;
-    color: #111827;
+    color: var(--color-ink);
     break-after: avoid;
     page-break-after: avoid;
   }
@@ -127,8 +128,8 @@
     margin: 0 0 4px;
     font-family: var(--font-sans);
     font-size: 10pt;
-    font-weight: 700;
-    color: #111827;
+    font-weight: 600;
+    color: var(--color-ink);
     break-after: avoid;
     page-break-after: avoid;
   }
@@ -139,7 +140,7 @@
     font-family: var(--font-serif);
     font-size: 10.5pt;
     line-height: 1.55;
-    color: #1f2937;
+    color: var(--color-ink);
     overflow-wrap: anywhere;
   }
 
@@ -174,7 +175,7 @@
     grid-template-columns: 125px minmax(0, 1fr);
     gap: 12px;
     padding: 6px 0;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--color-line);
     break-inside: avoid;
     page-break-inside: avoid;
   }
@@ -187,7 +188,7 @@
     font-family: var(--font-sans);
     font-size: 9.5pt;
     font-weight: 600;
-    color: #374151;
+    color: var(--color-ink-2);
   }
 
   .tark-print-dl-row dd {
@@ -197,10 +198,9 @@
   .tark-print-callout {
     margin: 12px 0;
     padding: 10px 14px;
-    border: 1px solid #cbd5e1;
-    border-left: 3px solid #334155;
+    border: 1px solid var(--color-line);
     border-radius: 4px;
-    background: #f8fafc !important;
+    background: var(--color-panel) !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
     break-inside: avoid;
@@ -211,8 +211,8 @@
     margin: 0 0 4px;
     font-family: var(--font-sans);
     font-size: 9.5pt;
-    font-weight: 700;
-    color: #111827;
+    font-weight: 600;
+    color: var(--color-ink);
   }
 
   .tark-print-tag-list {
@@ -227,19 +227,19 @@
   .tark-print-tag {
     display: inline-block;
     padding: 2px 7px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--color-line);
     border-radius: 3px;
-    background: #f8fafc !important;
+    background: var(--color-panel) !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
     font-family: var(--font-sans);
-    font-size: 8.5pt;
-    color: #1f2937;
+    font-size: 9pt;
+    color: var(--color-ink);
   }
 
   .tark-print-story {
     padding: 14px 0;
-    border-bottom: 1.5px solid #cbd5e1;
+    border-bottom: 1px solid var(--color-line);
   }
 
   .tark-print-story:first-child {
@@ -265,7 +265,7 @@
   .tark-print-story-kicker {
     font-family: var(--font-sans);
     font-size: 9pt;
-    color: #4b5563;
+    color: var(--color-ink-3);
     margin-bottom: 3px;
   }
 
@@ -275,7 +275,7 @@
     font-size: 14pt;
     font-weight: 600;
     line-height: 1.25;
-    color: #111827;
+    color: var(--color-ink);
     break-after: avoid;
     page-break-after: avoid;
   }
@@ -286,7 +286,7 @@
     gap: 12px;
     margin-top: 10px;
     padding-top: 8px;
-    border-top: 1px solid #e5e7eb;
+    border-top: 1px solid var(--color-line);
     break-inside: avoid;
     page-break-inside: avoid;
   }
@@ -294,13 +294,13 @@
   .tark-print-quote {
     margin: 6px 0;
     padding: 6px 10px;
-    border-left: 2px solid #94a3b8;
-    background: #f8fafc !important;
+    border-left: 1px solid var(--color-line-strong);
+    background: var(--color-panel) !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
     font-style: italic;
     font-size: 9.5pt;
-    color: #334155;
+    color: var(--color-ink-2);
     break-inside: avoid;
     page-break-inside: avoid;
   }
@@ -308,19 +308,19 @@
   .tark-print-source-url {
     margin-top: 8px;
     font-family: var(--font-sans);
-    font-size: 8.5pt;
-    color: #4b5563;
+    font-size: 9pt;
+    color: var(--color-ink-3);
     word-break: break-all;
   }
 
   .tark-print-markdown h1,
   .tark-print-markdown h2 {
     margin: 16px 0 6px;
-    font-family: var(--font-sans);
+    font-family: var(--font-serif);
     font-size: 13pt;
-    font-weight: 700;
-    color: #111827;
-    border-bottom: 1px solid #e5e7eb;
+    font-weight: 600;
+    color: var(--color-ink);
+    border-bottom: 1px solid var(--color-line);
     padding-bottom: 3px;
     break-after: avoid;
     page-break-after: avoid;
@@ -331,8 +331,8 @@
     margin: 12px 0 4px;
     font-family: var(--font-sans);
     font-size: 11pt;
-    font-weight: 700;
-    color: #111827;
+    font-weight: 600;
+    color: var(--color-ink);
     break-after: avoid;
     page-break-after: avoid;
   }
@@ -356,26 +356,26 @@
 
   .tark-print-markdown th,
   .tark-print-markdown td {
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--color-line);
     padding: 5px 8px;
     text-align: left;
     vertical-align: top;
-    color: #1f2937;
+    color: var(--color-ink);
   }
 
   .tark-print-markdown th {
-    background: #f1f5f9 !important;
+    background: var(--color-panel) !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
-    font-weight: 700;
-    color: #111827;
+    font-weight: 600;
+    color: var(--color-ink);
   }
 
   .tark-print-markdown blockquote {
     margin: 10px 0;
     padding: 8px 12px;
-    border-left: 3px solid #64748b;
-    background: #f8fafc !important;
+    border-left: 1px solid var(--color-line-strong);
+    background: var(--color-panel) !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
     font-style: italic;
@@ -408,10 +408,10 @@
   .tark-print-footer {
     margin-top: 20px;
     padding-top: 8px;
-    border-top: 1px solid #d1d5db;
+    border-top: 1px solid var(--color-line);
     font-family: var(--font-sans);
-    font-size: 8.5pt;
-    color: #4b5563;
+    font-size: 9pt;
+    color: var(--color-ink-3);
     display: flex;
     justify-content: space-between;
     gap: 12px;

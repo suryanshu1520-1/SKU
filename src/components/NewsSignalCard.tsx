@@ -190,7 +190,7 @@ export default function NewsSignalCard({
           {practiced ? (
             <span className="text-good">Practised</span>
           ) : item.summary?.has_quiz ? (
-            <span className="text-gold">MCQ ready</span>
+            <span className="text-gold">Has a question</span>
           ) : null}
         </p>
       )}

@@ -6,7 +6,7 @@ import './PrintSheet.css';
 export interface PrintSheetProps {
   /** Mounts the print document into `document.body` only while active. */
   active: boolean;
-  /** Document type label shown in the top-right masthead (e.g. "Policy Brief"). */
+  /** Document type label shown in the top-right masthead (for example "Brief"). */
   kind: string;
   /** Main document title. */
   title: string;
@@ -30,7 +30,7 @@ export function PrintSheet({
   title,
   subtitle,
   meta,
-  footerNote = 'Tark — UPSC Current Affairs & Policy Intelligence',
+  footerNote = 'From Tark, www.tark.live',
   children,
 }: PrintSheetProps) {
   if (!active || typeof document === 'undefined') return null;
@@ -41,7 +41,7 @@ export function PrintSheet({
   return createPortal(
     <div className="tark-print-sheet" aria-hidden="true">
       <div className="tark-print-masthead">
-        <span className="tark-print-brand">Tark | तर्क</span>
+        <span className="tark-print-brand">Tark</span>
         <span>{kind}</span>
       </div>
 

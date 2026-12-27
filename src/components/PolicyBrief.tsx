@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowUpRight, Bookmark, CheckCircle2, ChevronDown, ExternalLink, Link2, Printer, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { ArrowUpRight, Bookmark, CheckCircle2, ChevronDown, ExternalLink, Link2, Printer, ShieldCheck, X } from 'lucide-react';
 import { type CurrentAffairsItem, type ParsedSyllabusTag } from './CurrentAffairs';
 import { recordArticleQuizCompletion, type ArticleQuizCompletion } from '../lib/quiz-progress';
 import type { BriefPracticeRequest } from '../lib/practice-launch';
@@ -316,7 +316,6 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, practic
               </dl>}
               {hasArticleQuiz && (
                 <span className="brief-quiz-badge" data-testid="brief-quiz-ready-badge">
-                  <Sparkles size={13} strokeWidth={1.8} aria-hidden="true" />
                   <span>Question on this story</span>
                 </span>
               )}
@@ -581,7 +580,7 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, practic
       )}
       <PrintSheet
         active={isPrinting}
-        kind="Policy Brief"
+        kind="Brief"
         title={item.headline}
         subtitle={printSubtitle}
         meta={printMeta}

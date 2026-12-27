@@ -177,7 +177,7 @@
 .brief-section .brief-mcq-status { margin: 0; font-family: var(--font-sans); font-size: 14px; line-height: 1.6; color: var(--text-secondary); }
 .brief-section .brief-mcq-verdict { margin: 0 0 12px; font-family: var(--font-sans); font-size: 14px; font-weight: 600; line-height: 1.5; }
 .brief-mcq-verdict.is-right { color: var(--success); }
-.brief-mcq-verdict.is-wrong { color: var(--color-bad, #dc2626); }
+.brief-mcq-verdict.is-wrong { color: var(--color-bad); }
 .brief-mcq-explanation { font-family: var(--font-sans); }
 .brief-mcq-explanation p { font-family: var(--font-sans); font-size: 14px; line-height: 1.65; }
 .brief-mcq-error { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
@@ -213,7 +213,7 @@
 .brief-practice:hover { background: var(--text-primary); }
 .brief-practice--secondary { background: transparent; color: var(--accent); border: 1px solid var(--border); }
 .brief-practice--secondary:hover { background: var(--surface); }
-.brief-quiz-badge, .brief-practiced-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; line-height: 1.4; }
+.brief-quiz-badge, .brief-practiced-badge { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 500; }
 .brief-quiz-badge { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent); }
 .brief-practiced-badge { color: var(--success); background: color-mix(in srgb, var(--success) 12%, transparent); border: 1px solid color-mix(in srgb, var(--success) 32%, transparent); }
 
@@ -261,7 +261,7 @@
     position: static !important;
     inset: auto !important;
     display: block !important;
-    background: #ffffff !important;
+    background: var(--color-canvas) !important;
     opacity: 1 !important;
     transform: none !important;
   }
@@ -273,8 +273,8 @@
     min-height: 0 !important;
     display: block !important;
     overflow: visible !important;
-    background: #ffffff !important;
-    color: #111827 !important;
+    background: var(--color-canvas) !important;
+    color: var(--color-ink) !important;
     box-shadow: none !important;
     transform: none !important;
     opacity: 1 !important;
@@ -307,7 +307,7 @@
   .brief-header {
     padding-top: 0 !important;
     padding-bottom: 14px !important;
-    border-bottom: 1.5px solid #cbd5e1;
+    border-bottom: 1px solid var(--color-line);
   }
 
   .brief-header h2,
@@ -316,7 +316,7 @@
   .brief-pitfall h4,
   .brief-themes > h4,
   .brief-historical-example h5 {
-    color: #111827 !important;
+    color: var(--color-ink) !important;
     break-after: avoid;
     page-break-after: avoid;
   }
@@ -328,7 +328,7 @@
 
   .brief-section {
     padding: 18px 0;
-    border-bottom-color: #cbd5e1;
+    border-bottom-color: var(--color-line);
   }
 
   .brief-section h3 {
@@ -341,7 +341,7 @@
   .brief-facts dd {
     font-size: 10.5pt;
     line-height: 1.55;
-    color: #1f2937 !important;
+    color: var(--color-ink) !important;
   }
 
   .brief-byline,
@@ -356,7 +356,7 @@
   .brief-source-record,
   .brief-section-context,
   .brief-secondary {
-    color: #374151 !important;
+    color: var(--color-ink-2) !important;
   }
 
   .brief-relevance dd,
@@ -365,11 +365,11 @@
   .brief-insights-list li strong,
   .brief-source-record dd,
   .brief-source-link {
-    color: #111827 !important;
+    color: var(--color-ink) !important;
   }
 
   .brief-disclosure {
-    border-top-color: #e2e8f0;
+    border-top-color: var(--color-line);
   }
 
   .brief-disclosure summary {
@@ -391,11 +391,9 @@
   .brief-pitfall,
   .brief-distinction-note,
   .policy-brief .story-question {
-    background: #f8fafc !important;
-    border: 1px solid #cbd5e1 !important;
+    background: var(--color-panel) !important;
+    border: 1px solid var(--color-line) !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
 }
-
-

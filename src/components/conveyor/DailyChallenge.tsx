@@ -93,7 +93,7 @@ export default function DailyChallenge({ onExit, userId, onSignIn, onStartArena,
         }
         const data = (await res.json()) as DailyEditionResponse;
         if (!data || !Array.isArray(data.questions) || data.questions.length === 0) {
-          throw new Error("Today's daily challenge is temporarily empty. Please try again shortly.");
+          throw new Error("Today's daily challenge is empty right now. Try again in a while.");
         }
         if (signal?.aborted) return;
 
@@ -497,10 +497,10 @@ export default function DailyChallenge({ onExit, userId, onSignIn, onStartArena,
           {userId ? (
             <div className="mt-5 text-sm text-ink-2">
               {savingScore ? (
-                <p role="status">Saving your verified score to your account…</p>
+                <p role="status">Saving your score…</p>
               ) : summary.savedToServer ? (
                 <Notice tone="good" className="text-left">
-                  Score saved to your account and vulnerability profile.
+                  Your score is saved to your account.
                 </Notice>
               ) : saveError ? (
                 <Notice tone="warn" className="text-left">
@@ -520,10 +520,10 @@ export default function DailyChallenge({ onExit, userId, onSignIn, onStartArena,
             </div>
           ) : (
             <Notice tone="neutral" className="mt-5 text-left">
-              <p>You played as a guest. Sign in to save future daily scores and track your trap profile across devices.</p>
+              <p>You did this as a guest. Sign in to keep your scores and see which traps catch you.</p>
               {onSignIn && (
                 <Button variant="secondary" size="sm" className="mt-3" onClick={onSignIn}>
-                  Sign in to save future scores
+                  Sign in
                 </Button>
               )}
             </Notice>
@@ -532,7 +532,7 @@ export default function DailyChallenge({ onExit, userId, onSignIn, onStartArena,
           <div className="mt-8 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
             {onStartArena && (
               <Button variant="primary" size="lg" onClick={onStartArena}>
-                Start a live Arena drill
+                Start a drill in the arena
               </Button>
             )}
             <Button variant={onStartArena ? 'secondary' : 'primary'} size="lg" onClick={onExit}>
@@ -558,8 +558,8 @@ export default function DailyChallenge({ onExit, userId, onSignIn, onStartArena,
             )}
             <p className="text-ui text-ink-3">
               {item.sourceType === 'current_affairs'
-                ? `Current Affairs · ${item.sourceLabel}`
-                : `Verified PYQ · ${item.sourceLabel}`}
+                ? `Current affairs · ${item.sourceLabel}`
+                : `Past question · ${item.sourceLabel}`}
             </p>
             <h2 className="mt-1 font-serif text-2xl font-medium leading-snug tracking-tight text-ink">
               {item.headline}

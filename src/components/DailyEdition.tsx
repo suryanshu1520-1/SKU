@@ -382,7 +382,7 @@ export default function DailyEdition({ onOpenArenaQuiz, onBrowse, onRequestLogin
                     {getArticleQuizCompletion(item.url) ? (
                       <Badge tone="good">Practised</Badge>
                     ) : s.has_quiz ? (
-                      <Badge tone="gold">MCQ ready</Badge>
+                      <Badge tone="gold">Has a question</Badge>
                     ) : null}
                     <GroundingBadge grounding={s.grounding} verificationMethod={s.verification_method} source={item.source} sourceUrl={item.url} />
                   </div>
@@ -461,9 +461,8 @@ export default function DailyEdition({ onOpenArenaQuiz, onBrowse, onRequestLogin
       <PrintSheet
         active={isPrinting}
         kind="Daily Edition"
-        title={`Daily Current Affairs Edition — ${fullDateLabel}`}
-        subtitle={`${items.length} curated ${items.length === 1 ? 'story' : 'stories'} · About ${readingMinutes(items)} min read`}
-        meta={[`Edition date: ${currentDate}`, 'Verified PIB & Policy Intelligence']}
+        title={`Daily Edition, ${fullDateLabel}`}
+        subtitle={`${items.length} ${items.length === 1 ? 'story' : 'stories'}, about ${readingMinutes(items)} minutes to read`}
       >
         {items.map((item, idx) => {
           const s = item.summary;
@@ -481,7 +480,6 @@ export default function DailyEdition({ onOpenArenaQuiz, onBrowse, onRequestLogin
                     item.source,
                     classification.primary ? `${classification.primary.paper} · ${classification.primary.topic}` : null,
                     others > 0 ? `+${others} more ${others === 1 ? 'source' : 'sources'}` : null,
-                    typeof s.grounding === 'number' ? `${s.grounding}% grounded` : null,
                   ]
                     .filter(Boolean)
                     .join(' · ')}
@@ -500,12 +498,12 @@ export default function DailyEdition({ onOpenArenaQuiz, onBrowse, onRequestLogin
               {s.contested && (
                 <div className="tark-print-callout">
                   <h4 className="tark-print-callout-title">
-                    Contested figure: {s.contested.entity} — {s.contested.metric} ({s.contested.period})
+                    Sources disagree on {s.contested.entity}: {s.contested.metric} ({s.contested.period})
                   </h4>
                   <ul className="tark-print-list">
                     {s.contested.sides.map((side, sideIdx) => (
                       <li key={sideIdx}>
-                        <strong>{side.source}:</strong> {side.value} — “{side.quote}”
+                        <strong>{side.source}:</strong> {side.value}. “{side.quote}”
                       </li>
                     ))}
                   </ul>
@@ -694,7 +692,7 @@ function EditionQuiz({
                 </>
               ) : authRequired ? (
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-sm text-ink-2">Sign in to grade your answer and reveal the explanation.</p>
+                  <p className="text-sm text-ink-2">Sign in to check your answer and see the explanation.</p>
                   {onRequestLogin && (
                     <Button size="sm" variant="primary" onClick={() => { onClose(); onRequestLogin(); }}>
                       Sign in

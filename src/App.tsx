@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, startTransition, lazy, Suspense } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Compass, Home, Swords } from 'lucide-react';
 import Landing from './components/Landing';
 import Dock from './components/shell/Dock';
 import TopBar from './components/shell/TopBar';
 import TabBar from './components/shell/TabBar';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { Badge, Button, Dialog, Panel, Skeleton } from './components/ui';
+import { Button, Dialog, Skeleton } from './components/ui';
 import { supabase } from './lib/supabase';
 import { NAV_ITEMS, NAV_LETTER_KEYS, runBriefTool, type NavItem, type NavTab } from './lib/navItems';
 import { resolveRoute, type LegalRoute } from './lib/routes';
@@ -138,27 +137,17 @@ function PagePlaceholder() {
 
 function NotFoundView({ pathname, onGoHome, onGoArena }: { pathname: string; onGoHome: () => void; onGoArena: () => void }) {
   return (
-    <section aria-labelledby="not-found-heading" className="mx-auto grid min-h-[60vh] max-w-lg place-items-center py-10">
-      <Panel className="w-full p-6 md:p-8">
-        <div className="flex items-center gap-2.5">
-          <Compass className="size-5 shrink-0 text-gold" aria-hidden="true" />
-          <Badge tone="gold">404</Badge>
-        </div>
-        <h1 id="not-found-heading" className="mt-4 font-serif text-2xl font-medium tracking-tight text-ink md:text-3xl">
-          Page not found
-        </h1>
-        <p className="mt-2 text-sm leading-relaxed text-ink-2">
-          We couldn&apos;t find a Tark page matching <span className="font-medium text-ink">{pathname}</span>. Check the address or jump back into the app below.
-        </p>
-        <div className="mt-6 flex flex-wrap items-center gap-2.5">
-          <Button variant="primary" icon={Home} onClick={onGoHome}>
-            Go Home
-          </Button>
-          <Button variant="secondary" icon={Swords} onClick={onGoArena}>
-            Open Arena
-          </Button>
-        </div>
-      </Panel>
+    <section aria-labelledby="not-found-heading" className="mx-auto max-w-lg py-16 md:py-24">
+      <h1 id="not-found-heading" className="font-serif text-3xl font-medium tracking-tight text-ink">
+        There is no page here
+      </h1>
+      <p className="mt-3 text-base leading-relaxed text-ink-2">
+        Nothing on Tark lives at <span className="break-all text-ink">{pathname}</span>. The link may be old, or a letter may be off.
+      </p>
+      <div className="mt-6 flex flex-wrap items-center gap-2.5">
+        <Button variant="primary" onClick={onGoHome}>Go home</Button>
+        <Button onClick={onGoArena}>Go to the arena</Button>
+      </div>
     </section>
   );
 }
