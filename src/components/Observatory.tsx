@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import GuessCalculator from './observatory/GuessCalculator';
-import PastQuestions from './observatory/PastQuestions';
+import PastQuestions, { type ObservatoryPracticeFilter } from './observatory/PastQuestions';
 import PyqDetailPage from './observatory/PyqDetailPage';
 import SyllabusNodeHub from './observatory/SyllabusNodeHub';
 import TimeAndMains from './observatory/TimeAndMains';
@@ -10,7 +10,7 @@ import { Button, PageHeader, Tabs, type TabItem } from './ui';
 
 interface ObservatoryProps {
   onNavigateArena?: () => void;
-  onLaunchPractice?: (subjectCategory: string) => void;
+  onLaunchPractice?: (subjectOrFilter: string | ObservatoryPracticeFilter) => void;
   syllabusNodeId?: string | null;
   pyqCanonicalId?: string | null;
   onOpenSyllabusNode?: (nodeId: string) => void;

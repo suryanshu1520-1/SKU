@@ -31,6 +31,16 @@ export function sha256File(filePath: string): string {
   return crypto.createHash('sha256').update(buf).digest('hex');
 }
 
+export function deriveExplanationDisplayPolicy(
+  reviewState: string | null | undefined,
+  keyAuthority: string | null | undefined
+): 'public' | 'internal_only' {
+  if (reviewState === 'approved' && keyAuthority === 'official-final') {
+    return 'public';
+  }
+  return 'internal_only';
+}
+
 export async function planLoad(options: {
   runDir?: string;
   preview?: boolean;
@@ -197,6 +207,9 @@ export async function planLoad(options: {
   }));
 
   // 6. qbank_explanations
+  const keyAuthorityByCanonicalId = new Map<string, string>(
+    qbank_keys.map((k) => [k.canonical_id, k.authority])
+  );
   const qbank_explanations = questions.map((q) => ({
     release_id: releaseId,
     canonical_id: q.canonical_id,
@@ -204,7 +217,10 @@ export async function planLoad(options: {
     review_state: q.explanation.review_state,
     text: q.explanation.text || null,
     source_refs: q.explanation.source_refs || null,
-    display_policy: 'internal_only',
+    display_policy: deriveExplanationDisplayPolicy(
+      q.explanation.review_state,
+      keyAuthorityByCanonicalId.get(q.canonical_id)
+    ),
   }));
 
   // 7. qbank_mains_questions

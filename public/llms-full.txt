@@ -19,7 +19,7 @@
 ### 1. Daily UPSC Current Affairs & Policy Signals
 - URL: https://www.tark.live/intelligence
 - Format: Real-time intelligence briefs distilled from official government notifications.
-- Slug Pattern: `/intelligence/:slug?id=:uuid`
+- Slug Pattern: `/intelligence/:slug--:uuid`
 - Pre-rendered Server-Side: Yes (semantic `<article>` with Schema.org `NewsArticle` and `BreadcrumbList`).
 
 ### 2. Daily PIB Curated Edition

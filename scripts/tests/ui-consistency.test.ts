@@ -34,7 +34,18 @@ test('addresses open the page they name', () => {
     assert.equal(route.tab, tab, address);
   }
   assert.equal(resolveRoute('/').view, 'landing');
+  assert.equal(resolveRoute('/').notFound, false);
   assert.equal(resolveRoute('/manifesto').manifesto, true);
   assert.equal(resolveRoute('/privacy').legal, 'privacy');
   assert.equal(resolveRoute('/arena', '?scorecard=abc').scorecardId, 'abc');
+});
+
+test('unrecognized non-root paths are flagged as notFound', () => {
+  assert.equal(resolveRoute('/').notFound, false);
+  assert.equal(resolveRoute('/index.html').notFound, false);
+  assert.equal(resolveRoute('/arena').notFound, false);
+  assert.equal(resolveRoute('/syllabus').notFound, false);
+  assert.equal(resolveRoute('/arenas').notFound, true);
+  assert.equal(resolveRoute('/unknown-page').notFound, true);
+  assert.equal(resolveRoute('/does/not/exist').notFound, true);
 });

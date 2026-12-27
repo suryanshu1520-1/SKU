@@ -1,5 +1,12 @@
 import type { NavTab } from './navItems';
 import { ROUTE_META_DEFAULTS, type RouteMetaConfig } from './seo';
+import {
+  CANONICAL_ROUTES,
+  CLIENT_ONLY_ROUTES,
+  normalizePathname,
+  resolveLegacyRedirect,
+  type CanonicalRouteEntry,
+} from './route-manifest';
 
 export type LegalRoute = 'privacy' | 'terms' | 'refund';
 
@@ -8,6 +15,8 @@ export interface ResolvedRoute {
   tab: NavTab;
   legal: LegalRoute | null;
   manifesto: boolean;
+  /** True when the address belongs to no page. */
+  notFound: boolean;
   /** An exam hall scorecard opened from a link. */
   scorecardId: string | null;
   /** Deep-linked canonical syllabus micro-theme hub (`/syllabus/:nodeId`). */
@@ -18,19 +27,13 @@ export interface ResolvedRoute {
   meta: RouteMetaConfig | null;
 }
 
-const BRIEF_PATHS = ['/intelligence', '/news', '/tracker', '/brief', '/daily-edition', '/prs'];
+const EXACT_CANONICAL_MAP = new Map<string, CanonicalRouteEntry>(
+  CANONICAL_ROUTES.map((entry) => [entry.path, entry])
+);
 
-const TAB_PATHS: Array<[NavTab, string[]]> = [
-  ['arena', ['/arena']],
-  ['observatory', ['/observatory']],
-  ['globe', ['/globe', '/earth-systems']],
-  ['humanities', ['/humanities', '/thinkers']],
-  ['library', ['/library', '/pillars']],
-  ['leaderboard', ['/leaderboard']],
-  ['profile', ['/profile']],
-];
+const SUBPATH_CANONICAL_ROUTES = CANONICAL_ROUTES.filter((entry) => entry.client.allowSubpaths);
 
-const BRIEF_SECTIONS = ['gs-', 'ministry/', 'international'];
+const CLIENT_ONLY_MAP = new Map(CLIENT_ONLY_ROUTES.map((entry) => [entry.path, entry]));
 
 function safeDecodeSegment(seg: string): string {
   try {
@@ -40,64 +43,47 @@ function safeDecodeSegment(seg: string): string {
   }
 }
 
-function isSingleBrief(path: string, params: URLSearchParams): boolean {
-  if (params.has('id') || path.includes('/daily-edition/') || path.includes('/prs/')) return true;
-  return ['/intelligence/', '/news/'].some(
-    (prefix) => path.startsWith(prefix) && !BRIEF_SECTIONS.some((section) => path.startsWith(prefix + section))
-  );
-}
-
-function briefMeta(path: string): RouteMetaConfig {
-  if (path.startsWith('/daily-edition')) return ROUTE_META_DEFAULTS.edition;
-  if (path.startsWith('/prs')) return ROUTE_META_DEFAULTS.prs;
-  if (/^\/(intelligence|news)\/international/.test(path)) return ROUTE_META_DEFAULTS.international;
-  const paper = path.match(/^\/intelligence\/gs-([1-4])/)?.[1];
-  return paper ? ROUTE_META_DEFAULTS[`gs${paper}`] : ROUTE_META_DEFAULTS.tracker;
-}
-
 /** Turns an address into the screen it shows. First load and the Back button both use this. */
 export function resolveRoute(pathname: string, search = ''): ResolvedRoute {
   const trimmedPathname = pathname.replace(/\/+$/, '') || '/';
-  const path = trimmedPathname.toLowerCase();
+  const normalized = pathname.toLowerCase() === '/index.html' ? '/' : normalizePathname(pathname);
+  const path = resolveLegacyRedirect(normalized) ?? normalized;
   const params = new URLSearchParams(search);
-  const route: ResolvedRoute = {
+  const scorecardId = params.get('scorecard') || params.get('attemptId');
+
+  const page: ResolvedRoute = {
     view: 'landing',
     tab: 'arena',
     legal: null,
     manifesto: false,
-    scorecardId: params.get('scorecard') || params.get('attemptId'),
+    notFound: false,
+    scorecardId,
     syllabusNodeId: null,
     pyqCanonicalId: null,
-    meta: ROUTE_META_DEFAULTS.home,
+    meta: null,
   };
 
-  if (route.scorecardId) return { ...route, view: 'app', meta: ROUTE_META_DEFAULTS.arena };
+  if (scorecardId) {
+    return { ...page, view: 'app', meta: ROUTE_META_DEFAULTS.arena };
+  }
 
-  // Programmatic Syllabus Micro-Theme Hubs: /syllabus/:nodeId (and bare /syllabus)
+  // Programmatic Syllabus Micro-Theme Hubs: /syllabus/:nodeId (preserves exact canonical ID casing)
   const syllabusMatch = trimmedPathname.match(/^\/syllabus\/([^/]+)$/i);
   if (syllabusMatch) {
     return {
-      ...route,
+      ...page,
       view: 'app',
       tab: 'observatory',
       syllabusNodeId: safeDecodeSegment(syllabusMatch[1]),
       meta: null,
     };
   }
-  if (path === '/syllabus') {
-    return {
-      ...route,
-      view: 'app',
-      tab: 'observatory',
-      meta: ROUTE_META_DEFAULTS.syllabus,
-    };
-  }
 
-  // Verified Individual PYQ Pages: /observatory/pyq/:canonicalId
+  // Verified Individual PYQ Pages: /observatory/pyq/:canonicalId (preserves exact canonical ID casing)
   const pyqMatch = trimmedPathname.match(/^\/observatory\/pyq\/([^/]+)$/i);
   if (pyqMatch) {
     return {
-      ...route,
+      ...page,
       view: 'app',
       tab: 'observatory',
       pyqCanonicalId: safeDecodeSegment(pyqMatch[1]),
@@ -105,17 +91,45 @@ export function resolveRoute(pathname: string, search = ''): ResolvedRoute {
     };
   }
 
-  if (BRIEF_PATHS.some((prefix) => path.startsWith(prefix))) {
-    return { ...route, view: 'app', tab: 'tracker', meta: isSingleBrief(path, params) ? null : briefMeta(path) };
+  const exactCanonical = EXACT_CANONICAL_MAP.get(path);
+  if (exactCanonical) {
+    const namesOnePage =
+      ((exactCanonical.path === '/intelligence' || exactCanonical.path === '/prs' || exactCanonical.path === '/daily-edition') &&
+        params.has('id')) ||
+      (exactCanonical.path === '/humanities' && params.has('thinker'));
+    return {
+      ...page,
+      view: exactCanonical.client.view,
+      tab: exactCanonical.client.tab ?? 'arena',
+      legal: exactCanonical.client.legal ?? null,
+      manifesto: Boolean(exactCanonical.client.manifesto),
+      meta: namesOnePage ? null : (ROUTE_META_DEFAULTS[exactCanonical.client.metaKey] ?? null),
+    };
   }
-  for (const [tab, prefixes] of TAB_PATHS) {
-    if (prefixes.some((prefix) => path.startsWith(prefix))) {
-      return { ...route, view: 'app', tab, meta: ROUTE_META_DEFAULTS[tab] };
+
+  const clientOnly = CLIENT_ONLY_MAP.get(path);
+  if (clientOnly) {
+    return {
+      ...page,
+      view: 'app',
+      tab: clientOnly.tab,
+      meta: ROUTE_META_DEFAULTS[clientOnly.metaKey] ?? null,
+    };
+  }
+
+  for (const parent of SUBPATH_CANONICAL_ROUTES) {
+    if (path.startsWith(`${parent.path}/`)) {
+      // Dynamic subroutes (/intelligence/:slug, /intelligence/ministry/:slug,
+      // /daily-edition/:date, /prs/:id) preserve their SSR canonical & title
+      // until the component updates them explicitly.
+      return {
+        ...page,
+        view: parent.client.view,
+        tab: parent.client.tab ?? 'tracker',
+        meta: null,
+      };
     }
   }
-  if (path.startsWith('/manifesto')) return { ...route, manifesto: true, meta: ROUTE_META_DEFAULTS.manifesto };
-  for (const legal of ['privacy', 'terms', 'refund'] as const) {
-    if (path.startsWith(`/${legal}`)) return { ...route, legal, meta: ROUTE_META_DEFAULTS[legal] };
-  }
-  return route;
+
+  return { ...page, notFound: true, meta: ROUTE_META_DEFAULTS.notFound };
 }

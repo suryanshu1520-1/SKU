@@ -2,6 +2,82 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import fs from 'fs';
 import path from 'path';
 import { fetchVerifiedSitemapEntries } from './pyq-data.js';
+import { ALL_LESSONS } from '../../src/data/earth-systems/lessons/index.js';
+import { getSitemapStaticRoutes, canonicalUrlFor } from '../../src/lib/route-manifest.js';
+import { isThinArticleStub, type ThinStubSummaryLike } from './thin-stub.js';
+
+export interface SitemapArticleRow {
+  id?: string | null;
+  headline?: string | null;
+  published_at?: string | null;
+  created_at?: string | null;
+  source?: string | null;
+  ministry?: string | null;
+  summary?: ThinStubSummaryLike | null;
+}
+
+export interface SitemapArticlePartition {
+  included: SitemapArticleRow[];
+  excludedStubIds: string[];
+}
+
+export interface SitemapUrlEntry {
+  loc: string;
+  lastmod: string;
+  changefreq: string;
+  priority: string;
+}
+
+/**
+ * Deterministically partitions current_affairs rows into indexable sitemap articles
+ * and excluded thin stub IDs (deduplicated and sorted for the enrichment queue).
+ */
+export function partitionSitemapArticles(articles: SitemapArticleRow[]): SitemapArticlePartition {
+  const included: SitemapArticleRow[] = [];
+  const excludedIds = new Set<string>();
+
+  for (const art of articles) {
+    if (isThinArticleStub(art)) {
+      const id = (art.id || '').trim();
+      if (id) excludedIds.add(id);
+      continue;
+    }
+    included.push(art);
+  }
+
+  return {
+    included,
+    excludedStubIds: Array.from(excludedIds).sort(),
+  };
+}
+
+/**
+ * Builds BOM-free UTF-8 XML for the main sitemap with URL deduplication.
+ */
+export function buildMainSitemapXml(urls: SitemapUrlEntry[]): string {
+  const seenLocs = new Set<string>();
+  const uniqueUrls: SitemapUrlEntry[] = [];
+  for (const u of urls) {
+    if (uniqueUrls.length >= MAX_SITEMAP_URLS) break;
+    if (!seenLocs.has(u.loc)) {
+      seenLocs.add(u.loc);
+      uniqueUrls.push(u);
+    }
+  }
+
+  let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+  xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
+  for (const u of uniqueUrls) {
+    xml += `  <url>\n`;
+    xml += `    <loc>${escapeXml(u.loc)}</loc>\n`;
+    xml += `    <lastmod>${u.lastmod}</lastmod>\n`;
+    xml += `    <changefreq>${u.changefreq}</changefreq>\n`;
+    xml += `    <priority>${u.priority}</priority>\n`;
+    xml += `  </url>\n`;
+  }
+  xml += `</urlset>\n`;
+  return xml;
+}
 
 function cleanEnvValue(val: any): string {
   if (typeof val !== 'string') return '';
@@ -86,6 +162,7 @@ function formatDate(isoString?: string | null): string {
 
 let mainSitemapCache: { xml: string; timestamp: number } | null = null;
 let newsSitemapCache: { xml: string; timestamp: number } | null = null;
+let lastExcludedStubIds: string[] = [];
 const CACHE_DURATION_MS = 60 * 60 * 1000; // 1 hour for full sitemap
 const NEWS_CACHE_DURATION_MS = 15 * 60 * 1000; // 15 mins for fast-moving Google News
 
@@ -94,37 +171,68 @@ export function clearSitemapCache(): void {
   newsSitemapCache = null;
 }
 
-export async function generateMainSitemap(supabaseOverride?: SupabaseClient | null): Promise<string> {
+export const CURRENT_AFFAIRS_PAGE_SIZE = 1000;
+export const PIB_DIGESTS_PAGE_SIZE = 1000;
+export const MAX_SITEMAP_URLS = 45000;
+
+/** The short articles left out of the last sitemap, sorted, so they can be filled in later. */
+export function getExcludedThinStubIds(): string[] {
+  return [...lastExcludedStubIds];
+}
+
+export interface GenerateMainSitemapOptions {
+  supabase?: any;
+  bypassCache?: boolean;
+}
+
+export async function generateMainSitemap(options?: GenerateMainSitemapOptions): Promise<string> {
   const now = Date.now();
-  if (!supabaseOverride && mainSitemapCache && (now - mainSitemapCache.timestamp < CACHE_DURATION_MS)) {
+  const useCache = !options?.bypassCache && !options?.supabase;
+  if (useCache && mainSitemapCache && (now - mainSitemapCache.timestamp < CACHE_DURATION_MS)) {
     return mainSitemapCache.xml;
   }
 
   const todayStr = new Date().toISOString().split('T')[0];
-  const urls: { loc: string; lastmod: string; changefreq: string; priority: string }[] = [
-    { loc: 'https://www.tark.live/', lastmod: todayStr, changefreq: 'daily', priority: '1.0' },
-    { loc: 'https://www.tark.live/intelligence', lastmod: todayStr, changefreq: 'hourly', priority: '0.95' },
-    { loc: 'https://www.tark.live/daily-edition', lastmod: todayStr, changefreq: 'daily', priority: '0.9' },
-    { loc: 'https://www.tark.live/prs', lastmod: todayStr, changefreq: 'weekly', priority: '0.85' },
-    { loc: 'https://www.tark.live/arena', lastmod: todayStr, changefreq: 'daily', priority: '0.9' },
-    { loc: 'https://www.tark.live/syllabus', lastmod: todayStr, changefreq: 'weekly', priority: '0.85' },
-    { loc: 'https://www.tark.live/thinkers', lastmod: todayStr, changefreq: 'monthly', priority: '0.8' },
-    { loc: 'https://www.tark.live/observatory', lastmod: todayStr, changefreq: 'weekly', priority: '0.8' },
-    { loc: 'https://www.tark.live/globe', lastmod: todayStr, changefreq: 'weekly', priority: '0.85' },
-    { loc: 'https://www.tark.live/manifesto', lastmod: todayStr, changefreq: 'monthly', priority: '0.6' },
-    { loc: 'https://www.tark.live/sources', lastmod: todayStr, changefreq: 'monthly', priority: '0.7' },
-    { loc: 'https://www.tark.live/privacy', lastmod: todayStr, changefreq: 'monthly', priority: '0.6' },
-    { loc: 'https://www.tark.live/terms', lastmod: todayStr, changefreq: 'monthly', priority: '0.6' },
-    { loc: 'https://www.tark.live/refund', lastmod: todayStr, changefreq: 'monthly', priority: '0.6' },
-    { loc: 'https://www.tark.live/intelligence/gs-1', lastmod: todayStr, changefreq: 'daily', priority: '0.9' },
-    { loc: 'https://www.tark.live/intelligence/gs-2', lastmod: todayStr, changefreq: 'daily', priority: '0.9' },
-    { loc: 'https://www.tark.live/intelligence/gs-3', lastmod: todayStr, changefreq: 'daily', priority: '0.9' },
-    { loc: 'https://www.tark.live/intelligence/gs-4', lastmod: todayStr, changefreq: 'daily', priority: '0.9' },
-    { loc: 'https://www.tark.live/intelligence/international', lastmod: todayStr, changefreq: 'daily', priority: '0.9' },
-    { loc: 'https://www.tark.live/humanities', lastmod: todayStr, changefreq: 'monthly', priority: '0.75' },
-    { loc: 'https://www.tark.live/library', lastmod: todayStr, changefreq: 'weekly', priority: '0.85' },
-    { loc: 'https://www.tark.live/leaderboard', lastmod: todayStr, changefreq: 'hourly', priority: '0.7' },
-  ];
+  const urls: SitemapUrlEntry[] =
+    getSitemapStaticRoutes().map((route) => ({
+      loc: canonicalUrlFor(route.path),
+      lastmod: todayStr,
+      changefreq: route.sitemap.changefreq,
+      priority: route.sitemap.priority,
+    }));
+
+  // 0a. Add the 10 live Earth-Systems Globe lessons (HELD_LESSONS strictly excluded)
+  for (const lesson of ALL_LESSONS) {
+    urls.push({
+      loc: `https://www.tark.live/globe/${encodeURIComponent(lesson.id)}`,
+      lastmod: todayStr,
+      changefreq: 'monthly',
+      priority: '0.8',
+    });
+  }
+
+  // 0b. Add all 10 Primary Thinkers (/humanities/:thinkerSlug)
+  try {
+    const canonPath = path.resolve(process.cwd(), 'src/data/humanities-canon.json');
+    if (fs.existsSync(canonPath)) {
+      const canonRaw = fs.readFileSync(canonPath, 'utf-8');
+      const canonData = JSON.parse(canonRaw);
+      if (Array.isArray(canonData?.thinkers)) {
+        for (const thinker of canonData.thinkers) {
+          if (thinker?.id) {
+            urls.push({
+              loc: `https://www.tark.live/humanities/${encodeURIComponent(thinker.id)}`,
+              lastmod: todayStr,
+              changefreq: 'monthly',
+              priority: '0.8',
+            });
+          }
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('[sitemap] Failed to load humanities canon:', err);
+  }
 
 
   // 1. Add PRS Vault Dossiers
@@ -150,26 +258,41 @@ export async function generateMainSitemap(supabaseOverride?: SupabaseClient | nu
     console.warn('[sitemap] Failed to load PRS vault dossiers:', err);
   }
 
-  // 2. Query Supabase for Dynamic Current Affairs & Policy Briefs
-  const supabase = supabaseOverride !== undefined ? supabaseOverride : getSupabaseClient();
+  // 2. Query Supabase for Dynamic Current Affairs & Policy Briefs (paginated)
+  const supabase = options?.supabase ?? getSupabaseClient();
   if (supabase) {
+    const ministrySet = new Set<string>();
+    const thinIds: string[] = [];
     try {
-      const { data: articles, error } = await supabase
-        .from('current_affairs')
-        .select('id, headline, published_at, created_at, source, ministry')
-        .neq('source', 'PIB_Digest')
-        .order('created_at', { ascending: false })
-        .limit(2000);
+      let offset = 0;
+      while (urls.length < MAX_SITEMAP_URLS) {
+        const { data: articles, error } = await supabase
+          .from('current_affairs')
+          .select('id, headline, published_at, created_at, source, ministry, summary')
+          .neq('source', 'PIB_Digest')
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: false })
+          .range(offset, offset + CURRENT_AFFAIRS_PAGE_SIZE - 1);
 
-      if (!error && articles) {
-        const ministrySet = new Set<string>();
+        if (error) {
+          console.warn('[sitemap] Supabase current_affairs page error:', error);
+          break;
+        }
 
-        for (const art of articles) {
+        if (!articles || articles.length === 0) {
+          break;
+        }
+
+        const { included, excludedStubIds } = partitionSitemapArticles(articles as SitemapArticleRow[]);
+        thinIds.push(...excludedStubIds);
+
+        for (const art of included) {
           if (art.ministry && art.ministry.trim().length > 3 && !['GENERAL', 'General Policy'].includes(art.ministry.trim())) {
             ministrySet.add(art.ministry.trim());
           }
 
           if (art.id && art.headline) {
+            if (urls.length >= MAX_SITEMAP_URLS) break;
             const dateStr = formatDate(art.published_at || art.created_at);
             urls.push({
               loc: `https://www.tark.live${articleCanonicalPath(art)}`,
@@ -180,37 +303,58 @@ export async function generateMainSitemap(supabaseOverride?: SupabaseClient | nu
           }
         }
 
-        // Programmatic Ministry Hubs (deduplicated by canonical slug)
-        const seenMinistries = new Set<string>();
-        for (const min of ministrySet) {
-          const mSlug = normalizeMinistrySlug(min);
-          if (mSlug && mSlug.length > 3 && !seenMinistries.has(mSlug)) {
-            seenMinistries.add(mSlug);
-            urls.push({
-              loc: `https://www.tark.live/intelligence/ministry/${mSlug}`,
-              lastmod: todayStr,
-              changefreq: 'daily',
-              priority: '0.85',
-            });
-          }
+        if (articles.length < CURRENT_AFFAIRS_PAGE_SIZE) {
+          break;
         }
+        offset += CURRENT_AFFAIRS_PAGE_SIZE;
       }
     } catch (err) {
       console.warn('[sitemap] Supabase current affairs query error:', err);
     }
 
-    // 3. Query PIB Digests for daily edition archives (strictly deduplicated by date)
-    try {
-      const { data: digests, error } = await supabase
-        .from('pib_digests')
-        .select('date, created_at')
-        .order('date', { ascending: false })
-        .limit(120);
+    lastExcludedStubIds = [...new Set(thinIds)].sort();
+    if (thinIds.length > 0) console.info(`[sitemap] Left ${thinIds.length} short articles out of sitemap.xml`);
 
-      if (!error && digests) {
-        const seenDates = new Set<string>();
+    // Programmatic Ministry Hubs (deduplicated by canonical slug)
+    const seenMinistries = new Set<string>();
+    for (const min of ministrySet) {
+      if (urls.length >= MAX_SITEMAP_URLS) break;
+      const mSlug = normalizeMinistrySlug(min);
+      if (mSlug && mSlug.length > 3 && !seenMinistries.has(mSlug)) {
+        seenMinistries.add(mSlug);
+        urls.push({
+          loc: `https://www.tark.live/intelligence/ministry/${mSlug}`,
+          lastmod: todayStr,
+          changefreq: 'daily',
+          priority: '0.85',
+        });
+      }
+    }
+
+    // 3. Query PIB Digests for daily edition archives (paginated and strictly deduplicated by date)
+    try {
+      const seenDates = new Set<string>();
+      let offset = 0;
+      while (urls.length < MAX_SITEMAP_URLS) {
+        const { data: digests, error } = await supabase
+          .from('pib_digests')
+          .select('date, created_at')
+          .order('date', { ascending: false })
+          .order('created_at', { ascending: false })
+          .range(offset, offset + PIB_DIGESTS_PAGE_SIZE - 1);
+
+        if (error) {
+          console.warn('[sitemap] Supabase pib_digests page error:', error);
+          break;
+        }
+
+        if (!digests || digests.length === 0) {
+          break;
+        }
+
         for (const dig of digests) {
           if (dig.date && !seenDates.has(dig.date)) {
+            if (urls.length >= MAX_SITEMAP_URLS) break;
             seenDates.add(dig.date);
             urls.push({
               loc: `https://www.tark.live/daily-edition/${encodeURIComponent(dig.date)}`,
@@ -220,6 +364,11 @@ export async function generateMainSitemap(supabaseOverride?: SupabaseClient | nu
             });
           }
         }
+
+        if (digests.length < PIB_DIGESTS_PAGE_SIZE) {
+          break;
+        }
+        offset += PIB_DIGESTS_PAGE_SIZE;
       }
     } catch (err) {
       console.warn('[sitemap] Supabase pib_digests query error:', err);
@@ -260,28 +409,8 @@ export async function generateMainSitemap(supabaseOverride?: SupabaseClient | nu
     }
   }
 
-  const seenLocs = new Set<string>();
-  const uniqueUrls: typeof urls = [];
-  for (const u of urls) {
-    if (!seenLocs.has(u.loc)) {
-      seenLocs.add(u.loc);
-      uniqueUrls.push(u);
-    }
-  }
-
-  let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
-  xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
-  for (const u of uniqueUrls) {
-    xml += `  <url>\n`;
-    xml += `    <loc>${escapeXml(u.loc)}</loc>\n`;
-    xml += `    <lastmod>${u.lastmod}</lastmod>\n`;
-    xml += `    <changefreq>${u.changefreq}</changefreq>\n`;
-    xml += `    <priority>${u.priority}</priority>\n`;
-    xml += `  </url>\n`;
-  }
-  xml += `</urlset>\n`;
-
-  if (!supabaseOverride) {
+  const xml = buildMainSitemapXml(urls);
+  if (useCache) {
     mainSitemapCache = { xml, timestamp: now };
   }
   return xml;
@@ -302,13 +431,14 @@ export async function generateNewsSitemap(): Promise<string> {
     try {
       const { data, error } = await supabase
         .from('current_affairs')
-        .select('id, headline, published_at, created_at')
+        .select('id, headline, published_at, created_at, summary')
         .gte('created_at', twoDaysAgo)
         .order('created_at', { ascending: false })
         .limit(100);
 
       if (!error && data) {
-        for (const art of data) {
+        for (const art of data as SitemapArticleRow[]) {
+          if (isThinArticleStub(art)) continue;
           if (art.id && art.headline) {
             const pubDate = new Date(art.published_at || art.created_at || Date.now()).toISOString();
             items.push({

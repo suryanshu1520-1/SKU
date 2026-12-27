@@ -72,6 +72,10 @@ function createMockSupabase(tables: Record<string, any[]>) {
         rows = rows.slice(0, n);
         return builder;
       },
+      range(from: number, to: number) {
+        rows = rows.slice(from, to + 1);
+        return builder;
+      },
       maybeSingle() {
         return Promise.resolve({ data: rows[0] ?? null, error: null });
       },
@@ -349,7 +353,7 @@ test('generateMainSitemap emits only verified PYQs and non-empty syllabus nodes 
     ],
   });
 
-  const xml = await generateMainSitemap(mockSb);
+  const xml = await generateMainSitemap({ supabase: mockSb, bypassCache: true });
 
   // Strict BOM-free UTF-8 XML check
   assert.strictEqual(xml.charCodeAt(0) === 0xfeff, false, 'Sitemap XML must not start with UTF-8 BOM');
@@ -411,8 +415,8 @@ test('Client resolveRoute preserves /syllabus/:nodeId and /observatory/pyq/:cano
 
   const bareSyllabus = resolveRoute('/syllabus');
   assert.strictEqual(bareSyllabus.view, 'app');
-  assert.strictEqual(bareSyllabus.tab, 'observatory');
-  assert.strictEqual(bareSyllabus.meta?.canonicalPath, '/syllabus');
+  assert.strictEqual(bareSyllabus.tab, 'library');
+  assert.strictEqual(bareSyllabus.meta?.canonicalPath, '/library');
 });
 
 test('Mains table cutover & TopicList live catalog invariants', () => {

@@ -23,7 +23,7 @@ Tark delivers deterministic examination simulations calibrated with strict negat
 
 ## Feeds & Machine Readability
 
-- [XML Sitemap](https://www.tark.live/sitemap.xml): Complete machine-readable index of all 1,500+ intelligence articles and dossiers.
+- [XML Sitemap](https://www.tark.live/sitemap.xml): Complete machine-readable index of 2,300+ intelligence articles, daily PIB editions, and PRS dossiers.
 - [Google News Sitemap](https://www.tark.live/sitemap-news.xml): Fresh policy wire dispatches published within the last 48 hours.
 - [Robots Configuration](https://www.tark.live/robots.txt): Machine access permissions and crawler policies.
 

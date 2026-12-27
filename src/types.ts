@@ -13,6 +13,10 @@ export interface Question {
   statement_dissection?: StatementDissectionItem[];
   statutory_anchor?: string;
   historical_twin_pyq_id?: string;
+  affair_url?: string;
+  headline?: string;
+  edition_date?: string;
+  source_kind?: 'article_mcq' | 'edition_mcq' | 'topic_static' | 'topic_pyq' | 'current_affairs_mcq';
 }
 
 export interface ArenaSession {
@@ -70,8 +74,32 @@ export interface SubmitQuizPayload {
   totalTimeSeconds: number;
 }
 
-export interface SubmitQuizResponse {
+export type ReviewVerdict = 'correct' | 'wrong' | 'blank';
+export type SessionReviewKind = 'drill' | 'practice';
+
+export interface ReviewItem {
+  questionId: string;
+  questionText: string | null;
+  options: Record<string, string>;
+  subject: string;
+  selectedOption: string | null;
+  correctOption: string | null;
+  verdict: ReviewVerdict;
+  timeSpentSeconds: number;
+  explanation: string | null;
+  unavailable?: boolean;
+}
+
+export interface ArenaReviewMeta {
+  sessionId?: string;
+  sessionKind?: SessionReviewKind;
+  reviewItems?: ReviewItem[];
+}
+
+export interface SessionReviewResponse {
   sessionId: string;
+  kind: SessionReviewKind;
+  createdAt: string;
   percentile: number;
   stats: {
     correct: number;
@@ -80,6 +108,21 @@ export interface SubmitQuizResponse {
     totalTimeSeconds: number;
     subjectStats: Record<string, { correct: number; total: number; missedQuestions?: string[] }>;
   };
+  reviewItems: ReviewItem[];
+}
+
+export interface SubmitQuizResponse {
+  sessionId: string;
+  kind?: SessionReviewKind;
+  percentile: number;
+  stats: {
+    correct: number;
+    incorrect: number;
+    unattempted: number;
+    totalTimeSeconds: number;
+    subjectStats: Record<string, { correct: number; total: number; missedQuestions?: string[] }>;
+  };
+  reviewItems?: ReviewItem[];
 }
 
 export type TargetYear = '2025' | '2026' | '2027' | '2028' | 'state-psc';
@@ -128,8 +171,29 @@ export interface CandidateProfile {
   preferences: CandidatePreferences;
 }
 
+export type PracticeSource = 'all' | 'pyq_only' | 'practice_only';
+export type PracticeDifficulty = 'all' | 'easy' | 'medium' | 'hard';
+
+export interface ArticlePracticeRef {
+  affairUrl?: string;
+  headline?: string;
+  hasQuiz?: boolean;
+  editionDate?: string;
+  nodeId?: string;
+  topicLabel?: string;
+}
+
+export interface PyqLaunchFilters {
+  subject?: string;
+  year?: number | string;
+  era?: string;
+  cognitiveType?: string;
+  q?: string;
+  sessionType?: 'drill' | 'paper';
+}
+
 export interface ArenaLaunchConfig {
-  mode: 'full_mock' | 'daily_brief' | 'topic_drill' | 'subject_drill';
+  mode: 'full_mock' | 'daily_brief' | 'topic_drill' | 'subject_drill' | 'pyq_drill' | 'pyq_paper';
   title: string;
   subtitle?: string;
   targetId?: string;
@@ -139,6 +203,9 @@ export interface ArenaLaunchConfig {
   autoStart?: boolean;
   contextTag?: string;
   originTab?: 'arena' | 'tracker' | 'syllabus' | 'observatory' | 'library' | 'profile';
+  articleRef?: ArticlePracticeRef;
+  editionDate?: string;
+  pyqFilters?: PyqLaunchFilters;
 }
 
 // ---------------------------------------------------------------------------
