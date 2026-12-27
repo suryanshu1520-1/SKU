@@ -40,7 +40,7 @@ export default function TimeAndMains() {
       <section>
         <SectionHeading title="What a Mains question is asking for" description="The first word of the question decides how the answer should be built." />
         <Panel className="px-5 pb-6 pt-1 md:px-7 md:pb-7">
-          <Tabs label="Directive words" value={directive} onChange={setDirective} items={MAINS_DIRECTIVES.map((entry) => ({ id: entry.directive, label: entry.directive }))} />
+          <Tabs label="Directive words" value={directive} onChange={setDirective} fadeSurface="panel" items={MAINS_DIRECTIVES.map((entry) => ({ id: entry.directive, label: entry.directive }))} />
           <p className="mt-5 max-w-[60ch] font-serif text-xl leading-relaxed text-ink">{rubric.coreTone}</p>
           <dl className="mt-5 grid gap-5 text-sm leading-relaxed md:grid-cols-2 md:gap-8">
             <div><dt className="font-semibold text-ink">Split the answer like this</dt><dd className="mt-0.5 text-ink-2">{rubric.marksSplit}.</dd></div>

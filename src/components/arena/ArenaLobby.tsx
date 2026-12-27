@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, BookOpen, Calendar, Check, CircleAlert, FileText, Timer } from 'lucide-react';
-import { Badge, Button, Notice, PageHeader, Panel, Segmented, Skeleton, fieldClass } from '../ui';
+import { Badge, Button, Notice, PageHeader, Panel, Segmented, Skeleton, Tabs, fieldClass } from '../ui';
+import { useUrlTab } from '../../lib/useUrlTab';
 import type { ArenaLaunchConfig, CandidatePreferences, PracticeDifficulty, PracticeSource } from '../../types';
 import type { CachedSession, PacingMode, PyqSessionRequest } from './useArenaSession';
 import type {
@@ -63,11 +64,13 @@ export interface ArenaLobbyProps {
   onStartPyqSession: (request: PyqSessionRequest) => void;
 }
 
-const MODES: Array<{ id: ArenaMode; label: string; note: string; icon: typeof FileText }> = [
-  { id: 'exam', label: 'Exam hall', note: 'A full UPSC paper on one clock', icon: FileText },
-  { id: 'pyq', label: 'Past questions', note: 'Prelims, 2011 to 2023', icon: Calendar },
-  { id: 'drill', label: 'Timed drill', note: '25 mixed questions, ranked', icon: Timer },
-  { id: 'practice', label: 'Practice', note: 'Your subjects, your pace', icon: BookOpen },
+const ARENA_MODES: readonly ArenaMode[] = ['exam', 'pyq', 'drill', 'practice'];
+
+const MODES: Array<{ id: ArenaMode; label: string; subtitle: string; icon: typeof FileText }> = [
+  { id: 'exam', label: 'Exam hall', subtitle: 'A full UPSC paper on one clock', icon: FileText },
+  { id: 'pyq', label: 'Past questions', subtitle: 'Prelims, 2011 to 2023', icon: Calendar },
+  { id: 'drill', label: 'Timed drill', subtitle: '25 mixed questions, ranked', icon: Timer },
+  { id: 'practice', label: 'Practice', subtitle: 'Your subjects, your pace', icon: BookOpen },
 ];
 
 const PYQ_SUBJECTS = [
@@ -813,13 +816,23 @@ export const ArenaLobby: React.FC<ArenaLobbyProps> = (props) => {
   } = props;
   const targeted = arenaConfig && arenaConfig.mode !== 'full_mock' ? arenaConfig : null;
   const { catalog, running, attempts } = useExamRecords(isGuest);
-  const [mode, setMode] = useState<ArenaMode>(targetPillar ? 'drill' : 'exam');
-  const tabs = useRef<Array<HTMLButtonElement | null>>([]);
+  const [mode, setMode] = useUrlTab<ArenaMode>({
+    tabs: ARENA_MODES,
+    defaultTab: 'exam',
+    param: 'mode',
+    matchPath: (pathname) => pathname === '/arena',
+    initialTab: targetPillar ? 'drill' : 'exam',
+  });
+
+  useEffect(() => {
+    if (mode === 'practice') {
+      loadSubjects();
+    }
+  }, [mode, loadSubjects]);
 
   const chooseMode = (next: ArenaMode) => {
     setMode(next);
     if (next === 'practice') {
-      loadSubjects();
       setPacingMode('untimed');
     } else if (pacingMode === 'untimed') {
       setPacingMode('standard');
@@ -879,47 +892,19 @@ export const ArenaLobby: React.FC<ArenaLobbyProps> = (props) => {
     <div>
       <PageHeader title="Test Arena" description="Sit a full paper under exam conditions, race the clock, or work on one subject at your own pace." />
       {notices}
-      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <Panel className="overflow-clip">
-          <div
-            role="tablist"
-            aria-label="Kind of test"
-            className="grid grid-cols-2 border-b border-line bg-well sm:grid-cols-4"
-            onKeyDown={(event) => {
-              const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
-              if (!step) return;
-              event.preventDefault();
-              const next = (MODES.findIndex((m) => m.id === mode) + step + MODES.length) % MODES.length;
-              chooseMode(MODES[next].id);
-              tabs.current[next]?.focus();
-            }}
-          >
-            {MODES.map(({ id, label, note, icon: Icon }, index) => {
-              const selected = id === mode;
-              return (
-                <button
-                  key={id}
-                  ref={(node) => { tabs.current[index] = node; }}
-                  type="button"
-                  role="tab"
-                  id={`arena-tab-${id}`}
-                  aria-selected={selected}
-                  aria-controls="arena-setup"
-                  tabIndex={selected ? 0 : -1}
-                  onClick={() => chooseMode(id)}
-                  className={`flex flex-col items-center gap-2 border-b-2 px-2 py-4 text-center transition-colors duration-150 cursor-pointer focus-visible:-outline-offset-2 md:flex-row md:items-start md:gap-3 md:px-5 md:text-left ${
-                    selected ? 'border-gold bg-panel' : 'border-transparent hover:bg-panel/60'
-                  } ${index > 0 ? 'border-l border-l-line' : ''}`}
-                >
-                  <Icon className={`size-5 shrink-0 ${selected ? 'text-gold' : 'text-ink-3'}`} strokeWidth={1.75} />
-                  <span className="min-w-0">
-                    <span className={`block text-sm font-semibold md:text-base md:leading-5 ${selected ? 'text-ink' : 'text-ink-2'}`}>{label}</span>
-                    <span className="mt-1 hidden text-ui text-ink-3 md:block">{note}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <Panel className="min-w-0 overflow-clip">
+          <Tabs<ArenaMode>
+            label="Kind of test"
+            value={mode}
+            onChange={chooseMode}
+            items={MODES}
+            fadeSurface="well"
+            idPrefix="arena-tab"
+            panelId="arena-setup"
+            className="bg-well"
+            listClassName="gap-5 px-4 md:px-5"
+          />
           <div id="arena-setup" role="tabpanel" aria-labelledby={`arena-tab-${mode}`} key={mode} className="page-enter p-5 md:p-8">
             {mode === 'exam' && <ExamSetup catalog={catalog} {...props} />}
             {mode === 'pyq' && <PyqSetup {...props} />}

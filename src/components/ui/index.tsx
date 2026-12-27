@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Eye, EyeOff, Loader2, SlidersHorizontal, X } from 'lucide-react';
+import { computeScrollFades } from '../../lib/url-tabs';
 
 /**
  * The shared interface kit. Every page outside the exam hall builds from these,
@@ -175,9 +176,18 @@ export function Notice({ tone = 'neutral', icon: Icon, className, children, role
 export interface TabItem<T extends string> {
   id: T;
   label: string;
+  subtitle?: string;
   icon?: IconType;
   count?: number | string;
 }
+
+type TabFadeSurface = 'canvas' | 'panel' | 'well';
+
+const TAB_FADE_SURFACE: Record<TabFadeSurface, string> = {
+  canvas: 'from-canvas via-canvas/85',
+  panel: 'from-panel via-panel/85',
+  well: 'from-well via-well/85',
+};
 
 interface TabsProps<T extends string> {
   items: Array<TabItem<T>>;
@@ -185,6 +195,14 @@ interface TabsProps<T extends string> {
   onChange: (id: T) => void;
   label: string;
   className?: string;
+  /** Additional classes for the inner scrollable tablist element. */
+  listClassName?: string;
+  /** Surface token behind the tab strip so edge fades blend cleanly. */
+  fadeSurface?: TabFadeSurface;
+  /** Optional prefix for each tab button's `id` (`${idPrefix}-${id}`). */
+  idPrefix?: string;
+  /** Optional `aria-controls` target shared by the tabs. */
+  panelId?: string;
 }
 
 function useRovingKeys<T extends string>(ids: T[], value: T, onChange: (id: T) => void) {
@@ -213,39 +231,120 @@ function useRovingKeys<T extends string>(ids: T[], value: T, onChange: (id: T) =
   return { onKeyDown, setRef };
 }
 
-export function Tabs<T extends string>({ items, value, onChange, label, className }: TabsProps<T>) {
+export function Tabs<T extends string>({
+  items,
+  value,
+  onChange,
+  label,
+  className,
+  listClassName,
+  fadeSurface = 'canvas',
+  idPrefix,
+  panelId,
+}: TabsProps<T>) {
   const { onKeyDown, setRef } = useRovingKeys(items.map((item) => item.id), value, onChange);
   const listRef = useRef<HTMLDivElement>(null);
+  const [fades, setFades] = useState({ left: false, right: false });
+  const hasSubtitles = items.some((item) => Boolean(item.subtitle));
+
+  const updateFades = useCallback(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const next = computeScrollFades(list.scrollLeft, list.scrollWidth, list.clientWidth);
+    setFades((prev) => (prev.left === next.left && prev.right === next.right ? prev : next));
+  }, []);
+
   // On a phone the row scrolls sideways, so bring the chosen tab into it without moving the page.
   useEffect(() => {
     const list = listRef.current;
     const tab = list?.querySelector<HTMLElement>('[aria-selected="true"]');
     if (list && tab) list.scrollLeft = tab.offsetLeft - list.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2;
-  }, [value]);
+    updateFades();
+  }, [value, items.length, updateFades]);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    updateFades();
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(updateFades);
+      observer.observe(list);
+    }
+    window.addEventListener('resize', updateFades);
+    let cancelled = false;
+    document.fonts?.ready.then(() => {
+      if (!cancelled) updateFades();
+    });
+    return () => {
+      cancelled = true;
+      observer?.disconnect();
+      window.removeEventListener('resize', updateFades);
+    };
+  }, [updateFades]);
+
   return (
-    <div ref={listRef} role="tablist" aria-label={label} onKeyDown={onKeyDown} className={cx('no-scrollbar flex gap-6 overflow-x-auto border-b border-line', className)}>
-      {items.map(({ id, label: text, icon: Icon, count }) => {
-        const selected = id === value;
-        return (
-          <button
-            key={id}
-            ref={setRef(id)}
-            type="button"
-            role="tab"
-            aria-selected={selected}
-            tabIndex={selected ? 0 : -1}
-            onClick={() => onChange(id)}
-            className={cx(
-              'relative -mb-px inline-flex h-11 shrink-0 items-center gap-2 border-b-2 text-sm font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-offset-[-2px]',
-              selected ? 'border-gold text-ink' : 'border-transparent text-ink-3 hover:text-ink'
-            )}
-          >
-            {Icon && <Icon className="size-4" />}
-            {text}
-            {count !== undefined && <span className="text-xs tabular-nums text-ink-3">{count}</span>}
-          </button>
-        );
-      })}
+    <div className={cx(!className?.includes('sticky') && 'relative', className)}>
+      <div
+        ref={listRef}
+        role="tablist"
+        aria-label={label}
+        onKeyDown={onKeyDown}
+        onScroll={updateFades}
+        className={cx('no-scrollbar flex gap-6 overflow-x-auto border-b border-line', listClassName)}
+      >
+        {items.map(({ id, label: text, subtitle, icon: Icon, count }) => {
+          const selected = id === value;
+          return (
+            <button
+              key={id}
+              ref={setRef(id)}
+              id={idPrefix ? `${idPrefix}-${id}` : undefined}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              aria-controls={panelId}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => onChange(id)}
+              className={cx(
+                'relative -mb-px inline-flex shrink-0 border-b-2 text-sm font-medium transition-colors duration-150 motion-reduce:transition-none cursor-pointer focus-visible:outline-offset-[-2px]',
+                hasSubtitles ? 'min-h-11 items-center gap-2 py-2.5 text-left md:items-start md:gap-2.5 md:py-3.5' : 'h-11 items-center gap-2',
+                selected ? 'border-gold text-ink' : 'border-transparent text-ink-3 hover:text-ink'
+              )}
+            >
+              {Icon && <Icon className={cx('size-4 shrink-0', hasSubtitles && 'md:mt-0.5', selected && hasSubtitles && 'text-gold')} />}
+              {hasSubtitles ? (
+                <span className="min-w-0">
+                  <span className="flex items-center gap-2 whitespace-nowrap">
+                    <span>{text}</span>
+                    {count !== undefined && <span className="text-xs tabular-nums text-ink-3">{count}</span>}
+                  </span>
+                  {subtitle && <span className="mt-0.5 hidden text-xs font-normal leading-snug text-ink-3 md:block">{subtitle}</span>}
+                </span>
+              ) : (
+                <>
+                  {text}
+                  {count !== undefined && <span className="text-xs tabular-nums text-ink-3">{count}</span>}
+                </>
+              )}
+            </button>
+          );
+        })}
+      </div>
+      {fades.left && (
+        <div
+          aria-hidden="true"
+          data-scroll-fade="left"
+          className={cx('pointer-events-none absolute top-0 bottom-px left-0 w-8 bg-gradient-to-r to-transparent', TAB_FADE_SURFACE[fadeSurface])}
+        />
+      )}
+      {fades.right && (
+        <div
+          aria-hidden="true"
+          data-scroll-fade="right"
+          className={cx('pointer-events-none absolute top-0 bottom-px right-0 w-8 bg-gradient-to-l to-transparent', TAB_FADE_SURFACE[fadeSurface])}
+        />
+      )}
     </div>
   );
 }

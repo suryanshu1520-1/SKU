@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CircleAlert } from 'lucide-react';
 import { calculateExamCountdown } from '../lib/candidatePreferences';
 import { accuracyIn, questionsIn, type TestRecord } from '../lib/progress';
+import { useUrlTab } from '../lib/useUrlTab';
 import type { CandidatePreferences } from '../types';
 import CandidateDossierModal from './CandidateDossierModal';
 import { Overview } from './profile/Overview';
@@ -34,8 +35,7 @@ const TABS = [
   { id: 'settings', label: 'Settings' },
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
-
-const tabFromUrl = (): TabId => TABS.find((tab) => tab.id === new URLSearchParams(window.location.search).get('tab'))?.id ?? 'overview';
+const TAB_IDS: readonly TabId[] = TABS.map((tab) => tab.id);
 
 function downloadCsv(tests: TestRecord[]) {
   const rows = [
@@ -51,20 +51,16 @@ function downloadCsv(tests: TestRecord[]) {
 export default function Profile(props: ProfileProps) {
   const { userId, userEmail, userName, candidatePreferences: preferences } = props;
   const { tests, notes, articles, account, reload, removeNote, removeArticle, setPublic } = useProfileData(userId);
-  const [tab, setTab] = useState<TabId>(tabFromUrl);
+  const [tab, openTab] = useUrlTab<TabId>({
+    tabs: TAB_IDS,
+    defaultTab: 'overview',
+    param: 'tab',
+    matchPath: (pathname) => pathname === '/profile',
+  });
   const [showCard, setShowCard] = useState(false);
   const [message, setMessage] = useState('');
   const countdown = calculateExamCountdown(preferences.targetYear);
 
-  const openTab = useCallback((next: TabId) => {
-    window.history.pushState(null, '', next === 'overview' ? '/profile' : `/profile?tab=${next}`);
-    setTab(next);
-  }, []);
-  useEffect(() => {
-    const onBack = () => window.location.pathname === '/profile' && setTab(tabFromUrl());
-    window.addEventListener('popstate', onBack);
-    return () => window.removeEventListener('popstate', onBack);
-  }, []);
   useEffect(() => {
     if (!message) return;
     const timer = setTimeout(() => setMessage(''), 3500);
