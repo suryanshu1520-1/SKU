@@ -27,6 +27,7 @@ jobs:
       - run: cd app && npm run build > /tmp/b.log 2>&1 || (tail -40 /tmp/b.log; exit 1)
       - run: |
           cd app
+          if [ ${{ matrix.part }} = before ]; then export SUPABASE_SERVICE_ROLE_KEY=preview; fi
           (NODE_ENV=production npx tsx server.ts > /tmp/s.log 2>&1 &)
           for i in $(seq 45); do curl -sf -o /dev/null http://127.0.0.1:3000/ && break; sleep 1; done
           timeout 420 node preview-check/shots.mjs ${{ matrix.kind }} ${{ matrix.part }}

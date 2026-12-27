@@ -15,10 +15,10 @@ let submit = 'local'; let mark = true;
 // Read-only addresses come from the live site, so the pages show real stories. Nothing is written.
 await page.route('**/api/**', async (route) => {
   const req = route.request(); const u = new URL(req.url());
-  if (u.pathname === '/api/submit-quiz' && submit === 'guest') return route.fulfill({ json: { sessionId: null, guest: true, percentile: 0, stats: { correct: 1, incorrect: 0, unattempted: 9, totalTimeSeconds: 42, subjectStats: { Polity: { correct: 1, total: 10 } } } } });
+  if (u.pathname === '/api/submit-quiz' && submit === 'guest') return route.fulfill({ json: { sessionId: null, guest: true, percentile: 0, reviewItems: sample.mcqs.slice(0, 4).map((m, n) => ({ questionId: m.id, questionText: m.question, options: Object.fromEntries(m.options.map((o, k) => ['ABCD'[k], o])), correctOption: 'ABCD'[m.correct_index], selectedOption: n === 1 ? null : n === 2 ? 'D' : 'ABCD'[m.correct_index], verdict: n === 1 ? 'blank' : n === 2 ? 'wrong' : 'correct', timeSpentSeconds: 20 + n, subject: m.subject, explanation: n === 3 ? null : m.explanation, unavailable: false })), stats: { correct: 1, incorrect: 0, unattempted: 9, totalTimeSeconds: 42, subjectStats: { Polity: { correct: 1, total: 10 } } } } });
   if (u.pathname === '/api/current-affairs-quiz') return route.fulfill({ json: { questions: sample.mcqs.slice(0, 5).map((m) => ({ id: m.id, affair_url: m.affair_url, question_text: m.question, options_matrix: Object.fromEntries(m.options.map((o, n) => ['ABCD'[n], o])), subject_category: m.subject })) } });
   if (u.pathname === '/api/explanation' && mark) return route.fulfill({ json: { correct_option: 'A', explanation: sample.mcqs[0].explanation } });
-  if (req.method() === 'GET' && /^\/api\/(intelligence|questions|policy-radar|syllabus)/.test(u.pathname)) {
+  if (req.method() === 'GET' && !/mode=(daily|pyq)/.test(u.search) && /^\/api\/(intelligence|questions|policy-radar|syllabus)/.test(u.pathname)) {
     try { const r = await fetch(live + u.pathname + u.search); return route.fulfill({ status: r.status, contentType: r.headers.get('content-type') || 'application/json', body: Buffer.from(await r.arrayBuffer()) }); } catch { return route.abort(); }
   }
   return route.continue();
