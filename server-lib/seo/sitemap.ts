@@ -1,6 +1,79 @@
 import { createClient } from '@supabase/supabase-js';
 import fs from 'fs';
 import path from 'path';
+import { isThinArticleStub, type ThinStubSummaryLike } from './thin-stub.js';
+
+export interface SitemapArticleRow {
+  id?: string | null;
+  headline?: string | null;
+  published_at?: string | null;
+  created_at?: string | null;
+  source?: string | null;
+  ministry?: string | null;
+  summary?: ThinStubSummaryLike | null;
+}
+
+export interface SitemapArticlePartition {
+  included: SitemapArticleRow[];
+  excludedStubIds: string[];
+}
+
+export interface SitemapUrlEntry {
+  loc: string;
+  lastmod: string;
+  changefreq: string;
+  priority: string;
+}
+
+/**
+ * Deterministically partitions current_affairs rows into indexable sitemap articles
+ * and excluded thin stub IDs (deduplicated and sorted for the enrichment queue).
+ */
+export function partitionSitemapArticles(articles: SitemapArticleRow[]): SitemapArticlePartition {
+  const included: SitemapArticleRow[] = [];
+  const excludedIds = new Set<string>();
+
+  for (const art of articles) {
+    if (isThinArticleStub(art)) {
+      const id = (art.id || '').trim();
+      if (id) excludedIds.add(id);
+      continue;
+    }
+    included.push(art);
+  }
+
+  return {
+    included,
+    excludedStubIds: Array.from(excludedIds).sort(),
+  };
+}
+
+/**
+ * Builds BOM-free UTF-8 XML for the main sitemap with URL deduplication.
+ */
+export function buildMainSitemapXml(urls: SitemapUrlEntry[]): string {
+  const seenLocs = new Set<string>();
+  const uniqueUrls: SitemapUrlEntry[] = [];
+  for (const u of urls) {
+    if (!seenLocs.has(u.loc)) {
+      seenLocs.add(u.loc);
+      uniqueUrls.push(u);
+    }
+  }
+
+  let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+  xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
+  for (const u of uniqueUrls) {
+    xml += `  <url>\n`;
+    xml += `    <loc>${escapeXml(u.loc)}</loc>\n`;
+    xml += `    <lastmod>${u.lastmod}</lastmod>\n`;
+    xml += `    <changefreq>${u.changefreq}</changefreq>\n`;
+    xml += `    <priority>${u.priority}</priority>\n`;
+    xml += `  </url>\n`;
+  }
+  xml += `</urlset>\n`;
+  return xml;
+}
 
 function cleanEnvValue(val: any): string {
   if (typeof val !== 'string') return '';
@@ -85,8 +158,19 @@ function formatDate(isoString?: string | null): string {
 
 let mainSitemapCache: { xml: string; timestamp: number } | null = null;
 let newsSitemapCache: { xml: string; timestamp: number } | null = null;
+let lastExcludedStubIds: string[] = [];
 const CACHE_DURATION_MS = 60 * 60 * 1000; // 1 hour for full sitemap
 const NEWS_CACHE_DURATION_MS = 15 * 60 * 1000; // 15 mins for fast-moving Google News
+const SITEMAP_PAGE_SIZE = 1000;
+const SITEMAP_MAX_ARTICLES = 5000;
+
+/**
+ * Returns the deterministic, sorted list of thin-stub article IDs excluded
+ * during the most recent `generateMainSitemap()` run for the enrichment queue.
+ */
+export function getExcludedThinStubIds(): string[] {
+  return [...lastExcludedStubIds];
+}
 
 export async function generateMainSitemap(): Promise<string> {
   const now = Date.now();
@@ -95,7 +179,7 @@ export async function generateMainSitemap(): Promise<string> {
   }
 
   const todayStr = new Date().toISOString().split('T')[0];
-  const urls: { loc: string; lastmod: string; changefreq: string; priority: string }[] = [
+  const urls: SitemapUrlEntry[] = [
     { loc: 'https://www.tark.live/', lastmod: todayStr, changefreq: 'daily', priority: '1.0' },
     { loc: 'https://www.tark.live/intelligence', lastmod: todayStr, changefreq: 'hourly', priority: '0.95' },
     { loc: 'https://www.tark.live/daily-edition', lastmod: todayStr, changefreq: 'daily', priority: '0.9' },
@@ -144,49 +228,66 @@ export async function generateMainSitemap(): Promise<string> {
     console.warn('[sitemap] Failed to load PRS vault dossiers:', err);
   }
 
-  // 2. Query Supabase for Dynamic Current Affairs & Policy Briefs
+  // 2. Query Supabase for Dynamic Current Affairs & Policy Briefs (paginated past 1000-row PostgREST cap)
   const supabase = getSupabaseClient();
   if (supabase) {
     try {
-      const { data: articles, error } = await supabase
-        .from('current_affairs')
-        .select('id, headline, published_at, created_at, source, ministry')
-        .neq('source', 'PIB_Digest')
-        .order('created_at', { ascending: false })
-        .limit(2000);
+      const allArticles: SitemapArticleRow[] = [];
+      for (let offset = 0; offset < SITEMAP_MAX_ARTICLES; offset += SITEMAP_PAGE_SIZE) {
+        const { data: page, error } = await supabase
+          .from('current_affairs')
+          .select('id, headline, published_at, created_at, source, ministry, summary')
+          .neq('source', 'PIB_Digest')
+          .order('created_at', { ascending: false })
+          .range(offset, offset + SITEMAP_PAGE_SIZE - 1);
 
-      if (!error && articles) {
-        const ministrySet = new Set<string>();
+        if (error) {
+          console.warn('[sitemap] Supabase current affairs page error:', error.message);
+          break;
+        }
+        if (!page || page.length === 0) break;
+        allArticles.push(...(page as SitemapArticleRow[]));
+        if (page.length < SITEMAP_PAGE_SIZE) break;
+      }
 
-        for (const art of articles) {
-          if (art.ministry && art.ministry.trim().length > 3 && !['GENERAL', 'General Policy'].includes(art.ministry.trim())) {
-            ministrySet.add(art.ministry.trim());
-          }
+      const { included, excludedStubIds } = partitionSitemapArticles(allArticles);
+      lastExcludedStubIds = excludedStubIds;
+      if (excludedStubIds.length > 0) {
+        console.info(
+          `[sitemap] Excluded ${excludedStubIds.length} thin article stubs from sitemap.xml (enrichment queue sample: ${excludedStubIds.slice(0, 5).join(', ')})`
+        );
+      }
 
-          if (art.id && art.headline) {
-            const dateStr = formatDate(art.published_at || art.created_at);
-            urls.push({
-              loc: `https://www.tark.live${articleCanonicalPath(art)}`,
-              lastmod: dateStr,
-              changefreq: 'weekly',
-              priority: '0.8',
-            });
-          }
+      const ministrySet = new Set<string>();
+
+      for (const art of included) {
+        if (art.ministry && art.ministry.trim().length > 3 && !['GENERAL', 'General Policy'].includes(art.ministry.trim())) {
+          ministrySet.add(art.ministry.trim());
         }
 
-        // Programmatic Ministry Hubs (deduplicated by canonical slug)
-        const seenMinistries = new Set<string>();
-        for (const min of ministrySet) {
-          const mSlug = normalizeMinistrySlug(min);
-          if (mSlug && mSlug.length > 3 && !seenMinistries.has(mSlug)) {
-            seenMinistries.add(mSlug);
-            urls.push({
-              loc: `https://www.tark.live/intelligence/ministry/${mSlug}`,
-              lastmod: todayStr,
-              changefreq: 'daily',
-              priority: '0.85',
-            });
-          }
+        if (art.id && art.headline) {
+          const dateStr = formatDate(art.published_at || art.created_at);
+          urls.push({
+            loc: `https://www.tark.live${articleCanonicalPath(art)}`,
+            lastmod: dateStr,
+            changefreq: 'weekly',
+            priority: '0.8',
+          });
+        }
+      }
+
+      // Programmatic Ministry Hubs (deduplicated by canonical slug)
+      const seenMinistries = new Set<string>();
+      for (const min of ministrySet) {
+        const mSlug = normalizeMinistrySlug(min);
+        if (mSlug && mSlug.length > 3 && !seenMinistries.has(mSlug)) {
+          seenMinistries.add(mSlug);
+          urls.push({
+            loc: `https://www.tark.live/intelligence/ministry/${mSlug}`,
+            lastmod: todayStr,
+            changefreq: 'daily',
+            priority: '0.85',
+          });
         }
       }
     } catch (err) {
@@ -220,27 +321,7 @@ export async function generateMainSitemap(): Promise<string> {
     }
   }
 
-  const seenLocs = new Set<string>();
-  const uniqueUrls: typeof urls = [];
-  for (const u of urls) {
-    if (!seenLocs.has(u.loc)) {
-      seenLocs.add(u.loc);
-      uniqueUrls.push(u);
-    }
-  }
-
-  let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
-  xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
-  for (const u of uniqueUrls) {
-    xml += `  <url>\n`;
-    xml += `    <loc>${escapeXml(u.loc)}</loc>\n`;
-    xml += `    <lastmod>${u.lastmod}</lastmod>\n`;
-    xml += `    <changefreq>${u.changefreq}</changefreq>\n`;
-    xml += `    <priority>${u.priority}</priority>\n`;
-    xml += `  </url>\n`;
-  }
-  xml += `</urlset>\n`;
-
+  const xml = buildMainSitemapXml(urls);
   mainSitemapCache = { xml, timestamp: now };
   return xml;
 }
@@ -260,13 +341,14 @@ export async function generateNewsSitemap(): Promise<string> {
     try {
       const { data, error } = await supabase
         .from('current_affairs')
-        .select('id, headline, published_at, created_at')
+        .select('id, headline, published_at, created_at, summary')
         .gte('created_at', twoDaysAgo)
         .order('created_at', { ascending: false })
         .limit(100);
 
       if (!error && data) {
-        for (const art of data) {
+        for (const art of data as SitemapArticleRow[]) {
+          if (isThinArticleStub(art)) continue;
           if (art.id && art.headline) {
             const pubDate = new Date(art.published_at || art.created_at || Date.now()).toISOString();
             items.push({
