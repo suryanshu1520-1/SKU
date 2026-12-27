@@ -362,15 +362,16 @@ test('generateMainSitemap emits only verified PYQs and non-empty syllabus nodes 
   // Parse XML to ensure well-formedness
   const parser = new XMLParser();
   const parsed = parser.parse(xml);
-  const locs: string[] = (parsed.urlset.url || []).map((u: any) => u.loc);
+  const locs: string[] = (parsed.urlset.url || []).map((u: any) => String(u.loc));
+  const locSet = new Set<string>(locs);
 
-  assert.ok(locs.includes('https://www.tark.live/observatory/pyq/UPSC_CSE_PRE_2024_GS1_Q001'));
-  assert.ok(locs.includes('https://www.tark.live/observatory/pyq/UPSC_CSE_MAINS_2025_GS-M2_Q001'));
-  assert.ok(!locs.includes('https://www.tark.live/observatory/pyq/UPSC_CSE_PRE_2018_GS1_Q042'));
+  assert.ok(locSet.has('https://www.tark.live/observatory/pyq/UPSC_CSE_PRE_2024_GS1_Q001'));
+  assert.ok(locSet.has('https://www.tark.live/observatory/pyq/UPSC_CSE_MAINS_2025_GS-M2_Q001'));
+  assert.ok(!locSet.has('https://www.tark.live/observatory/pyq/UPSC_CSE_PRE_2018_GS1_Q042'));
 
-  assert.ok(locs.includes('https://www.tark.live/syllabus/GS2.POL.CONSTITUTION'));
-  assert.ok(locs.includes('https://www.tark.live/syllabus/GS3.ECO.MONETARY'));
-  assert.ok(!locs.includes('https://www.tark.live/syllabus/PRE.SCI.CHEM'));
+  assert.ok(locSet.has('https://www.tark.live/syllabus/GS2.POL.CONSTITUTION'));
+  assert.ok(locSet.has('https://www.tark.live/syllabus/GS3.ECO.MONETARY'));
+  assert.ok(!locSet.has('https://www.tark.live/syllabus/PRE.SCI.CHEM'));
 });
 
 test('SEO Express router returns 404 for unknown syllabus nodes and unverified PYQ IDs before catch-all HUB_ROUTES', async (t) => {
