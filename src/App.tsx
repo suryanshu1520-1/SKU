@@ -10,6 +10,8 @@ import { NAV_ITEMS, NAV_LETTER_KEYS, runBriefTool, type NavItem, type NavTab } f
 import { resolveRoute, type LegalRoute } from './lib/routes';
 import { updateDocumentMeta, ROUTE_META_DEFAULTS } from './lib/seo';
 import { loadStoredPreferences, readLocalPreferences, DEFAULT_PREFERENCES } from './lib/candidatePreferences';
+import { buildCurrentAffairsPracticeLaunch, type BriefPracticeRequest } from './lib/practice-launch';
+import type { DailyChallengeBrief } from './lib/dailyChallenge';
 import type { ArenaLaunchConfig, CandidatePreferences } from './types';
 import type { ExamLaunch } from './components/exam/types';
 
@@ -153,7 +155,8 @@ export default function App() {
   const [showPasswordReset, setShowPasswordReset] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [showTour, setShowTour] = useState(false);
-  const [showChallenge, setShowChallenge] = useState(false);
+  const [challenge, setChallenge] = useState<{ brief: DailyChallengeBrief | null } | null>(null);
+  const openChallenge = useCallback((brief?: DailyChallengeBrief) => setChallenge({ brief: brief ?? null }), []);
 
   // Where the navigation sits
   const [navOnTop, setNavOnTop] = useState(() => stored('tark_nav_orientation') === 'horizontal');
@@ -258,6 +261,11 @@ export default function App() {
   };
 
   const startDrill = (config: ArenaLaunchConfig, pillar: { id: string; title: string } | null) => openTab('arena', { pillar, config });
+  /** Every practice button around the Daily Brief comes through here. */
+  const launchPractice = (request: string | BriefPracticeRequest) => {
+    const { config, pillar } = buildCurrentAffairsPracticeLaunch(request);
+    startDrill(config, pillar);
+  };
 
   const openScorecard = (attemptId: string) => {
     setExamLaunch({ kind: 'result', attemptId });
@@ -457,7 +465,7 @@ export default function App() {
           onNavigateLeaderboard={() => navigate('leaderboard')}
           onNavigateManifesto={() => setShowManifesto(true)}
           onNavigateLegal={openLegal}
-          onLaunchConveyor={() => setShowChallenge(true)}
+          onLaunchConveyor={() => openChallenge()}
           candidatePreferences={preferences}
         />
       );
@@ -507,24 +515,9 @@ export default function App() {
           <CurrentAffairs
             userId={userId || 'guest'}
             candidatePreferences={preferences}
-            onLaunchPractice={() =>
-              startDrill(
-                {
-                  mode: 'daily_brief',
-                  title: 'Daily current affairs drill',
-                  subtitle: '10 questions from the latest briefs',
-                  targetId: 'CURRENT_AFFAIRS',
-                  questionCount: 10,
-                  isRanked: false,
-                  timePerQuestionSeconds: 60,
-                  autoStart: true,
-                  contextTag: 'Daily Current Affairs',
-                  originTab: 'tracker',
-                },
-                { id: 'CURRENT_AFFAIRS', title: 'Daily Current Affairs' }
-              )
-            }
-            onLaunchConveyor={() => setShowChallenge(true)}
+            onLaunchPractice={launchPractice}
+            onRequestLogin={() => openLogin('tracker')}
+            onLaunchConveyor={openChallenge}
           />
         );
       case 'observatory':
@@ -745,9 +738,21 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {showChallenge && (
+      {challenge && (
         <Suspense fallback={null}>
-          <DailyChallenge onExit={() => setShowChallenge(false)} />
+          <DailyChallenge
+            brief={challenge.brief}
+            userId={userId || undefined}
+            onSignIn={() => {
+              setChallenge(null);
+              openLogin();
+            }}
+            onStartArena={() => {
+              setChallenge(null);
+              launchPractice('CURRENT_AFFAIRS');
+            }}
+            onExit={() => setChallenge(null)}
+          />
         </Suspense>
       )}
 

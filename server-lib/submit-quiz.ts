@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { getPYQById } from "./analytics/pyq_explorer.js";
+import { inferExaminerOperator } from "./daily-challenge.js";
 
 function cleanEnvValue(val: any): string {
   if (typeof val !== 'string') return '';
@@ -145,17 +146,27 @@ export default async function handler(req: any, res: any) {
     if (caQuestionIds.length > 0) {
       const { data: cData, error: caError } = await supabase
         .from('current_affairs_mcqs')
-        .select('id, correct_index, subject')
+        .select('id, correct_index, subject, question, primary_operator, node_id')
         .in('id', caQuestionIds);
 
       if (caError) {
-        console.error("DB Error fetching current affairs mcqs:", caError);
-        return res.status(500).json({ error: "Failed to verify current affairs questions against database." });
+        // Fallback select if extended psyche columns are not present in an older schema
+        const fallbackCa = await supabase
+          .from('current_affairs_mcqs')
+          .select('id, correct_index, subject, question')
+          .in('id', caQuestionIds);
+
+        if (fallbackCa.error) {
+          console.error("DB Error fetching current affairs mcqs:", fallbackCa.error);
+          return res.status(500).json({ error: "Failed to verify current affairs questions against database." });
+        }
+        caQuestions = fallbackCa.data || [];
+      } else {
+        caQuestions = cData || [];
       }
-      caQuestions = cData || [];
     }
 
-    const questionMap = new Map<string, { correct_option: string; subject_category: string; primary_operator?: string }>();
+    const questionMap = new Map<string, { correct_option: string; subject_category: string; primary_operator?: string; node_id?: string }>();
 
     for (const q of dbQuestions) {
       questionMap.set(String(q.id), {
@@ -168,26 +179,37 @@ export default async function handler(req: any, res: any) {
     const optionKeys = ['A', 'B', 'C', 'D'];
     for (const q of caQuestions) {
       const correctOpt = optionKeys[q.correct_index] || 'A';
+      const inferredOp = q.primary_operator || inferExaminerOperator(q.question || '') || undefined;
       questionMap.set(`ca_${q.id}`, {
         correct_option: correctOpt,
-        subject_category: q.subject || 'Current Affairs'
+        subject_category: q.subject || 'Current Affairs',
+        primary_operator: inferredOp,
+        node_id: q.node_id || undefined,
       });
       questionMap.set(String(q.id), {
         correct_option: correctOpt,
-        subject_category: q.subject || 'Current Affairs'
+        subject_category: q.subject || 'Current Affairs',
+        primary_operator: inferredOp,
+        node_id: q.node_id || undefined,
       });
     }
 
     for (const rawPyqId of pyqQuestionIds) {
       const pyq = getPYQById(rawPyqId);
       if (pyq) {
+        const inferredOp = inferExaminerOperator(
+          [pyq.stem, ...(pyq.options || [])].join(' '),
+          pyq.qualifiers?.extreme
+        ) || undefined;
         questionMap.set(`pyq_${rawPyqId}`, {
           correct_option: pyq.correctKey?.trim().toUpperCase() || 'C',
-          subject_category: pyq.subject || 'General Studies'
+          subject_category: pyq.subject || 'General Studies',
+          primary_operator: inferredOp,
         });
         questionMap.set(rawPyqId, {
           correct_option: pyq.correctKey?.trim().toUpperCase() || 'C',
-          subject_category: pyq.subject || 'General Studies'
+          subject_category: pyq.subject || 'General Studies',
+          primary_operator: inferredOp,
         });
       }
     }
@@ -366,7 +388,7 @@ export default async function handler(req: any, res: any) {
         psycheRows.push({
           user_id: payload.userId,
           question_id: qId,
-          node_id: 'NODE-GS2-001',
+          node_id: dbQ.node_id || 'NODE-GS2-001',
           operator_tested: dbQ.primary_operator,
           selected_option: selected.toLowerCase(),
           official_key: correctOpt.toLowerCase() || 'a',
