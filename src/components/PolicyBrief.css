@@ -169,6 +169,23 @@
 .brief-themes { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border-subtle); }
 .brief-themes > h4 { margin-bottom: 20px; }
 .brief-themes .brief-note h4 { color: var(--text-primary); }
+.brief-practice-check { padding: 20px 22px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.brief-section .brief-practice-question { margin: 0; white-space: pre-line; font-family: var(--font-serif); font-size: 17px; line-height: 1.65; color: var(--text-primary); }
+.brief-practice-options { margin-top: 16px; display: grid; gap: 8px; }
+.brief-practice-feedback { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+.brief-section .brief-practice-verdict { margin: 0 0 8px; font-family: var(--font-sans); font-size: 14px; font-weight: 600; line-height: 1.5; }
+.brief-section .brief-practice-verdict.is-correct { color: var(--success); }
+.brief-section .brief-practice-verdict.is-wrong { color: var(--danger, #dc2626); }
+.brief-section .brief-practice-status { margin: 0; font-family: var(--font-sans); font-size: 13px; line-height: 1.6; color: var(--text-secondary); }
+.brief-pyq-rail { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border-subtle); }
+.brief-pyq-rail > h4 { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--text-primary); line-height: 1.5; }
+.brief-section .brief-pyq-intro { margin: 0 0 16px; font-family: var(--font-sans); font-size: 13px; line-height: 1.6; color: var(--text-secondary); }
+.brief-pyq-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+.brief-pyq-item { padding: 16px 18px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.brief-pyq-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 8px; font-family: var(--font-sans); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--accent); }
+.brief-section .brief-pyq-stem { margin: 0; white-space: pre-line; font-family: var(--font-serif); font-size: 16px; line-height: 1.65; color: var(--text-primary); }
+.brief-pyq-statements { margin: 10px 0 0; padding-left: 18px; list-style: disc; font-family: var(--font-serif); font-size: 15px; line-height: 1.6; color: var(--text-secondary); }
+.brief-pyq-statements li + li { margin-top: 6px; }
 .brief-secondary { color: var(--text-secondary); }
 .brief-evidence-intro { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 .brief-evidence-intro .brief-section-context { margin: 0; }

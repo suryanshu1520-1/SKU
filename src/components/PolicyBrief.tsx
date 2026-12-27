@@ -12,7 +12,32 @@ import { ContestedCard, SourceAnchor } from './TrustUI';
 import { TheHinduLogo, PibLogo } from './SourceLogos';
 import { getCanonicalArticleUrl } from '../lib/seo';
 import { getArticleNodalSwapRisk, getStoredVulnerabilityIndex } from '../lib/vulnerabilityIndex';
+import { supabase } from '../lib/supabase';
+import { fetchWithAuth } from '../lib/api';
+import { normalizeMcqOptions, resolveBriefCanonicalNodeId } from '../lib/policy-brief-practice';
+import { AnswerOption } from './arena/AnswerOption';
+import { ConceptInsightRenderer } from './shared';
 import './PolicyBrief.css';
+
+interface InlineBriefMcq {
+  id: string;
+  affair_url?: string;
+  headline?: string;
+  question: string;
+  options: unknown;
+  explanation?: string;
+  subject?: string;
+  edition_date?: string;
+}
+
+interface LinkedPrelimsPyq {
+  id: string;
+  year: number;
+  paper?: string;
+  questionNum?: number;
+  stem: string;
+  statements?: string[];
+}
 
 interface PolicyBriefProps {
   item: CurrentAffairsItem;
@@ -29,6 +54,7 @@ interface PolicyBriefProps {
 
 const allSections = [
   { id: 'revision', label: 'Exam notes' },
+  { id: 'practice', label: 'Practice check' },
   { id: 'story', label: 'Story so far' },
   { id: 'analysis', label: 'Mains analysis' },
   { id: 'connections', label: 'Connections' },
@@ -60,12 +86,26 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
   const closeCallback = useRef(onClose);
   closeCallback.current = onClose;
   const [activeSection, setActiveSection] = useState<SectionId>('revision');
+  const [inlineMcq, setInlineMcq] = useState<InlineBriefMcq | null>(null);
+  const [pickedOption, setPickedOption] = useState<string | null>(null);
+  const [struckOptions, setStruckOptions] = useState<Set<string>>(new Set());
+  const [marking, setMarking] = useState<{ correct_option?: string; explanation?: string; is_correct?: boolean } | null>(null);
+  const [checkingAnswer, setCheckingAnswer] = useState(false);
+  const [linkedPyqs, setLinkedPyqs] = useState<LinkedPrelimsPyq[]>([]);
+  const mcqLoadedAtRef = useRef<number>(Date.now());
   const canonicalUrl = getCanonicalArticleUrl(item);
   const examInsights = resolveArticleExamInsights(item);
   const historicalTwin = item.historical_twin;
   const nodalRisk = getArticleNodalSwapRisk(item, getStoredVulnerabilityIndex());
   const policyFile = policyFileFor(item);
-  const sections = allSections.filter(section => section.id !== 'story' || policyFile);
+  const canonicalNodeId = resolveBriefCanonicalNodeId(item, classification.primary?.nodeId);
+  const normalizedMcqOptions = inlineMcq ? normalizeMcqOptions(inlineMcq.options) : [];
+  const hasInlineMcq = Boolean(inlineMcq && inlineMcq.question && normalizedMcqOptions.length >= 2);
+  const sections = allSections.filter(section => {
+    if (section.id === 'practice') return hasInlineMcq;
+    if (section.id === 'story') return Boolean(policyFile);
+    return true;
+  });
   const syllabusPapers = Array.from(new Set(syllabusTags.map(tag => tag.paper)));
   const singleSyllabusTopic = syllabusTags.length === 1 ? `${syllabusTags[0].paper}, ${syllabusTags[0].topic}` : '';
   const syllabusOverview = singleSyllabusTopic && singleSyllabusTopic.length <= 48
@@ -114,6 +154,116 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
       if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
     };
   }, []);
+
+  // Fetch matching current_affairs_mcqs row asynchronously after dialog open (no unrelated fallback).
+  useEffect(() => {
+    let cancelled = false;
+    setInlineMcq(null);
+    setPickedOption(null);
+    setStruckOptions(new Set());
+    setMarking(null);
+    setCheckingAnswer(false);
+
+    const loadMatchingMcq = async () => {
+      try {
+        let found: InlineBriefMcq | null = null;
+        if (item.url) {
+          const { data } = await supabase
+            .from('current_affairs_mcqs')
+            .select('id, affair_url, headline, question, options, explanation, subject, edition_date')
+            .eq('affair_url', item.url)
+            .limit(1)
+            .maybeSingle();
+          if (data) found = data as InlineBriefMcq;
+        }
+        if (!found && item.headline) {
+          const { data } = await supabase
+            .from('current_affairs_mcqs')
+            .select('id, affair_url, headline, question, options, explanation, subject, edition_date')
+            .eq('headline', item.headline)
+            .limit(1)
+            .maybeSingle();
+          if (data) found = data as InlineBriefMcq;
+        }
+        if (!cancelled && found && found.question && normalizeMcqOptions(found.options).length >= 2) {
+          mcqLoadedAtRef.current = Date.now();
+          setInlineMcq(found);
+        }
+      } catch {
+        // Omit inline MCQ cleanly on lookup failure without console noise.
+      }
+    };
+
+    void loadMatchingMcq();
+    return () => {
+      cancelled = true;
+    };
+  }, [item.url, item.headline]);
+
+  // Fetch up to three verified prelims PYQs when the brief maps to a valid canonical syllabus node.
+  useEffect(() => {
+    setLinkedPyqs([]);
+    if (!canonicalNodeId) return;
+
+    const controller = new AbortController();
+    const loadLinkedPyqs = async () => {
+      try {
+        const res = await fetch(
+          `/api/syllabus/nodes/${encodeURIComponent(canonicalNodeId)}/questions?stage=prelims&page=1&pageSize=3`,
+          { signal: controller.signal },
+        );
+        if (!res.ok) return;
+        const payload = await res.json();
+        if (!controller.signal.aborted && payload?.success && Array.isArray(payload.questions)) {
+          const verified = (payload.questions as LinkedPrelimsPyq[])
+            .filter((pyq) => Boolean(pyq && typeof pyq.stem === 'string' && pyq.stem.trim().length > 0))
+            .slice(0, 3);
+          setLinkedPyqs(verified);
+        }
+      } catch {
+        // Ignore abort/network errors cleanly; Connections section stays uncluttered.
+      }
+    };
+
+    void loadLinkedPyqs();
+    return () => controller.abort();
+  }, [canonicalNodeId]);
+
+  const handleSelectInlineOption = async (key: string) => {
+    if (pickedOption || !inlineMcq) return;
+    setPickedOption(key);
+    setCheckingAnswer(true);
+    const timeSpentSeconds = Math.max(0, Math.round((Date.now() - mcqLoadedAtRef.current) / 1000));
+    try {
+      const res = await fetchWithAuth('/api/explanation', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          questionId: `ca_${inlineMcq.id}`,
+          answer: key,
+          recordAttempt: true,
+          timeSpentSeconds,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setMarking(data);
+      }
+    } catch {
+      // Handled gracefully by the feedback block below.
+    } finally {
+      setCheckingAnswer(false);
+    }
+  };
+
+  const handleToggleInlineStrike = (key: string) => {
+    setStruckOptions((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
 
   // With five sections the row is wider than a phone, so keep the current one in sight.
   useEffect(() => {
@@ -299,6 +449,46 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
               </aside>}
             </NoteSection>
 
+            {hasInlineMcq && inlineMcq && (
+              <NoteSection id="practice" title="Practice check">
+                <p className="brief-section-context">Unranked recall check from this brief. Right-click or use the strike button to rule out options.</p>
+                <div className="brief-practice-check">
+                  <p id="brief-practice-question" className="brief-practice-question">{inlineMcq.question}</p>
+                  <div role="radiogroup" aria-labelledby="brief-practice-question" className="brief-practice-options">
+                    {normalizedMcqOptions.map((option) => (
+                      <AnswerOption
+                        key={option.key}
+                        optionKey={option.key}
+                        optionVal={option.value}
+                        isSelected={pickedOption === option.key}
+                        isQuestionLocked={pickedOption !== null}
+                        isOptionCorrect={marking?.correct_option ? marking.correct_option === option.key : undefined}
+                        isStruck={struckOptions.has(option.key)}
+                        onSelect={handleSelectInlineOption}
+                        onToggleStrike={handleToggleInlineStrike}
+                      />
+                    ))}
+                  </div>
+                  {pickedOption && (
+                    <div className="brief-practice-feedback" role="status">
+                      {checkingAnswer ? (
+                        <p className="brief-practice-status">Checking your answer…</p>
+                      ) : marking?.correct_option ? (
+                        <>
+                          <p className={`brief-practice-verdict ${marking.correct_option === pickedOption ? 'is-correct' : 'is-wrong'}`}>
+                            {marking.correct_option === pickedOption ? 'Right.' : `Not this one. The answer is ${marking.correct_option}.`}
+                          </p>
+                          <ConceptInsightRenderer content={marking.explanation || inlineMcq.explanation} showBadges={false} />
+                        </>
+                      ) : (
+                        <p className="brief-practice-status">We could not mark this answer. Sign in, or check your connection.</p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </NoteSection>
+            )}
+
             {policyFile && <NoteSection id="story" title="The story so far"><PolicyStory file={policyFile} /></NoteSection>}
 
             <NoteSection id="analysis" title="Mains analysis">
@@ -321,6 +511,30 @@ export default function PolicyBrief({ item, syllabusTags, saved, saving, onClose
                 <h4>Themes</h4>
                 {summary.thematic_pillars.map((pillar, index) => <Note key={index} title={pillar.title}><p>{pillar.description}</p></Note>)}
               </div>}
+              {linkedPyqs.length > 0 && (
+                <div className="brief-pyq-rail" aria-labelledby="brief-linked-pyqs-heading">
+                  <h4 id="brief-linked-pyqs-heading">Linked past UPSC questions</h4>
+                  <p className="brief-pyq-intro">Verified Prelims questions from this syllabus topic.</p>
+                  <ol className="brief-pyq-list">
+                    {linkedPyqs.map((pyq) => (
+                      <li key={pyq.id} className="brief-pyq-item">
+                        <div className="brief-pyq-meta">
+                          <span>UPSC Prelims {pyq.year}</span>
+                          {pyq.paper && <span>{pyq.paper}</span>}
+                        </div>
+                        <p className="brief-pyq-stem">{pyq.stem}</p>
+                        {Array.isArray(pyq.statements) && pyq.statements.length > 0 && (
+                          <ul className="brief-pyq-statements">
+                            {pyq.statements.map((stmt, idx) => (
+                              <li key={idx}>{stmt}</li>
+                            ))}
+                          </ul>
+                        )}
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
             </NoteSection>
 
             <NoteSection id="evidence" title="Evidence">

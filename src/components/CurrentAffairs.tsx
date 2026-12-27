@@ -16,6 +16,7 @@ import { getStoredVulnerabilityIndex } from '../lib/vulnerabilityIndex';
 import { EXAMINER_OPERATORS, type ExaminerOperatorType } from '../types';
 import { resolveArticleExamInsights } from '../lib/article-exam-insights';
 import { classifyArticle, isInternationalArticle } from '../lib/article-classification';
+import { resolveBriefCanonicalNodeId } from '../lib/policy-brief-practice';
 import { selectClassifiedPage } from '../lib/article-feed-selection';
 
 import prsVaultDossiers from '../data/prs-vault-dossiers.json';
@@ -1043,7 +1044,8 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
             onSave={() => toggleBookmark(selectedDossier.id || '')}
             onShare={() => handleShareArticle(selectedDossier, undefined, true)}
             onPractice={onLaunchPractice ? () => {
-              const tag = classifyArticle(selectedDossier).primary?.nodeId || 'CURRENT_AFFAIRS';
+              const classifiedNodeId = classifyArticle(selectedDossier).primary?.nodeId;
+              const tag = resolveBriefCanonicalNodeId(selectedDossier, classifiedNodeId) || classifiedNodeId || 'CURRENT_AFFAIRS';
               setSelectedDossier(null);
               onLaunchPractice(tag);
             } : undefined}

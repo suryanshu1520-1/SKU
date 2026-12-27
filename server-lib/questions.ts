@@ -26,6 +26,185 @@ function getSupabaseAnon() {
   return _supabaseAnon;
 }
 
+export interface CanonicalNodeQuestionTarget {
+  nodeId: string;
+  mappedPyqSubject: string;
+  staticCategories: string[];
+  caSubjectKeywords: string[];
+  isCsat?: boolean;
+}
+
+const CANONICAL_NODE_PREFIX_RULES: Array<{
+  prefix: string;
+  mappedPyqSubject: string;
+  staticCategories: string[];
+  caSubjectKeywords: string[];
+  isCsat?: boolean;
+}> = [
+  {
+    prefix: 'GS1.CUL',
+    mappedPyqSubject: 'Art and Culture',
+    staticCategories: ['Art and Culture', 'Ancient and Medieval Indian History'],
+    caSubjectKeywords: ['Culture', 'Heritage', 'Art'],
+  },
+  {
+    prefix: 'GS1.HIS',
+    mappedPyqSubject: 'History',
+    staticCategories: ['Modern Indian History', 'Ancient and Medieval Indian History', 'History', 'Art and Culture'],
+    caSubjectKeywords: ['History'],
+  },
+  {
+    prefix: 'GS1.GEO',
+    mappedPyqSubject: 'Geography',
+    staticCategories: ['Geography', 'Geography & Agriculture'],
+    caSubjectKeywords: ['Geography'],
+  },
+  {
+    prefix: 'GS1.SOC',
+    mappedPyqSubject: 'All',
+    staticCategories: ['Indian Society', 'Society', 'Social Justice', 'Modern Indian History'],
+    caSubjectKeywords: ['Society', 'Social'],
+  },
+  {
+    prefix: 'GS2.POL',
+    mappedPyqSubject: 'Polity',
+    staticCategories: ['Indian Polity', 'Indian Polity & Governance', 'Polity'],
+    caSubjectKeywords: ['Polity', 'Constitution', 'Governance'],
+  },
+  {
+    prefix: 'GS2.GOV',
+    mappedPyqSubject: 'Polity',
+    staticCategories: ['Indian Polity & Governance', 'Indian Polity', 'Polity', 'Governance'],
+    caSubjectKeywords: ['Governance', 'Polity'],
+  },
+  {
+    prefix: 'GS2.IR',
+    mappedPyqSubject: 'International Relations',
+    staticCategories: ['World Affairs (International Relations)', 'International Relations'],
+    caSubjectKeywords: ['International', 'Foreign', 'World Affairs'],
+  },
+  {
+    prefix: 'GS2.SOCJ',
+    mappedPyqSubject: 'Polity',
+    staticCategories: ['Indian Polity & Governance', 'Social Justice', 'Indian Polity', 'Polity'],
+    caSubjectKeywords: ['Social', 'Health', 'Education', 'Welfare', 'Governance'],
+  },
+  {
+    prefix: 'GS3.ECO',
+    mappedPyqSubject: 'Economy',
+    staticCategories: ['Indian Economy', 'Economics'],
+    caSubjectKeywords: ['Economy', 'Economic', 'Banking', 'Finance', 'Trade', 'Infrastructure'],
+  },
+  {
+    prefix: 'GS3.AGRI',
+    mappedPyqSubject: 'Economy',
+    staticCategories: ['Geography & Agriculture', 'Indian Economy', 'Environment & Ecology', 'Economics'],
+    caSubjectKeywords: ['Agriculture', 'Economy', 'Geography'],
+  },
+  {
+    prefix: 'GS3.ENV',
+    mappedPyqSubject: 'Environment',
+    staticCategories: ['Environment', 'Environment & Ecology'],
+    caSubjectKeywords: ['Environment', 'Ecology', 'Climate', 'Energy'],
+  },
+  {
+    prefix: 'GS3.SCI',
+    mappedPyqSubject: 'Science',
+    staticCategories: ['Science and Technology', 'Science & Technology'],
+    caSubjectKeywords: ['Science', 'Technology', 'Space', 'Tech'],
+  },
+  {
+    prefix: 'GS3.SEC',
+    mappedPyqSubject: 'Science',
+    staticCategories: ['Science and Technology', 'Science & Technology', 'Internal Security', 'Defence & Security', 'Indian Polity & Governance'],
+    caSubjectKeywords: ['Security', 'Defence', 'Defense'],
+  },
+  {
+    prefix: 'GS3.DIS',
+    mappedPyqSubject: 'Environment',
+    staticCategories: ['Environment', 'Environment & Ecology', 'Geography', 'Disaster Management'],
+    caSubjectKeywords: ['Disaster', 'Environment', 'Geography'],
+  },
+  {
+    prefix: 'GS4.',
+    mappedPyqSubject: 'Polity',
+    staticCategories: ['Ethics', 'Indian Polity & Governance', 'Indian Polity'],
+    caSubjectKeywords: ['Ethics', 'Governance'],
+  },
+  {
+    prefix: 'CSAT.',
+    mappedPyqSubject: 'CSAT',
+    staticCategories: ['CSAT'],
+    caSubjectKeywords: [],
+    isCsat: true,
+  },
+  {
+    prefix: 'PRE.SCI',
+    mappedPyqSubject: 'Science',
+    staticCategories: ['Science and Technology', 'Science & Technology'],
+    caSubjectKeywords: ['Science', 'Technology'],
+  },
+  {
+    prefix: 'PRE.STAT',
+    mappedPyqSubject: 'All',
+    staticCategories: ['Static GK', 'Geography', 'Environment'],
+    caSubjectKeywords: ['Static'],
+  },
+];
+
+/**
+ * Normalizes canonical syllabus nodeIds (e.g. GS3.ECO.BANKING, GS2.POL, GS3.ENV.ENERGY_TRANS)
+ * into matching static_questions categories, PYQ subjects, and current_affairs_mcqs keywords.
+ */
+export function resolveCanonicalNodeTarget(pillar?: string, subject?: string): CanonicalNodeQuestionTarget | null {
+  const candidates = [pillar, subject]
+    .map((value) => (typeof value === 'string' ? value.trim().toUpperCase() : ''))
+    .filter(Boolean);
+
+  for (const candidate of candidates) {
+    for (const rule of CANONICAL_NODE_PREFIX_RULES) {
+      const matches = rule.prefix.endsWith('.')
+        ? candidate.startsWith(rule.prefix)
+        : candidate === rule.prefix || candidate.startsWith(`${rule.prefix}.`);
+      if (matches) {
+        return {
+          nodeId: candidate,
+          mappedPyqSubject: rule.mappedPyqSubject,
+          staticCategories: rule.staticCategories,
+          caSubjectKeywords: rule.caSubjectKeywords,
+          isCsat: rule.isCsat,
+        };
+      }
+    }
+  }
+  return null;
+}
+
+function formatCurrentAffairsMcqRow(row: any) {
+  const matrix: Record<string, string> = {};
+  if (Array.isArray(row.options)) {
+    const keys = ['A', 'B', 'C', 'D'];
+    row.options.forEach((opt: string, idx: number) => {
+      if (keys[idx]) matrix[keys[idx]] = opt;
+    });
+  } else if (row.options && typeof row.options === 'object') {
+    Object.assign(matrix, row.options);
+  }
+
+  return {
+    id: `ca_${row.id}`,
+    exam_origin_tag: row.headline ? `Daily Intelligence (${row.edition_date || 'Today'})` : `Daily Current Affairs (${row.edition_date || 'Today'})`,
+    subject_category: row.subject || 'Current Affairs',
+    difficulty_level: 'intermediate',
+    question_text: row.question,
+    options_matrix: matrix,
+    conceptual_explanation: row.explanation,
+    ai_insights: row.explanation,
+    is_generated: true,
+    created_at: row.created_at,
+  };
+}
+
 export default async function handler(req: any, res: any) {
   // Handle preflight requests
   if (req.method === 'OPTIONS') {
@@ -39,8 +218,10 @@ export default async function handler(req: any, res: any) {
 
   try {
     const examTrack = (req.query.examTrack as string || 'upsc').toLowerCase();
-    const pillarUpper = (req.query.pillar as string || '').toUpperCase();
-    const rawTarget = ((req.query.subject as string) || (req.query.pillar as string) || '').trim();
+    const pillarRaw = (req.query.pillar as string || '').trim();
+    const subjectRaw = (req.query.subject as string || '').trim();
+    const pillarUpper = pillarRaw.toUpperCase();
+    const rawTarget = (subjectRaw || pillarRaw).trim();
     const count = Math.min(100, Math.max(1, parseInt((req.query.count as string) || (req.query.limit as string)) || 25));
 
     // ─── Current Affairs MCQ Integration ─────────────────────
@@ -56,33 +237,11 @@ export default async function handler(req: any, res: any) {
         return res.status(500).json({ error: caError.message });
       }
 
-      const formattedQuestions = (caData || []).map((row: any) => {
-        const matrix: Record<string, string> = {};
-        if (Array.isArray(row.options)) {
-          const keys = ['A', 'B', 'C', 'D'];
-          row.options.forEach((opt: string, idx: number) => {
-            if (keys[idx]) matrix[keys[idx]] = opt;
-          });
-        } else if (row.options && typeof row.options === 'object') {
-          Object.assign(matrix, row.options);
-        }
-
-        return {
-          id: `ca_${row.id}`,
-          exam_origin_tag: row.headline ? `Daily Intelligence (${row.edition_date || 'Today'})` : `Daily Current Affairs (${row.edition_date || 'Today'})`,
-          subject_category: row.subject || 'Current Affairs',
-          difficulty_level: 'intermediate',
-          question_text: row.question,
-          options_matrix: matrix,
-          conceptual_explanation: row.explanation,
-          ai_insights: row.explanation,
-          is_generated: true,
-          created_at: row.created_at
-        };
-      });
-
+      const formattedQuestions = (caData || []).map(formatCurrentAffairsMcqRow);
       return res.json({ questions: formattedQuestions.slice(0, count) });
     }
+
+    const canonicalNodeTarget = resolveCanonicalNodeTarget(pillarRaw, subjectRaw);
 
     let query = getSupabaseAnon().from('static_questions').select('id, exam_origin_tag, subject_category, difficulty_level, question_text, options_matrix, ai_insights, conceptual_explanation, is_generated, created_at');
 
@@ -95,8 +254,15 @@ export default async function handler(req: any, res: any) {
 
     let mappedPyqSubject = 'All';
 
-    // Syllabus Pillar-specific targeting or subject targeting
-    if (pillarUpper === 'GS1' || pillarUpper.includes('HISTORICAL') || pillarUpper.includes('GS-1')) {
+    // Canonical syllabus nodeId prefix targeting (e.g. GS3.ECO.BANKING, GS2.POL)
+    if (canonicalNodeTarget) {
+      mappedPyqSubject = canonicalNodeTarget.mappedPyqSubject;
+      if (canonicalNodeTarget.isCsat) {
+        query = query.or('subject_category.ilike.%CSAT%,exam_origin_tag.ilike.%CSAT%');
+      } else {
+        query = query.in('subject_category', canonicalNodeTarget.staticCategories);
+      }
+    } else if (pillarUpper === 'GS1' || pillarUpper.includes('HISTORICAL') || pillarUpper.includes('GS-1')) {
       mappedPyqSubject = 'History';
       query = query.in('subject_category', [
         'Ancient and Medieval Indian History',
@@ -163,12 +329,37 @@ export default async function handler(req: any, res: any) {
     let { data, error } = await query.limit(100);
     let finalQuestions: any[] = data || [];
 
+    // For canonical syllabus node drills, blend in matching current_affairs_mcqs rows
+    if (canonicalNodeTarget && canonicalNodeTarget.caSubjectKeywords.length > 0 && examTrack !== 'ssc') {
+      try {
+        const orFilter = canonicalNodeTarget.caSubjectKeywords
+          .map((keyword) => `subject.ilike.%${keyword}%`)
+          .join(',');
+        const { data: topicCaData } = await getSupabaseAnon()
+          .from('current_affairs_mcqs')
+          .select('id, headline, question, options, explanation, subject, edition_date, created_at')
+          .or(orFilter)
+          .order('created_at', { ascending: false })
+          .limit(Math.max(Math.ceil(count / 2), 5));
+
+        if (topicCaData && topicCaData.length > 0) {
+          const existingIds = new Set(finalQuestions.map((q) => String(q.id)));
+          const formattedTopicCa = topicCaData
+            .map(formatCurrentAffairsMcqRow)
+            .filter((q) => !existingIds.has(String(q.id)));
+          finalQuestions = [...formattedTopicCa, ...finalQuestions];
+        }
+      } catch (topicCaErr) {
+        console.warn('Topic current affairs MCQ lookup warning:', topicCaErr);
+      }
+    }
+
     // If static questions don't meet the target count or if a specific topic was targeted,
     // supplement with verified questions from the 25-year PYQ corpus (master_7841_pyqs.json)
     if (finalQuestions.length < count) {
       try {
         const pyqRes = queryMasterPYQs({
-          q: rawTarget || undefined,
+          q: canonicalNodeTarget ? undefined : (rawTarget || undefined),
           subject: mappedPyqSubject !== 'All' ? mappedPyqSubject : undefined,
           limit: Math.max(count * 2, 20),
         });

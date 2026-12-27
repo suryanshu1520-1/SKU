@@ -1,5 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { createClient } from "@supabase/supabase-js";
+import { randomUUID } from "crypto";
 import { getPYQById } from "./analytics/pyq_explorer.js";
 import * as fs from "fs";
 import * as path from "path";
@@ -123,7 +124,7 @@ export default async function handler(req: any, res: any) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const { question, answer, questionId } = req.body || {};
+  const { question, answer, questionId, recordAttempt, timeSpentSeconds } = req.body || {};
 
   const authHeader = req.headers['authorization'] || '';
   const token = authHeader.replace(/^Bearer\s+/, '').trim();
@@ -172,10 +173,39 @@ export default async function handler(req: any, res: any) {
         if (!caErr && caRow) {
           const keys = ['A', 'B', 'C', 'D'];
           const correctOpt = keys[caRow.correct_index] || 'A';
-          res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=3600');
+          const selectedOpt = typeof answer === 'string' ? answer.trim().toUpperCase() : '';
+          const isCorrect = selectedOpt ? selectedOpt === correctOpt : undefined;
+
+          if (recordAttempt === true && selectedOpt) {
+            try {
+              const clampedSeconds = Math.max(0, Math.min(32767, Math.round(Number(timeSpentSeconds) || 0)));
+              const { error: attemptErr } = await supabaseServer
+                .from('question_attempts')
+                .insert({
+                  session_id: randomUUID(),
+                  user_id: userId,
+                  question_id: `ca_${caRow.id}`,
+                  selected_option: selectedOpt,
+                  is_correct: Boolean(isCorrect),
+                  time_spent_seconds: clampedSeconds,
+                  subject_category: caRow.subject || 'Current Affairs',
+                });
+              if (attemptErr) {
+                console.warn("[explanation] Inline CA attempt insert skipped:", attemptErr.message);
+              }
+            } catch (attemptEx) {
+              console.warn("[explanation] Inline CA attempt insert error:", attemptEx);
+            }
+          }
+
+          res.setHeader(
+            'Cache-Control',
+            recordAttempt === true ? 'no-store' : 'public, max-age=3600, s-maxage=3600'
+          );
           return res.status(200).json({
             explanation: caRow.explanation || 'Daily current affairs factual and conceptual distillation.',
-            correct_option: correctOpt
+            correct_option: correctOpt,
+            ...(typeof isCorrect === 'boolean' ? { is_correct: isCorrect } : {}),
           });
         }
       } catch (caEx) {
