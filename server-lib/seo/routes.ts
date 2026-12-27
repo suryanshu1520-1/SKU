@@ -8,6 +8,8 @@ import {
   renderMinistryHubSeoHtml,
   renderDailyEditionSeoHtml,
   renderLegalSeoHtml,
+  renderGlobeLessonSeoHtml,
+  renderThinkerSeoHtml,
   getBaseHtml,
   getNoindexFallbackHtml,
 } from './bot-renderer.js';
@@ -45,6 +47,17 @@ seoRouter.use((req: Request, res: Response, next: NextFunction) => {
   if (redirectTarget) {
     return res.redirect(301, redirectTarget);
   }
+
+  // Old links to a thinker, /humanities?thinker=kant&passage=2, now live at /humanities/kant?passage=2.
+  if (req.path.replace(/\/+$/, '') === '/humanities' && typeof req.query.thinker === 'string') {
+    const thinker = req.query.thinker.trim();
+    const kept = new URLSearchParams();
+    if (typeof req.query.passage === 'string' && req.query.passage.trim()) kept.set('passage', req.query.passage.trim());
+    if (req.query.view === 'book') kept.set('view', 'book');
+    const query = kept.toString();
+    return res.redirect(301, `/humanities${thinker ? `/${encodeURIComponent(thinker)}` : ''}${query ? `?${query}` : ''}`);
+  }
+
   return next();
 });
 
@@ -331,6 +344,32 @@ seoRouter.get(
     return res.status(200).send(html);
   }
 );
+
+// 10b. Deep-Link SSR Routes for Live Earth-Systems Globe Lessons (/globe/:lessonId)
+seoRouter.get('/globe/:lessonId', (req: Request, res: Response, next: NextFunction) => {
+  if (passThroughOrBaseHtml(req, res, next)) return;
+  const lessonId = (req.params.lessonId || '').trim();
+  const html = renderGlobeLessonSeoHtml(lessonId);
+  if (!html) {
+    return sendNotFound(res);
+  }
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
+  return res.status(200).send(html);
+});
+
+// 10c. Deep-Link SSR Routes for Primary Thinkers (/humanities/:thinkerSlug)
+seoRouter.get('/humanities/:thinkerSlug', (req: Request, res: Response, next: NextFunction) => {
+  if (passThroughOrBaseHtml(req, res, next)) return;
+  const thinkerSlug = (req.params.thinkerSlug || '').trim();
+  const html = renderThinkerSeoHtml(thinkerSlug);
+  if (!html) {
+    return sendNotFound(res);
+  }
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
+  return res.status(200).send(html);
+});
 
 // 11. Core Platform Hub Routes (Exact Self-Referencing Canonical Hubs from Shared Manifest)
 for (const { path: routePath, hubSection } of getCanonicalHubRoutes()) {

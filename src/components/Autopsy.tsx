@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, BookOpen } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, Share2 } from 'lucide-react';
 import { fetchWithAuth } from '../lib/api';
 import type { ReviewItem, SessionReviewKind, SessionReviewResponse } from '../types';
 import { SessionReviewList } from './review/SessionReviewList';
 import { AccuracyBar, ConceptInsightRenderer, OutcomeBar } from './shared';
 import { Button, PageHeader, Panel, SectionHeading, Skeleton } from './ui';
 import { SUPPORT_OPEN } from '../lib/support';
+import { buildAutopsyShareText } from '../lib/autopsyShare';
 import { resolveAutopsySummaryCopy } from './arena/arenaRecovery';
 
 interface AutopsyProps {
@@ -74,6 +75,7 @@ export default function Autopsy({
 }: AutopsyProps) {
   const [insights, setInsights] = useState<Insights | null>(null);
   const [loadingInsights, setLoadingInsights] = useState(false);
+  const [shared, setShared] = useState<'copied' | 'failed' | null>(null);
 
   const [reviewItems, setReviewItems] = useState<ReviewItem[]>(() => initialReviewItems ?? []);
   const [loadingReview, setLoadingReview] = useState(false);
@@ -156,6 +158,22 @@ export default function Autopsy({
   const withNotes = loadingInsights || Object.keys(insights?.subjectInsights || {}).length > 0;
   const hasReviewSection = Boolean(sessionId) || reviewItems.length > 0;
 
+  const title = stats.contextTag || (ranked ? 'Timed drill results' : 'Practice results');
+
+  const shareResult = async () => {
+    const text = buildAutopsyShareText({ title, correct, incorrect, unattempted });
+    try {
+      if (typeof navigator.share === 'function') await navigator.share({ text });
+      else {
+        await navigator.clipboard.writeText(text);
+        setShared('copied');
+      }
+    } catch (err) {
+      // Closing the share sheet is a choice, not a failure.
+      if ((err as Error)?.name !== 'AbortError') setShared('failed');
+    }
+  };
+
   const jumpToReview = () => {
     reviewSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
@@ -163,7 +181,7 @@ export default function Autopsy({
   return (
     <div className="mx-auto w-full max-w-5xl">
       <PageHeader
-        title={stats.contextTag || (ranked ? 'Timed drill results' : 'Practice results')}
+        title={title}
         description={`${total} questions${seconds > 0 ? ` in ${duration(seconds)}` : ''}. ${statusSentence}`}
         actionsBelow
         actions={
@@ -173,6 +191,9 @@ export default function Autopsy({
                 Review solutions
               </Button>
             )}
+            <Button icon={shared === 'copied' ? Check : Share2} onClick={shareResult}>
+              {shared === 'copied' ? 'Copied' : shared === 'failed' ? 'Could not copy' : 'Share'}
+            </Button>
             <Button onClick={onReturnToDashboard}>Done</Button>
             <Button variant="primary" iconRight={ArrowRight} onClick={onDeployNext}>Take another test</Button>
           </>

@@ -143,7 +143,7 @@ export const CANONICAL_ROUTES: readonly CanonicalRouteEntry[] = [
   },
   {
     path: '/globe',
-    client: { view: 'app', tab: 'globe', metaKey: 'globe' },
+    client: { view: 'app', tab: 'globe', metaKey: 'globe', allowSubpaths: true },
     seo: { kind: 'hub', hubSection: 'globe' },
     sitemap: { changefreq: 'weekly', priority: '0.85', inSkeleton: true },
     footerLabel: 'Earth Systems',
@@ -157,7 +157,7 @@ export const CANONICAL_ROUTES: readonly CanonicalRouteEntry[] = [
   },
   {
     path: '/humanities',
-    client: { view: 'app', tab: 'humanities', metaKey: 'humanities' },
+    client: { view: 'app', tab: 'humanities', metaKey: 'humanities', allowSubpaths: true },
     seo: { kind: 'hub', hubSection: 'humanities' },
     sitemap: { changefreq: 'monthly', priority: '0.75', inSkeleton: true },
     footerLabel: 'Humanities',
@@ -240,8 +240,8 @@ export const CLIENT_ONLY_ROUTES: readonly ClientOnlyRouteEntry[] = [
  * until dedicated client views exist.
  */
 export const LEGACY_REDIRECTS: readonly LegacyRedirectEntry[] = [
-  { from: '/thinkers', to: '/humanities', status: 301 },
-  { from: '/earth-systems', to: '/globe', status: 301 },
+  { from: '/thinkers', to: '/humanities', status: 301, preserveSubpath: true },
+  { from: '/earth-systems', to: '/globe', status: 301, preserveSubpath: true },
   { from: '/pillars', to: '/library', status: 301 },
   { from: '/tracker', to: '/intelligence', status: 301 },
   { from: '/brief', to: '/intelligence', status: 301 },

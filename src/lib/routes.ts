@@ -54,16 +54,17 @@ export function resolveRoute(pathname: string, search = ''): ResolvedRoute {
 
   const exactCanonical = EXACT_CANONICAL_MAP.get(path);
   if (exactCanonical) {
-    const isQueryBrief =
-      (exactCanonical.path === '/intelligence' || exactCanonical.path === '/prs' || exactCanonical.path === '/daily-edition') &&
-      params.has('id');
+    const namesOnePage =
+      ((exactCanonical.path === '/intelligence' || exactCanonical.path === '/prs' || exactCanonical.path === '/daily-edition') &&
+        params.has('id')) ||
+      (exactCanonical.path === '/humanities' && params.has('thinker'));
     return {
       ...page,
       view: exactCanonical.client.view,
       tab: exactCanonical.client.tab ?? 'arena',
       legal: exactCanonical.client.legal ?? null,
       manifesto: Boolean(exactCanonical.client.manifesto),
-      meta: isQueryBrief ? null : (ROUTE_META_DEFAULTS[exactCanonical.client.metaKey] ?? null),
+      meta: namesOnePage ? null : (ROUTE_META_DEFAULTS[exactCanonical.client.metaKey] ?? null),
     };
   }
 

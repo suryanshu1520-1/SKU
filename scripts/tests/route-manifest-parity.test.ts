@@ -87,11 +87,9 @@ test('client router resolves every canonical route with matching canonicalPath a
   // Unmatched paths and unknown hub subpaths must never overwrite SSR canonical with '/'
   for (const invalidPath of [
     '/does-not-exist',
-    '/globe/invalid-subpath',
     '/arena/typo',
     '/observatory/nonexistent',
     '/library/unknown',
-    '/humanities/unknown',
     '/leaderboard/unknown',
     '/manifesto/unknown',
   ]) {

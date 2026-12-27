@@ -156,6 +156,8 @@ export function updateDocumentMeta(config: RouteMetaConfig): void {
   // 1. Update Title
   if (config.title) {
     document.title = config.title;
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute('content', config.title);
   }
 
   // 2. Update Description
