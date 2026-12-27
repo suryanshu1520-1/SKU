@@ -56,7 +56,7 @@ export default function TopBar({
           >
             <span className="font-semibold tabular-nums text-gold">{countdown.daysRemaining}</span> days
           </button>
-          {!signedIn && <Button size="sm" variant="primary" onClick={onSignIn}>Sign in</Button>}
+          {!signedIn && <Button size="sm" variant="secondary" onClick={onSignIn}>Sign in</Button>}
         </div>
       </div>
 
@@ -99,7 +99,7 @@ export default function TopBar({
         </button>
         <IconButton icon={CircleQuestionMark} label="Take the tour" onClick={onStartTour} />
         <IconButton icon={PanelLeft} label="Move to the side (Alt [)" onClick={onUseDock} />
-        {!signedIn && <Button size="sm" variant="primary" icon={LogIn} className="ml-1 h-9" onClick={onSignIn}>Sign in</Button>}
+        {!signedIn && <Button size="sm" variant="secondary" icon={LogIn} className="ml-1 h-9" onClick={onSignIn}>Sign in</Button>}
       </div>
     </header>
   );

@@ -42,13 +42,13 @@ interface RowProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   hint?: string;
   open: boolean;
   active?: boolean;
-  tone?: 'nav' | 'tool' | 'primary';
+  tone?: 'nav' | 'tool' | 'secondary';
 }
 
 function Row({ icon: Icon, label, hint, open, active, tone = 'nav', className = '', ...rest }: RowProps) {
   const surface =
-    tone === 'primary'
-      ? 'bg-gold font-semibold text-on-gold hover:bg-ink'
+    tone === 'secondary'
+      ? 'border border-line-strong font-medium text-ink hover:border-gold/60 hover:bg-raised/60'
       : active
       ? 'bg-gold/10 font-medium text-ink'
       : 'text-ink-2 hover:bg-raised/60 hover:text-ink';
@@ -63,7 +63,7 @@ function Row({ icon: Icon, label, hint, open, active, tone = 'nav', className = 
       } ${surface} ${className}`}
       {...rest}
     >
-      <span className="flex w-12 shrink-0 items-center justify-center">
+      <span className={`flex shrink-0 items-center justify-center ${tone === 'secondary' ? 'w-[46px]' : 'w-12'}`}>
         <Icon className={`size-[18px] ${active ? 'text-gold' : ''}`} strokeWidth={1.75} />
       </span>
       <span
@@ -259,7 +259,7 @@ export default function Dock({
       </div>
 
       <div className="shrink-0 space-y-0.5 border-t border-line p-2">
-        {!signedIn && <Row icon={LogIn} label="Sign in" open={open} tone="primary" className="mb-1.5" onClick={() => { closeNow(); onSignIn(); }} />}
+        {!signedIn && <Row icon={LogIn} label="Sign in" open={open} tone="secondary" className="mb-1.5" onClick={() => { closeNow(); onSignIn(); }} />}
         <Row icon={CircleQuestionMark} label="Take the tour" open={open} tone="tool" onClick={() => { closeNow(); onStartTour(); }} />
         <Row icon={PanelTop} label="Move to the top" open={open} tone="tool" hint="Alt [" onClick={onUseTopBar} />
         {!quiet && (
