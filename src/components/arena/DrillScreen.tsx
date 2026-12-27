@@ -11,10 +11,55 @@ import type { useArenaSession, PacingMode } from './useArenaSession';
 import { EXAMINER_OPERATORS } from '../../types';
 
 function clockText(seconds: number) {
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  const hrs = Math.floor(seconds / 3600);
+  const mins = Math.floor((seconds % 3600) / 60);
+  const secs = seconds % 60;
+  if (hrs > 0) {
+    return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+  return `${mins}:${String(secs).padStart(2, '0')}`;
 }
 
-function DrillClock({ pacingMode, locked, timedOut, paused, timeLeft, timeSpent, total }: { pacingMode: PacingMode; locked: boolean; timedOut: boolean; paused: boolean; timeLeft: number; timeSpent: number; total: number }) {
+function DrillClock({
+  pacingMode,
+  locked,
+  timedOut,
+  paused,
+  timeLeft,
+  timeSpent,
+  total,
+  paperTimeLeft,
+  paperTotalSeconds,
+}: {
+  pacingMode: PacingMode;
+  locked: boolean;
+  timedOut: boolean;
+  paused: boolean;
+  timeLeft: number;
+  timeSpent: number;
+  total: number;
+  paperTimeLeft?: number | null;
+  paperTotalSeconds?: number | null;
+}) {
+  if (paperTimeLeft !== null && paperTimeLeft !== undefined) {
+    const paperTotal = paperTotalSeconds || Math.max(paperTimeLeft, 1);
+    const urgent = !paused && paperTimeLeft <= 300;
+    const low = !paused && paperTimeLeft <= paperTotal * 0.2;
+    return (
+      <span className="flex items-center gap-3">
+        {paused && <Badge tone="warn">Paused</Badge>}
+        <span className="hidden h-1 w-24 overflow-hidden rounded-full bg-raised sm:block">
+          <span
+            className={`block h-full origin-left rounded-full transition-transform duration-1000 ease-linear motion-reduce:transition-none ${urgent ? 'bg-bad' : low ? 'bg-warn' : 'bg-gold'}`}
+            style={{ transform: `scaleX(${Math.max(0, Math.min(1, paperTimeLeft / paperTotal))})` }}
+          />
+        </span>
+        <span className={`text-lg font-semibold leading-none tabular-nums ${urgent ? 'text-bad' : low ? 'text-warn' : 'text-ink'}`} role="timer">
+          {clockText(paperTimeLeft)}
+        </span>
+      </span>
+    );
+  }
   if (pacingMode === 'untimed' || locked) {
     return (
       <span className="text-sm text-ink-3">
@@ -139,6 +184,8 @@ export function DrillScreen({
               timeLeft={session.timeLeftMap[id] ?? session.defaultTimeForQuestion}
               timeSpent={session.timeSpentMap[id] || 0}
               total={session.defaultTimeForQuestion}
+              paperTimeLeft={session.paperTimeLeft}
+              paperTotalSeconds={session.paperTotalSeconds}
             />
             <IconButton label="All questions" icon={LayoutGrid} onClick={() => setShowAll(true)} className="lg:hidden" />
             <Button size="sm" variant="quiet" onClick={() => session.setShowAbandonModal(true)}>Leave</Button>

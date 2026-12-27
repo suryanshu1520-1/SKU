@@ -6,6 +6,8 @@ export const RESULTS_STORAGE_KEY = 'tark_arena_results';
 
 export type PacingMode = 'standard' | 'blitz' | 'untimed';
 
+export type SessionSource = 'default' | 'pyq_drill' | 'pyq_paper';
+
 export interface CachedSession {
   questions: Question[];
   currentQuestionIndex: number;
@@ -27,6 +29,11 @@ export interface CachedSession {
   pacingMode?: PacingMode;
   /** One id per attempt, so sending the same test twice can never record it twice. */
   clientAttemptId?: string;
+  /** Past papers run on one clock for the whole paper. */
+  paperTimeLeft?: number | null;
+  paperTotalSeconds?: number | null;
+  sessionTitle?: string | null;
+  sessionSource?: SessionSource;
   /** The last submission failed and these answers still need sending. */
   pendingSubmit?: boolean;
 }
@@ -226,7 +233,9 @@ export async function requestQuestionExplanation(
   payload: { question: string; questionId: string; userId: string },
   signal?: AbortSignal
 ): Promise<ExplanationFetchResult> {
-  const res = await fetcher('/api/explanation', {
+  // Past questions carry their own answer and note, so they need neither a sign in nor the AI.
+  const url = payload.questionId.startsWith('pyq_') ? '/api/pyq-session/reveal' : '/api/explanation';
+  const res = await fetcher(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),

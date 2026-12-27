@@ -121,7 +121,9 @@ async function gradeSubmission(supabase: any, payload: SubmitPayload) {
     const dbQ = questionMap.get(qId);
     const rawSelected = payload.answers[qId];
     const selected = rawSelected ? String(rawSelected).trim().toUpperCase() : null;
-    const timeSpent = Math.min(60, Math.max(0, Number(payload.timeSpentMap?.[qId]) || 0));
+    // A past paper runs on one clock, so a single question may take longer than a drill's minute.
+    const longest = qId.startsWith('pyq_') ? 7200 : 60;
+    const timeSpent = Math.min(longest, Math.max(0, Number(payload.timeSpentMap?.[qId]) || 0));
     const subject = dbQ?.subject || q.subject_category || 'CORE';
     const correctOpt = dbQ?.correctOption?.trim().toUpperCase() || '';
 

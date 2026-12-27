@@ -180,8 +180,17 @@ export interface ArticlePracticeRef {
   topicLabel?: string;
 }
 
+export interface PyqLaunchFilters {
+  subject?: string;
+  year?: number | string;
+  era?: string;
+  cognitiveType?: string;
+  q?: string;
+  sessionType?: 'drill' | 'paper';
+}
+
 export interface ArenaLaunchConfig {
-  mode: 'full_mock' | 'daily_brief' | 'topic_drill' | 'subject_drill';
+  mode: 'full_mock' | 'daily_brief' | 'topic_drill' | 'subject_drill' | 'pyq_drill' | 'pyq_paper';
   title: string;
   subtitle?: string;
   targetId?: string;
@@ -193,6 +202,7 @@ export interface ArenaLaunchConfig {
   originTab?: 'arena' | 'tracker' | 'syllabus' | 'observatory' | 'library' | 'profile';
   articleRef?: ArticlePracticeRef;
   editionDate?: string;
+  pyqFilters?: PyqLaunchFilters;
 }
 
 // ---------------------------------------------------------------------------

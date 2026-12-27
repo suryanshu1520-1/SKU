@@ -9,6 +9,7 @@ import { checkDailyChallengeAnswerHandler } from "./daily-challenge.js";
 import currentAffairsQuizHandler from "./current-affairs-quiz.js";
 import submitQuizHandler from "./submit-quiz.js";
 import sessionReviewHandler from "./session-review.js";
+import { pyqYearsHandler, pyqSessionHandler, pyqRevealHandler } from "./pyq-session.js";
 import syncFeedHandler from "./sync-feed.js";
 import trainingQuestionsHandler from "./training-questions.js";
 import registerHandler from "./auth/register.js";
@@ -110,6 +111,11 @@ export function mountApiRoutes(app: Express, options: MountApiRoutesOptions = {}
   app.post("/api/exam/submit", examSubmitHandler);
   app.get("/api/exam/attempts", examAttemptsHandler);
   app.get("/api/exam/result", examResultHandler);
+
+  app.get("/api/pyq-session/years", pyqYearsHandler);
+  app.get("/api/pyq-session", pyqSessionHandler);
+  app.post("/api/pyq-session", pyqSessionHandler);
+  app.post("/api/pyq-session/reveal", pyqRevealHandler);
 
   app.use("/api/analytics", analyticsRouter);
   app.use("/api/syllabus", syllabusRouter);

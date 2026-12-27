@@ -59,7 +59,15 @@ function matches(question: PastQuestion, search: string, subject: string, range:
     && (!search || text.includes(search.toLowerCase()));
 }
 
-export default function PastQuestions({ onPractice }: { onPractice?: (subject: string) => void }) {
+export interface ObservatoryPracticeFilter {
+  subject: string;
+  range?: string;
+  format?: string;
+  search?: string;
+  count?: number;
+}
+
+export default function PastQuestions({ onPractice }: { onPractice?: (request: ObservatoryPracticeFilter) => void }) {
   const [search, setSearch] = useState('');
   const [subject, setSubject] = useState('All');
   const [range, setRange] = useState('2011-2025');
@@ -212,6 +220,23 @@ export default function PastQuestions({ onPractice }: { onPractice?: (subject: s
             </span>
           )}
         </p>
+        {onPractice && !loading && !onlySaved && (result?.total ?? 0) > 0 && (
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() =>
+              onPractice({
+                subject,
+                range,
+                format,
+                search: search.trim() || undefined,
+                count: Math.min(10, result?.total ?? 10),
+              })
+            }
+          >
+            Practise these
+          </Button>
+        )}
       </div>
 
       {offline && !loading && <Notice tone="warn" className="mt-4">The question bank is not answering, so this is a small sample. Try again in a minute.</Notice>}
@@ -268,7 +293,23 @@ export default function PastQuestions({ onPractice }: { onPractice?: (subject: s
                     <div role="status" className="mt-4 border-t border-line pt-4">
                       <p className={`text-sm font-semibold ${answer === key ? 'text-good' : 'text-bad'}`}>{answer === key ? 'Right.' : `Not this one. The answer is ${key}.`}</p>
                       {question.trapAnalysis && <p className="mt-1 max-w-[70ch] whitespace-pre-line text-base leading-relaxed text-ink-2">{question.trapAnalysis}</p>}
-                      {onPractice && <Button size="sm" className="mt-3" onClick={() => onPractice(question.subject)}>Practise 10 like this</Button>}
+                      {onPractice && (
+                        <Button
+                          size="sm"
+                          className="mt-3"
+                          onClick={() =>
+                            onPractice({
+                              subject: subject !== 'All' ? subject : question.subject,
+                              range,
+                              format,
+                              search: search.trim() || undefined,
+                              count: 10,
+                            })
+                          }
+                        >
+                          Practise 10 like this
+                        </Button>
+                      )}
                     </div>
                   )}
                 </Panel>

@@ -25,6 +25,7 @@ import {
   type CachedResults,
   type CachedSession,
   type PacingMode,
+  type SessionSource,
   type SubmissionError,
 } from './arenaRecovery';
 import type { Question, CandidatePreferences, ArenaLaunchConfig, ArenaReviewMeta } from '../../types';
@@ -41,6 +42,18 @@ export {
   saveSessionToCache,
 } from './arenaRecovery';
 export type { ActiveSessionMeta, CachedResults, CachedSession, PacingMode } from './arenaRecovery';
+
+export interface PyqSessionRequest {
+  mode: 'drill' | 'paper';
+  subject?: string;
+  year?: number | string;
+  era?: string;
+  cognitiveType?: string;
+  q?: string;
+  count?: number;
+  pacingMode?: PacingMode;
+  title?: string;
+}
 
 interface UseArenaSessionProps {
   onComplete: (
@@ -140,6 +153,12 @@ export function useArenaSession({
   const [trainingLength, setTrainingLength] = useState<number>(() => candidatePreferences?.dailyMcqTarget || 25);
   const [loadingSubjects, setLoadingSubjects] = useState(false);
 
+  // Past papers and drills. A timed paper has one clock instead of one for each question.
+  const [paperTimeLeft, setPaperTimeLeft] = useState<number | null>(null);
+  const [paperTotalSeconds, setPaperTotalSeconds] = useState<number | null>(null);
+  const [sessionTitle, setSessionTitle] = useState<string | null>(null);
+  const [sessionSource, setSessionSource] = useState<SessionSource>('default');
+
   // The countdown stops while the browser is offline and carries on when it is back.
   useEffect(() => {
     const goOnline = () => setIsOffline(false);
@@ -161,6 +180,10 @@ export function useArenaSession({
     submitWhenOnlineRef.current = false;
     setExplanationErrorMap({});
     setExplanationAuthRequiredMap({});
+    setPaperTimeLeft(null);
+    setPaperTotalSeconds(null);
+    setSessionTitle(null);
+    setSessionSource('default');
   };
 
   // Fetch user limits on mount if in intro
@@ -201,6 +224,10 @@ export function useArenaSession({
     if (cached.markedForReviewMap) setMarkedForReviewMap(cached.markedForReviewMap);
     if (cached.eliminatedOptionsMap) setEliminatedOptionsMap(cached.eliminatedOptionsMap);
     if (cached.pacingMode) setPacingMode(cached.pacingMode);
+    setPaperTimeLeft(cached.paperTimeLeft ?? null);
+    setPaperTotalSeconds(cached.paperTotalSeconds ?? null);
+    setSessionTitle(cached.sessionTitle ?? null);
+    setSessionSource(cached.sessionSource ?? 'default');
     setErrorMsg('');
     setIsLoading(false);
     setArenaPhase('quiz');
@@ -278,7 +305,67 @@ export function useArenaSession({
     setArenaPhase('quiz');
   };
 
+  /** Past UPSC questions: a filtered drill, or one year's paper from start to finish. */
+  const startPyqSession = async (request: PyqSessionRequest) => {
+    clearSessionCache();
+    beginAttempt();
+    setCachedSessionAvailable(null);
+    setErrorMsg('');
+    setIsRanked(false);
+    const pace = request.pacingMode ?? pacingMode;
+    setPacingMode(pace);
+    setArenaPhase('quiz');
+    setIsLoading(true);
+
+    try {
+      const response = await fetchWithAuth('/api/pyq-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode: request.mode,
+          subject: request.subject || 'All',
+          year: request.year,
+          era: request.era,
+          cognitiveType: request.cognitiveType || 'All',
+          q: request.q,
+          count: request.count,
+        }),
+      });
+      if (!response.ok) throw new Error(`Server returned status code ${response.status}`);
+      const data = await response.json();
+      if (data.error) throw new Error(data.error);
+
+      const questionsList: Question[] = data.questions || [];
+      if (questionsList.length === 0) {
+        setErrorMsg('No past questions match these choices. Try a wider range of years or another question type.');
+        setArenaPhase('intro');
+        return;
+      }
+
+      const isPaper = request.mode === 'paper';
+      const clock = isPaper && pace !== 'untimed' && typeof data.timeLimitSeconds === 'number' ? data.timeLimitSeconds : null;
+      setQuestions(questionsList);
+      setCurrentQuestionIndex(0);
+      setSessionTitle(request.title || (isPaper ? `Prelims ${request.year} paper` : 'Past questions'));
+      setSessionSource(isPaper ? 'pyq_paper' : 'pyq_drill');
+      setPaperTimeLeft(clock);
+      setPaperTotalSeconds(clock);
+      saveActiveSessionMeta({ currentQuestionIndex: 0, isRanked: false, mode: 'training' });
+    } catch (error: any) {
+      setErrorMsg(`We couldn't load these past questions. ${error.message || 'Check your connection and try again.'}`);
+      setArenaPhase('intro');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const handleStartTargetedDrill = async () => {
+    if (arenaConfig?.pyqFilters) {
+      const { sessionType, ...filters } = arenaConfig.pyqFilters;
+      await startPyqSession({ ...filters, mode: sessionType ?? 'drill', count: arenaConfig.questionCount, title: arenaConfig.title });
+      return;
+    }
+
     if (!isBriefDrill) {
       clearSessionCache();
     }
@@ -358,11 +445,11 @@ export function useArenaSession({
     }
   };
 
-  // Auto-start brief/article drills directly into Question 1 when launched from PolicyBrief
+  // Drills opened from a brief or from the Observatory go straight to question 1
   useEffect(() => {
-    if (!arenaConfig?.autoStart || !arenaConfig?.articleRef) return;
+    if (!arenaConfig?.autoStart || !(arenaConfig.articleRef || arenaConfig.pyqFilters)) return;
     if (arenaPhase !== 'intro') return;
-    const launchKey = `${arenaConfig.articleRef.affairUrl || ''}|${arenaConfig.articleRef.headline || ''}|${arenaConfig.articleRef.nodeId || ''}|${arenaConfig.articleRef.hasQuiz ? '1' : '0'}`;
+    const launchKey = arenaConfig.pyqFilters ? JSON.stringify(arenaConfig.pyqFilters) : `${arenaConfig.articleRef?.affairUrl || ''}|${arenaConfig.articleRef?.headline || ''}|${arenaConfig.articleRef?.nodeId || ''}|${arenaConfig.articleRef?.hasQuiz ? '1' : '0'}`;
     if (autoStartedLaunchRef.current === launchKey) return;
     autoStartedLaunchRef.current = launchKey;
     void handleStartTargetedDrill();
@@ -599,6 +686,10 @@ export function useArenaSession({
       pacingMode,
       clientAttemptId,
       pendingSubmit,
+      paperTimeLeft,
+      paperTotalSeconds,
+      sessionTitle,
+      sessionSource,
     });
     saveActiveSessionMeta({
       currentQuestionIndex,
@@ -627,6 +718,10 @@ export function useArenaSession({
     pacingMode,
     clientAttemptId,
     pendingSubmit,
+    paperTimeLeft,
+    paperTotalSeconds,
+    sessionTitle,
+    sessionSource,
   ]);
 
   useEffect(() => {
@@ -653,6 +748,19 @@ export function useArenaSession({
   const timerPaused = isOffline || isSubmitting || pendingSubmit;
   useEffect(() => {
     if (arenaPhase !== 'quiz' || isLoading || errorMsg || questions.length === 0 || !currentQuestionId || quizSubmitted || timerPaused) return;
+
+    // One clock for a whole past paper. It keeps running while an answer is being read, as it would in the hall.
+    if (paperTimeLeft !== null) {
+      if (paperTimeLeft <= 0) {
+        void finishArena();
+        return;
+      }
+      const clock = setInterval(() => {
+        setPaperTimeLeft((prev) => (prev === null ? null : Math.max(0, prev - 1)));
+        setTimeSpentMap((prev) => ({ ...prev, [currentQuestionId]: (prev[currentQuestionId] || 0) + 1 }));
+      }, 1000);
+      return () => clearInterval(clock);
+    }
 
     const isCurrentlyLocked = !!lockedMap[currentQuestionId];
     if (isCurrentlyLocked) return;
@@ -687,7 +795,7 @@ export function useArenaSession({
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [arenaPhase, currentQuestionId, timeLeftMap, lockedMap, isLoading, errorMsg, questions, quizSubmitted, timerPaused, pacingMode, defaultTimeForQuestion]);
+  }, [arenaPhase, currentQuestionId, timeLeftMap, lockedMap, isLoading, errorMsg, questions, quizSubmitted, timerPaused, paperTimeLeft, pacingMode, defaultTimeForQuestion]);
 
   const loadExplanation = async (question: Question) => {
     const id = question.id;
@@ -705,7 +813,7 @@ export function useArenaSession({
       const result = await requestQuestionExplanation(fetchWithAuth, { question: question.question_text, questionId: id, userId });
       if (result.correctOption) setRevealedAnswers((prev) => ({ ...prev, [id]: result.correctOption! }));
       setExplanationCache((prev) => ({ ...prev, [id]: result.explanation }));
-      setQuestions((prevQ) => prevQ.map((q) => (q.id === id ? { ...q, ai_insights: result.explanation, is_generated: true } : q)));
+      setQuestions((prevQ) => prevQ.map((q) => (q.id === id ? { ...q, ai_insights: result.explanation, is_generated: q.is_generated ?? true } : q)));
     } catch (err) {
       if (err instanceof ExplanationRequestError) {
         if (err.correctOption) setRevealedAnswers((prev) => ({ ...prev, [id]: err.correctOption! }));
@@ -935,7 +1043,7 @@ export function useArenaSession({
   };
 
   const resolvedContextTag =
-    arenaConfig?.contextTag || arenaConfig?.title || (targetPillar ? `${targetPillar.title} Review` : undefined);
+    sessionTitle || arenaConfig?.contextTag || arenaConfig?.title || (targetPillar ? `${targetPillar.title} Review` : undefined);
 
   const localStats = () =>
     computeLocalArenaStats({
@@ -1237,6 +1345,10 @@ export function useArenaSession({
     toggleSubject,
     startTraining,
     startTimedDrill,
+    startPyqSession,
+    paperTimeLeft,
+    paperTotalSeconds,
+    sessionTitle,
     loadSubjects,
     finishTest: finishArena,
     handleSelect,

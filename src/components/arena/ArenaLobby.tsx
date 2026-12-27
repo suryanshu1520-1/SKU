@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, Check, CircleAlert, FileText, Timer } from 'lucide-react';
+import { ArrowRight, BookOpen, Calendar, Check, CircleAlert, FileText, Timer } from 'lucide-react';
 import { Badge, Button, Notice, PageHeader, Panel, Segmented, Skeleton, fieldClass } from '../ui';
 import type { ArenaLaunchConfig, CandidatePreferences } from '../../types';
-import type { CachedSession, PacingMode } from './useArenaSession';
+import type { CachedSession, PacingMode, PyqSessionRequest } from './useArenaSession';
 import type {
   ActiveResponse,
   AttemptSummary,
@@ -16,7 +16,14 @@ import { examApi } from '../exam/lib/examApi';
 import { getLocalScorecards } from '../exam/lib/scorecardStorage';
 import { formatMarks, formatTimeLeft, secondsLeft, serverOffsetMs } from '../exam/lib/clock';
 
-export type ArenaMode = 'exam' | 'drill' | 'practice';
+export type ArenaMode = 'exam' | 'pyq' | 'drill' | 'practice';
+
+interface PyqYearEntry {
+  year: number;
+  verifiedCount: number;
+  gs1Count: number;
+  paperCount: number;
+}
 
 export interface ArenaLobbyProps {
   arenaConfig?: ArenaLaunchConfig | null;
@@ -45,13 +52,49 @@ export interface ArenaLobbyProps {
   onStartTargetedDrill: () => void;
   onStartTimedDrill: () => void;
   onStartPractice: () => void;
+  onStartPyqSession: (request: PyqSessionRequest) => void;
 }
 
 const MODES: Array<{ id: ArenaMode; label: string; note: string; icon: typeof FileText }> = [
   { id: 'exam', label: 'Exam hall', note: 'A full UPSC paper on one clock', icon: FileText },
+  { id: 'pyq', label: 'Past year papers', note: 'Prelims, 2011 to 2025', icon: Calendar },
   { id: 'drill', label: 'Timed drill', note: '25 mixed questions, ranked', icon: Timer },
   { id: 'practice', label: 'Practice', note: 'Your subjects, your pace', icon: BookOpen },
 ];
+
+const PYQ_SUBJECTS = [
+  ['All', 'All subjects'],
+  ['Polity', 'Polity'],
+  ['Economy', 'Economy'],
+  ['Environment', 'Environment'],
+  ['Geography', 'Geography'],
+  ['History', 'History and culture'],
+  ['Science', 'Science and technology'],
+  ['CSAT', 'CSAT'],
+] as const;
+
+const PYQ_ERAS = [
+  ['2011-2025', '2011 to 2025'],
+  ['2020-2025', '2020 to 2025'],
+  ['2015-2019', '2015 to 2019'],
+  ['2011-2014', '2011 to 2014'],
+] as const;
+
+const PYQ_FORMATS = [
+  ['All', 'All types'],
+  ['Direct', 'One fact'],
+  ['Pair-Matching', 'How many are correct'],
+  ['Multi-Statement', 'Statements 1 and 2'],
+  ['Assumption', 'CSAT assumption'],
+] as const;
+
+const PYQ_COUNTS = [10, 20, 30, 50] as const;
+const FALLBACK_PYQ_YEARS: PyqYearEntry[] = Array.from({ length: 15 }, (_, idx) => ({
+  year: 2025 - idx,
+  verifiedCount: 0,
+  gs1Count: 0,
+  paperCount: 100,
+}));
 
 const PAPERS: Array<{ code: PaperCode; label: string; note: string }> = [
   { code: 'GS1_FULL', label: 'Full paper', note: '100 questions, 2 hours' },
@@ -421,6 +464,252 @@ function PracticeSetup({
   );
 }
 
+function PyqSetup({
+  pacingMode,
+  setPacingMode,
+  onStartPyqSession,
+}: Pick<ArenaLobbyProps, 'pacingMode' | 'setPacingMode' | 'onStartPyqSession'>) {
+  const [subMode, setSubMode] = useState<'paper' | 'drill'>('paper');
+  const [years, setYears] = useState<PyqYearEntry[]>([]);
+  const [loadingYears, setLoadingYears] = useState(true);
+  const [selectedYear, setSelectedYear] = useState<number>(2025);
+  const [paperTimed, setPaperTimed] = useState<'timed' | 'untimed'>('timed');
+
+  const [subject, setSubject] = useState('All');
+  const [era, setEra] = useState('2011-2025');
+  const [format, setFormat] = useState('All');
+  const [drillCount, setDrillCount] = useState<number>(10);
+
+  useEffect(() => {
+    let mounted = true;
+    setLoadingYears(true);
+    fetch('/api/pyq-session/years')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!mounted) return;
+        const list: PyqYearEntry[] = Array.isArray(json?.years) && json.years.length > 0 ? json.years : FALLBACK_PYQ_YEARS;
+        setYears(list);
+        if (!list.some((y) => y.year === selectedYear) && list.length > 0) {
+          setSelectedYear(list[0].year);
+        }
+      })
+      .catch(() => {
+        if (mounted) setYears(FALLBACK_PYQ_YEARS);
+      })
+      .finally(() => {
+        if (mounted) setLoadingYears(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const activePaper = years.find((y) => y.year === selectedYear) ?? years[0];
+  const paperMinutes = activePaper ? Math.min(120, Math.max(10, Math.round((activePaper.paperCount * 72) / 60))) : 120;
+
+  return (
+    <>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h2 className="font-serif text-2xl font-medium leading-snug text-ink">
+            {subMode === 'paper' ? 'Sit a past Prelims paper' : 'Practise past questions'}
+          </h2>
+          <p className="mt-1.5 max-w-[60ch] text-sm leading-relaxed text-ink-2">
+            {subMode === 'paper'
+              ? 'Pick a year from 2011 to 2025. A question is left out if its options or answer key are incomplete, so some years run short of 100.'
+              : 'Choose a subject, the years and the kind of question. Every one was asked in a real Prelims paper.'}
+          </p>
+        </div>
+        <Segmented<'paper' | 'drill'>
+          label="Past papers or past questions"
+          items={[
+            { id: 'paper', label: 'Full paper' },
+            { id: 'drill', label: 'By topic' },
+          ]}
+          value={subMode}
+          onChange={setSubMode}
+          className="shrink-0 self-start"
+        />
+      </div>
+
+      {subMode === 'paper' ? (
+        <>
+          <div className="mt-5">
+            <div className="mb-2.5 flex items-baseline justify-between gap-2">
+              <span className="text-sm font-medium text-ink">Year</span>
+              {activePaper && activePaper.verifiedCount > 0 && (
+                <span className="text-ui tabular-nums text-ink-3">
+                  {activePaper.paperCount} questions, {paperMinutes} minutes
+                </span>
+              )}
+            </div>
+            {loadingYears ? (
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-5" aria-label="Loading available years">
+                {Array.from({ length: 15 }).map((_, idx) => (
+                  <Skeleton key={idx} className="h-14 rounded-md" />
+                ))}
+              </div>
+            ) : (
+              <div role="radiogroup" aria-label="UPSC Prelims year" className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+                {years.map((entry) => {
+                  const selected = entry.year === selectedYear;
+                  return (
+                    <button
+                      key={entry.year}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => setSelectedYear(entry.year)}
+                      className={`flex flex-col items-start rounded-md border px-3 py-2.5 text-left transition-colors duration-150 cursor-pointer ${
+                        selected
+                          ? 'border-gold bg-gold/10 text-ink'
+                          : 'border-line-strong text-ink-2 hover:border-gold/50 hover:bg-raised/40 hover:text-ink'
+                      }`}
+                    >
+                      <span className="text-base font-semibold tabular-nums leading-tight">{entry.year}</span>
+                      <span className="mt-0.5 text-xs tabular-nums text-ink-3">
+                        {entry.paperCount > 0 ? `${entry.paperCount} questions` : 'Paper'}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div className="mt-4 divide-y divide-line border-t border-line">
+            <Setting label="Clock">
+              <Segmented<'timed' | 'untimed'>
+                label="Paper clock"
+                items={[
+                  { id: 'timed', label: `${paperMinutes} minutes` },
+                  { id: 'untimed', label: 'No clock' },
+                ]}
+                value={paperTimed}
+                onChange={setPaperTimed}
+              />
+            </Setting>
+          </div>
+
+          <Facts
+            items={[
+              'One clock for the whole paper, as in the hall',
+              '2 marks for a right answer, 0.66 off for a wrong one',
+              'The answer and a short note after each question',
+            ]}
+          />
+
+          <StartBar
+            note={
+              paperTimed === 'timed'
+                ? `${activePaper?.paperCount || 100} questions in ${paperMinutes} minutes. Your rank is not affected.`
+                : `${activePaper?.paperCount || 100} questions, no clock. Your rank is not affected.`
+            }
+          >
+            <Button
+              variant="primary"
+              size="lg"
+              iconRight={ArrowRight}
+              disabled={loadingYears}
+              onClick={() =>
+                onStartPyqSession({
+                  mode: 'paper',
+                  year: selectedYear,
+                  count: activePaper?.paperCount || 100,
+                  pacingMode: paperTimed === 'timed' ? 'standard' : 'untimed',
+                  title: `Prelims ${selectedYear} paper`,
+                })
+              }
+            >
+              Start the {selectedYear} paper
+            </Button>
+          </StartBar>
+        </>
+      ) : (
+        <>
+          <div className="mt-4 divide-y divide-line border-t border-line">
+            <Setting label="Subject">
+              <select aria-label="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} className={`${fieldClass} max-w-sm cursor-pointer`}>
+                {PYQ_SUBJECTS.map(([val, label]) => (
+                  <option key={val} value={val}>{label}</option>
+                ))}
+              </select>
+            </Setting>
+            <Setting label="Years">
+              <select aria-label="Years" value={era} onChange={(e) => setEra(e.target.value)} className={`${fieldClass} max-w-sm cursor-pointer`}>
+                {PYQ_ERAS.map(([val, label]) => (
+                  <option key={val} value={val}>{label}</option>
+                ))}
+                <optgroup label="Single year">
+                  {(years.length > 0 ? years : FALLBACK_PYQ_YEARS).map((entry) => (
+                    <option key={entry.year} value={String(entry.year)}>
+                      {entry.year}{entry.verifiedCount > 0 ? ` (${entry.verifiedCount})` : ''}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+            </Setting>
+            <Setting label="Kind">
+              <select aria-label="Kind of question" value={format} onChange={(e) => setFormat(e.target.value)} className={`${fieldClass} max-w-sm cursor-pointer`}>
+                {PYQ_FORMATS.map(([val, label]) => (
+                  <option key={val} value={val}>{label}</option>
+                ))}
+              </select>
+            </Setting>
+            <Setting label="Questions">
+              <Segmented
+                label="Number of questions"
+                items={PYQ_COUNTS.map((n) => ({ id: String(n), label: String(n) }))}
+                value={String(drillCount)}
+                onChange={(v) => setDrillCount(Number(v))}
+              />
+            </Setting>
+            <Setting label="Clock">
+              <Segmented
+                label="Time for each question"
+                items={ALL_PACES}
+                value={pacingMode}
+                onChange={setPacingMode}
+                className="max-w-full overflow-x-auto no-scrollbar"
+              />
+            </Setting>
+          </div>
+
+          <StartBar note="Practice only. Your rank is not affected.">
+            <Button
+              variant="primary"
+              size="lg"
+              iconRight={ArrowRight}
+              onClick={() => {
+                const isSingleYear = /^\d{4}$/.test(era);
+                const title = [
+                  subject !== 'All' ? subject : 'Prelims',
+                  isSingleYear ? era : null,
+                  'past questions',
+                ]
+                  .filter(Boolean)
+                  .join(' ');
+                onStartPyqSession({
+                  mode: 'drill',
+                  subject,
+                  year: isSingleYear ? Number(era) : undefined,
+                  era,
+                  cognitiveType: format,
+                  count: drillCount,
+                  pacingMode,
+                  title,
+                });
+              }}
+            >
+              Start practising
+            </Button>
+          </StartBar>
+        </>
+      )}
+    </>
+  );
+}
+
 /** A drill opened from another page: one subject, already chosen, ready to start. */
 function TargetedDrill({ config, pacingMode, setPacingMode, onStart }: { config: ArenaLaunchConfig; pacingMode: PacingMode; setPacingMode: (m: PacingMode) => void; onStart: () => void }) {
   const count = config.questionCount || 10;
@@ -497,7 +786,7 @@ export const ArenaLobby: React.FC<ArenaLobbyProps> = (props) => {
             </>
           }
         >
-          You left a {cachedSessionAvailable.isRanked ? 'timed drill' : 'practice set'} at question {cachedSessionAvailable.currentQuestionIndex + 1} of {cachedSessionAvailable.questions.length}.
+          You left a {cachedSessionAvailable.sessionSource === 'pyq_paper' ? 'past year paper' : cachedSessionAvailable.sessionSource === 'pyq_drill' ? 'set of past questions' : cachedSessionAvailable.isRanked ? 'timed drill' : 'practice set'} at question {cachedSessionAvailable.currentQuestionIndex + 1} of {cachedSessionAvailable.questions.length}.
         </Resume>
       )}
     </div>
@@ -527,7 +816,7 @@ export const ArenaLobby: React.FC<ArenaLobbyProps> = (props) => {
           <div
             role="tablist"
             aria-label="Kind of test"
-            className="grid grid-cols-3 border-b border-line bg-well"
+            className="grid grid-cols-2 border-b border-line bg-well sm:grid-cols-4"
             onKeyDown={(event) => {
               const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
               if (!step) return;
@@ -565,6 +854,7 @@ export const ArenaLobby: React.FC<ArenaLobbyProps> = (props) => {
           </div>
           <div id="arena-setup" role="tabpanel" aria-labelledby={`arena-tab-${mode}`} key={mode} className="page-enter p-5 md:p-8">
             {mode === 'exam' && <ExamSetup catalog={catalog} {...props} />}
+            {mode === 'pyq' && <PyqSetup {...props} />}
             {mode === 'drill' && <DrillSetup {...props} />}
             {mode === 'practice' && <PracticeSetup {...props} />}
           </div>
