@@ -1074,6 +1074,7 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
               onLaunchConveyor(summary?.has_quiz ? { articleId: id, url, headline } : undefined);
             } : undefined}
             onInspectGrounding={() => setShowGrounding(true)}
+            onRequestLogin={onRequestLogin}
           />
         )}
       </AnimatePresence>
