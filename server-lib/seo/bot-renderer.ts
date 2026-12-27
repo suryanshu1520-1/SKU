@@ -1419,18 +1419,62 @@ export async function renderMinistryHubSeoHtml(slug: string): Promise<string> {
 /**
  * Daily Edition Archive SSR Pre-Renderer (/daily-edition/:date or /daily-edition)
  */
-export async function renderDailyEditionSeoHtml(dateStr?: string): Promise<string> {
+export const PAST_DIGESTS_TARGET_DATES = 14;
+export const PAST_DIGESTS_PAGE_SIZE = 200;
+export const PAST_DIGESTS_MAX_PAGES = 10;
+
+export async function fetchRecentPastEditionDates(
+  supabase: any,
+  targetCount = PAST_DIGESTS_TARGET_DATES,
+  pageSize = PAST_DIGESTS_PAGE_SIZE,
+  maxPages = PAST_DIGESTS_MAX_PAGES
+): Promise<string[]> {
+  if (!supabase) return [];
+  const uniqueDates = new Set<string>();
+  for (let page = 0; page < maxPages && uniqueDates.size < targetCount; page++) {
+    const from = page * pageSize;
+    const to = from + pageSize - 1;
+    const { data: pastDigests, error } = await supabase
+      .from('pib_digests')
+      .select('date')
+      .order('date', { ascending: false })
+      .order('created_at', { ascending: false })
+      .range(from, to);
+
+    if (error || !pastDigests || pastDigests.length === 0) {
+      break;
+    }
+
+    for (const d of pastDigests) {
+      if (d.date && !uniqueDates.has(d.date)) {
+        uniqueDates.add(d.date);
+        if (uniqueDates.size >= targetCount) break;
+      }
+    }
+
+    if (pastDigests.length < pageSize) {
+      break;
+    }
+  }
+  return Array.from(uniqueDates).slice(0, targetCount);
+}
+
+export async function renderDailyEditionSeoHtml(
+  dateStr?: string,
+  options?: { supabase?: any; bypassCache?: boolean }
+): Promise<string> {
   const requestedDate = (dateStr || '').trim();
   const now = Date.now();
   const cacheKey = requestedDate || '__root__';
-  const cached = dailyEditionCache.get(cacheKey);
+  const useCache = !options?.bypassCache && !options?.supabase;
+  const cached = useCache ? dailyEditionCache.get(cacheKey) : undefined;
   const ttl = requestedDate ? TTL_1_HOUR : TTL_15_MINS;
   if (cached && (now - cached.timestamp < ttl)) {
     return cached.html;
   }
 
   const baseHtml = getBaseHtml();
-  const supabase = getSupabaseClient();
+  const supabase = options?.supabase ?? getSupabaseClient();
 
   // Canonical URL is strictly derived from the requested route - NEVER OVERWRITTEN BY DB FALLBACK!
   const canonicalUrl = requestedDate
@@ -1498,24 +1542,9 @@ export async function renderDailyEditionSeoHtml(dateStr?: string): Promise<strin
         }
       }
 
-      // Query past editions for crawlable archive links
+      // Query past editions for crawlable archive links (paginated & deduplicated across pages)
       try {
-        const { data: pastDigests, error: pastError } = await supabase
-          .from('pib_digests')
-          .select('date')
-          .order('date', { ascending: false })
-          .limit(200);
-        if (pastError) {
-          console.warn('[bot-renderer] Failed to fetch past daily editions:', pastError);
-        } else if (pastDigests) {
-          const uniqueDates = new Set<string>();
-          for (const d of pastDigests) {
-            if (d.date && !uniqueDates.has(d.date)) {
-              uniqueDates.add(d.date);
-            }
-          }
-          pastEditions = Array.from(uniqueDates).slice(0, 14);
-        }
+        pastEditions = await fetchRecentPastEditionDates(supabase);
       } catch (pastErr) {
         console.warn('[bot-renderer] Past daily editions lookup error:', pastErr);
       }
@@ -1661,7 +1690,9 @@ export async function renderDailyEditionSeoHtml(dateStr?: string): Promise<strin
     `<div id="root">${semanticHtml}</div>`
   );
 
-  setWithLruLimit(dailyEditionCache, cacheKey, modifiedHtml, 100);
+  if (useCache) {
+    setWithLruLimit(dailyEditionCache, cacheKey, modifiedHtml, 100);
+  }
   return modifiedHtml;
 }
 
