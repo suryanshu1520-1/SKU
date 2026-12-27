@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { fetchWithAuth } from '../../lib/api';
 import { supabase } from '../../lib/supabase';
 import staticQuestionsData from '../../data/static-subject-questions.json';
 import { formatInsightToText } from '../shared';
+import { recordArticleQuizCompletion, recordEditionQuizCompletion } from '../../lib/quiz-progress';
 import type { Question, CandidatePreferences, ArenaLaunchConfig } from '../../types';
 
 export const SESSION_STORAGE_KEY = 'tark_arena_session';
@@ -175,6 +176,11 @@ export function useArenaSession({
   const [explanationCache, setExplanationCache] = useState<Record<string, any>>({});
   const [revealedAnswers, setRevealedAnswers] = useState<Record<string, string>>({});
   const [loadingExplanationMap, setLoadingExplanationMap] = useState<Record<string, boolean>>({});
+  const [explanationAuthRequiredMap, setExplanationAuthRequiredMap] = useState<Record<string, boolean>>({});
+
+  // Brief/edition drills stay isolated from cached ranked `vanguard` drills in localStorage
+  const isBriefDrill = Boolean(arenaConfig?.articleRef || arenaConfig?.editionDate);
+  const autoStartedLaunchRef = useRef<string | null>(null);
 
   // Bookmark states
   const [savedInsightIds, setSavedInsightIds] = useState<Set<string>>(new Set());
@@ -224,8 +230,13 @@ export function useArenaSession({
     if (activeMeta) {
       const fullCached = loadSessionFromCache();
       if (fullCached && fullCached.userId === userId && fullCached.questions.length > 0 && !fullCached.quizSubmitted) {
-        if (arenaConfig?.autoStart || (targetPillar && targetPillar.id)) {
-          clearSessionCache();
+        if (isBriefDrill) {
+          // Never clobber an in-progress ranked vanguard drill when launching a brief/edition drill
+          setCachedSessionAvailable(null);
+        } else if (arenaConfig?.autoStart || (targetPillar && targetPillar.id)) {
+          if (activeMeta.mode !== 'vanguard' && !fullCached.isRanked) {
+            clearSessionCache();
+          }
           setCachedSessionAvailable(null);
         } else {
           setCachedSessionAvailable(fullCached);
@@ -233,7 +244,7 @@ export function useArenaSession({
         return;
       }
     }
-  }, [userId, onComplete, arenaConfig?.autoStart, targetPillar]);
+  }, [userId, onComplete, arenaConfig?.autoStart, targetPillar, isBriefDrill]);
 
   const handleResumeSavedSession = () => {
     if (!cachedSessionAvailable) return;
@@ -281,7 +292,9 @@ export function useArenaSession({
   };
 
   const handleStartTargetedDrill = async () => {
-    clearSessionCache();
+    if (!isBriefDrill) {
+      clearSessionCache();
+    }
     setCachedSessionAvailable(null);
     const drillIsRanked = arenaConfig?.isRanked ?? false;
     setIsRanked(drillIsRanked);
@@ -294,14 +307,41 @@ export function useArenaSession({
       const targetTitle = arenaConfig?.title || targetPillar?.title || targetId;
       const targetCount = arenaConfig?.questionCount || 10;
 
-      const queryParams = new URLSearchParams();
-      if (userId) queryParams.append('userId', userId);
-      queryParams.append('examTrack', examTrack);
-      if (targetId) queryParams.append('pillar', targetId);
-      if (targetTitle) queryParams.append('subject', targetTitle);
-      queryParams.append('count', targetCount.toString());
+      let url = '';
+      if (arenaConfig?.articleRef || arenaConfig?.editionDate) {
+        const queryParams = new URLSearchParams();
+        queryParams.append('examTrack', examTrack);
+        queryParams.append('count', targetCount.toString());
 
-      const url = `/api/questions?${queryParams.toString()}`;
+        if (arenaConfig.editionDate) {
+          queryParams.append('edition_date', arenaConfig.editionDate);
+          queryParams.append('mode', 'edition');
+        } else if (arenaConfig.articleRef) {
+          const ref = arenaConfig.articleRef;
+          const resolvedNodeId = ref.nodeId || targetId || 'CURRENT_AFFAIRS';
+          queryParams.append('nodeId', resolvedNodeId);
+          if (ref.topicLabel || targetTitle) {
+            queryParams.append('subject', ref.topicLabel || targetTitle);
+          }
+          if (ref.hasQuiz) {
+            queryParams.append('mode', 'article_first');
+            if (ref.affairUrl) queryParams.append('affair_url', ref.affairUrl);
+            if (ref.headline) queryParams.append('headline', ref.headline);
+          } else {
+            queryParams.append('mode', 'topic');
+          }
+        }
+        url = `/api/current-affairs-quiz?${queryParams.toString()}`;
+      } else {
+        const queryParams = new URLSearchParams();
+        if (userId) queryParams.append('userId', userId);
+        queryParams.append('examTrack', examTrack);
+        if (targetId) queryParams.append('pillar', targetId);
+        if (targetTitle) queryParams.append('subject', targetTitle);
+        queryParams.append('count', targetCount.toString());
+        url = `/api/questions?${queryParams.toString()}`;
+      }
+
       const response = await fetchWithAuth(url);
       if (!response.ok) throw new Error(`Server returned status code ${response.status}`);
       const data = await response.json();
@@ -314,11 +354,14 @@ export function useArenaSession({
       }
 
       setQuestions(questionsList);
-      saveActiveSessionMeta({
-        currentQuestionIndex: 0,
-        isRanked: drillIsRanked,
-        mode: drillIsRanked ? 'vanguard' : 'training',
-      });
+      setCurrentQuestionIndex(0);
+      if (!isBriefDrill) {
+        saveActiveSessionMeta({
+          currentQuestionIndex: 0,
+          isRanked: drillIsRanked,
+          mode: drillIsRanked ? 'vanguard' : 'training',
+        });
+      }
     } catch (error: any) {
       setErrorMsg(`We couldn't load this drill. ${error.message || 'Check your connection and try again.'}`);
       setArenaPhase('intro');
@@ -326,6 +369,16 @@ export function useArenaSession({
       setIsLoading(false);
     }
   };
+
+  // Auto-start brief/article drills directly into Question 1 when launched from PolicyBrief
+  useEffect(() => {
+    if (!arenaConfig?.autoStart || !arenaConfig?.articleRef) return;
+    if (arenaPhase !== 'intro') return;
+    const launchKey = `${arenaConfig.articleRef.affairUrl || ''}|${arenaConfig.articleRef.headline || ''}|${arenaConfig.articleRef.nodeId || ''}|${arenaConfig.articleRef.hasQuiz ? '1' : '0'}`;
+    if (autoStartedLaunchRef.current === launchKey) return;
+    autoStartedLaunchRef.current = launchKey;
+    void handleStartTargetedDrill();
+  }, [arenaConfig, arenaPhase]);
 
   /** Fills the subject list and picks the candidate's focus areas, once. */
   const loadSubjects = async () => {
@@ -530,8 +583,9 @@ export function useArenaSession({
     fetchQuestions();
   }, [arenaPhase, userId, isRanked, questions.length]);
 
-  // Persist session to cache
+  // Persist session to cache (skip for brief/edition drills so ranked vanguard sessions are never overwritten)
   useEffect(() => {
+    if (isBriefDrill) return;
     if (arenaPhase !== 'quiz') return;
     if (questions.length === 0) return;
     saveSessionToCache({
@@ -648,14 +702,20 @@ export function useArenaSession({
     const questionIsLocked = !!lockedMap[currentQuestionId] || !!timeouts[currentQuestionId];
 
     if (questionIsLocked) {
-      if (currentQuestion?.ai_insights) {
+      if (currentQuestion?.ai_insights && revealedAnswers[currentQuestionId]) {
         const insights = currentQuestion.ai_insights;
         // Hand back the same object when nothing changed, or this effect sets itself off again forever.
         setExplanationCache((prev) => (prev[currentQuestionId] === insights ? prev : { ...prev, [currentQuestionId]: insights }));
         return;
       }
 
-      if (explanationCache[currentQuestionId] || loadingExplanationMap[currentQuestionId]) return;
+      if (
+        (explanationCache[currentQuestionId] && revealedAnswers[currentQuestionId]) ||
+        loadingExplanationMap[currentQuestionId] ||
+        explanationAuthRequiredMap[currentQuestionId]
+      ) {
+        return;
+      }
 
       setLoadingExplanationMap((prev) => ({ ...prev, [currentQuestionId]: true }));
 
@@ -668,7 +728,14 @@ export function useArenaSession({
           userId,
         }),
       })
-        .then((res) => res.json())
+        .then(async (res) => {
+          if (res.status === 401) {
+            setExplanationAuthRequiredMap((prev) => ({ ...prev, [currentQuestionId]: true }));
+            return null;
+          }
+          if (!res.ok) return null;
+          return res.json();
+        })
         .then((data) => {
           if (!data) return;
           if (data.correct_option) {
@@ -686,7 +753,7 @@ export function useArenaSession({
           setLoadingExplanationMap((prev) => ({ ...prev, [currentQuestionId]: false }));
         });
     }
-  }, [arenaPhase, currentQuestionId, lockedMap, timeouts, quizSubmitted, currentQuestion, explanationCache, loadingExplanationMap, userId]);
+  }, [arenaPhase, currentQuestionId, lockedMap, timeouts, quizSubmitted, currentQuestion, explanationCache, revealedAnswers, loadingExplanationMap, explanationAuthRequiredMap, userId]);
 
   const handleSelect = (key: string) => {
     if (!currentQuestionId) return;
@@ -702,11 +769,13 @@ export function useArenaSession({
 
     setUserAnswers((prev) => ({ ...prev, [currentQuestionId]: pending }));
     setLockedMap((prev) => ({ ...prev, [currentQuestionId]: true }));
-    saveActiveSessionMeta({
-      currentQuestionIndex,
-      isRanked,
-      mode: isRanked ? 'vanguard' : 'training',
-    });
+    if (!isBriefDrill) {
+      saveActiveSessionMeta({
+        currentQuestionIndex,
+        isRanked,
+        mode: isRanked ? 'vanguard' : 'training',
+      });
+    }
   };
 
   const handleToggleStrike = (optionKey: string) => {
@@ -730,11 +799,13 @@ export function useArenaSession({
   const handlePrevious = () => {
     if (currentQuestionIndex <= 0) return;
     setCurrentQuestionIndex((prev) => prev - 1);
-    saveActiveSessionMeta({
-      currentQuestionIndex: currentQuestionIndex - 1,
-      isRanked,
-      mode: isRanked ? 'vanguard' : 'training',
-    });
+    if (!isBriefDrill) {
+      saveActiveSessionMeta({
+        currentQuestionIndex: currentQuestionIndex - 1,
+        isRanked,
+        mode: isRanked ? 'vanguard' : 'training',
+      });
+    }
   };
 
   const handleNext = () => {
@@ -747,11 +818,13 @@ export function useArenaSession({
 
     if (currentQuestionIndex < questions.length - 1) {
       setCurrentQuestionIndex((prev) => prev + 1);
-      saveActiveSessionMeta({
-        currentQuestionIndex: currentQuestionIndex + 1,
-        isRanked,
-        mode: isRanked ? 'vanguard' : 'training',
-      });
+      if (!isBriefDrill) {
+        saveActiveSessionMeta({
+          currentQuestionIndex: currentQuestionIndex + 1,
+          isRanked,
+          mode: isRanked ? 'vanguard' : 'training',
+        });
+      }
     } else {
       finishArena();
     }
@@ -769,23 +842,27 @@ export function useArenaSession({
   const handleSkip = () => {
     if (currentQuestionIndex < questions.length - 1) {
       setCurrentQuestionIndex((prev) => prev + 1);
-      saveActiveSessionMeta({
-        currentQuestionIndex: currentQuestionIndex + 1,
-        isRanked,
-        mode: isRanked ? 'vanguard' : 'training',
-      });
+      if (!isBriefDrill) {
+        saveActiveSessionMeta({
+          currentQuestionIndex: currentQuestionIndex + 1,
+          isRanked,
+          mode: isRanked ? 'vanguard' : 'training',
+        });
+      }
     }
   };
 
   const handleConfirmAbandon = () => {
     setShowAbandonModal(false);
-    clearSessionCache();
+    if (!isBriefDrill) {
+      clearSessionCache();
+      try {
+        localStorage.removeItem(SESSION_STORAGE_KEY);
+        localStorage.removeItem(ACTIVE_SESSION_KEY);
+        localStorage.removeItem(RESULTS_STORAGE_KEY);
+      } catch {}
+    }
     setCachedSessionAvailable(null);
-    try {
-      localStorage.removeItem(SESSION_STORAGE_KEY);
-      localStorage.removeItem(ACTIVE_SESSION_KEY);
-      localStorage.removeItem(RESULTS_STORAGE_KEY);
-    } catch {}
     setArenaPhase('intro');
     setQuestions([]);
     setCurrentQuestionIndex(0);
@@ -930,7 +1007,29 @@ export function useArenaSession({
       }
 
       const result = await response.json();
-      clearSessionCache();
+      if (!isBriefDrill) {
+        clearSessionCache();
+      }
+
+      if (arenaConfig?.articleRef?.affairUrl) {
+        const articleQ = questions.find((q) => q.source_kind === 'article_mcq');
+        const articleSelected = articleQ ? answers[articleQ.id] : undefined;
+        const articleRevealed = articleQ ? revealedAnswers[articleQ.id]?.trim() : undefined;
+        recordArticleQuizCompletion({
+          affairUrl: arenaConfig.articleRef.affairUrl,
+          questionId: articleQ?.id,
+          correct: result.stats.correct,
+          total: questions.length,
+          articleCorrect: articleSelected && articleRevealed ? articleSelected === articleRevealed : undefined,
+        });
+      }
+      if (arenaConfig?.editionDate) {
+        recordEditionQuizCompletion({
+          editionDate: arenaConfig.editionDate,
+          correct: result.stats.correct,
+          total: questions.length,
+        });
+      }
 
       const resolvedContextTag = arenaConfig?.contextTag || arenaConfig?.title || (targetPillar ? `${targetPillar.title} Review` : undefined);
 
@@ -966,7 +1065,24 @@ export function useArenaSession({
       );
     } catch (err: any) {
       console.error(err);
-      clearSessionCache();
+      if (!isBriefDrill) {
+        clearSessionCache();
+      }
+
+      if (arenaConfig?.articleRef?.affairUrl) {
+        recordArticleQuizCompletion({
+          affairUrl: arenaConfig.articleRef.affairUrl,
+          correct: correctCount,
+          total: questions.length,
+        });
+      }
+      if (arenaConfig?.editionDate) {
+        recordEditionQuizCompletion({
+          editionDate: arenaConfig.editionDate,
+          correct: correctCount,
+          total: questions.length,
+        });
+      }
 
       const fallbackContextTag = arenaConfig?.contextTag || arenaConfig?.title || (targetPillar ? `${targetPillar.title} Review` : undefined);
 
@@ -1101,6 +1217,7 @@ export function useArenaSession({
     explanationCache,
     revealedAnswers,
     loadingExplanationMap,
+    explanationAuthRequiredMap,
     savedInsightIds,
     bookmarkToggling,
     toastMsg,

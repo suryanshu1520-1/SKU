@@ -90,7 +90,7 @@ export default function DailyBriefHeader({ view, showTrack, metrics, onView, onI
           {(onLaunchPractice || onLaunchConveyor) && (
             <div className="mt-6 flex flex-wrap gap-2">
               {onLaunchPractice && <Button variant="primary" onClick={onLaunchPractice}>Practise current affairs</Button>}
-              {onLaunchConveyor && <Button onClick={onLaunchConveyor}>Eight-minute trap drill</Button>}
+              {onLaunchConveyor && <Button onClick={onLaunchConveyor}>Today’s 8-minute drill</Button>}
             </div>
           )}
         </Panel>

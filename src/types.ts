@@ -13,6 +13,10 @@ export interface Question {
   statement_dissection?: StatementDissectionItem[];
   statutory_anchor?: string;
   historical_twin_pyq_id?: string;
+  affair_url?: string;
+  headline?: string;
+  edition_date?: string;
+  source_kind?: 'article_mcq' | 'edition_mcq' | 'topic_static' | 'topic_pyq' | 'current_affairs_mcq';
 }
 
 export interface ArenaSession {
@@ -128,6 +132,15 @@ export interface CandidateProfile {
   preferences: CandidatePreferences;
 }
 
+export interface ArticlePracticeRef {
+  affairUrl?: string;
+  headline?: string;
+  hasQuiz?: boolean;
+  editionDate?: string;
+  nodeId?: string;
+  topicLabel?: string;
+}
+
 export interface ArenaLaunchConfig {
   mode: 'full_mock' | 'daily_brief' | 'topic_drill' | 'subject_drill';
   title: string;
@@ -139,6 +152,8 @@ export interface ArenaLaunchConfig {
   autoStart?: boolean;
   contextTag?: string;
   originTab?: 'arena' | 'tracker' | 'syllabus' | 'observatory' | 'library' | 'profile';
+  articleRef?: ArticlePracticeRef;
+  editionDate?: string;
 }
 
 // ---------------------------------------------------------------------------
