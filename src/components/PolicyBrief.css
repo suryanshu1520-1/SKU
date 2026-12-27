@@ -240,3 +240,146 @@
   .policy-brief *, .policy-brief *::before, .policy-brief *::after { transition: none !important; }
 }
 
+@media print {
+  .brief-backdrop {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    background: #ffffff !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .policy-brief {
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    display: block !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    box-shadow: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .brief-reader {
+    overflow: visible !important;
+    height: auto !important;
+    flex: none !important;
+  }
+
+  .brief-toolbar,
+  .brief-navigation,
+  .brief-footer,
+  .brief-evidence-access,
+  .brief-share-links,
+  .brief-fact-source,
+  .brief-disclosure summary > svg,
+  .brief-evidence-list button[aria-label^="Verified source"],
+  .policy-brief .story-question button {
+    display: none !important;
+  }
+
+  .brief-header,
+  .brief-content {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  .brief-header {
+    padding-top: 0 !important;
+    padding-bottom: 14px !important;
+    border-bottom: 1.5px solid #cbd5e1;
+  }
+
+  .brief-header h2,
+  .brief-section h3,
+  .brief-note h4,
+  .brief-pitfall h4,
+  .brief-themes > h4,
+  .brief-historical-example h5 {
+    color: #111827 !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .brief-header h2 {
+    font-size: 22pt;
+    margin-top: 10px;
+  }
+
+  .brief-section {
+    padding: 18px 0;
+    border-bottom-color: #cbd5e1;
+  }
+
+  .brief-section h3 {
+    font-size: 15pt;
+    margin-bottom: 12px;
+  }
+
+  .brief-section p,
+  .brief-takeaways li,
+  .brief-facts dd {
+    font-size: 10.5pt;
+    line-height: 1.55;
+    color: #1f2937 !important;
+  }
+
+  .brief-byline,
+  .brief-source,
+  .brief-ministry,
+  .brief-relevance dt,
+  .brief-disclosure-preview,
+  .brief-syllabus-full,
+  .brief-connection-list dt,
+  .brief-connection-list dd,
+  .brief-facts dt,
+  .brief-source-record,
+  .brief-section-context,
+  .brief-secondary {
+    color: #374151 !important;
+  }
+
+  .brief-relevance dd,
+  .brief-disclosure-label,
+  .brief-connection-list dd strong,
+  .brief-insights-list li strong,
+  .brief-source-record dd,
+  .brief-source-link {
+    color: #111827 !important;
+  }
+
+  .brief-disclosure {
+    border-top-color: #e2e8f0;
+  }
+
+  .brief-disclosure summary {
+    min-height: 0;
+    padding: 8px 0 4px;
+  }
+
+  .brief-note,
+  .brief-facts > div,
+  .brief-connection-list > div,
+  .brief-pitfall,
+  .brief-distinction-note,
+  .brief-source-record,
+  .policy-brief .story-question {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .brief-pitfall,
+  .brief-distinction-note,
+  .policy-brief .story-question {
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
+

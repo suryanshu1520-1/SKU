@@ -2,13 +2,21 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { fromAttempt, fromSession, type TestRecord } from '../../lib/progress';
 import type { QuizSession, SavedInsight } from '../../types';
+import type { CurrentAffairsItem } from '../CurrentAffairs';
 import { examApi } from '../exam/lib/examApi';
 
 export interface SavedArticle {
   id: string;
   article_id: string;
   created_at: string;
-  current_affairs: { id: string; headline: string; url: string; source: string; ministry: string; created_at: string };
+  current_affairs: Partial<CurrentAffairsItem> & {
+    id: string;
+    headline: string;
+    url: string;
+    source: string;
+    ministry: string;
+    created_at: string;
+  };
 }
 
 interface Account {

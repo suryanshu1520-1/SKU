@@ -461,7 +461,7 @@ export const POLICY_FILES: PolicyFile[] = [
       { date: '2026-12-03', text: 'Rajya Sabha passes all three, two days after the Lok Sabha. The amendment gets 177 votes to 65.', source: WR_EXPLAINER },
       { date: '2026-12-10', text: 'Half the States, 14 of 28, have ratified the amendment.', source: WR_EXPLAINER },
       { date: '2026-12-12', text: 'President’s assent to the amendment and the Delimitation Act.', source: WR_ASSENT },
-      { date: '2026-12-12', text: 'Both are reported as in force the same day.', source: WR_IN_FORCE },
+      { date: '2026-12-12', text: 'The amendment and the Delimitation Act are reported as in force.', source: WR_IN_FORCE },
     ],
     notSeenYet: [
       'The Delimitation Commission being set up, or the name of its head.',

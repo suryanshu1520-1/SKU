@@ -358,3 +358,70 @@ html:has(.exam-hall) {
     animation: none;
   }
 }
+
+/* ── Print-to-PDF global light-mode tokens & page setup ── */
+@page {
+  size: A4;
+  margin: 14mm 16mm;
+}
+
+@media print {
+  :root {
+    --surface: #f8fafc;
+    --surface-elevated: #f1f5f9;
+    --surface-shell: #ffffff;
+    --bg-base: #ffffff;
+    --bg-surface: #f8fafc;
+    --bg-elevated: #f1f5f9;
+    --bg-overlay: transparent;
+    --text-primary: #111827;
+    --text-secondary: #374151;
+    --text-muted: #4b5563;
+    --text-accent: #111827;
+    --text-accent-muted: #374151;
+    --accent: #111827;
+    --accent-foreground: #ffffff;
+    --border: #cbd5e1;
+    --border-subtle: #e2e8f0;
+    --border-hover: #94a3b8;
+    --border-active: #64748b;
+    --success: #047857;
+    --warning: #92400e;
+    --danger: #b91c1c;
+    --color-ink: #111827;
+    --color-ink-2: #374151;
+    --color-ink-3: #4b5563;
+    --color-gold: #111827;
+    --color-on-gold: #ffffff;
+    --color-canvas: #ffffff;
+    --color-well: #ffffff;
+    --color-panel: #ffffff;
+    --color-raised: #f8fafc;
+    --color-line: #cbd5e1;
+    --color-line-strong: #94a3b8;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #111827 !important;
+    color-scheme: light !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  body.tark-printing-sheet > *:not(.tark-print-sheet) {
+    display: none !important;
+  }
+
+  body.tark-brief-open:not(.tark-printing-sheet) > #root,
+  body:has(.brief-backdrop):not(.tark-printing-sheet) > #root {
+    display: none !important;
+  }
+}
+

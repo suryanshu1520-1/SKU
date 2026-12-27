@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
 import { fetchWithAuth } from '../lib/api';
-import { ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, CircleCheck } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Printer } from 'lucide-react';
 import { PolicyStoryLink } from './policy-story/PolicyStory';
 import { SourceAnchor, GroundingBadge, ContestedCard, type VerifiedClaim, type ContestedClaim } from './TrustUI';
 import { ConceptInsightRenderer, EmptyState } from './shared';
@@ -9,6 +9,8 @@ import { AnswerOption } from './arena/AnswerOption';
 import { Badge, Button, Dialog, IconButton, Notice, Panel, Segmented, Skeleton } from './ui';
 import { updateDocumentMeta } from '../lib/seo';
 import { articleIssuerLabel, classifyArticle } from '../lib/article-classification';
+import { parseSyllabusTag } from './CurrentAffairs';
+import { PrintSheet, formatFilenameDate, formatPrintFilename, usePrintSheet } from './print';
 
 interface EditionSummary {
   bullets: string[];
@@ -88,6 +90,7 @@ export default function DailyEdition({ onOpenArenaQuiz, onBrowse }: DailyEdition
   const [readUrls, setReadUrls] = useState<Set<string>>(new Set());
   const [compact, setCompact] = useState(false);
   const [opened, setOpened] = useState<Set<string>>(new Set());
+  const { isPrinting, triggerPrint } = usePrintSheet();
 
   // Listen to popstate for back/forward date navigation
   useEffect(() => {
@@ -247,6 +250,17 @@ export default function DailyEdition({ onOpenArenaQuiz, onBrowse }: DailyEdition
   const quizCount = items.filter((i) => i.summary.has_quiz).length;
   const isToday = currentDate === today;
   const dateLabel = new Date(currentDate).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  const fullDateLabel = new Date(currentDate).toLocaleDateString('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  const handleExportPdf = () => {
+    const filename = formatPrintFilename(['Tark Daily Edition', formatFilenameDate(currentDate) || currentDate]);
+    triggerPrint(filename);
+  };
 
   return (
     <section className="mx-auto w-full max-w-3xl">
@@ -258,8 +272,11 @@ export default function DailyEdition({ onOpenArenaQuiz, onBrowse }: DailyEdition
           {!isToday && <Button size="sm" variant="quiet" onClick={() => setCurrentDate(today)}>Back to today</Button>}
         </div>
         {items.length > 0 && !loading && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Segmented<'full' | 'short'> label="How much to show" value={compact ? 'short' : 'full'} onChange={(id) => setCompact(id === 'short')} items={[{ id: 'full', label: 'Full' }, { id: 'short', label: 'Headlines' }]} />
+            <Button size="sm" variant="secondary" icon={Printer} onClick={handleExportPdf} title="Print or save edition as PDF">
+              Export PDF
+            </Button>
             {quizCount > 0 && <Button size="sm" onClick={openQuiz}>Quiz me</Button>}
           </div>
         )}
@@ -365,6 +382,93 @@ export default function DailyEdition({ onOpenArenaQuiz, onBrowse }: DailyEdition
       )}
 
       <EditionQuiz isOpen={quizOpen} mcqs={mcqs} loading={quizLoading} onClose={() => setQuizOpen(false)} />
+
+      <PrintSheet
+        active={isPrinting}
+        kind="Daily Edition"
+        title={`Daily Current Affairs Edition — ${fullDateLabel}`}
+        subtitle={`${items.length} curated ${items.length === 1 ? 'story' : 'stories'} · About ${readingMinutes(items)} min read`}
+        meta={[`Edition date: ${currentDate}`, 'Verified PIB & Policy Intelligence']}
+      >
+        {items.map((item, idx) => {
+          const s = item.summary;
+          const classification = classifyArticle({ ...item, summary: { ...s } });
+          const issuer = articleIssuerLabel(item);
+          const parsedTags = (s.tags || []).map((t) => parseSyllabusTag(t)).filter((t) => t.full);
+          const others = (s.cluster_size || (s.sources?.length ?? 1)) - 1;
+          return (
+            <article key={item.url || idx} className="tark-print-story">
+              <header className="tark-print-story-header">
+                <div className="tark-print-story-kicker">
+                  {[
+                    `Story ${idx + 1} of ${items.length}`,
+                    issuer,
+                    item.source,
+                    classification.primary ? `${classification.primary.paper} · ${classification.primary.topic}` : null,
+                    others > 0 ? `+${others} more ${others === 1 ? 'source' : 'sources'}` : null,
+                    typeof s.grounding === 'number' ? `${s.grounding}% grounded` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </div>
+                <h2 className="tark-print-story-title">{item.headline}</h2>
+              </header>
+
+              {(s.bullets || []).length > 0 && (
+                <ul className="tark-print-list">
+                  {(s.bullets || []).map((bullet, bulletIdx) => (
+                    <li key={bulletIdx}>{bullet}</li>
+                  ))}
+                </ul>
+              )}
+
+              {s.contested && (
+                <div className="tark-print-callout">
+                  <h4 className="tark-print-callout-title">
+                    Contested figure: {s.contested.entity} — {s.contested.metric} ({s.contested.period})
+                  </h4>
+                  <ul className="tark-print-list">
+                    {s.contested.sides.map((side, sideIdx) => (
+                      <li key={sideIdx}>
+                        <strong>{side.source}:</strong> {side.value} — “{side.quote}”
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {(s.prelims || s.mains) && (
+                <div className="tark-print-two-col">
+                  {s.prelims && (
+                    <div>
+                      <h4 className="tark-print-note-title">For Prelims</h4>
+                      <p>{s.prelims}</p>
+                    </div>
+                  )}
+                  {s.mains && (
+                    <div>
+                      <h4 className="tark-print-note-title">For Mains</h4>
+                      <p>{s.mains}</p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {parsedTags.length > 0 && (
+                <ul className="tark-print-tag-list" aria-label="Syllabus tags">
+                  {parsedTags.map((tag, tagIdx) => (
+                    <li key={tagIdx} className="tark-print-tag">
+                      {tag.full}
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {item.url && <p className="tark-print-source-url">Source: {item.url}</p>}
+            </article>
+          );
+        })}
+      </PrintSheet>
     </section>
   );
 }
