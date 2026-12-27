@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { supabase } from '../lib/supabase';
 import { fetchWithAuth } from '../lib/api';
 import { AnimatePresence, motion } from 'motion/react';
-import { AlertCircle, Bookmark, Newspaper } from 'lucide-react';
+import { Bookmark, Newspaper } from 'lucide-react';
 import DailyEdition from './DailyEdition';
 import PolicyBrief from './PolicyBrief';
 import type { BriefPracticeRequest } from '../lib/practice-launch';
@@ -13,7 +13,8 @@ import NewsSignalGrid from './NewsSignalGrid';
 import DailyBriefHeader, { DailyBriefFilters, type BriefTimePreset, type BriefTrustFilter, type BriefView } from './DailyBriefHeader';
 import PibDigestDialog from './PibDigestDialog';
 import { EmptyState } from './shared';
-import { Button, Notice, Skeleton } from './ui';
+import { Button, ErrorBanner, FetchState, Skeleton, type FetchStatus } from './ui';
+import { runWithTimeout } from '../lib/useAsyncData';
 import { getStoredVulnerabilityIndex } from '../lib/vulnerabilityIndex';
 import { EXAMINER_OPERATORS, type ExaminerOperatorType } from '../types';
 import { resolveArticleExamInsights } from '../lib/article-exam-insights';
@@ -284,9 +285,9 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
   }, []);
   const [items, setItems] = useState<CurrentAffairsItem[]>([]);
   const vulnerabilityIndex = useMemo(() => getStoredVulnerabilityIndex(), []);
-  const [loading, setLoading] = useState(true);
+  const [feedStatus, setFeedStatus] = useState<FetchStatus>('loading');
   const [loadingMore, setLoadingMore] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
+  const [loadMoreFailed, setLoadMoreFailed] = useState(false);
 
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
@@ -591,7 +592,8 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
   // The feed has three sources of rows: everything but PRS, PRS alone, and international stories.
   const scope = view === 'prs' || view === 'international' ? view : 'feed';
   const latestRequest = useRef(0);
-  const fetchPolicyData = async (
+  const activeControllerRef = useRef<AbortController | null>(null);
+  const fetchPolicyData = useCallback(async (
     showSkeleton = true,
     filterStartDate?: string,
     filterEndDate?: string,
@@ -600,116 +602,141 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
     filterSource = 'ALL'
   ) => {
     const request = ++latestRequest.current;
+    activeControllerRef.current?.abort();
+    const controller = new AbortController();
+    activeControllerRef.current = controller;
+
     if (pageIndex === 0) {
       setLoadingMore(false);
-      if (showSkeleton) setLoading(true);
+      setLoadMoreFailed(false);
+      if (showSkeleton) setFeedStatus('loading');
     } else {
       setLoadingMore(true);
+      setLoadMoreFailed(false);
     }
-    setErrorMsg('');
+
     try {
-      const makeQuery = () => {
-        let query = supabase
-          .from('current_affairs')
-          .select('*')
-          .neq('source', 'PIB_Digest');
+      const { data, more } = await runWithTimeout(
+        async (signal) => {
+          const makeQuery = () => {
+            let query = supabase
+              .from('current_affairs')
+              .select('*')
+              .neq('source', 'PIB_Digest');
 
-        if (scope === 'prs') {
-          // Strictly fetch PRS Legislative Research items only
-          query = query.eq('source', 'PRS');
-        } else if (scope === 'international') {
-          if (filterSource !== 'ALL') query = query.eq('source', filterSource);
-        } else {
-          // Daily current affairs feed NEVER contains PRS
-          if (filterSource === 'ALL') {
-            query = query.neq('source', 'PRS');
-          } else {
-            query = query.eq('source', filterSource);
+            if (scope === 'prs') {
+              // Strictly fetch PRS Legislative Research items only
+              query = query.eq('source', 'PRS');
+            } else if (scope === 'international') {
+              if (filterSource !== 'ALL') query = query.eq('source', filterSource);
+            } else {
+              // Daily current affairs feed NEVER contains PRS
+              if (filterSource === 'ALL') {
+                query = query.neq('source', 'PRS');
+              } else {
+                query = query.eq('source', filterSource);
+              }
+            }
+
+            if (filterMinistry !== 'ALL') {
+              query = query.eq('ministry', filterMinistry);
+            }
+            if (filterStartDate) {
+              query = query.gte('created_at', filterStartDate);
+            }
+            if (filterEndDate) {
+              const endInclusive = new Date(filterEndDate);
+              endInclusive.setDate(endInclusive.getDate() + 1);
+              query = query.lt('created_at', endInclusive.toISOString().split('T')[0]);
+            }
+            return query
+              .order('created_at', { ascending: false })
+              .order('id', { ascending: false })
+              .abortSignal(signal);
+          };
+
+          const from = pageIndex * PAGE_SIZE;
+          const to = from + PAGE_SIZE - 1;
+
+          if (scope === 'international') {
+            const pageResult = await selectClassifiedPage<CurrentAffairsItem>({
+              scope: 'international',
+              offset: from,
+              limit: PAGE_SIZE,
+              fetchBatch: async (offset, size) => {
+                const result = await makeQuery().range(offset, offset + size - 1);
+                if (result.error) throw result.error;
+                return result.data || [];
+              },
+            });
+            return { data: pageResult.items, more: pageResult.hasMore };
           }
-        }
 
-        if (filterMinistry !== 'ALL') {
-          query = query.eq('ministry', filterMinistry);
-        }
-        if (filterStartDate) {
-          query = query.gte('created_at', filterStartDate);
-        }
-        if (filterEndDate) {
-          const endInclusive = new Date(filterEndDate);
-          endInclusive.setDate(endInclusive.getDate() + 1);
-          query = query.lt('created_at', endInclusive.toISOString().split('T')[0]);
-        }
-        return query.order('created_at', { ascending: false }).order('id', { ascending: false });
-      };
-
-      const from = pageIndex * PAGE_SIZE;
-      const to = from + PAGE_SIZE - 1;
-
-      let data: CurrentAffairsItem[];
-      let more: boolean;
-      if (scope === 'international') {
-        const page = await selectClassifiedPage<CurrentAffairsItem>({
-          scope: 'international', offset: from, limit: PAGE_SIZE,
-          fetchBatch: async (offset, size) => {
-            const result = await makeQuery().range(offset, offset + size - 1);
-            if (result.error) throw result.error;
-            return result.data || [];
-          },
-        });
-        data = page.items;
-        more = page.hasMore;
-      } else {
-        const result = await makeQuery().range(from, to);
-        if (result.error) throw result.error;
-        data = result.data || [];
-        more = data.length === PAGE_SIZE;
-      }
+          const result = await makeQuery().range(from, to);
+          if (result.error) throw result.error;
+          const rows = (result.data || []) as CurrentAffairsItem[];
+          return { data: rows, more: rows.length === PAGE_SIZE };
+        },
+        { signal: controller.signal }
+      );
 
       if (request !== latestRequest.current) return;
 
-      if (data) {
-        let finalData = data;
-        if (scope === 'prs' && pageIndex === 0) {
-          const liveUrls = new Set(data.map((d: any) => d.url));
-          const supplementary = (prsVaultDossiers as unknown as CurrentAffairsItem[]).filter(
-            (item) => !liveUrls.has(item.url)
-          );
-          finalData = [...data, ...supplementary];
-        }
+      let finalData = data;
+      if (scope === 'prs' && pageIndex === 0) {
+        const liveUrls = new Set(data.map((d: any) => d.url));
+        const supplementary = (prsVaultDossiers as unknown as CurrentAffairsItem[]).filter(
+          (item) => !liveUrls.has(item.url)
+        );
+        finalData = [...data, ...supplementary];
+      }
 
-        if (pageIndex === 0) {
-          setItems(finalData);
-        } else {
-          setItems((prev) => [...prev, ...finalData]);
-        }
+      if (pageIndex === 0) {
+        setItems(finalData);
+      } else {
+        setItems((prev) => [...prev, ...finalData]);
+      }
 
-        setHasMore(more);
+      setHasMore(more);
+      setFeedStatus('success');
 
-        const uniqueMinistries = Array.from(new Set(finalData.map((item: any) => item.ministry).filter(Boolean))) as string[];
-        const uniqueSources = Array.from(new Set(finalData.map((item: any) => item.source).filter(Boolean))) as string[];
+      const uniqueMinistries = Array.from(new Set(finalData.map((item: any) => item.ministry).filter(Boolean))) as string[];
+      const uniqueSources = Array.from(new Set(finalData.map((item: any) => item.source).filter(Boolean))) as string[];
 
-        if (pageIndex === 0 && filterMinistry === 'ALL' && filterSource === 'ALL' && !filterStartDate && !filterEndDate) {
-          setMinistries(uniqueMinistries.sort());
-          setSources(uniqueSources.sort());
-        } else {
-          setMinistries((prev) => Array.from(new Set([...prev, ...uniqueMinistries])).sort());
-          setSources((prev) => Array.from(new Set([...prev, ...uniqueSources])).sort());
-        }
+      if (pageIndex === 0 && filterMinistry === 'ALL' && filterSource === 'ALL' && !filterStartDate && !filterEndDate) {
+        setMinistries(uniqueMinistries.sort());
+        setSources(uniqueSources.sort());
+      } else {
+        setMinistries((prev) => Array.from(new Set([...prev, ...uniqueMinistries])).sort());
+        setSources((prev) => Array.from(new Set([...prev, ...uniqueSources])).sort());
       }
     } catch (err: any) {
+      if (request !== latestRequest.current) return;
       console.error('Error fetching current affairs:', err);
-      if (request === latestRequest.current) setErrorMsg('The briefs did not load. Check your connection and try again.');
+      if (pageIndex === 0) {
+        setFeedStatus('error');
+      } else {
+        setLoadMoreFailed(true);
+      }
     } finally {
       if (request === latestRequest.current) {
-        if (pageIndex === 0 || showSkeleton) setLoading(false);
         setLoadingMore(false);
       }
     }
-  };
+  }, [scope]);
 
   useEffect(() => {
-    fetchPolicyData(true, startDate || undefined, endDate || undefined, page, selectedMinistry, selectedSource);
-  }, [startDate, endDate, page, selectedMinistry, selectedSource, scope]);
+    void fetchPolicyData(true, startDate || undefined, endDate || undefined, page, selectedMinistry, selectedSource);
+    return () => {
+      activeControllerRef.current?.abort();
+    };
+  }, [fetchPolicyData, startDate, endDate, page, selectedMinistry, selectedSource]);
+
+  const retryFeed = useCallback(() => {
+    void fetchPolicyData(true, startDate || undefined, endDate || undefined, page, selectedMinistry, selectedSource);
+  }, [fetchPolicyData, startDate, endDate, page, selectedMinistry, selectedSource]);
+
+  const loading = feedStatus === 'loading';
 
   // Toggle Bookmark
   const toggleBookmark = async (articleId: string) => {
@@ -996,24 +1023,22 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
             onReset={resetAllFilters}
           />
 
-          {errorMsg && (
-            <Notice tone="bad" icon={AlertCircle} role="alert" className="mb-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                {errorMsg}
-                <Button size="sm" onClick={() => fetchPolicyData(true, startDate || undefined, endDate || undefined, page, selectedMinistry, selectedSource)}>Try again</Button>
+          <FetchState
+            status={feedStatus}
+            className="mb-6"
+            loading={
+              <div className="space-y-5" role="status" aria-label="Loading briefs">
+                <span className="sr-only">Loading briefs</span>
+                <Skeleton className="h-56 w-full rounded-lg" />
+                <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                  {[0, 1, 2].map((n) => <Skeleton key={n} className="h-52 rounded-lg" />)}
+                </div>
               </div>
-            </Notice>
-          )}
-
-          {loading ? (
-            <div className="space-y-5" aria-label="Loading briefs">
-              <Skeleton className="h-56 w-full rounded-lg" />
-              <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-                {[0, 1, 2].map((n) => <Skeleton key={n} className="h-52 rounded-lg" />)}
-              </div>
-            </div>
-          ) : displayedItems.length === 0 ? (
-            !errorMsg && (
+            }
+            errorMessage="The briefs didn't load. Check your connection and try again."
+            onRetry={retryFeed}
+            isEmpty={displayedItems.length === 0}
+            empty={
               <EmptyState
                 icon={view === 'saved' && !filtered ? Bookmark : Newspaper}
                 title={filtered ? 'Nothing matches' : view === 'saved' ? 'Nothing saved yet' : 'No briefs yet'}
@@ -1029,8 +1054,8 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
                 actionText={filtered ? 'Clear the filters' : view === 'latest' ? undefined : 'See the latest briefs'}
                 onAction={filtered ? resetAllFilters : () => showView('latest')}
               />
-            )
-          ) : (
+            }
+          >
             <div className="news-signal-stream">
               {leadItem && renderSignalCard(leadItem, leadItem.id || leadItem.url || 'lead', true)}
               {standardItems.length > 0 && (
@@ -1038,13 +1063,20 @@ export default function CurrentAffairs({ userId, candidatePreferences, onLaunchP
                   {standardItems.map((item, index) => renderSignalCard(item, item.id || item.url || `item-${index}`))}
                 </NewsSignalGrid>
               )}
-              {hasMore && (
+              {loadMoreFailed && (
+                <ErrorBanner
+                  className="mt-4"
+                  message="Older briefs didn't load. Check your connection and try again."
+                  onRetry={retryFeed}
+                />
+              )}
+              {hasMore && !loadMoreFailed && (
                 <div className="flex justify-center pt-4">
                   <Button loading={loadingMore} onClick={() => setPage((prev) => prev + 1)}>Show older briefs</Button>
                 </div>
               )}
             </div>
-          )}
+          </FetchState>
         </>
       )}
 

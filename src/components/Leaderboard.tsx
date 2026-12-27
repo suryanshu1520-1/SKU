@@ -1,8 +1,9 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { CircleAlert, Info, Trophy } from 'lucide-react';
+import React, { useState } from 'react';
+import { Info, Trophy } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { useAsyncData } from '../lib/useAsyncData';
 import { EmptyState } from './shared';
-import { Badge, Button, Dialog, Notice, PageHeader, Skeleton } from './ui';
+import { Badge, Button, Dialog, FetchState, PageHeader, Skeleton } from './ui';
 
 interface LeaderboardEntry {
   id: string;
@@ -58,50 +59,54 @@ function Trophies({ count }: { count: number }) {
 }
 
 export default function Leaderboard({ onAnalystClick, onTakeTest, currentUserId }: LeaderboardProps) {
-  const [entries, setEntries] = useState<LeaderboardEntry[] | null>(null);
-  const [failed, setFailed] = useState(false);
   const [showRules, setShowRules] = useState(false);
 
-  const load = useCallback(async () => {
-    setFailed(false);
-    setEntries(null);
-    const { data, error } = await supabase.from('public_leaderboard').select('*');
+  const leaderboard = useAsyncData<LeaderboardEntry[]>(async (signal) => {
+    const { data, error } = await supabase
+      .from('public_leaderboard')
+      .select('*')
+      .abortSignal(signal);
     if (error) {
       console.error('[Leaderboard] Fetch error:', error);
-      setFailed(true);
-    } else {
-      setEntries((data as LeaderboardEntry[]) || []);
+      throw error;
     }
+    return (data as LeaderboardEntry[]) || [];
   }, []);
 
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  const mine = entries?.findIndex((entry) => !!currentUserId && entry.user_id === currentUserId) ?? -1;
-  const leader = entries?.[0]?.contender_points || 1;
+  const entries = leaderboard.status === 'success' ? leaderboard.data : [];
+  const mine = entries.findIndex((entry) => !!currentUserId && entry.user_id === currentUserId);
+  const leader = entries[0]?.contender_points || 1;
 
   return (
     <div className="mx-auto w-full max-w-4xl">
       <PageHeader
         title="Leaderboard"
         description="Points from ranked tests this week. It starts again every Sunday at 2 pm, and the leader keeps a trophy."
-        meta={mine >= 0 ? <>You are <strong className="font-semibold text-ink">number {mine + 1}</strong> of {entries!.length} with {entries![mine].contender_points} points.</> : undefined}
+        meta={mine >= 0 ? <>You are <strong className="font-semibold text-ink">number {mine + 1}</strong> of {entries.length} with {entries[mine].contender_points} points.</> : undefined}
         actions={<Button icon={Info} onClick={() => setShowRules(true)}>How points work</Button>}
       />
 
-      {failed ? (
-        <Notice tone="bad" icon={CircleAlert} role="alert">
-          The leaderboard didn't load. <button type="button" onClick={load} className="text-cyan hover:underline cursor-pointer">Try again</button>
-        </Notice>
-      ) : entries === null ? (
-        <div className="space-y-2" role="status">
-          <span className="sr-only">Loading the leaderboard</span>
-          {Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-14" />)}
-        </div>
-      ) : entries.length === 0 ? (
-        <EmptyState icon={Trophy} title="No one has scored this week" description="Finish a timed drill or a paper in the exam hall to take the first place." actionText={onTakeTest && 'Go to the Test Arena'} onAction={onTakeTest} />
-      ) : (
+      <FetchState
+        status={leaderboard.status}
+        loading={
+          <div className="space-y-2" role="status">
+            <span className="sr-only">Loading the leaderboard</span>
+            {Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-14" />)}
+          </div>
+        }
+        errorMessage="The leaderboard didn't load. Check your connection and try again."
+        onRetry={leaderboard.retry}
+        isEmpty={entries.length === 0}
+        empty={
+          <EmptyState
+            icon={Trophy}
+            title="No one has scored this week"
+            description="Finish a timed drill or a paper in the exam hall to take the first place."
+            actionText={onTakeTest && 'Go to the Test Arena'}
+            onAction={onTakeTest}
+          />
+        }
+      >
         <ol className="overflow-hidden rounded-lg border border-line bg-panel">
           {entries.map((entry, index) => {
             const isMe = index === mine;
@@ -131,7 +136,7 @@ export default function Leaderboard({ onAnalystClick, onTakeTest, currentUserId 
             );
           })}
         </ol>
-      )}
+      </FetchState>
 
       <Dialog isOpen={showRules} onClose={() => setShowRules(false)} title="How points work" description="Timed drills and papers in the exam hall earn points. Practice doesn't.">
         <h3 className="text-sm font-semibold text-ink">Timed drills</h3>

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Eye, EyeOff, Loader2, SlidersHorizontal, X } from 'lucide-react';
+import { CircleAlert, Eye, EyeOff, Loader2, SlidersHorizontal, X } from 'lucide-react';
 
 /**
  * The shared interface kit. Every page outside the exam hall builds from these,
@@ -481,4 +481,86 @@ export function Dialog({ isOpen, onClose, title, description, footer, children, 
 
 export function Skeleton({ className }: { className?: string }) {
   return <div aria-hidden="true" className={cx('animate-pulse rounded-md bg-raised/60 motion-reduce:animate-none', className)} />;
+}
+
+/* ── Fetch states ────────────────────────────────────────────────────── */
+
+export interface ErrorBannerProps {
+  title?: string;
+  message: React.ReactNode;
+  onRetry?: () => void;
+  retryLabel?: string;
+  className?: string;
+}
+
+export function ErrorBanner({
+  title,
+  message,
+  onRetry,
+  retryLabel = 'Try again',
+  className,
+}: ErrorBannerProps) {
+  return (
+    <Notice tone="bad" icon={CircleAlert} role="alert" className={className}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          {title && <p className="font-medium text-ink">{title}</p>}
+          <p className={title ? 'mt-0.5 text-ink-2' : 'text-ink-2'}>{message}</p>
+        </div>
+        {onRetry && (
+          <Button size="sm" variant="secondary" onClick={onRetry}>
+            {retryLabel}
+          </Button>
+        )}
+      </div>
+    </Notice>
+  );
+}
+
+export type FetchStatus = 'loading' | 'error' | 'success';
+
+export interface FetchStateProps {
+  status: FetchStatus;
+  loading: React.ReactNode;
+  errorMessage: React.ReactNode;
+  errorTitle?: string;
+  onRetry?: () => void;
+  retryLabel?: string;
+  isEmpty?: boolean;
+  empty?: React.ReactNode;
+  className?: string;
+  children: React.ReactNode;
+}
+
+/** Renders mutually exclusive loading, error, empty, and ready states for fetched views. */
+export function FetchState({
+  status,
+  loading,
+  errorMessage,
+  errorTitle,
+  onRetry,
+  retryLabel,
+  isEmpty = false,
+  empty,
+  className,
+  children,
+}: FetchStateProps) {
+  if (status === 'loading') {
+    return <>{loading}</>;
+  }
+  if (status === 'error') {
+    return (
+      <ErrorBanner
+        title={errorTitle}
+        message={errorMessage}
+        onRetry={onRetry}
+        retryLabel={retryLabel}
+        className={className}
+      />
+    );
+  }
+  if (isEmpty && empty !== undefined) {
+    return <>{empty}</>;
+  }
+  return <>{children}</>;
 }
